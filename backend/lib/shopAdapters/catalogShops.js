@@ -21,6 +21,17 @@ const {
 
 const MAX_CANDIDATES = 3;
 
+/**
+ * Copia el texto. Un capture de regexp o un trim() sin espacios es un recorte
+ * del HTML entero: mientras viva la URL, V8 no suelta la página. En un listado
+ * de cientos de páginas eso pasa de los 512 MB de Render y el cron muere
+ * antes de enviar el resumen.
+ */
+function ownText(value) {
+  const text = String(value ?? '');
+  return text ? Buffer.from(text).toString() : '';
+}
+
 function hitMatches(hit, { reference, ean }) {
   if (!hit) return false;
   if (sameSku(hit.sku, reference)) return true;
@@ -463,9 +474,9 @@ function slotmaniaListingHits(html) {
     const unavailable = /product-unavailable/i.test(card);
     const available = /product-available/i.test(card);
     hits.push({
-      productUrl: href[1],
-      sku: sku[1].trim(),
-      name: name ? name[1].trim() : '',
+      productUrl: ownText(href[1]),
+      sku: ownText(sku[1].trim()),
+      name: ownText(name ? name[1].trim() : ''),
       price: parseEuroAmount(price && price[1]),
       currency: 'EUR',
       inStock: available && !unavailable,
@@ -490,7 +501,7 @@ function slotmaniaCarCategories(html) {
   const marker = source.lastIndexOf('/168-coches');
   const slice = marker >= 0 ? source.slice(marker) : '';
   for (const match of slice.matchAll(/href="(https:\/\/slotmania\.es\/es\/\d+-[^"?#]+)"/g)) {
-    const url = match[1];
+    const url = ownText(match[1]);
     if (url.endsWith('/168-coches') || seen.has(url)) continue;
     if (/recambios|accesorios|chasis|neumaticos|circuitos|tornilleria|trencillas|llantas|pinones|coronas|mandos|herramientas|pinturas|pistas|mercadillo|ofertas|motores|cojinetes|correas|ejes|calcomanias|cuentavueltas|separadores|soportes|suspensiones|tuercas|arandelas|cables/i.test(url)) {
       break;
@@ -746,13 +757,13 @@ function cocheslotListingHits(html) {
     const price = parseEuroAmount((card.match(/class="product-price"[^>]*content="([^"]+)"/i) || [])[1]);
     const regular = parseEuroAmount((card.match(/class="regular-price[^"]*"[^>]*>([^<]+)/i) || [])[1]);
     const hit = {
-      productUrl: href[1],
-      sku,
-      name,
+      productUrl: ownText(href[1]),
+      sku: ownText(sku),
+      name: ownText(name),
       price,
       currency: 'EUR',
       inStock: cocheslotCardInStock(card),
-      categorySlugs,
+      categorySlugs: categorySlugs.map((slug) => ownText(slug)),
     };
     if (regular != null && price != null && regular > price) hit.regularPrice = regular;
     hits.push(hit);
