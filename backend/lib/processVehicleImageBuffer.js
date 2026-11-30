@@ -1,5 +1,6 @@
 /**
  * Redimensiona y comprime imágenes de vehículo/catálogo antes de subirlas a Storage.
+ * Acepta JPEG, PNG, WebP, GIF y AVIF; el fichero guardado sale en WebP (o JPEG si se fuerza el formato).
  * Preset alineado con el lote ya recomprimido en producción (free-tier 1GB).
  *
  * Variables de entorno opcionales (overrides; si no existen, valen estos defaults):

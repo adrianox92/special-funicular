@@ -129,6 +129,28 @@ describe('processVehicleImageBuffer', () => {
     expect(meta.height).toBe(200);
   });
 
+  it('convierte un AVIF de entrada a WebP', async () => {
+    const avif = await sharp({
+      create: {
+        width: 80,
+        height: 40,
+        channels: 3,
+        background: { r: 12, g: 80, b: 160 },
+      },
+    })
+      .avif()
+      .toBuffer();
+
+    const { buffer, contentType, ext } = await processVehicleImageBuffer(avif, 'image/avif');
+    const meta = await sharp(buffer).metadata();
+
+    expect(contentType).toBe('image/webp');
+    expect(ext).toBe('.webp');
+    expect(meta.format).toBe('webp');
+    expect(meta.width).toBe(80);
+    expect(meta.height).toBe(40);
+  });
+
   it('rechaza buffer vacío', async () => {
     await expect(processVehicleImageBuffer(Buffer.alloc(0), 'image/png')).rejects.toMatchObject({
       code: 'INVALID_IMAGE',

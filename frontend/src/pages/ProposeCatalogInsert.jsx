@@ -18,6 +18,7 @@ import {
 import { VEHICLE_TYPES } from '../data/vehicleTypes';
 import { MOTOR_POSITION_OPTIONS } from '../data/motorPosition';
 import { Switch } from '../components/ui/switch';
+import { CATALOG_IMAGE_ACCEPT } from '../constants/catalogImageAccept';
 
 const emptyForm = {
   proposed_reference: '',
@@ -252,7 +253,7 @@ export default function ProposeCatalogInsert() {
             </div>
             <div className="space-y-2">
               <Label>Imagen (opcional)</Label>
-              <Input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
+              <Input type="file" accept={CATALOG_IMAGE_ACCEPT} onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
             </div>
             {error && (
               <Alert variant="destructive">

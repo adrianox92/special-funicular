@@ -27,6 +27,7 @@ import {
 } from '../components/ui/select';
 import { catalogSlugify } from '../utils/catalogSlug';
 import { CATALOG_PLACEHOLDER_PATH } from '../constants/catalogPlaceholder';
+import { CATALOG_IMAGE_ACCEPT } from '../constants/catalogImageAccept';
 import { labelMotorPosition, MOTOR_POSITION_OPTIONS } from '../data/motorPosition';
 import { VEHICLE_TYPES } from '../data/vehicleTypes';
 import {
@@ -872,7 +873,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
               <Label>{t('detail.optionalImage')}</Label>
               <Input
                 type="file"
-                accept="image/*"
+                accept={CATALOG_IMAGE_ACCEPT}
                 onChange={(e) => setSuggestImage(e.target.files?.[0] || null)}
               />
             </div>

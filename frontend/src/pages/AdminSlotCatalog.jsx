@@ -76,6 +76,7 @@ import {
   validateTechSpecForm,
 } from '../data/catalogTechSpecs';
 import { aliasesFormFromItem, aliasesPayloadFromForm } from '../data/catalogAliases';
+import { CATALOG_IMAGE_ACCEPT } from '../constants/catalogImageAccept';
 
 const emptyItem = {
   reference: '',
@@ -2614,7 +2615,7 @@ function AdminSlotCatalog() {
               )}
               <Input
                 type="file"
-                accept="image/*"
+                accept={CATALOG_IMAGE_ACCEPT}
                 onChange={e => {
                   setImageFile(e.target.files?.[0] || null);
                   setClearImage(false);
@@ -2723,7 +2724,7 @@ function AdminSlotCatalog() {
               )}
               <Input
                 type="file"
-                accept="image/*"
+                accept={CATALOG_IMAGE_ACCEPT}
                 onChange={(e) => {
                   setBrandLogoFile(e.target.files?.[0] || null);
                   setBrandClearLogo(false);
