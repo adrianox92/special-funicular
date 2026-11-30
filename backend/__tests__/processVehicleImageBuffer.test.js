@@ -129,6 +129,31 @@ describe('processVehicleImageBuffer', () => {
     expect(meta.height).toBe(200);
   });
 
+  it('convierte un AVIF de 10 bits en YUV 4:4:4 a WebP', async () => {
+    const avif = await sharp({
+      create: {
+        width: 48,
+        height: 32,
+        channels: 3,
+        background: { r: 180, g: 40, b: 20 },
+      },
+    })
+      .avif({ bitdepth: 10, chromaSubsampling: '4:4:4' })
+      .toBuffer();
+
+    const source = await sharp(avif).metadata();
+    expect(source.format).toBe('heif');
+
+    const { buffer, contentType, ext } = await processVehicleImageBuffer(avif, 'image/avif');
+    const meta = await sharp(buffer).metadata();
+
+    expect(contentType).toBe('image/webp');
+    expect(ext).toBe('.webp');
+    expect(meta.format).toBe('webp');
+    expect(meta.width).toBe(48);
+    expect(meta.height).toBe(32);
+  });
+
   it('convierte un AVIF de entrada a WebP', async () => {
     const avif = await sharp({
       create: {
