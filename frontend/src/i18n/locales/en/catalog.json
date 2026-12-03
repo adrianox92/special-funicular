@@ -282,7 +282,9 @@
       "DTM": "DTM",
       "F1": "F1",
       "Camiones": "Trucks",
-      "Raid": "Raid"
+      "Raid": "Raid",
+      "Motos": "Motorcycles",
+      "Quads": "Quads"
     },
     "traction": {
       "4x4": "4x4",

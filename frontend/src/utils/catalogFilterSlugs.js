@@ -34,6 +34,8 @@ export const VEHICLE_TYPE_SLUG_TO_LABEL = {
   'dtm':           'DTM',
   'f1':            'F1',
   'raid':          'Raid',
+  'motos':         'Motos',
+  'quads':         'Quads',
 };
 
 // Slugs canónicos de tracción → etiqueta legible

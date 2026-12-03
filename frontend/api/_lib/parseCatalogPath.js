@@ -31,6 +31,8 @@ const VEHICLE_TYPE_SLUG_TO_LABEL = {
   dtm: 'DTM',
   f1: 'F1',
   raid: 'Raid',
+  motos: 'Motos',
+  quads: 'Quads',
 };
 
 const TRACTION_SLUG_TO_LABEL = {

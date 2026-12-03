@@ -12,4 +12,6 @@ export const VEHICLE_TYPES = [
   'F1',
   'Camiones',
   'Raid',
+  'Motos',
+  'Quads',
 ];
