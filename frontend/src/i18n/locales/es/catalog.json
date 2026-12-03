@@ -48,7 +48,9 @@
     "results_other": "{{count}} resultados",
     "noImage": "Sin imagen",
     "badgeDiscontinued": "Descatalogado",
-    "badgeUpcoming": "Próximo lanzamiento"
+    "badgeUpcoming": "Próximo lanzamiento",
+    "latestTitle": "Últimas referencias añadidas",
+    "latestAria": "Carrusel de últimas referencias añadidas"
   },
   "detail": {
     "breadcrumbAria": "Migas de pan",

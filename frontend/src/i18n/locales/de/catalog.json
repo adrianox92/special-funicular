@@ -48,7 +48,9 @@
     "results_other": "{{count}} Ergebnisse",
     "noImage": "Kein Bild",
     "badgeDiscontinued": "Ausgelaufen",
-    "badgeUpcoming": "Bald erhältlich"
+    "badgeUpcoming": "Bald erhältlich",
+    "latestTitle": "Zuletzt hinzugefügte Referenzen",
+    "latestAria": "Karussell der zuletzt hinzugefügten Referenzen"
   },
   "detail": {
     "breadcrumbAria": "Brotkrumen",

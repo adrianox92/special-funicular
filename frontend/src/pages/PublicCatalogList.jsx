@@ -5,6 +5,7 @@ import PublicCatalogShell from '../components/PublicCatalogShell';
 import CatalogThirdPartyNotice from '../components/CatalogThirdPartyNotice';
 import PageRangePagination from '../components/PageRangePagination';
 import PublicCatalogItemCard from '../components/PublicCatalogItemCard';
+import CatalogBrandLatestItems from '../components/CatalogBrandLatestItems';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -115,6 +116,7 @@ function PublicCatalogList() {
   const [brands,     setBrands]     = useState([]); // { id, name, slug, logo_url }[]
   /** Borrador del año en path: no navegar hasta tener un año válido (evita borrar "202" al escribir "2024"). */
   const [pathYearDraft, setPathYearDraft] = useState('');
+  const [latestItems, setLatestItems] = useState([]);
 
   // --- Redirect 301 legacy (query string → path) ---
   useEffect(() => {
@@ -178,6 +180,27 @@ function PublicCatalogList() {
   }, [pathFilters, qParam, motorParam, discontinuedParam, upcomingParam, yearFromParam, yearToParam, sortParam, pageParam]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { fetchItems(); }, [fetchItems]);
+
+  // Últimas 8 de la marca, al margen de filtros, orden y página del listado.
+  useEffect(() => {
+    const slug = pathFilters.manufacturerSlug;
+    if (!slug) {
+      setLatestItems([]);
+      return undefined;
+    }
+    let cancelled = false;
+    setLatestItems([]);
+    api.get('/public/catalog/items', {
+      params: { manufacturer_slug: slug, sort: 'newest', limit: 8, page: 1 },
+    })
+      .then(({ data }) => {
+        if (!cancelled) setLatestItems(data.items ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setLatestItems([]);
+      });
+    return () => { cancelled = true; };
+  }, [pathFilters.manufacturerSlug]);
 
   // SEO
   useEffect(() => {
@@ -572,6 +595,8 @@ function PublicCatalogList() {
             />
           </>
         )}
+
+        <CatalogBrandLatestItems items={latestItems} />
 
         <CatalogThirdPartyNotice />
       </div>

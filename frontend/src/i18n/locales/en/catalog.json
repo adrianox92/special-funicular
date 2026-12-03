@@ -48,7 +48,9 @@
     "results_other": "{{count}} results",
     "noImage": "No image",
     "badgeDiscontinued": "Discontinued",
-    "badgeUpcoming": "Upcoming release"
+    "badgeUpcoming": "Upcoming release",
+    "latestTitle": "Latest additions",
+    "latestAria": "Latest additions carousel"
   },
   "detail": {
     "breadcrumbAria": "Breadcrumb",
