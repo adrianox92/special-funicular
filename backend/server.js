@@ -147,13 +147,35 @@ function pickCorsOptions(path) {
 
 // Aplicar CORS a todas las peticiones. Para preflights OPTIONS responde directamente
 // antes de llegar a cualquier middleware de auth (que de lo contrario los bloquearía).
+const CORS_BLOCK_LOG_TTL_MS = 10 * 60 * 1000;
+const CORS_BLOCK_LOG_MAX_KEYS = 200;
+const corsBlockLogged = new Map();
+
+/** Una línea por origen/método/ruta cada 10 min, en vez de un stack por petición. */
+function logCorsBlocked(req) {
+  const origin = req.headers.origin || '(sin origin)';
+  const key = `${origin}|${req.method}|${req.path}`;
+  const now = Date.now();
+  const last = corsBlockLogged.get(key);
+  if (last && now - last < CORS_BLOCK_LOG_TTL_MS) return;
+  if (corsBlockLogged.size >= CORS_BLOCK_LOG_MAX_KEYS) corsBlockLogged.clear();
+  corsBlockLogged.set(key, now);
+  console.warn(`[CORS] bloqueado origin=${origin} ${req.method} ${req.path} ua="${String(req.headers['user-agent'] || '').slice(0, 80)}"`);
+}
+
 app.use((req, res, next) => {
   const corsMiddleware = cors(pickCorsOptions(req.path));
-  if (req.method === 'OPTIONS') {
-    corsMiddleware(req, res, () => res.sendStatus(204));
-  } else {
-    corsMiddleware(req, res, next);
-  }
+  corsMiddleware(req, res, (err) => {
+    if (err) {
+      if (err.message === 'No permitido por CORS') {
+        logCorsBlocked(req);
+        return res.status(403).json({ error: 'Origen no permitido' });
+      }
+      return next(err);
+    }
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    return next();
+  });
 });
 
 if (process.env.NODE_ENV !== 'production') {
