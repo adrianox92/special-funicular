@@ -13,12 +13,15 @@ for (const shopAdapter of catalogShopAdapters) registerAdapter(shopAdapter);
 sharp.cache(false);
 sharp.concurrency(1);
 
-// En Render (512 MB) configurar NODE_OPTIONS=--max-old-space-size=400 para que V8
-// active el GC de forma más agresiva antes de alcanzar el límite del contenedor.
-if (process.env.NODE_ENV === 'production' && !process.env.NODE_OPTIONS) {
+// En Render (512 MB) el heap de V8 ronda los 80 MB; lo que hace crecer el RSS es memoria nativa
+// (libvips/sharp, buffers, fragmentación de glibc). Variables recomendadas en Render:
+//   NODE_OPTIONS=--max-old-space-size=256   (tope de heap; 400 no limita nada con un heap de ~80 MB)
+//   MALLOC_ARENA_MAX=2                      (glibc crea un arena por hilo y no devuelve la memoria al SO)
+//   MALLOC_TRIM_THRESHOLD_=131072           (devuelve al SO la memoria libre antes)
+if (process.env.NODE_ENV === 'production' && (!process.env.NODE_OPTIONS || !process.env.MALLOC_ARENA_MAX)) {
   console.warn(
-    '[MEM] NODE_OPTIONS no está definida. Se recomienda añadir NODE_OPTIONS=--max-old-space-size=400 ' +
-    'en las variables de entorno de Render para forzar GC antes de alcanzar el límite de 512 MB.',
+    '[MEM] Faltan NODE_OPTIONS y/o MALLOC_ARENA_MAX. Recomendado en Render: ' +
+    'NODE_OPTIONS=--max-old-space-size=256, MALLOC_ARENA_MAX=2 y MALLOC_TRIM_THRESHOLD_=131072.',
   );
 }
 
@@ -54,7 +57,11 @@ const {
   mcpOauthLimiter,
 } = require('./middleware/rateLimits');
 
+const { createRouteTracker, createMemoryReporter } = require('./lib/memoryMonitor');
+const memoryRouteTracker = createRouteTracker();
+
 const app = express();
+app.use(memoryRouteTracker.middleware);
 
 // Render (y otros reverse proxies) envían X-Forwarded-For; sin esto express-rate-limit
 // lanza ERR_ERL_UNEXPECTED_X_FORWARDED_FOR y req.ip no refleja al cliente real.
@@ -370,17 +377,10 @@ if (require.main === module) {
   app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
 
   if (!MEMORY_LOG_DISABLED) {
+    const reportMemory = createMemoryReporter(memoryRouteTracker);
     setInterval(() => {
       const p = getHealthPayload();
-      console.log(
-        '[MEM]',
-        JSON.stringify({
-          uptime: Math.round(p.uptime),
-          rss: p.memory.rss,
-          heapUsed: p.memory.heapUsed,
-          activeHandles: p.activeHandles,
-        }),
-      );
+      console.log('[MEM]', JSON.stringify(reportMemory(p.activeHandles, p.uptime)));
     }, 5 * 60 * 1000);
   }
 }
