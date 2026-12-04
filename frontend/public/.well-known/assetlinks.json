@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.slotlaptimer",
+      "sha256_cert_fingerprints": [
+        "69B78C8F0AD7B41DFA5CEC2875B56D448B5072C8E49C606919A4BF8AA582AD13"
+      ]
+    }
+  }
+]
