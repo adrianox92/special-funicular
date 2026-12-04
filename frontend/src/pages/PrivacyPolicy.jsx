@@ -26,6 +26,16 @@ const PrivacyPolicy = () => {
           </Link>
           {t('privacy.controllerAfter')}
         </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          {t('privacy.controllerEmailBefore')}{' '}
+          <a
+            href={`mailto:${t('privacy.controllerEmail')}`}
+            className="text-foreground underline underline-offset-4 hover:text-foreground/90"
+          >
+            {t('privacy.controllerEmail')}
+          </a>
+          {t('privacy.controllerEmailAfter')}
+        </p>
       </Section>
 
       <Section>
@@ -41,8 +51,39 @@ const PrivacyPolicy = () => {
             {t('privacy.dataApp')}
           </li>
           <li>
+            <strong className="text-foreground">{t('privacy.dataPurchasesLabel')}</strong>{' '}
+            {t('privacy.dataPurchases')}
+          </li>
+          <li>
             <strong className="text-foreground">{t('privacy.dataTechLabel')}</strong>{' '}
             {t('privacy.dataTech')}
+          </li>
+        </ul>
+      </Section>
+
+      <Section>
+        <h2 className="text-xl font-semibold text-foreground">{t('privacy.mobileTitle')}</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">{t('privacy.mobileLead')}</p>
+        <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground leading-relaxed">
+          <li>
+            <strong className="text-foreground">{t('privacy.mobileCameraLabel')}</strong>{' '}
+            {t('privacy.mobileCamera')}
+          </li>
+          <li>
+            <strong className="text-foreground">{t('privacy.mobileSyncLabel')}</strong>{' '}
+            {t('privacy.mobileSync')}
+          </li>
+          <li>
+            <strong className="text-foreground">{t('privacy.mobileLocalLabel')}</strong>{' '}
+            {t('privacy.mobileLocal')}
+          </li>
+          <li>
+            <strong className="text-foreground">{t('privacy.mobileShareLabel')}</strong>{' '}
+            {t('privacy.mobileShare')}
+          </li>
+          <li>
+            <strong className="text-foreground">{t('privacy.mobileNoAnalyticsLabel')}</strong>{' '}
+            {t('privacy.mobileNoAnalytics')}
           </li>
         </ul>
       </Section>
@@ -102,13 +143,42 @@ const PrivacyPolicy = () => {
               {t('privacy.vercelPrivacy')}
             </a>
           </li>
+          <li>
+            <strong className="text-foreground">RevenueCat</strong> — {t('privacy.revenueCatRole')}{' '}
+            <a
+              href="https://www.revenuecat.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-4 hover:text-foreground"
+            >
+              {t('privacy.revenueCatPrivacy')}
+            </a>
+          </li>
+          <li>
+            <strong className="text-foreground">Google Play / App Store</strong> — {t('privacy.storesRole')}
+          </li>
         </ul>
         <p className="text-sm text-muted-foreground leading-relaxed">{t('privacy.noSell')}</p>
       </Section>
 
       <Section>
+        <h2 className="text-xl font-semibold text-foreground">{t('privacy.securityTitle')}</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">{t('privacy.security')}</p>
+      </Section>
+
+      <Section>
         <h2 className="text-xl font-semibold text-foreground">{t('privacy.retentionTitle')}</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">{t('privacy.retention')}</p>
+      </Section>
+
+      <Section>
+        <h2 className="text-xl font-semibold text-foreground">{t('privacy.deletionTitle')}</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">{t('privacy.deletion')}</p>
+        <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground leading-relaxed">
+          <li>{t('privacy.deletionWeb')}</li>
+          <li>{t('privacy.deletionApp')}</li>
+          <li>{t('privacy.deletionEmail')}</li>
+        </ul>
       </Section>
 
       <Section>
@@ -123,7 +193,20 @@ const PrivacyPolicy = () => {
 
       <Section>
         <h2 className="text-xl font-semibold text-foreground">{t('privacy.contactTitle')}</h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">{t('privacy.contact')}</p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          {t('privacy.contactBefore')}{' '}
+          <Link to="/contacto" className="text-foreground underline underline-offset-4 hover:text-foreground/90">
+            {t('privacy.contactFormLink')}
+          </Link>
+          {t('privacy.contactMiddle')}{' '}
+          <a
+            href={`mailto:${t('privacy.controllerEmail')}`}
+            className="text-foreground underline underline-offset-4 hover:text-foreground/90"
+          >
+            {t('privacy.controllerEmail')}
+          </a>
+          {t('privacy.contactAfter')}
+        </p>
       </Section>
     </LegalDocumentLayout>
   );
