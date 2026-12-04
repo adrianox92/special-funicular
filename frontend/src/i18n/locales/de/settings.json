@@ -78,6 +78,15 @@
     "passwordError": "Passwort konnte nicht geändert werden.",
     "debugTitle": "Debug",
     "debugDescription": "API-URL, Serverstatus und Supabase-Zählungen ohne geheime Schlüssel prüfen.",
-    "debugLink": "API- & Daten-Diagnose öffnen"
+    "debugLink": "API- & Daten-Diagnose öffnen",
+    "deleteTitle": "Konto löschen",
+    "deleteDescription": "Löscht dauerhaft dein Slot-Database-Konto, Fahrzeuge, Zeiten und zugehörige Daten. Auch in der Slot-Lap-Timer-App verfügbar.",
+    "deleteWarning": "Das lässt sich nicht rückgängig machen.",
+    "deleteButton": "Mein Konto löschen",
+    "deleteConfirm": "Konto dauerhaft löschen? Das lässt sich nicht rückgängig machen.",
+    "deleting": "Löschen…",
+    "deleted": "Konto gelöscht.",
+    "deleteError": "Konto konnte nicht gelöscht werden.",
+    "webRequestLink": "Löschung ohne Anmeldung beantragen"
   }
 }

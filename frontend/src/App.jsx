@@ -78,6 +78,7 @@ import LocalePrefixRedirect from './components/LocalePrefixRedirect';
 import OnboardingChecklistBanner from './components/OnboardingChecklistBanner';
 import MarketingConsentSync from './components/MarketingConsentSync';
 import MarketingUnsubscribe from './pages/MarketingUnsubscribe';
+import DeleteAccount from './pages/DeleteAccount';
 
 const PageLayout = ({ children }) => (
   <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-20">
@@ -113,6 +114,7 @@ const AppContent = () => {
     '/club',
     '/piloto',
     '/privacidad',
+    '/eliminar-cuenta',
     '/terminos',
     '/contacto',
     '/developers',
@@ -170,6 +172,7 @@ const AppContent = () => {
         <Route path="/login" element={<LoginOrRedirect />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/privacidad" element={<PrivacyPolicy />} />
+        <Route path="/eliminar-cuenta" element={<DeleteAccount />} />
         <Route path="/baja-novedades" element={<MarketingUnsubscribe />} />
         <Route path="/terminos" element={<TermsOfService />} />
         <Route path="/contacto" element={<Contact />} />

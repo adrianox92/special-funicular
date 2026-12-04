@@ -35,5 +35,6 @@
   "catalog": "Referenzkatalog",
   "catalogItem": "Katalog",
   "mySuggestions": "Meine Katalogvorschläge",
-  "proposeCatalog": "Katalogeintrag vorschlagen"
+  "proposeCatalog": "Katalogeintrag vorschlagen",
+  "deleteAccount": "Konto löschen"
 }
