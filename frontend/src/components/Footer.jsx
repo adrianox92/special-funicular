@@ -36,6 +36,9 @@ const Footer = () => {
             <Link to="/contacto" className={linkClass}>
               {t('footer.contact')}
             </Link>
+            <Link to="/eliminar-cuenta" className={linkClass}>
+              {t('footer.deleteAccount')}
+            </Link>
             <Link to="/developers" className={linkClass}>
               {t('footer.developers')}
             </Link>

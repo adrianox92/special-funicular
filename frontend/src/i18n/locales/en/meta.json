@@ -37,5 +37,6 @@
   "catalog": "Reference catalog",
   "catalogItem": "Catalog",
   "mySuggestions": "My catalog suggestions",
-  "proposeCatalog": "Propose catalog entry"
+  "proposeCatalog": "Propose catalog entry",
+  "deleteAccount": "Delete account"
 }

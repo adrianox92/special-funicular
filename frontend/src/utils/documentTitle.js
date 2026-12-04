@@ -67,6 +67,7 @@ export function getDocumentTitle(pathname) {
   if (normalized === '/admin/slot-intelligence') return withBrand(i18n.t('adminIntelligence', { ns: 'meta' }));
   if (normalized === '/changelog') return withBrand(i18n.t('changelog', { ns: 'meta' }));
   if (normalized === '/privacidad') return withBrand(i18n.t('privacy', { ns: 'meta' }));
+  if (normalized === '/eliminar-cuenta') return withBrand(i18n.t('deleteAccount', { ns: 'meta' }));
   if (normalized === '/terminos') return withBrand(i18n.t('terms', { ns: 'meta' }));
   if (normalized === '/contacto') return withBrand(i18n.t('contact', { ns: 'meta' }));
   if (normalized === '/developers') return withBrand(i18n.t('developers', { ns: 'meta' }));
