@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import api from '../lib/axios';
+import api, { invalidateApiAccessTokenCache } from '../lib/axios';
 import { supabase } from '../lib/supabase';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -20,9 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
-import { SlidersHorizontal, Bell, CircleHelp, KeyRound } from 'lucide-react';
+import { SlidersHorizontal, Bell, CircleHelp, KeyRound, Trash2 } from 'lucide-react';
 import LanguageSelector from '../components/LanguageSelector';
 import MarketingConsentCard from '../components/MarketingConsentCard';
+import { toast } from 'sonner';
 
 const STALE_DAYS_MIN = 1;
 const STALE_DAYS_MAX = 365;
@@ -41,8 +42,10 @@ const PASSWORD_MIN_LEN = 6;
 
 const SettingsPage = () => {
   const { t } = useTranslation('settings');
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   const tabFromUrl = searchParams.get('tab');
   const activeTab = VALID_TABS.has(tabFromUrl) ? tabFromUrl : 'dashboard';
@@ -174,6 +177,22 @@ const SettingsPage = () => {
       setSearchParams({}, { replace: true });
     } else {
       setSearchParams({ tab: value }, { replace: true });
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!window.confirm(t('account.deleteConfirm'))) return;
+    setDeletingAccount(true);
+    try {
+      await api.post('/auth/account/delete', { confirm: true });
+      invalidateApiAccessTokenCache();
+      await logout();
+      toast.success(t('account.deleted'));
+      navigate('/login', { replace: true });
+    } catch (err) {
+      toast.error(err.response?.data?.error || err.message || t('account.deleteError'));
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -513,6 +532,37 @@ const SettingsPage = () => {
               <Button variant="outline" asChild>
                 <Link to="/settings/debug-data">{t('account.debugLink')}</Link>
               </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-destructive/40">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-destructive">
+                <Trash2 className="size-5" />
+                {t('account.deleteTitle')}
+              </CardTitle>
+              <CardDescription>
+                {t('account.deleteDescription')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Alert variant="destructive">
+                <AlertDescription>{t('account.deleteWarning')}</AlertDescription>
+              </Alert>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={handleDeleteAccount}
+                  disabled={deletingAccount}
+                >
+                  {deletingAccount ? <Spinner className="size-4 mr-2" /> : null}
+                  {deletingAccount ? t('account.deleting') : t('account.deleteButton')}
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link to="/eliminar-cuenta">{t('account.webRequestLink')}</Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

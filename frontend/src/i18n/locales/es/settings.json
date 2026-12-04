@@ -78,6 +78,15 @@
     "passwordError": "No se pudo cambiar la contraseña.",
     "debugTitle": "Depuración",
     "debugDescription": "Comprueba la URL de la API, el estado del servidor y los conteos en Supabase sin exponer claves secretas.",
-    "debugLink": "Abrir diagnóstico de API y datos"
+    "debugLink": "Abrir diagnóstico de API y datos",
+    "deleteTitle": "Eliminar cuenta",
+    "deleteDescription": "Borra de forma permanente tu cuenta de Slot Database, vehículos, tiempos y datos asociados. También disponible en la app Slot Lap Timer.",
+    "deleteWarning": "Esta acción no se puede deshacer.",
+    "deleteButton": "Eliminar mi cuenta",
+    "deleteConfirm": "¿Eliminar tu cuenta de forma permanente? No se puede deshacer.",
+    "deleting": "Eliminando…",
+    "deleted": "Cuenta eliminada.",
+    "deleteError": "No se pudo eliminar la cuenta.",
+    "webRequestLink": "Solicitar borrado sin sesión"
   }
 }
