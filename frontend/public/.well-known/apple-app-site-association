@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "3MUW777YP8.org.reactjs.native.example.SlotLapTimer",
+        "paths": [
+          "/app/timing",
+          "/app/timing*",
+          "/app/*"
+        ]
+      }
+    ]
+  }
+}
