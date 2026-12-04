@@ -35,6 +35,12 @@ const { applyVehicleListFilters } = require('../lib/vehicleListFilters');
 const { fetchDistinctVehicleManufacturers } = require('../lib/vehicleManufacturers');
 const vehicleImport = require('../lib/vehicleImport');
 const { resolveCatalogItemIdFromGarageRef } = require('../lib/resolveVehicleCatalogItem');
+const { parseCatalogItemId, loadCatalogItemForVehicleLink } = require('../lib/parseCatalogItemId');
+const { logVehicleSaveFailures } = require('../lib/logVehicleSaveError');
+const {
+  CATALOG_TECH_SPEC_SELECT,
+  parseVehicleTechSpecsFromBody,
+} = require('../lib/catalogTechSpecs');
 const { resolveBaselineTimings, sortTimingsByBestLap } = require('../lib/syncTimingsQuery');
 const { bestLapSecondsFromTimingRow } = require('../lib/personalBest');
 const { formatSecondsToLapTime } = require('../lib/timingUtils');
@@ -166,6 +172,15 @@ async function insertVehicleFromImportValues(supabaseClient, userId, v) {
 
   const { dorsal, limited_edition, limited_edition_unit_number } = mergeVehicleCatalogDefaults(v, catalogRow);
 
+  const techSpecsParsed = parseVehicleTechSpecsFromBody(v, null, catalogRow, {
+    fillFromCatalog: Boolean(catalogRow),
+  });
+  if (!techSpecsParsed.ok) {
+    const err = new Error(techSpecsParsed.error);
+    err.statusCode = 400;
+    throw err;
+  }
+
   const { data, error } = await supabaseClient
     .from('vehicles')
     .insert([
@@ -191,6 +206,7 @@ async function insertVehicleFromImportValues(supabaseClient, userId, v) {
         scale_factor: !isNaN(scaleFactor) ? scaleFactor : DEFAULT_SCALE_FACTOR,
         commercial_release_year: yearOk ? commercial_release_year_val : null,
         catalog_item_id: catalog_item_id_val,
+        ...techSpecsParsed.specs,
         user_id: userId,
       },
     ])
@@ -255,6 +271,25 @@ async function updateVehicleFromImportValues(supabaseClient, userId, vehicleId, 
 
   const { dorsal, limited_edition, limited_edition_unit_number } = mergeVehicleCatalogDefaults(v, catalogRow);
 
+  const { data: existingForSpecs } = await supabaseClient
+    .from('vehicles')
+    .select(`id, catalog_item_id, ${CATALOG_TECH_SPEC_SELECT}`)
+    .eq('id', vehicleId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  const isNewCatalogLink = Boolean(
+    catalog_item_id_val && catalog_item_id_val !== existingForSpecs?.catalog_item_id,
+  );
+  const techSpecsParsed = parseVehicleTechSpecsFromBody(v, existingForSpecs, catalogRow, {
+    fillFromCatalog: isNewCatalogLink,
+  });
+  if (!techSpecsParsed.ok) {
+    const err = new Error(techSpecsParsed.error);
+    err.statusCode = 400;
+    throw err;
+  }
+
   const { data, error } = await supabaseClient
     .from('vehicles')
     .update({
@@ -279,6 +314,7 @@ async function updateVehicleFromImportValues(supabaseClient, userId, vehicleId, 
       scale_factor: !isNaN(scaleFactor) ? scaleFactor : DEFAULT_SCALE_FACTOR,
       commercial_release_year: yearOk ? commercial_release_year_val : null,
       catalog_item_id: catalog_item_id_val,
+      ...techSpecsParsed.specs,
       updated_at: new Date().toISOString(),
     })
     .eq('id', vehicleId)
@@ -1258,14 +1294,14 @@ router.get('/:id/images', async (req, res) => {
 });
 
 // Actualizar un vehículo por ID y sus imágenes
-router.put('/:id', runVehicleImageUpload, async (req, res) => {
+router.put('/:id', runVehicleImageUpload, logVehicleSaveFailures('PUT /api/vehicles/:id'), async (req, res) => {
   try {
     const { id } = req.params;
     
     // Verificar que el vehículo pertenece al usuario
     const { data: existingVehicle, error: checkError } = await req.supabase
       .from('vehicles')
-      .select('id, modified, reference, manufacturer, catalog_item_id')
+      .select(`id, modified, reference, manufacturer, catalog_item_id, ${CATALOG_TECH_SPEC_SELECT}`)
       .eq('id', id)
       .eq('user_id', req.user.id)
       .single();
@@ -1310,18 +1346,16 @@ router.put('/:id', runVehicleImageUpload, async (req, res) => {
         ? updateData.manufacturer
         : existingVehicle.manufacturer;
 
+    let catalogRowForLink = null;
     if (Object.prototype.hasOwnProperty.call(req.body, 'catalog_item_id')) {
-      const rawCat = normalizeFormScalar(req.body.catalog_item_id);
-      if (rawCat != null && String(rawCat).trim() !== '') {
-        const catalog_item_id_explicit = String(rawCat).trim();
-        const { data: catOk, error: catErr } = await req.supabase
-          .from('slot_catalog_items_with_ratings')
-          .select('id')
-          .eq('id', catalog_item_id_explicit)
-          .maybeSingle();
-        if (catErr) return res.status(500).json({ error: catErr.message });
-        if (!catOk) return res.status(400).json({ error: 'catalog_item_id no existe en el catálogo' });
-        updateData.catalog_item_id = catalog_item_id_explicit;
+      const parsedCat = parseCatalogItemId(req.body.catalog_item_id);
+      if (parsedCat.error) return res.status(400).json({ error: parsedCat.error });
+      if (parsedCat.value) {
+        const loaded = await loadCatalogItemForVehicleLink(req.supabase, parsedCat.value);
+        if (loaded.error) return res.status(500).json({ error: loaded.error.message });
+        if (loaded.missing) return res.status(400).json({ error: 'catalog_item_id no existe en el catálogo' });
+        updateData.catalog_item_id = loaded.row.id;
+        catalogRowForLink = loaded.row;
       } else {
         updateData.catalog_item_id = await resolveCatalogItemIdFromGarageRef(req.supabase, mergedMfg, mergedRef);
       }
@@ -1329,6 +1363,34 @@ router.put('/:id', runVehicleImageUpload, async (req, res) => {
       const resolved = await resolveCatalogItemIdFromGarageRef(req.supabase, mergedMfg, mergedRef);
       if (resolved) updateData.catalog_item_id = resolved;
     }
+
+    const nextCatalogId =
+      Object.prototype.hasOwnProperty.call(updateData, 'catalog_item_id')
+        ? updateData.catalog_item_id
+        : existingVehicle.catalog_item_id;
+    const isNewCatalogLink = Boolean(nextCatalogId && nextCatalogId !== existingVehicle.catalog_item_id);
+
+    let catalogRowForSpecs = null;
+    if (isNewCatalogLink) {
+      if (catalogRowForLink && catalogRowForLink.id === nextCatalogId) {
+        catalogRowForSpecs = catalogRowForLink;
+      } else {
+        const loaded = await loadCatalogItemForVehicleLink(req.supabase, nextCatalogId);
+        if (loaded.error) return res.status(500).json({ error: loaded.error.message });
+        catalogRowForSpecs = loaded.row || null;
+      }
+    }
+
+    const techSpecsParsed = parseVehicleTechSpecsFromBody(
+      req.body,
+      existingVehicle,
+      catalogRowForSpecs,
+      { fillFromCatalog: isNewCatalogLink },
+    );
+    if (!techSpecsParsed.ok) {
+      return res.status(400).json({ error: techSpecsParsed.error });
+    }
+    Object.assign(updateData, techSpecsParsed.specs);
 
     // Actualizar datos del vehículo
     const { data, error } = await req.supabase
@@ -1358,7 +1420,7 @@ router.put('/:id', runVehicleImageUpload, async (req, res) => {
 });
 
 // Crear un vehículo
-router.post('/', runVehicleImageUpload, async (req, res) => {
+router.post('/', runVehicleImageUpload, logVehicleSaveFailures('POST /api/vehicles'), async (req, res) => {
   try {
     const {
       model,
@@ -1390,10 +1452,12 @@ router.post('/', runVehicleImageUpload, async (req, res) => {
       commercial_release_year,
       commercial_release_date,
     });
-    const explicitCatalog =
-      catalog_item_id != null && catalog_item_id !== '' && String(catalog_item_id).trim() !== '';
+    const parsedCatalog = parseCatalogItemId(catalog_item_id);
+    if (parsedCatalog.error) {
+      return res.status(400).json({ error: parsedCatalog.error });
+    }
 
-    let catalog_item_id_val = explicitCatalog ? String(catalog_item_id).trim() : null;
+    let catalog_item_id_val = parsedCatalog.value;
 
     if (!catalog_item_id_val && reference && manufacturer) {
       catalog_item_id_val = await resolveCatalogItemIdFromGarageRef(
@@ -1405,15 +1469,13 @@ router.post('/', runVehicleImageUpload, async (req, res) => {
 
     let catalogRow = null;
     if (catalog_item_id_val) {
-      const { data: cr } = await req.supabase
-        .from('slot_catalog_items_with_ratings')
-        .select('*')
-        .eq('id', catalog_item_id_val)
-        .maybeSingle();
-      catalogRow = cr;
-    }
-    if (catalog_item_id_val && !catalogRow) {
-      return res.status(400).json({ error: 'catalog_item_id no existe en el catálogo' });
+      const loaded = await loadCatalogItemForVehicleLink(req.supabase, catalog_item_id_val);
+      if (loaded.error) return res.status(500).json({ error: loaded.error.message });
+      if (loaded.missing) {
+        return res.status(400).json({ error: 'catalog_item_id no existe en el catálogo' });
+      }
+      catalogRow = loaded.row;
+      catalog_item_id_val = loaded.row.id;
     }
 
     const traction_val =
@@ -1435,6 +1497,13 @@ router.post('/', runVehicleImageUpload, async (req, res) => {
       },
       catalogRow,
     );
+
+    const techSpecsParsed = parseVehicleTechSpecsFromBody(req.body, null, catalogRow, {
+      fillFromCatalog: Boolean(catalogRow),
+    });
+    if (!techSpecsParsed.ok) {
+      return res.status(400).json({ error: techSpecsParsed.error });
+    }
 
     // Añadir user_id al crear el vehículo
     const { data, error } = await req.supabase
@@ -1462,6 +1531,7 @@ router.post('/', runVehicleImageUpload, async (req, res) => {
           scale_factor: !isNaN(scaleFactor) ? scaleFactor : DEFAULT_SCALE_FACTOR,
           commercial_release_year: commercial_release_year_val,
           catalog_item_id: catalog_item_id_val,
+          ...techSpecsParsed.specs,
           user_id: req.user.id,
         },
       ])

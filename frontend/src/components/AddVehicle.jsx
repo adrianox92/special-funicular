@@ -20,7 +20,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
-import { cachedStorageImageUrl } from '../utils/cachedStorageImageUrl';
+import CatalogListingImage from './CatalogListingImage';
+import CatalogTechSpecsFields from './CatalogTechSpecsFields';
+import VehicleCatalogAssist from './VehicleCatalogSuggestions';
+import { applyCatalogItemToVehicleForm } from '../utils/catalogVehiclePrefill';
+import { buildCreateVehicleFormData, resolveVehicleSaveSource } from '../utils/buildCreateVehicleFormData';
+import {
+  emptyTechSpecForm,
+  mergeEmptyTechSpecsFromCatalog,
+  techSpecFormFromRow,
+  validateTechSpecForm,
+} from '../data/catalogTechSpecs';
 
 const IMAGE_FIELD_NAMES = ['front', 'left', 'right', 'rear', 'top', 'chassis', 'three_quarters'];
 
@@ -29,6 +39,7 @@ const REQUIRED_FIELD_KEYS = ['model', 'manufacturer', 'type'];
 const AddVehicle = () => {
   const { t } = useTranslation('vehicles');
   const { t: tc } = useTranslation('common');
+  const { t: tCatalog } = useTranslation('catalog');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -39,6 +50,7 @@ const AddVehicle = () => {
   const [catalogResults, setCatalogResults] = useState([]);
   const [catalogItemId, setCatalogItemId] = useState(null);
   const [catalogThumb, setCatalogThumb] = useState(null);
+  const [catalogLinkSource, setCatalogLinkSource] = useState(null);
 
   const [vehicle, setVehicle] = useState({
     model: '',
@@ -61,6 +73,7 @@ const AddVehicle = () => {
     dorsal: '',
     limited_edition: false,
     limited_edition_unit_number: '',
+    ...emptyTechSpecForm(),
   });
   const [images, setImages] = useState({});
   const [previews, setPreviews] = useState({});
@@ -93,9 +106,11 @@ const AddVehicle = () => {
 
   const applyCatalogItem = (item) => {
     setCatalogItemId(item.id);
+    setCatalogLinkSource('catalog_tab');
     setCatalogThumb(item.image_url || null);
     setVehicle((prev) => ({
       ...prev,
+      ...mergeEmptyTechSpecsFromCatalog(prev, item),
       model: item.model_name || '',
       manufacturer: item.manufacturer || '',
       type: item.vehicle_type || '',
@@ -196,26 +211,23 @@ const AddVehicle = () => {
       return;
     }
 
+    const invalidSpec = validateTechSpecForm(vehicle);
+    if (invalidSpec) {
+      setError(tCatalog('techSpecs.invalidNumber', { field: tCatalog(`techSpecs.fields.${invalidSpec}`) }));
+      return;
+    }
+
     setSaving(true);
     try {
-      const formData = new FormData();
-      Object.entries(vehicle).forEach(([key, value]) => {
-        if (key === 'dorsal' || key === 'limited_edition' || key === 'limited_edition_unit_number') return;
-        if (value === undefined || value === null) return;
-        if (typeof value === 'object') return;
-        formData.append(key, value);
-      });
-      formData.append('dorsal', vehicle.dorsal ?? '');
-      formData.append('limited_edition', vehicle.limited_edition ? 'true' : 'false');
-      formData.append(
-        'limited_edition_unit_number',
-        vehicle.limited_edition && vehicle.limited_edition_unit_number !== '' && vehicle.limited_edition_unit_number != null
-          ? String(vehicle.limited_edition_unit_number)
-          : '',
-      );
-      if (catalogItemId) formData.append('catalog_item_id', catalogItemId);
-      IMAGE_FIELD_NAMES.forEach((name) => {
-        if (images[name]) formData.append('images', images[name], name);
+      const formData = buildCreateVehicleFormData(vehicle, {
+        catalogItemId,
+        images,
+        imageFieldNames: IMAGE_FIELD_NAMES,
+        source: resolveVehicleSaveSource({
+          catalogItemId,
+          entryMode,
+          explicit: catalogLinkSource,
+        }),
       });
       await api.post('/vehicles', formData);
       navigate('/vehicles');
@@ -263,6 +275,22 @@ const AddVehicle = () => {
                 className={error && !vehicle.manufacturer?.trim() ? 'border-destructive' : ''}
               />
             </div>
+            <VehicleCatalogAssist
+              manufacturer={vehicle.manufacturer}
+              model={vehicle.model}
+              reference={vehicle.reference}
+              catalogItemId={catalogItemId}
+              onSwapFields={({ model, reference }) =>
+                setVehicle((prev) => ({ ...prev, model, reference }))
+              }
+              onSelect={(item) => {
+                setVehicle((prev) => applyCatalogItemToVehicleForm(prev, item));
+                setCatalogItemId(item.id);
+                setCatalogLinkSource('suggest');
+                setCatalogThumb(item.image_url || null);
+                if (error) setError(null);
+              }}
+            />
             <div className="space-y-2">
               <Label>{t('addPage.commercialReleaseYear')}</Label>
               <Input
@@ -433,7 +461,7 @@ const AddVehicle = () => {
             {catalogThumb && (
               <div className="mb-4 rounded-md border p-2 bg-muted/30">
                 <p className="text-xs text-muted-foreground mb-1">{t('addPage.catalogImageHint')}</p>
-                <img src={cachedStorageImageUrl(catalogThumb)} alt="" className="max-h-24 object-contain" />
+                <CatalogListingImage imageUrl={catalogThumb} alt="" className="max-h-24 object-contain" sizes="160px" />
               </div>
             )}
             <div className="grid grid-cols-2 gap-4">
@@ -467,6 +495,24 @@ const AddVehicle = () => {
           </CardContent>
         </Card>
       </div>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>{t('addPage.techSpecsTitle')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CatalogTechSpecsFields
+            form={techSpecFormFromRow(vehicle)}
+            setForm={(updater) => {
+              setVehicle((prev) => {
+                const current = techSpecFormFromRow(prev);
+                const next = typeof updater === 'function' ? updater(current) : updater;
+                return { ...prev, ...next };
+              });
+            }}
+            idPrefix="vehicle-add-tech"
+          />
+        </CardContent>
+      </Card>
     </>
   );
 

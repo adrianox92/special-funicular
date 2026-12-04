@@ -4,10 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 import Profile from '../../pages/Profile';
 import api from '../../lib/axios';
 import { PARTNER_SWAGGER_PRODUCTION_URL } from '../../utils/partnerApiUrls';
+import i18n from '../../i18n';
 
 jest.mock('../../lib/axios', () => ({
   __esModule: true,
-  default: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+  default: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), put: jest.fn(), delete: jest.fn() },
   invalidateApiAccessTokenCache: jest.fn(),
 }));
 
@@ -23,7 +24,9 @@ jest.mock('../../lib/licenseAdmin', () => ({
 }));
 
 describe('Profile API key docs links', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await i18n.loadNamespaces(['profile']);
+    await i18n.changeLanguage('es');
     api.get.mockImplementation((url) => {
       if (url === '/api-keys/me') {
         return Promise.resolve({
@@ -38,6 +41,11 @@ describe('Profile API key docs links', () => {
       }
       if (url === '/license-account/me') {
         return Promise.resolve({ data: { is_paid: false } });
+      }
+      if (url === '/marketing-consent') {
+        return Promise.resolve({
+          data: { consented: false, given_at: null, withdrawn_at: null, source: null },
+        });
       }
       return Promise.reject(new Error(`unexpected GET ${url}`));
     });
