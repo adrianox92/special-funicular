@@ -42,7 +42,8 @@
     "edit": "Editar",
     "editPart": "Editar pieza (afecta a inventario y coches)",
     "duplicate": "Duplicar",
-    "savePart": "Guardar pieza"
+    "savePart": "Guardar pieza",
+    "deletePart": "Eliminar pieza"
   },
   "a11y": {
     "partToolbar": "Acciones de la pieza",
@@ -87,6 +88,7 @@
     "restock": "Error al reponer stock",
     "historyLoad": "Error al cargar el historial",
     "partSave": "Error al guardar la pieza",
+    "deletePart": "Error al eliminar la pieza",
     "openItem": "No se pudo abrir el ítem del inventario."
   },
   "formErrors": {
@@ -120,12 +122,23 @@
     "mounted": "Pieza montada y stock actualizado",
     "restockSuccess": "Stock actualizado y compra registrada",
     "partUpdated": "Pieza actualizada en inventario y coches",
+    "partDeleted": "Pieza eliminada",
     "noPartHistory": "Esta pieza aún no tiene líneas de stock ni historial de compras."
   },
   "deleteDialog": {
     "title": "¿Eliminar ítem?",
     "description": "Se eliminará «{{name}}». Esta acción no se puede deshacer.",
     "descriptionFallback": "Esta acción no se puede deshacer."
+  },
+  "deletePartDialog": {
+    "title": "¿Eliminar pieza?",
+    "description": "Se eliminará «{{name}}» del catálogo de piezas. Esta acción no se puede deshacer.",
+    "descriptionFallback": "Esta acción no se puede deshacer.",
+    "inUse": "No se puede eliminar: {{details}}.",
+    "stockOne": "{{count}} línea de stock",
+    "stockMany": "{{count}} líneas de stock",
+    "mountedOne": "{{count}} componente montado",
+    "mountedMany": "{{count}} componentes montados"
   },
   "mountDialog": {
     "title": "Montar en vehículo",

@@ -42,7 +42,8 @@
     "edit": "Edit",
     "editPart": "Edit part (affects inventory and cars)",
     "duplicate": "Duplicate",
-    "savePart": "Save part"
+    "savePart": "Save part",
+    "deletePart": "Delete part"
   },
   "a11y": {
     "partToolbar": "Part actions",
@@ -87,6 +88,7 @@
     "restock": "Error restocking",
     "historyLoad": "Error loading history",
     "partSave": "Error saving part",
+    "deletePart": "Error deleting part",
     "openItem": "Could not open the inventory item."
   },
   "formErrors": {
@@ -120,12 +122,23 @@
     "mounted": "Part mounted and stock updated",
     "restockSuccess": "Stock updated and purchase recorded",
     "partUpdated": "Part updated in inventory and cars",
+    "partDeleted": "Part deleted",
     "noPartHistory": "This part has no stock lines or purchase history yet."
   },
   "deleteDialog": {
     "title": "Delete item?",
     "description": "«{{name}}» will be deleted. This cannot be undone.",
     "descriptionFallback": "This cannot be undone."
+  },
+  "deletePartDialog": {
+    "title": "Delete part?",
+    "description": "«{{name}}» will be removed from the parts catalog. This cannot be undone.",
+    "descriptionFallback": "This cannot be undone.",
+    "inUse": "Cannot delete: {{details}}.",
+    "stockOne": "{{count}} stock line",
+    "stockMany": "{{count}} stock lines",
+    "mountedOne": "{{count}} mounted component",
+    "mountedMany": "{{count}} mounted components"
   },
   "mountDialog": {
     "title": "Mount on vehicle",

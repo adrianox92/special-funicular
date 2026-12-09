@@ -367,6 +367,19 @@ function assertValidInventoryCategory(category) {
   }
 }
 
+function describePartUsage(stockCount, componentCount) {
+  const bits = [];
+  if (stockCount > 0) {
+    bits.push(stockCount === 1 ? '1 línea de stock' : `${stockCount} líneas de stock`);
+  }
+  if (componentCount > 0) {
+    bits.push(
+      componentCount === 1 ? '1 componente montado' : `${componentCount} componentes montados`,
+    );
+  }
+  return bits.join(' y ');
+}
+
 async function loadUserParts(supabase, userId, params = {}) {
   assertValidInventoryCategory(params.category);
   const query = applyInventoryPartListFilters(
@@ -699,6 +712,71 @@ router.put('/parts/:partId', async (req, res) => {
     res.json(view);
   } catch (err) {
     console.error('PUT /inventory/parts/:partId:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * DELETE /api/inventory/parts/:partId
+ * Elimina la identidad canónica solo si no hay líneas de stock ni componentes montados.
+ */
+router.delete('/parts/:partId', async (req, res) => {
+  try {
+    const { partId } = req.params;
+    if (!partId || partId === 'match') {
+      return res.status(400).json({ error: 'partId no válido' });
+    }
+
+    const { data: existing, error: fetchErr } = await req.supabase
+      .from('parts')
+      .select('id')
+      .eq('id', partId)
+      .eq('user_id', req.user.id)
+      .maybeSingle();
+    if (fetchErr) return res.status(500).json({ error: fetchErr.message });
+    if (!existing) return res.status(404).json({ error: 'Pieza no encontrada' });
+
+    const { data: stockRows, error: stockErr } = await req.supabase
+      .from('inventory_items')
+      .select('id')
+      .eq('part_id', partId);
+    if (stockErr) return res.status(500).json({ error: stockErr.message });
+
+    const { data: componentRows, error: compsErr } = await req.supabase
+      .from('components')
+      .select('id')
+      .eq('part_id', partId);
+    if (compsErr) return res.status(500).json({ error: compsErr.message });
+
+    const stockCount = (stockRows || []).length;
+    const componentCount = (componentRows || []).length;
+    if (stockCount > 0 || componentCount > 0) {
+      return res.status(409).json({
+        error: `No se puede eliminar la pieza: todavía la usan ${describePartUsage(stockCount, componentCount)}.`,
+        code: 'PART_IN_USE',
+        stock_lines: stockCount,
+        mounted_components: componentCount,
+      });
+    }
+
+    const { data, error } = await req.supabase
+      .from('parts')
+      .delete()
+      .eq('id', partId)
+      .eq('user_id', req.user.id)
+      .select('id');
+
+    if (error) {
+      console.error('DELETE /inventory/parts:', error);
+      return res.status(500).json({ error: error.message });
+    }
+    if (!data || data.length === 0) {
+      return res.status(404).json({ error: 'Pieza no encontrada' });
+    }
+
+    res.status(204).send();
+  } catch (err) {
+    console.error('DELETE /inventory/parts/:partId:', err);
     res.status(500).json({ error: err.message });
   }
 });
