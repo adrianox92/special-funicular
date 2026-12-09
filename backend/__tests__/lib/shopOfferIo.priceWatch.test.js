@@ -1,8 +1,14 @@
 jest.mock('../../lib/priceWatchMatch', () => ({
   matchStoredOffer: jest.fn(),
+  loadPriceWatchBundle: jest.fn(),
+  matchOfferToWatchesWithBundle: jest.fn(),
 }));
 
-const { matchStoredOffer } = require('../../lib/priceWatchMatch');
+const {
+  matchStoredOffer,
+  loadPriceWatchBundle,
+  matchOfferToWatchesWithBundle,
+} = require('../../lib/priceWatchMatch');
 const { createSupabaseShopOfferIo } = require('../../lib/shopOfferSync');
 
 function adminThatUpdates() {
@@ -14,14 +20,26 @@ function adminThatUpdates() {
 describe('createSupabaseShopOfferIo y avisos de precio', () => {
   beforeEach(() => {
     matchStoredOffer.mockReset();
+    loadPriceWatchBundle.mockReset();
+    matchOfferToWatchesWithBundle.mockReset();
+    loadPriceWatchBundle.mockResolvedValue({ watches: [{ id: 'w1' }], notices: [] });
+    matchOfferToWatchesWithBundle.mockResolvedValue([]);
+    matchStoredOffer.mockResolvedValue([]);
   });
 
   test('tras guardar una oferta en stock llama al matcher', async () => {
-    matchStoredOffer.mockResolvedValue([]);
     const admin = adminThatUpdates();
     const io = createSupabaseShopOfferIo(admin);
     await io.updateOffer('off-1', { in_stock: true, price: 12.5 });
     expect(matchStoredOffer).toHaveBeenCalledWith(admin, 'off-1');
+  });
+
+  test('sin búsquedas no consulta de nuevo la oferta', async () => {
+    loadPriceWatchBundle.mockResolvedValue({ watches: [], notices: [] });
+    const admin = adminThatUpdates();
+    const io = createSupabaseShopOfferIo(admin);
+    await io.updateOffer('off-1', { in_stock: true, price: 12.5 });
+    expect(matchStoredOffer).not.toHaveBeenCalled();
   });
 
   test('sin stock no llama al matcher', async () => {

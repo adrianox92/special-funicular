@@ -36,11 +36,15 @@ function createTtlCache({ ttlMs, maxEntries }) {
     }
   }
 
+  function del(key) {
+    map.delete(key);
+  }
+
   function clear() {
     map.clear();
   }
 
-  return { get, set, clear, get size() { return map.size; } };
+  return { get, set, delete: del, clear, get size() { return map.size; } };
 }
 
 module.exports = { createTtlCache };
