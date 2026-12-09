@@ -1,5 +1,5 @@
 const { createShortCode, ALPHABET } = require('../../lib/shortCode');
-const { isPublicOffer, nextOfferPrices, indexCatalog, runShopOfferBatch, runShopOfferLookup } = require('../../lib/shopOfferSync');
+const { isPublicOffer, nextOfferPrices, indexCatalog, runShopOfferBatch, runShopOfferLookup, offerFieldsChanged } = require('../../lib/shopOfferSync');
 const { resolveGoTarget } = require('../../lib/goTarget');
 const { validateShopInput, validateManualOffer, validateOfferPatch } = require('../../lib/shopInput');
 const { registerAdapter, clearAdapters, getAdapter } = require('../../lib/shopAdapters');
@@ -710,6 +710,127 @@ describe('runShopOfferBatch listing', () => {
 
     await runShopOfferBatch({ io, getAdapter, pauseMs: 0 });
     expect(calls).toEqual([]);
+  });
+
+  test('no hace findOffer por producto y solo escribe lo que cambia', async () => {
+    clearAdapters();
+    registerAdapter({
+      key: 'woo-test',
+      async listProducts() {
+        return [{
+          sku: 'C4034',
+          productUrl: 'https://shop.example/p/C4034',
+          price: 10,
+          currency: 'EUR',
+          inStock: true,
+        }];
+      },
+      async findByReference() { return null; },
+      async checkProduct() { return null; },
+    });
+    const writes = [];
+    const findOffer = jest.fn(async () => { throw new Error('no findOffer por producto'); });
+    const io = {
+      listActiveShops: async () => ([{
+        id: 'shop-woo',
+        adapter_key: 'woo-test',
+        currency: 'EUR',
+        active: true,
+      }]),
+      listOffersToRecheck: async () => [],
+      listCatalogReferences: async () => [{ id: 'item-1', reference: 'C4034' }],
+      listShopOffers: async () => ([{
+        id: 'off-1',
+        catalog_item_id: 'item-1',
+        product_url: 'https://shop.example/p/C4034',
+        price: 10,
+        previous_price: null,
+        currency: 'EUR',
+        in_stock: true,
+        short_code: 'Ab3kX9p',
+      }]),
+      findOffer,
+      applyOfferWrites: async (payload) => { writes.push(payload); },
+      updateOffer: async () => { throw new Error('no update suelto'); },
+      insertOffer: async () => { throw new Error('no insert suelto'); },
+      setDiscoverCursor: async () => {},
+      listCatalogItems: async () => [],
+    };
+
+    await runShopOfferBatch({ io, getAdapter, pauseMs: 0 });
+    expect(findOffer).not.toHaveBeenCalled();
+    expect(writes).toHaveLength(1);
+    expect(writes[0].touchIds).toEqual(['off-1']);
+    expect(writes[0].updates).toEqual([]);
+    expect(writes[0].inserts).toEqual([]);
+  });
+
+  test('carga el catálogo una sola vez con varias tiendas de listado', async () => {
+    clearAdapters();
+    const listCatalogReferences = jest.fn(async () => [{ id: 'item-1', reference: 'C4034' }]);
+    registerAdapter({
+      key: 'woo-a',
+      async listProducts() {
+        return [{
+          sku: 'C4034',
+          productUrl: 'https://a.example/p',
+          price: 10,
+          currency: 'EUR',
+          inStock: true,
+        }];
+      },
+      async findByReference() { return null; },
+      async checkProduct() { return null; },
+    });
+    registerAdapter({
+      key: 'woo-b',
+      async listProducts() {
+        return [{
+          sku: 'C4034',
+          productUrl: 'https://b.example/p',
+          price: 11,
+          currency: 'EUR',
+          inStock: true,
+        }];
+      },
+      async findByReference() { return null; },
+      async checkProduct() { return null; },
+    });
+    const io = {
+      listActiveShops: async () => ([
+        { id: 'a', adapter_key: 'woo-a', currency: 'EUR', active: true },
+        { id: 'b', adapter_key: 'woo-b', currency: 'EUR', active: true },
+      ]),
+      listOffersToRecheck: async () => [],
+      listCatalogReferences,
+      listShopOffers: async () => [],
+      findOffer: async () => null,
+      insertOffer: async () => {},
+      updateOffer: async () => {},
+      setDiscoverCursor: async () => {},
+      listCatalogItems: async () => [],
+    };
+
+    await runShopOfferBatch({ io, getAdapter, pauseMs: 0, newShortCode: () => 'Ab3kX9p' });
+    expect(listCatalogReferences).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('offerFieldsChanged', () => {
+  test('ignora last_checked_at y detecta precio o stock', () => {
+    const existing = {
+      product_url: 'https://shop.example/p',
+      price: 10,
+      previous_price: 12,
+      currency: 'EUR',
+      in_stock: true,
+    };
+    expect(offerFieldsChanged(existing, {
+      ...existing,
+      last_checked_at: '2026-12-09T06:00:00.000Z',
+    })).toBe(false);
+    expect(offerFieldsChanged(existing, { ...existing, price: 9 })).toBe(true);
+    expect(offerFieldsChanged(existing, { ...existing, in_stock: false })).toBe(true);
   });
 });
 

@@ -1,4 +1,4 @@
-const { shouldNotifyWatch, matchOfferToWatches } = require('../../lib/priceWatchMatch');
+const { shouldNotifyWatch, matchOfferToWatches, matchOfferToWatchesWithBundle } = require('../../lib/priceWatchMatch');
 
 const offer = {
   id: 'offer-1',
@@ -142,5 +142,25 @@ describe('matchOfferToWatches', () => {
     });
     await expect(matchOfferToWatches(admin, offer)).resolves.toEqual(['watch-1']);
     expect(inserted[0].price).toBe(30);
+  });
+});
+
+describe('matchOfferToWatchesWithBundle', () => {
+  test('compara en memoria y recuerda el aviso en el bundle', async () => {
+    const inserted = [];
+    const admin = fakeAdmin({ inserted });
+    const bundle = { watches: [watch], notices: [] };
+    await expect(matchOfferToWatchesWithBundle(admin, bundle, offer, { shopName: 'Evotec' }))
+      .resolves.toEqual(['watch-1']);
+    expect(inserted).toHaveLength(1);
+    expect(bundle.notices).toHaveLength(1);
+
+    const again = [];
+    await expect(matchOfferToWatchesWithBundle(
+      fakeAdmin({ inserted: again }),
+      bundle,
+      offer,
+    )).resolves.toEqual([]);
+    expect(again).toEqual([]);
   });
 });

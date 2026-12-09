@@ -24,6 +24,7 @@ const {
 const authMiddleware = require('../middleware/auth');
 const { assertLicenseAdmin } = require('../lib/licenseAdminAuth');
 const { handleValidationErrors } = require('../middleware/validateRequest');
+const { getBellUnreadCount, invalidateBellUnread } = require('../lib/bellUnread');
 
 const router = express.Router();
 
@@ -83,42 +84,17 @@ router.get(
 );
 
 router.get('/unread-count', async (req, res) => {
-  const userId = req.user.id;
-  const db = userDb(req);
-
-  const { data: readRow, error: readErr } = await db
-    .from('user_changelog_reads')
-    .select('last_seen_at')
-    .eq('user_id', userId)
-    .maybeSingle();
-
-  if (readErr) {
-    console.error('[changelog] unread read row', readErr);
+  try {
+    const result = await getBellUnreadCount({
+      db: userDb(req),
+      userId: req.user.id,
+      userCreatedAt: req.user.created_at,
+    });
+    return res.json(result);
+  } catch (err) {
+    console.error('[changelog] unread count', err);
     return res.status(500).json({ error: 'No se pudo calcular novedades' });
   }
-
-  const userCreatedMs = req.user.created_at
-    ? new Date(req.user.created_at).getTime()
-    : Date.now();
-  const floor90Ms = Date.now() - 90 * 24 * 60 * 60 * 1000;
-  const baselineMs = readRow?.last_seen_at
-    ? new Date(readRow.last_seen_at).getTime()
-    : Math.max(userCreatedMs, floor90Ms);
-  const baselineIso = new Date(baselineMs).toISOString();
-  const nowIso = new Date().toISOString();
-
-  const { count, error: countErr } = await db
-    .from('changelog_entries')
-    .select('*', { count: 'exact', head: true })
-    .gt('published_at', baselineIso)
-    .lte('published_at', nowIso);
-
-  if (countErr) {
-    console.error('[changelog] unread count', countErr);
-    return res.status(500).json({ error: 'No se pudo calcular novedades' });
-  }
-
-  return res.json({ count: count ?? 0 });
 });
 
 router.post('/mark-read', async (req, res) => {
@@ -139,6 +115,7 @@ router.post('/mark-read', async (req, res) => {
     console.error('[changelog] mark-read', error);
     return res.status(500).json({ error: 'No se pudo guardar el estado de lectura' });
   }
+  invalidateBellUnread(userId);
   return res.json({ ok: true });
 });
 
