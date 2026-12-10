@@ -4,6 +4,9 @@ import { Link, useSearchParams, useLocation, useNavigate } from 'react-router-do
 import {
   Plus,
   Package,
+  LayoutGrid,
+  Table as TableIcon,
+  Download,
   Trash2,
   Pen,
   ExternalLink,
@@ -52,6 +55,7 @@ import {
 } from '../components/ui/select';
 import { Separator } from '../components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
+import InventoryTable from '../components/InventoryTable';
 import { SearchableCategorySelect } from '../components/SearchableCategorySelect';
 import PageRangePagination from '../components/PageRangePagination';
 import {
@@ -61,6 +65,7 @@ import {
   formatHistoryDate,
 } from '../utils/formatUtils';
 import { buildInventoryListQueryParams } from '../utils/inventoryListQuery';
+import { inventoryLineStockValue, partStockValue } from '../utils/inventoryStockValue';
 
 const emptyForm = () => ({
   name: '',
@@ -86,6 +91,7 @@ const emptyForm = () => ({
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100, 250];
 const PAGE_SIZE_STORAGE_KEY = 'inventoryPageSize';
+const LAYOUT_STORAGE_KEY = 'inventoryLayoutMode';
 
 const Inventory = () => {
   const { t } = useTranslation('inventory');
@@ -122,6 +128,14 @@ const Inventory = () => {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQ, setDebouncedQ] = useState('');
   const [viewMode, setViewMode] = useState('parts');
+  const [layoutMode, setLayoutMode] = useState(() => {
+    try {
+      return localStorage.getItem(LAYOUT_STORAGE_KEY) === 'table' ? 'table' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
+  const [exportingFormat, setExportingFormat] = useState(null);
   const [parts, setParts] = useState([]);
   const [onlyMounted, setOnlyMounted] = useState(false);
   const [editingPart, setEditingPart] = useState(null);
@@ -813,6 +827,125 @@ const Inventory = () => {
     setCurrentPage(1);
   };
 
+  const handleLayoutModeChange = (mode) => {
+    setLayoutMode(mode);
+    try {
+      localStorage.setItem(LAYOUT_STORAGE_KEY, mode);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const exportToCSV = async () => {
+    try {
+      setExportingFormat('csv');
+      const params = buildInventoryListQueryParams({
+        category: categoryFilter,
+        lowStock: lowStockOnly,
+        q: debouncedQ,
+        onlyMounted: viewMode === 'parts' ? onlyMounted : false,
+      });
+      const escapeCsv = (v) => {
+        const s = v == null || v === 'null' || v === 'undefined' ? '' : String(v);
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const csvMoney = (n) => (Number.isFinite(n) ? n.toFixed(2) : '');
+      const date = new Date().toISOString().split('T')[0];
+      let headers;
+      let lines;
+      let filename;
+
+      if (viewMode === 'parts') {
+        const { data } = await api.get('/inventory/parts', { params });
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.parts) ? data.parts : []);
+        headers = [
+          t('csvExport.name'),
+          t('csvExport.reference'),
+          t('csvExport.category'),
+          t('csvExport.manufacturer'),
+          t('csvExport.inStock'),
+          t('csvExport.mountedQty'),
+          t('csvExport.stockValue'),
+          t('csvExport.mountedOn'),
+        ];
+        lines = list.map((view) => {
+          const p = view.part || {};
+          const mounted = (view.mounted_in || [])
+            .map((m) => {
+              const name = `${m.vehicle?.manufacturer || ''} ${m.vehicle?.model || ''}`.trim();
+              return m.mounted_qty > 1 ? `${name} (${m.mounted_qty})` : name;
+            })
+            .filter(Boolean)
+            .join('; ');
+          return [
+            escapeCsv(p.name),
+            escapeCsv(p.reference),
+            escapeCsv(formatInventoryCategory(p.category)),
+            escapeCsv(p.manufacturer),
+            view.stock_qty ?? '',
+            view.mounted_qty ?? '',
+            csvMoney(partStockValue(view)),
+            escapeCsv(mounted),
+          ].join(',');
+        });
+        filename = `inventario_piezas_${date}.csv`;
+      } else {
+        const { data } = await api.get('/inventory', { params });
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
+        headers = [
+          t('csvExport.name'),
+          t('csvExport.reference'),
+          t('csvExport.category'),
+          t('csvExport.quantity'),
+          t('csvExport.unit'),
+          t('csvExport.unitPrice'),
+          t('csvExport.lineTotal'),
+          t('csvExport.purchaseDate'),
+          t('csvExport.minStock'),
+          t('csvExport.notes'),
+          t('csvExport.mountedOn'),
+        ];
+        lines = list.map((item) => {
+          const hasPrice = item.purchase_price != null && item.purchase_price !== '' && Number.isFinite(Number(item.purchase_price));
+          const mounted = (item.mounted_vehicles || [])
+            .map((v) => `${v.manufacturer || ''} ${v.model || ''}`.trim())
+            .filter(Boolean)
+            .join('; ');
+          return [
+            escapeCsv(item.name),
+            escapeCsv(item.reference),
+            escapeCsv(formatInventoryCategory(item.category)),
+            item.quantity ?? '',
+            escapeCsv(unitLabel(item.unit)),
+            hasPrice ? csvMoney(Number(item.purchase_price)) : '',
+            csvMoney(inventoryLineStockValue(item.purchase_price, item.quantity)),
+            item.purchase_date ? String(item.purchase_date).slice(0, 10) : '',
+            item.min_stock ?? '',
+            escapeCsv(item.notes),
+            escapeCsv(mounted),
+          ].join(',');
+        });
+        filename = `inventario_stock_${date}.csv`;
+      }
+
+      const csvContent = [headers.map(escapeCsv).join(','), ...lines].join('\n');
+      const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.style.visibility = 'hidden';
+      link.addEventListener('click', (event) => event.preventDefault());
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error('Error al exportar inventario a CSV:', error);
+      toast.error(t('csvExport.error'));
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
   const paginationUnitLabel =
     viewMode === 'parts'
       ? catalogTotal === 1
@@ -875,10 +1008,42 @@ const Inventory = () => {
             {viewMode === 'parts' ? t('subtitle.parts') : t('subtitle.stock')}
           </p>
         </div>
-        <Button className="flex items-center gap-2" onClick={handleOpenCreate}>
-          <Plus className="size-4" />
-          {t('actions.newItem')}
-        </Button>
+        <div className="flex flex-wrap gap-2 items-center">
+          <div className="flex border rounded-md p-0.5" role="group" aria-label={t('viewAria')}>
+            <Button
+              variant={layoutMode === 'grid' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-8 px-2"
+              onClick={() => handleLayoutModeChange('grid')}
+              title={t('gridViewTitle')}
+              aria-pressed={layoutMode === 'grid'}
+            >
+              <LayoutGrid className="size-4" />
+            </Button>
+            <Button
+              variant={layoutMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-8 px-2"
+              onClick={() => handleLayoutModeChange('table')}
+              title={t('tableViewTitle')}
+              aria-pressed={layoutMode === 'table'}
+            >
+              <TableIcon className="size-4" />
+            </Button>
+          </div>
+          <Button
+            variant="outline"
+            disabled={exportingFormat != null}
+            onClick={() => { void exportToCSV(); }}
+          >
+            <Download className="size-4 mr-2" />
+            {exportingFormat === 'csv' ? t('exportingCsv') : t('exportCsv')}
+          </Button>
+          <Button className="flex items-center gap-2" onClick={handleOpenCreate}>
+            <Plus className="size-4" />
+            {t('actions.newItem')}
+          </Button>
+        </div>
       </div>
 
       <Tabs value={viewMode} onValueChange={handleViewModeChange}>
@@ -1761,6 +1926,18 @@ const Inventory = () => {
       ) : (
         <>
           {viewMode === 'parts' ? (
+            layoutMode === 'table' ? (
+              <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+                <InventoryTable
+                  mode="parts"
+                  parts={parts}
+                  onRestock={openPartRestock}
+                  onHistory={openPartHistory}
+                  onMount={openPartMount}
+                  onEdit={openEditPart}
+                />
+              </div>
+            ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {parts.map((view) => {
             const p = view.part;
@@ -1873,6 +2050,22 @@ const Inventory = () => {
               </Card>
             );
           })}
+        </div>
+            )
+      ) : layoutMode === 'table' ? (
+        <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <InventoryTable
+            mode="stock"
+            items={items}
+            onRestock={openRestock}
+            onHistory={openHistory}
+            onMount={openMount}
+            onEdit={handleOpenEdit}
+            onDuplicate={handleDuplicate}
+            onDelete={handleDelete}
+            isLowStock={isLowStock}
+            unitLabel={unitLabel}
+          />
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

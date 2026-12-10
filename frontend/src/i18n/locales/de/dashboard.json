@@ -58,6 +58,8 @@
     "purchaseInvestment": "Fahrzeugkäufe",
     "modificationInvestment": "Modifikationen",
     "investmentSumHint": "Käufe + Modifikationen",
+    "inventoryStockValue": "Inventarwert",
+    "inventoryStockHint": "Nicht montierter Bestand (Einkaufspreis × Menge)",
     "averageLabel": "Durchschnitt: {{value}}",
     "digital": "Digital",
     "museo": "Museum",

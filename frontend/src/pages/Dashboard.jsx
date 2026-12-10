@@ -17,6 +17,7 @@ import {
   Smartphone,
   Landmark,
   Warehouse,
+  Package,
   RefreshCw,
   MoreHorizontal,
   ChevronDown,
@@ -712,6 +713,14 @@ const Dashboard = () => {
               value={formatCurrencyEur(metrics.totalInvestment)}
               subtitle={t('metrics.investmentSumHint')}
               testId="kpi-stat-investment"
+            />
+            <KpiStat
+              to="/inventory"
+              icon={Package}
+              label={t('metrics.inventoryStockValue')}
+              value={formatCurrencyEur(metrics.inventoryStockValue)}
+              subtitle={t('metrics.inventoryStockHint')}
+              testId="kpi-stat-inventory"
             />
             <KpiStat
               icon={Trophy}

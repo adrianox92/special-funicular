@@ -101,6 +101,7 @@ const mockMetricsData = {
   totalInvestment: 5000,
   purchaseInvestment: 4000,
   modificationInvestment: 1000,
+  inventoryStockValue: 125.5,
   averageInvestmentPerVehicle: 1000,
   averagePriceIncrement: 25,
   lastUpdate: '2024-03-07',
@@ -219,6 +220,7 @@ describe('Dashboard Component', () => {
       expect(screen.getByTestId('kpi-stat-purchases')).toBeInTheDocument();
       expect(screen.getByTestId('kpi-stat-modifications')).toBeInTheDocument();
       expect(screen.getByTestId('kpi-stat-investment')).toBeInTheDocument();
+      expect(screen.getByTestId('kpi-stat-inventory')).toBeInTheDocument();
       expect(screen.getByTestId('kpi-extra-avg-increment')).toBeInTheDocument();
     });
     expect(screen.getByTestId('kpi-stat-purchases')).toHaveTextContent(/compras de coches/i);
@@ -238,6 +240,8 @@ describe('Dashboard Component', () => {
     expect(screen.getByTestId('kpi-stat-purchases')).toHaveTextContent('4000,00');
     expect(screen.getByTestId('kpi-stat-modifications')).toHaveTextContent('1000,00');
     expect(screen.getByTestId('kpi-stat-investment')).toHaveTextContent('5000,00');
+    expect(screen.getByTestId('kpi-stat-inventory')).toHaveTextContent('125,50');
+    expect(screen.getByTestId('kpi-stat-inventory')).toHaveTextContent(/valor en inventario/i);
   });
 
   test('actualiza los datos cuando cambian las respuestas de la API', async () => {

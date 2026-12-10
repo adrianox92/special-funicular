@@ -3,6 +3,7 @@ const router = express.Router();
 const { getServiceOrAnonClient } = require('../lib/supabaseClients');
 const authMiddleware = require('../middleware/auth');
 const { modificationLineTotal, vehicleModificationCost, vehiclePurchaseCost } = require('../lib/componentPricing');
+const { inventoryStockValue: sumInventoryStockValue } = require('../lib/inventoryStockValue');
 const { resolveStaleDaysThreshold } = require('../lib/userPreferences');
 const { evaluateGoalProgress } = require('../lib/trainingGoals');
 const { formatSecondsToLapTime } = require('../lib/timingUtils');
@@ -11,6 +12,32 @@ const { fetchVehicleTimingsForVehicleIds } = require('../lib/fetchVehicleTimings
 const { countTimingActivity, countHobbyProgress } = require('../lib/timingActivityCounts');
 
 const supabase = getServiceOrAnonClient();
+
+/** Página de lectura de stock; el tope por defecto de PostgREST es 1000 filas. */
+const INVENTORY_STOCK_PAGE_SIZE = 1000;
+
+/**
+ * Líneas de inventario con cantidad en el cajón. Solo precio y cantidad.
+ * @param {import('@supabase/supabase-js').SupabaseClient} client
+ * @param {string} userId
+ */
+async function loadInventoryStockRows(client, userId) {
+  const rows = [];
+  let from = 0;
+  for (;;) {
+    const { data, error } = await client
+      .from('inventory_items')
+      .select('purchase_price, quantity')
+      .eq('user_id', userId)
+      .gt('quantity', 0)
+      .range(from, from + INVENTORY_STOCK_PAGE_SIZE - 1);
+    if (error) throw error;
+    const batch = Array.isArray(data) ? data : [];
+    rows.push(...batch);
+    if (batch.length < INVENTORY_STOCK_PAGE_SIZE) return rows;
+    from += INVENTORY_STOCK_PAGE_SIZE;
+  }
+}
 
 /** TTL en memoria para deduplicar resúmenes de competición entre /metrics y /action-items. */
 const COMPETITION_SUMMARY_TTL_MS = 30_000;
@@ -487,6 +514,8 @@ router.get('/metrics', async (req, res) => {
       vehicles.reduce((sum, vehicle) => sum + vehicleModificationCost(vehicle), 0),
     );
     const totalInvestment = roundMoney(purchaseInvestment + modificationInvestment);
+    const inventoryStockRows = await loadInventoryStockRows(supabase, req.user.id);
+    const inventoryStockValue = roundMoney(sumInventoryStockValue(inventoryStockRows));
 
     const averageInvestmentPerVehicle = modifiedVehicles > 0
       ? roundMoney(modificationInvestment / modifiedVehicles)
@@ -671,6 +700,7 @@ router.get('/metrics', async (req, res) => {
       purchaseInvestment,
       modificationInvestment,
       totalInvestment,
+      inventoryStockValue,
       averageInvestmentPerVehicle,
       averagePriceIncrement,
       lastUpdate: formatDate(new Date()),

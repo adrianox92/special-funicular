@@ -33,6 +33,7 @@ function createQueryBuilder(resolveValue = { data: [], error: null }) {
     gt: jest.fn().mockReturnThis(),
     order: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
+    range: jest.fn().mockReturnThis(),
     single: jest.fn().mockResolvedValue(resolveValue),
     maybeSingle: jest.fn().mockResolvedValue(resolveValue),
     then(onFulfilled, onRejected) {
@@ -282,6 +283,59 @@ describe('Dashboard Routes', () => {
       expect(response.body.progress.sessionsLastMonth).toBeGreaterThanOrEqual(1);
       expect(response.body.progress.lastSessionDate).toBe(today);
       expect(response.body.progress.daysSinceLastSession).toBe(0);
+    });
+
+    test('suma el valor del stock no montado sin alterar la inversión de coches', async () => {
+      const mockVehicles = [
+        {
+          id: 1,
+          type: 'F1',
+          modified: true,
+          price: 100,
+          total_price: 150,
+          digital: false,
+          museo: false,
+          taller: false,
+          technical_specs: [
+            { is_modification: true, components: [{ price: 20, mounted_qty: 2 }] },
+          ],
+        },
+      ];
+
+      mockSupabase.from.mockImplementation((table) => {
+        if (table === 'vehicles') {
+          const b = createQueryBuilder();
+          b.limit.mockImplementation(() => Promise.resolve({ data: mockVehicles, error: null }));
+          return b;
+        }
+        if (table === 'vehicle_timings') {
+          const b = createQueryBuilder();
+          b.maybeSingle.mockResolvedValue({ data: null, error: null });
+          b.gte.mockImplementation(() => Promise.resolve({ data: [], error: null }));
+          return b;
+        }
+        if (table === 'inventory_items') {
+          return createQueryBuilder({
+            data: [
+              { purchase_price: 2, quantity: 5 },
+              { purchase_price: null, quantity: 3 },
+              { purchase_price: 1.5, quantity: 2 },
+            ],
+            error: null,
+          });
+        }
+        return createQueryBuilder();
+      });
+
+      const response = await request(app)
+        .get('/api/dashboard/metrics')
+        .set('Authorization', 'Bearer test-token');
+
+      expect(response.status).toBe(200);
+      expect(response.body.purchaseInvestment).toBe(100);
+      expect(response.body.modificationInvestment).toBe(40);
+      expect(response.body.totalInvestment).toBe(140);
+      expect(response.body.inventoryStockValue).toBe(13);
     });
 
     test('maneja errores de base de datos correctamente', async () => {

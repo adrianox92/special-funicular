@@ -58,6 +58,8 @@
     "purchaseInvestment": "Car purchases",
     "modificationInvestment": "Modifications",
     "investmentSumHint": "Purchases + modifications",
+    "inventoryStockValue": "Inventory value",
+    "inventoryStockHint": "Unmounted stock (purchase price × quantity)",
     "averageLabel": "Average: {{value}}",
     "digital": "Digital",
     "museo": "Museum",
