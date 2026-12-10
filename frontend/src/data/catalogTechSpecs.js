@@ -73,9 +73,9 @@ export function techSpecControlId(idPrefix, field) {
 }
 
 /**
- * En el formulario de vehículo, motor / piñón / ruedas se gestionan como
- * componentes montados (pestaña Especificaciones técnicas). Siguen en spec_*
- * (prefill, GET, ficha pública) pero no se editan dos veces.
+ * En el formulario de vehículo, motor / piñón / ruedas no se editan: se
+ * muestran en solo lectura desde el catálogo. Siguen en spec_* (prefill, GET,
+ * ficha pública) pero no se duplican como inputs.
  */
 export const VEHICLE_FORM_OMIT_TECH_SPEC_KEYS = [
   'spec_motor',

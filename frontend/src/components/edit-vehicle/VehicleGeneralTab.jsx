@@ -36,6 +36,7 @@ export default function VehicleGeneralTab() {
     handleSubmit,
     handleChange,
     imageFields,
+    catalogFrontUrl,
     previews,
     images,
     draggingOver,
@@ -330,7 +331,18 @@ export default function VehicleGeneralTab() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {imageFields.map(({ name, label }) => (
+                {imageFields.map(({ name, label }) => {
+                  const hasOwn = Boolean(previews[name] || images[name]);
+                  const showingCatalog = name === 'front' && !hasOwn && Boolean(catalogFrontUrl);
+                  const showing = hasOwn || showingCatalog;
+                  const src = previews[name]
+                    ? cachedStorageImageUrl(previews[name])
+                    : images[name]
+                      ? URL.createObjectURL(images[name])
+                      : showingCatalog
+                        ? cachedStorageImageUrl(catalogFrontUrl)
+                        : '';
+                  return (
                   <div key={name} className="space-y-2 min-w-0">
                     <Label className="text-xs sm:text-sm leading-snug">{label}</Label>
                     <div
@@ -339,10 +351,10 @@ export default function VehicleGeneralTab() {
                         draggingOver === name
                           ? 'border-primary bg-primary/10'
                           : 'border-muted-foreground/25 bg-muted/30 hover:bg-muted/50',
-                        !(previews[name] || images[name]) && 'cursor-pointer',
+                        !showing && 'cursor-pointer',
                       )}
                       onClick={
-                        previews[name] || images[name]
+                        showing
                           ? undefined
                           : () => document.getElementById(`img-${name}`).click()
                       }
@@ -351,13 +363,13 @@ export default function VehicleGeneralTab() {
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDrop(e, name)}
                     >
-                      {previews[name] || images[name] ? (
+                      {showing ? (
                         <>
                           <img
                             ref={(el) => {
                               imageRefs.current[name] = el;
                             }}
-                            src={previews[name] ? cachedStorageImageUrl(previews[name]) : URL.createObjectURL(images[name])}
+                            src={src}
                             alt={label}
                             className="max-w-full max-h-[72px] sm:max-h-[90px] object-contain cursor-pointer hover:opacity-90 transition-opacity"
                             loading="lazy"
@@ -366,20 +378,22 @@ export default function VehicleGeneralTab() {
                               openGallery(name);
                             }}
                           />
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            className="absolute top-1 right-1 z-10 h-7 px-2 sm:h-9"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              handleDeleteImage(name);
-                            }}
-                            disabled={deletingImage === name}
-                          >
-                            {deletingImage === name ? <Spinner className="size-3.5 sm:size-4" /> : '×'}
-                          </Button>
+                          {hasOwn ? (
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
+                              className="absolute top-1 right-1 z-10 h-7 px-2 sm:h-9"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleDeleteImage(name);
+                              }}
+                              disabled={deletingImage === name}
+                            >
+                              {deletingImage === name ? <Spinner className="size-3.5 sm:size-4" /> : '×'}
+                            </Button>
+                          ) : null}
                           <Button
                             type="button"
                             variant="secondary"
@@ -408,8 +422,12 @@ export default function VehicleGeneralTab() {
                         onChange={(e) => handleImageChange(e, name)}
                       />
                     </div>
+                    {showingCatalog ? (
+                      <p className="text-[10px] text-muted-foreground text-center">{t('edit.images.catalogPhoto')}</p>
+                    ) : null}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </CardContent>
           </Card>

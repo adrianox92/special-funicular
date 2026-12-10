@@ -36,6 +36,12 @@ import {
   clearCatalogItemPageSeo,
 } from '../utils/catalogItemSeo';
 import { ChevronRight, ExternalLink, Star, X } from 'lucide-react';
+import CatalogTechSpecsFields from '../components/CatalogTechSpecsFields';
+import {
+  appendTechSpecsToFormData,
+  techSpecFormFromRow,
+  validateTechSpecForm,
+} from '../data/catalogTechSpecs';
 import StoreListingsSection from '../components/StoreListingsSection';
 import CatalogPriceWatchButton from '../components/CatalogPriceWatchButton';
 import CatalogSimilarVehicles from '../components/CatalogSimilarVehicles';
@@ -131,6 +137,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
       upcoming_release: Boolean(data.upcoming_release),
       real_race_results_url: data.real_race_results_url != null ? String(data.real_race_results_url) : '',
       real_race_photos_url: data.real_race_photos_url != null ? String(data.real_race_photos_url) : '',
+      ...techSpecFormFromRow(data),
     });
   }, [id]);
 
@@ -249,6 +256,13 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
       toast.error(t('detail.suggestBrandRequired'));
       return;
     }
+    const invalidSpec = validateTechSpecForm(suggestForm);
+    if (invalidSpec) {
+      toast.error(
+        t('techSpecs.invalidNumber', { field: t(`techSpecs.fields.${invalidSpec}`) }),
+      );
+      return;
+    }
     setSuggestSaving(true);
     try {
       const fd = new FormData();
@@ -272,6 +286,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
       );
       fd.append('real_race_results_url', suggestForm.real_race_results_url?.trim() ?? '');
       fd.append('real_race_photos_url', suggestForm.real_race_photos_url?.trim() ?? '');
+      appendTechSpecsToFormData(fd, suggestForm);
       if (suggestImage) fd.append('image', suggestImage);
       await api.post(`/catalog/items/${encodeURIComponent(id)}/change-requests`, fd);
       toast.success(t('detail.suggestSent'));
@@ -868,6 +883,14 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
                   onCheckedChange={(v) => setSuggestForm((f) => ({ ...f, upcoming_release: v }))}
                 />
               </div>
+            </div>
+            <div className="space-y-1 pt-2">
+              <p className="text-sm font-medium">{t('techSpecs.title')}</p>
+              <CatalogTechSpecsFields
+                form={suggestForm}
+                setForm={setSuggestForm}
+                idPrefix="suggest-catalog-tech"
+              />
             </div>
             <div className="space-y-2">
               <Label>{t('detail.optionalImage')}</Label>

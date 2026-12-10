@@ -41,6 +41,7 @@ import {
   modificationLineTotal,
 } from '../../utils/formatUtils';
 import CatalogTechSpecsFields from '../CatalogTechSpecsFields';
+import VehicleCatalogDatasheet from './VehicleCatalogDatasheet';
 import { techSpecFormFromRow, VEHICLE_FORM_OMIT_TECH_SPEC_KEYS } from '../../data/catalogTechSpecs';
 import { useEditVehicle } from './EditVehicleContext';
 
@@ -101,6 +102,7 @@ export default function VehicleSpecsTab({ isModificationTab = false }) {
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">{t('edit.specs.datasheetHelp')}</p>
+              <VehicleCatalogDatasheet catalogItemId={vehicle?.catalog_item_id} />
               <CatalogTechSpecsFields
                 form={specForm}
                 setForm={setSpecForm}

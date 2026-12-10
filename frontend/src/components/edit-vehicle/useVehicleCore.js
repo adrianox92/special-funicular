@@ -10,6 +10,7 @@ import {
   techSpecFormFromRow,
   validateTechSpecForm,
 } from '../../data/catalogTechSpecs';
+import { catalogGalleryImageUrl } from '../../utils/catalogGalleryImage';
 
 export function useVehicleCore(id) {
   const { t } = useTranslation('vehicles');
@@ -133,16 +134,25 @@ export function useVehicleCore(id) {
     [t],
   );
 
+  const catalogFrontUrl = useMemo(
+    () => catalogGalleryImageUrl({
+      catalogImageUrl: vehicle?.catalog_item?.image_url,
+      previews,
+      pendingFiles: images,
+    }),
+    [vehicle, previews, images],
+  );
+
   const gallerySlides = useMemo(
     () =>
       imageFields
-        .filter(({ name }) => previews[name] || images[name])
+        .filter(({ name }) => previews[name] || images[name] || (name === 'front' && catalogFrontUrl))
         .map(({ name, label }) => ({
           name,
           label,
-          url: previews[name] || URL.createObjectURL(images[name]),
+          url: previews[name] || (images[name] ? URL.createObjectURL(images[name]) : catalogFrontUrl),
         })),
-    [previews, images, imageFields],
+    [previews, images, imageFields, catalogFrontUrl],
   );
 
   const gallerySlideIndexByName = useMemo(() => {
@@ -322,6 +332,7 @@ export function useVehicleCore(id) {
     openQrDialog,
     closeQrDialog,
     imageFields,
+    catalogFrontUrl,
     gallerySlides,
     openGallery,
     handleChange,

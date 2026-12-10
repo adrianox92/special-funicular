@@ -24,7 +24,12 @@ const {
   aggregateCompletenessByManufacturerId,
   applyCatalogItemsMissingFilter,
 } = require('../lib/catalogCompleteness');
-const { parseCatalogTechSpecsFromBody, CATALOG_TECH_SPEC_SELECT } = require('../lib/catalogTechSpecs');
+const {
+  parseCatalogTechSpecsFromBody,
+  CATALOG_TECH_SPEC_SELECT,
+  CATALOG_TECH_SPEC_COLUMNS,
+  CATALOG_TECH_SPEC_NUM_FIELDS,
+} = require('../lib/catalogTechSpecs');
 const {
   parseEanFromBody,
   parseAliasesFromBody,
@@ -289,6 +294,109 @@ function normYearForDiff(v) {
   return Number.isFinite(n) ? n : null;
 }
 
+const TECH_SPEC_NUM = new Set(CATALOG_TECH_SPEC_NUM_FIELDS);
+const TECH_SPEC_LIGHTS = new Set(['spec_front_lights', 'spec_rear_lights']);
+
+const TECH_SPEC_DIFF_LABELS = {
+  spec_scale: 'Escala',
+  spec_body: 'Carrocería',
+  spec_color: 'Color',
+  spec_motor: 'Motor',
+  spec_pinion_gear: 'Piñón / corona',
+  spec_front_wheels: 'Ruedas delanteras',
+  spec_rear_wheels: 'Ruedas traseras',
+  spec_length_mm: 'Longitud (mm)',
+  spec_height_mm: 'Altura (mm)',
+  spec_wheelbase_mm: 'Distancia entre ejes (mm)',
+  spec_front_track_mm: 'Vía delantera (mm)',
+  spec_rear_track_mm: 'Vía trasera (mm)',
+  spec_front_axle_length_mm: 'Eje delantero (mm)',
+  spec_rear_axle_length_mm: 'Eje trasero (mm)',
+  spec_front_rim_diameter_mm: 'Diámetro llanta delantera (mm)',
+  spec_rear_rim_diameter_mm: 'Diámetro llanta trasera (mm)',
+  spec_weight_g: 'Peso (g)',
+  spec_magnet: 'Imán',
+  spec_front_lights: 'Luces delanteras',
+  spec_rear_lights: 'Luces traseras',
+  spec_system: 'Sistema',
+  spec_front_rim: 'Llanta delantera',
+  spec_rear_rim: 'Llanta trasera',
+};
+
+const TECH_SPEC_RIM_LABELS = {
+  plastic: 'Plástico',
+  aluminum: 'Aluminio',
+  magnesium: 'Magnesio',
+};
+
+const TECH_SPEC_SYSTEM_LABELS = {
+  analog: 'Analógico',
+  digital: 'Digital',
+};
+
+function normSpecForDiff(field, value) {
+  if (TECH_SPEC_LIGHTS.has(field)) {
+    return value === true || value === 'true' || value === '1';
+  }
+  if (field === 'spec_magnet') {
+    if (value === true || value === 'true' || value === '1') return true;
+    if (value === false || value === 'false' || value === '0') return false;
+    return null;
+  }
+  if (TECH_SPEC_NUM.has(field)) {
+    if (value == null || value === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+  if (value == null || String(value).trim() === '') return null;
+  const s = String(value).trim();
+  return s === '' ? null : s;
+}
+
+function formatSpecDiff(field, value) {
+  const n = normSpecForDiff(field, value);
+  if (n == null) return '—';
+  if (field === 'spec_magnet' || TECH_SPEC_LIGHTS.has(field)) return n === true ? 'Sí' : 'No';
+  if (field === 'spec_system') return TECH_SPEC_SYSTEM_LABELS[n] || String(n);
+  if (field === 'spec_front_rim' || field === 'spec_rear_rim') return TECH_SPEC_RIM_LABELS[n] || String(n);
+  return String(n);
+}
+
+function pushTechSpecDiffs(changes, item, patch) {
+  if (!patch || typeof patch !== 'object') return;
+  for (const field of CATALOG_TECH_SPEC_COLUMNS) {
+    if (!Object.prototype.hasOwnProperty.call(patch, field)) continue;
+    const after = normSpecForDiff(field, patch[field]);
+    if (!item) {
+      if (after == null || (TECH_SPEC_LIGHTS.has(field) && after === false)) continue;
+      changes.push({
+        field,
+        label: TECH_SPEC_DIFF_LABELS[field] || field,
+        before: '—',
+        after: formatSpecDiff(field, patch[field]),
+      });
+      continue;
+    }
+    const before = normSpecForDiff(field, item[field]);
+    if (before === after) continue;
+    changes.push({
+      field,
+      label: TECH_SPEC_DIFF_LABELS[field] || field,
+      before: formatSpecDiff(field, item[field]),
+      after: formatSpecDiff(field, patch[field]),
+    });
+  }
+}
+
+function techSpecsFromPatch(patch) {
+  const out = {};
+  if (!patch || typeof patch !== 'object') return out;
+  for (const field of CATALOG_TECH_SPEC_COLUMNS) {
+    if (Object.prototype.hasOwnProperty.call(patch, field)) out[field] = patch[field];
+  }
+  return out;
+}
+
 /**
  * Comparación ítem actual vs proposed_patch para la cola admin (solo campos que cambian).
  */
@@ -455,6 +563,7 @@ function computeCatalogChangeFieldDiffs(item, patch, brandNameById) {
     });
   }
 
+  pushTechSpecDiffs(changes, item, patch);
   return changes;
 }
 
@@ -562,11 +671,12 @@ function proposedPatchToFallbackDiffs(patch, brandNameById) {
       after: rp ?? '—',
     });
   }
+  pushTechSpecDiffs(changes, null, patch);
   return changes;
 }
 
 const CATALOG_ITEM_SUMMARY_SELECT =
-  'id, reference, manufacturer_id, manufacturer, model_name, vehicle_type, traction, motor_position, commercial_release_year, discontinued, upcoming_release, dorsal, limited_edition, limited_edition_total, real_race_results_url, real_race_photos_url, image_url';
+  `id, reference, manufacturer_id, manufacturer, model_name, vehicle_type, traction, motor_position, commercial_release_year, discontinued, upcoming_release, dorsal, limited_edition, limited_edition_total, real_race_results_url, real_race_photos_url, image_url, ${CATALOG_TECH_SPEC_SELECT}`;
 
 async function fetchChangeRequestCatalogItemsById(sb, rows) {
   const itemIds = [...new Set(rows.map((r) => r.catalog_item_id).filter(Boolean))];
@@ -1354,6 +1464,10 @@ router.post('/items/:catalogItemId/change-requests', catalogContributionsLimiter
       image_url: item.image_url,
     };
 
+    const techSpecsParsed = parseCatalogTechSpecsFromBody(req.body, item);
+    if (!techSpecsParsed.ok) return res.status(400).json({ error: techSpecsParsed.error });
+    Object.assign(proposed_patch, techSpecsParsed.specs);
+
     const img = req.files?.image?.[0];
     if (img) {
       try {
@@ -1475,6 +1589,7 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
         real_race_photos_url:
           patch.real_race_photos_url !== undefined ? patch.real_race_photos_url : item.real_race_photos_url,
         image_url: patch.image_url ?? null,
+        ...techSpecsFromPatch(patch),
         ...catalogCarIdentityColumns(patch.model_name ?? item.model_name, item.car_identity_source),
         updated_at: new Date().toISOString(),
       })
