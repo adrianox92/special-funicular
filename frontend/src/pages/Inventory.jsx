@@ -981,7 +981,6 @@ const Inventory = () => {
       link.href = URL.createObjectURL(blob);
       link.download = filename;
       link.style.visibility = 'hidden';
-      link.addEventListener('click', (event) => event.preventDefault());
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
