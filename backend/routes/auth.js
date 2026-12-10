@@ -8,8 +8,27 @@ const { getDefaultUserApiKey, createUserApiKey } = require('../lib/userApiKeys')
 const { removeAllObjectsInVehicleFolder } = require('../lib/vehicleImageStorage');
 const authMiddleware = require('../middleware/auth');
 const { resolveAuthUser } = require('../lib/resolveAuthUser');
+const apiKeyAuth = require('../middleware/apiKeyAuth');
 
 const isProd = process.env.NODE_ENV === 'production';
+
+/**
+ * JWT Bearer (web) o X-API-Key de usuario (app móvil).
+ * Las claves de club no pueden borrar la cuenta del propietario.
+ */
+function bearerOrApiKeyAuth(req, res, next) {
+  if (req.headers['x-api-key']) {
+    return apiKeyAuth(req, res, () => {
+      if (req.apiKeyContext?.type === 'club') {
+        return res.status(403).json({
+          error: 'Las claves de club no pueden eliminar la cuenta del propietario',
+        });
+      }
+      return next();
+    });
+  }
+  return authMiddleware(req, res, next);
+}
 
 function serverConfigErrorResponse(res, status, logError, devDetail) {
   if (logError) console.error(logError);
@@ -232,14 +251,26 @@ router.post('/api-key', async (req, res) => {
 
 /**
  * POST /api/auth/account/delete
- * Baja definitiva: valida contraseña, limpia imágenes en Storage y elimina el usuario en Auth (CASCADE en BD).
- * Usa 403 si la contraseña no coincide (evita que el cliente interprete 401 como token JWT inválido y reintente refresh).
+ * Baja definitiva autenticada (JWT Bearer o X-API-Key de usuario).
+ *
+ * Decisión de datos (no anonimiza el perfil entero: borramos la cuenta Auth):
+ * - Limpia imágenes de vehículos en Storage antes de borrar filas.
+ * - Anonimiza `promo_codes.redeemed_by_user_id` (FK a auth.users sin ON DELETE;
+ *   si no, deleteUser fallaría).
+ * - `admin.auth.admin.deleteUser(id)` elimina el usuario en Auth.
+ * - El resto de tablas con FK a auth.users usan ON DELETE CASCADE (borrado)
+ *   o ON DELETE SET NULL (anonimización residual: p.ej. created_by, reviewed_by).
+ *
+ * No exige contraseña: Apple 5.1.1(v) y Play requieren borrado también para
+ * cuentas OAuth (Google). La confirmación la hace el cliente con
+ * `{ "confirm": true }`.
  */
 async function deleteAccountHandler(req, res) {
   try {
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (!password) {
-      return res.status(400).json({ error: 'Se requiere la contraseña' });
+    if (req.body?.confirm !== true) {
+      return res.status(400).json({
+        error: 'Confirma el borrado enviando { "confirm": true }',
+      });
     }
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return serverConfigErrorResponse(
@@ -250,32 +281,17 @@ async function deleteAccountHandler(req, res) {
       );
     }
 
-    const admin = getSupabaseAdmin();
-    const { data: fullUser, error: guErr } = await admin.auth.admin.getUserById(req.user.id);
-    if (guErr || !fullUser?.user) {
+    const userId = req.user?.id;
+    if (!userId) {
       return res.status(401).json({ error: 'No se pudo verificar la cuenta' });
     }
 
-    const identities = fullUser.user.identities || [];
-    const hasEmailProvider = identities.some((i) => i.provider === 'email');
-    if (!hasEmailProvider) {
-      return res.status(422).json({
-        error:
-          'Esta cuenta usa solo inicio de sesión social (por ejemplo Google). La eliminación con contraseña no está disponible. Contacta con soporte si necesitas borrar la cuenta.',
-      });
-    }
+    const admin = getSupabaseAdmin();
 
-    const email = fullUser.user.email || req.user.email;
-    if (!email) {
-      return res.status(400).json({ error: 'La cuenta no tiene email asociado' });
-    }
-
-    const { error: signErr } = await getSupabase().auth.signInWithPassword({ email, password });
-    if (signErr) {
-      return res.status(403).json({ error: 'Contraseña incorrecta' });
-    }
-
-    const { data: vehicles, error: vErr } = await admin.from('vehicles').select('id').eq('user_id', req.user.id);
+    const { data: vehicles, error: vErr } = await admin
+      .from('vehicles')
+      .select('id')
+      .eq('user_id', userId);
     if (vErr) {
       console.error(vErr);
       return res.status(500).json({ error: isProd ? 'Error al borrar la cuenta' : vErr.message });
@@ -292,7 +308,19 @@ async function deleteAccountHandler(req, res) {
       }
     }
 
-    const { error: delErr } = await admin.auth.admin.deleteUser(req.user.id);
+    // promo_codes.redeemed_by_user_id referencia auth.users sin ON DELETE.
+    const { error: promoErr } = await admin
+      .from('promo_codes')
+      .update({ redeemed_by_user_id: null })
+      .eq('redeemed_by_user_id', userId);
+    if (promoErr) {
+      console.error('promo_codes anonymize:', promoErr);
+      return res.status(500).json({
+        error: isProd ? 'Error al borrar la cuenta' : promoErr.message,
+      });
+    }
+
+    const { error: delErr } = await admin.auth.admin.deleteUser(userId);
     if (delErr) {
       console.error(delErr);
       return res.status(500).json({ error: isProd ? 'Error al borrar la cuenta' : delErr.message });
@@ -305,6 +333,7 @@ async function deleteAccountHandler(req, res) {
   }
 }
 
-router.post('/account/delete', authMiddleware, deleteAccountHandler);
+router.post('/account/delete', bearerOrApiKeyAuth, deleteAccountHandler);
+router.delete('/account', bearerOrApiKeyAuth, deleteAccountHandler);
 
 module.exports = router;

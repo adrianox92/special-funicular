@@ -12,6 +12,7 @@ const { param, query } = require('express-validator');
 const { createUserScopedClient } = require('../lib/supabaseClients');
 const authMiddleware = require('../middleware/auth');
 const { handleValidationErrors } = require('../middleware/validateRequest');
+const { invalidateBellUnread } = require('../lib/bellUnread');
 
 const router = express.Router();
 
@@ -76,6 +77,7 @@ router.post('/mark-read', async (req, res) => {
     console.error('[notifications] mark-read', error);
     return res.status(500).json({ error: 'No se pudieron marcar los avisos' });
   }
+  invalidateBellUnread(req.user.id);
   return res.json({ ok: true });
 });
 
@@ -97,6 +99,7 @@ router.post(
     }
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) return res.status(404).json({ error: 'Aviso no encontrado' });
+    invalidateBellUnread(req.user.id);
     return res.json({ ok: true });
   },
 );

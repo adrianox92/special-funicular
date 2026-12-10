@@ -63,6 +63,76 @@ async function insertNotice(admin, { watch, offer, shopName, reference, modelNam
 /**
  * @returns {Promise<string[]>} ids de búsquedas avisadas
  */
+async function loadPriceWatchBundle(admin) {
+  const { data: watches, error } = await admin
+    .from('catalog_price_watches')
+    .select('id, user_id, catalog_item_id, max_price, currency');
+  if (error) throw new Error(error.message);
+  const list = watches || [];
+  if (!list.length) return { watches: [], notices: [] };
+
+  const { data: notices, error: noticeErr } = await admin
+    .from('catalog_price_watch_notices')
+    .select('watch_id, shop_id, price, created_at')
+    .in('watch_id', list.map((watch) => watch.id))
+    .order('created_at', { ascending: false });
+  if (noticeErr) throw new Error(noticeErr.message);
+  return { watches: list, notices: notices || [] };
+}
+
+function watchesForOffer(bundle, offer) {
+  if (!offer?.in_stock || offer.price == null || !offer.catalog_item_id) return [];
+  const currency = normalizeCurrency(offer.currency);
+  const price = normalizePrice(offer.price);
+  if (price == null) return [];
+  return (bundle?.watches || []).filter((watch) => (
+    watch.catalog_item_id === offer.catalog_item_id
+    && normalizeCurrency(watch.currency) === currency
+    && priceCents(watch.max_price) != null
+    && priceCents(watch.max_price) >= priceCents(price)
+  ));
+}
+
+async function matchOfferToWatchesWithBundle(admin, bundle, offer, meta = {}) {
+  if (!offer?.in_stock || offer.price == null || !offer.id || !offer.shop_id || !offer.catalog_item_id) {
+    return [];
+  }
+  const currency = normalizeCurrency(offer.currency);
+  const price = normalizePrice(offer.price);
+  if (price == null) return [];
+  const list = watchesForOffer(bundle, offer);
+  if (!list.length) return [];
+
+  const created = [];
+  const nowIso = new Date().toISOString();
+  for (const watch of list) {
+    const lastPrice = latestNoticePrice(bundle.notices, watch.id, offer.shop_id);
+    if (!shouldNotifyWatch({
+      inStock: true,
+      price,
+      currency,
+      maxPrice: watch.max_price,
+      watchCurrency: watch.currency,
+      lastNotifiedPrice: lastPrice,
+    })) continue;
+    await insertNotice(admin, {
+      watch,
+      offer: { ...offer, price, currency },
+      shopName: meta.shopName,
+      reference: meta.reference,
+      modelName: meta.modelName,
+    });
+    bundle.notices.push({
+      watch_id: watch.id,
+      shop_id: offer.shop_id,
+      price,
+      created_at: nowIso,
+    });
+    created.push(watch.id);
+  }
+  return created;
+}
+
 async function matchOfferToWatches(admin, offer, meta = {}) {
   if (!offer?.in_stock || offer.price == null || !offer.id || !offer.shop_id || !offer.catalog_item_id) {
     return [];
@@ -89,27 +159,12 @@ async function matchOfferToWatches(admin, offer, meta = {}) {
     .order('created_at', { ascending: false });
   if (noticeErr) throw new Error(noticeErr.message);
 
-  const created = [];
-  for (const watch of list) {
-    const lastPrice = latestNoticePrice(notices, watch.id, offer.shop_id);
-    if (!shouldNotifyWatch({
-      inStock: true,
-      price,
-      currency,
-      maxPrice: watch.max_price,
-      watchCurrency: watch.currency,
-      lastNotifiedPrice: lastPrice,
-    })) continue;
-    await insertNotice(admin, {
-      watch,
-      offer: { ...offer, price, currency },
-      shopName: meta.shopName,
-      reference: meta.reference,
-      modelName: meta.modelName,
-    });
-    created.push(watch.id);
-  }
-  return created;
+  return matchOfferToWatchesWithBundle(
+    admin,
+    { watches: list, notices: notices || [] },
+    offer,
+    meta,
+  );
 }
 
 async function matchStoredOffer(admin, offerId) {
@@ -164,6 +219,8 @@ async function matchPublicOffersForWatch(admin, watch) {
 
 module.exports = {
   shouldNotifyWatch,
+  loadPriceWatchBundle,
+  matchOfferToWatchesWithBundle,
   matchOfferToWatches,
   matchStoredOffer,
   matchPublicOffersForWatch,

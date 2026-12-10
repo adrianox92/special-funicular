@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bell } from 'lucide-react';
 import api from '../lib/axios';
 import { useLocale } from '../hooks/useLocale';
 import { offerHref } from '../utils/offerHref';
+import { shouldPollUnread, UNREAD_POLL_MS } from '../utils/unreadPoll';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { ScrollArea } from './ui/scroll-area';
@@ -16,7 +17,6 @@ import {
 } from './ui/dropdown-menu';
 
 const CHANGELOG_SEEN_EVENT = 'slotdb-changelog-seen';
-const UNREAD_POLL_MS = 10 * 60 * 1000;
 
 function formatRelativeTime(iso, locale) {
   if (!iso) return '';
@@ -56,16 +56,16 @@ export function ChangelogBell() {
   const [entries, setEntries] = useState([]);
   const [notices, setNotices] = useState([]);
   const [loadingList, setLoadingList] = useState(false);
+  const lastFetchAtRef = useRef(0);
 
   const fetchCount = useCallback(async () => {
+    lastFetchAtRef.current = Date.now();
     try {
-      const [changelog, prices] = await Promise.all([
-        api.get('/changelog/unread-count'),
-        api.get('/notifications/unread-count'),
-      ]);
-      const changelogCount = typeof changelog.data?.count === 'number' ? changelog.data.count : 0;
-      const priceCount = typeof prices.data?.count === 'number' ? prices.data.count : 0;
-      setCount(changelogCount + priceCount);
+      const { data } = await api.get('/changelog/unread-count');
+      const total = typeof data?.count === 'number'
+        ? data.count
+        : (Number(data?.changelog) || 0) + (Number(data?.notices) || 0);
+      setCount(total);
     } catch {
       setCount(0);
     }
@@ -93,13 +93,23 @@ export function ChangelogBell() {
   }, [fetchCount]);
 
   useEffect(() => {
-    const timer = setInterval(() => void fetchCount(), UNREAD_POLL_MS);
+    const timer = setInterval(() => {
+      if (!shouldPollUnread({
+        visibilityState: typeof document === 'undefined' ? 'visible' : document.visibilityState,
+        lastFetchAt: lastFetchAtRef.current,
+      })) return;
+      void fetchCount();
+    }, UNREAD_POLL_MS);
     return () => clearInterval(timer);
   }, [fetchCount]);
 
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void fetchCount();
+      if (!shouldPollUnread({
+        visibilityState: document.visibilityState,
+        lastFetchAt: lastFetchAtRef.current,
+      })) return;
+      void fetchCount();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -258,4 +268,4 @@ export function ChangelogBell() {
   );
 }
 
-export { CHANGELOG_SEEN_EVENT };
+export { CHANGELOG_SEEN_EVENT, UNREAD_POLL_MS };

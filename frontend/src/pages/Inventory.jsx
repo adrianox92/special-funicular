@@ -142,6 +142,7 @@ const Inventory = () => {
   const [partForm, setPartForm] = useState(null);
   const [partSaving, setPartSaving] = useState(false);
   const [partFormError, setPartFormError] = useState(null);
+  const [partDeleteConfirm, setPartDeleteConfirm] = useState({ open: false, view: null });
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 25, totalPages: 0 });
   const [pageSize, setPageSize] = useState(() => {
@@ -671,6 +672,29 @@ const Inventory = () => {
   const firstStockLine = (view) =>
     (view?.inventory_lines || []).find((l) => Number(l.quantity) > 0) || view?.inventory_lines?.[0] || null;
 
+  const partUsage = (view) => {
+    const stock = Array.isArray(view?.inventory_lines) ? view.inventory_lines.length : 0;
+    const mounted = Array.isArray(view?.mounted_in) ? view.mounted_in.length : 0;
+    return { stock, mounted, inUse: stock > 0 || mounted > 0 };
+  };
+
+  const partInUseLabel = (view) => {
+    const { stock, mounted, inUse } = partUsage(view);
+    if (!inUse) return '';
+    const bits = [];
+    if (stock > 0) {
+      bits.push(
+        t(stock === 1 ? 'deletePartDialog.stockOne' : 'deletePartDialog.stockMany', { count: stock }),
+      );
+    }
+    if (mounted > 0) {
+      bits.push(
+        t(mounted === 1 ? 'deletePartDialog.mountedOne' : 'deletePartDialog.mountedMany', { count: mounted }),
+      );
+    }
+    return t('deletePartDialog.inUse', { details: bits.join(t('list.separatorAnd')) });
+  };
+
   const openPartRestock = (view) => {
     const line = firstStockLine(view);
     if (line) {
@@ -736,6 +760,29 @@ const Inventory = () => {
     setEditingPart(null);
     setPartForm(null);
     setPartFormError(null);
+  };
+
+  const openDeletePart = (view) => {
+    if (!view?.part?.id) return;
+    if (partUsage(view).inUse) {
+      toast.error(partInUseLabel(view));
+      return;
+    }
+    closeEditPart();
+    setPartDeleteConfirm({ open: true, view });
+  };
+
+  const confirmDeletePart = async () => {
+    const view = partDeleteConfirm.view;
+    if (!view?.part?.id) return;
+    try {
+      await api.delete(`/inventory/parts/${view.part.id}`);
+      setPartDeleteConfirm({ open: false, view: null });
+      toast.success(t('toasts.partDeleted'));
+      loadItems();
+    } catch (err) {
+      toast.error(err.response?.data?.error || t('errors.deletePart'));
+    }
   };
 
   const handlePartSubmit = async (e) => {
@@ -1071,6 +1118,32 @@ const Inventory = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {t('actions.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={partDeleteConfirm.open}
+        onOpenChange={(open) => !open && setPartDeleteConfirm({ open: false, view: null })}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('deletePartDialog.title')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {partDeleteConfirm.view?.part
+                ? t('deletePartDialog.description', { name: partDeleteConfirm.view.part.name })
+                : t('deletePartDialog.descriptionFallback')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel type="button">{t('actions.cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              type="button"
+              onClick={confirmDeletePart}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t('actions.deletePart')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1835,20 +1908,36 @@ const Inventory = () => {
                   />
                 </div>
               </div>
-              <DialogFooter className="gap-2 sm:gap-0">
-                <Button type="button" variant="outline" onClick={closeEditPart}>
-                  {t('actions.cancel')}
+              <DialogFooter className="gap-2 sm:justify-between">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  disabled={partSaving || partUsage(editingPart).inUse}
+                  title={
+                    partUsage(editingPart).inUse
+                      ? partInUseLabel(editingPart)
+                      : t('actions.deletePart')
+                  }
+                  onClick={() => openDeletePart(editingPart)}
+                >
+                  {t('actions.deletePart')}
                 </Button>
-                <Button type="submit" disabled={partSaving}>
-                  {partSaving ? (
-                    <>
-                      <Spinner className="size-4 mr-2" />
-                      {t('partDialog.saving')}
-                    </>
-                  ) : (
-                    t('actions.savePart')
-                  )}
-                </Button>
+                <div className="flex flex-col-reverse sm:flex-row gap-2">
+                  <Button type="button" variant="outline" onClick={closeEditPart}>
+                    {t('actions.cancel')}
+                  </Button>
+                  <Button type="submit" disabled={partSaving}>
+                    {partSaving ? (
+                      <>
+                        <Spinner className="size-4 mr-2" />
+                        {t('partDialog.saving')}
+                      </>
+                    ) : (
+                      t('actions.savePart')
+                    )}
+                  </Button>
+                </div>
               </DialogFooter>
             </form>
           )}
@@ -1942,6 +2031,10 @@ const Inventory = () => {
           {parts.map((view) => {
             const p = view.part;
             const stockLine = (view.inventory_lines || []).find((l) => Number(l.quantity) > 0);
+            const usage = partUsage(view);
+            const deleteTitle = usage.inUse
+              ? partInUseLabel(view)
+              : t('actions.deletePart');
             return (
               <Card
                 key={p.id}
@@ -2045,6 +2138,20 @@ const Inventory = () => {
                     >
                       <Pen className="size-4" />
                     </Button>
+                    <span title={deleteTitle} className="inline-flex shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        type="button"
+                        className="h-8 w-8 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        title={deleteTitle}
+                        disabled={usage.inUse}
+                        aria-label={deleteTitle}
+                        onClick={() => openDeletePart(view)}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </span>
                   </div>
                 </CardContent>
               </Card>

@@ -1,5 +1,6 @@
 const { createShortCode: defaultShortCode } = require('./shortCode');
 const { normalizeCode, isSpareProduct } = require('./shopAdapters/productParse');
+const { POSTGREST_IN_FILTER_CHUNK, chunkArray } = require('./postgrestInFilter');
 
 const STOCK_FRESH_MS = 8 * 24 * 60 * 60 * 1000;
 const RECHECK_LIMIT = 40;
@@ -154,6 +155,57 @@ function catalogItemForSku(byCode, sku) {
   return byCode.get(`RCSW${Number(sideways[1])}`) || null;
 }
 
+function offerFieldsChanged(existing, patch) {
+  if (!existing) return true;
+  if (Boolean(existing.in_stock) !== Boolean(patch.in_stock)) return true;
+  if (normalizePrice(existing.price) !== normalizePrice(patch.price)) return true;
+  if (normalizePrice(existing.previous_price) !== normalizePrice(patch.previous_price)) return true;
+  if (normalizeCurrency(existing.currency) !== normalizeCurrency(patch.currency)) return true;
+  return String(existing.product_url || '').trim() !== String(patch.product_url || '').trim();
+}
+
+function touchPatchFromNow(nowIso) {
+  return {
+    last_checked_at: nowIso,
+    last_attempt_at: nowIso,
+    last_check_error: null,
+    updated_at: nowIso,
+  };
+}
+
+function notifyPayload(shop, item, patch, extra = {}) {
+  const identity = catalogIdentity(item);
+  return {
+    id: extra.id || null,
+    shop_id: extra.shop_id || shop?.id || null,
+    catalog_item_id: extra.catalog_item_id || item?.id || identity.catalog_item_id,
+    price: patch.price,
+    currency: patch.currency,
+    in_stock: patch.in_stock,
+    short_code: extra.short_code || null,
+    shopName: shop?.name || null,
+    reference: identity.reference,
+    modelName: identity.model_name,
+  };
+}
+
+async function flushOfferWrites(io, { inserts, updates, touchIds, nowIso, notifyOffers }) {
+  const touchPatch = touchPatchFromNow(nowIso);
+  if (typeof io.applyOfferWrites === 'function') {
+    await io.applyOfferWrites({ inserts, updates, touchIds, touchPatch, notifyOffers });
+    return;
+  }
+  for (const row of updates) {
+    await io.updateOffer(row.id, row.patch);
+  }
+  for (const row of inserts) {
+    await io.insertOffer(row);
+  }
+  for (const id of touchIds) {
+    await io.updateOffer(id, touchPatch);
+  }
+}
+
 async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summary, onInStock }) {
   let products;
   try {
@@ -174,41 +226,6 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
     summary.errors += 1;
     return;
   }
-  const byCode = indexCatalog(catalogRows);
-  const seen = new Set();
-  for (const hit of products) {
-    if (isSpareProduct(hit)) continue;
-    const item = catalogItemForSku(byCode, hit.sku);
-    if (!item || seen.has(item.id) || !normalizeProductUrl(hit.productUrl)) continue;
-    seen.add(item.id);
-    try {
-      const existing = await io.findOffer(shop.id, item.id);
-      const patch = offerPatchFromHit(hit, shop, nowIso, hit.productUrl, existing);
-      if (existing) {
-        await io.updateOffer(existing.id, patch);
-        if (existing.in_stock !== false && !patch.in_stock) {
-          pushCatalogEvent(summary.withdrawn, shop, item, { product_url: patch.product_url });
-        }
-      } else {
-        await io.insertOffer({
-          shop_id: shop.id,
-          catalog_item_id: item.id,
-          ...patch,
-          short_code: newShortCode(),
-        });
-        pushCatalogEvent(summary.created, shop, item, {
-          product_url: patch.product_url,
-          in_stock: Boolean(patch.in_stock),
-        });
-      }
-      if (patch.in_stock) {
-        summary.discovered += 1;
-        if (onInStock) onInStock(item);
-      } else summary.out_of_stock += 1;
-    } catch {
-      summary.errors += 1;
-    }
-  }
 
   let offers;
   try {
@@ -217,23 +234,88 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
     summary.errors += 1;
     return;
   }
+
+  const byCode = indexCatalog(catalogRows);
+  const offerByItem = new Map();
+  for (const offer of offers) {
+    if (offer?.catalog_item_id) offerByItem.set(offer.catalog_item_id, offer);
+  }
+
+  const seen = new Set();
+  const inserts = [];
+  const updates = [];
+  const touchIds = [];
+  const notifyOffers = [];
+
+  for (const hit of products) {
+    if (isSpareProduct(hit)) continue;
+    const item = catalogItemForSku(byCode, hit.sku);
+    if (!item || seen.has(item.id) || !normalizeProductUrl(hit.productUrl)) continue;
+    seen.add(item.id);
+    const existing = offerByItem.get(item.id) || null;
+    const patch = offerPatchFromHit(hit, shop, nowIso, hit.productUrl, existing);
+    if (existing) {
+      if (offerFieldsChanged(existing, patch)) {
+        updates.push({ id: existing.id, patch });
+        if (existing.in_stock !== false && !patch.in_stock) {
+          pushCatalogEvent(summary.withdrawn, shop, item, { product_url: patch.product_url });
+        }
+        if (patch.in_stock && patch.price != null) {
+          notifyOffers.push(notifyPayload(shop, item, patch, {
+            id: existing.id,
+            short_code: existing.short_code,
+          }));
+        }
+      } else {
+        touchIds.push(existing.id);
+      }
+    } else {
+      inserts.push({
+        shop_id: shop.id,
+        catalog_item_id: item.id,
+        ...patch,
+        short_code: newShortCode(),
+      });
+      pushCatalogEvent(summary.created, shop, item, {
+        product_url: patch.product_url,
+        in_stock: Boolean(patch.in_stock),
+      });
+      if (patch.in_stock && patch.price != null) {
+        notifyOffers.push(notifyPayload(shop, item, patch, {
+          short_code: inserts[inserts.length - 1].short_code,
+        }));
+      }
+    }
+    if (patch.in_stock) {
+      summary.discovered += 1;
+      if (onInStock) onInStock(item);
+    } else summary.out_of_stock += 1;
+  }
+
   for (const offer of offers) {
     if (seen.has(offer.catalog_item_id)) continue;
-    try {
-      await io.updateOffer(offer.id, {
-        in_stock: false,
-        last_checked_at: nowIso,
-        last_attempt_at: nowIso,
-        last_check_error: null,
-        updated_at: nowIso,
+    if (offer.in_stock !== false) {
+      updates.push({
+        id: offer.id,
+        patch: {
+          in_stock: false,
+          last_checked_at: nowIso,
+          last_attempt_at: nowIso,
+          last_check_error: null,
+          updated_at: nowIso,
+        },
       });
-      if (offer.in_stock !== false) {
-        summary.out_of_stock += 1;
-        pushCatalogEvent(summary.withdrawn, shop, offer, { product_url: offer.product_url });
-      }
-    } catch {
-      summary.errors += 1;
+      summary.out_of_stock += 1;
+      pushCatalogEvent(summary.withdrawn, shop, offer, { product_url: offer.product_url });
+    } else {
+      touchIds.push(offer.id);
     }
+  }
+
+  try {
+    await flushOfferWrites(io, { inserts, updates, touchIds, nowIso, notifyOffers });
+  } catch {
+    summary.errors += 1;
   }
 }
 
@@ -256,8 +338,22 @@ async function runShopOfferBatch({
   newShortCode = defaultShortCode,
 }) {
   const summary = emptyOfferSummary();
+  const catalogMemo = { rows: null, pending: null };
+  const ioCached = {
+    ...io,
+    async listCatalogReferences() {
+      if (catalogMemo.rows) return catalogMemo.rows;
+      if (!catalogMemo.pending) {
+        catalogMemo.pending = io.listCatalogReferences().then((rows) => {
+          catalogMemo.rows = rows;
+          return rows;
+        });
+      }
+      return catalogMemo.pending;
+    },
+  };
 
-  const shops = await io.listActiveShops();
+  const shops = await ioCached.listActiveShops();
   const runnable = [];
   for (const shop of shops) {
     if (getAdapter(shop.adapter_key)) runnable.push(shop);
@@ -286,7 +382,7 @@ async function runShopOfferBatch({
   let offers = [];
   if (searchShops.length) {
     try {
-      offers = await io.listOffersToRecheck([...shopById.keys()], recheckLimit);
+      offers = await ioCached.listOffersToRecheck([...shopById.keys()], recheckLimit);
     } catch {
       summary.errors += 1;
       offers = [];
@@ -345,7 +441,7 @@ async function runShopOfferBatch({
     await syncShopListing({
       shop,
       adapter: getAdapter(shop.adapter_key),
-      io,
+      io: ioCached,
       nowIso,
       newShortCode,
       summary,
@@ -507,13 +603,92 @@ async function runShopOfferLookup({
 }
 
 function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
-  async function notifyPriceWatches(offerId) {
+  let catalogReferencesCache = null;
+  let watchBundle = null;
+  let watchBundlePromise = null;
+
+  async function getWatchBundle() {
+    if (watchBundle) return watchBundle;
+    if (!watchBundlePromise) {
+      watchBundlePromise = (async () => {
+        const { loadPriceWatchBundle } = require('./priceWatchMatch');
+        watchBundle = await loadPriceWatchBundle(admin);
+        return watchBundle;
+      })().catch((err) => {
+        watchBundlePromise = null;
+        throw err;
+      });
+    }
+    return watchBundlePromise;
+  }
+
+  async function notifyPriceWatches(offerId, offerRow, meta) {
     try {
-      const { matchStoredOffer } = require('./priceWatchMatch');
+      const bundle = await getWatchBundle();
+      if (!bundle.watches.length) return;
+      const { matchOfferToWatchesWithBundle, matchStoredOffer } = require('./priceWatchMatch');
+      if (offerRow?.id && offerRow.shop_id && offerRow.catalog_item_id) {
+        await matchOfferToWatchesWithBundle(admin, bundle, offerRow, meta || {});
+        return;
+      }
       await matchStoredOffer(admin, offerId);
     } catch (err) {
       console.error('[price-watch]', err && err.message ? err.message : err);
     }
+  }
+
+  async function notifyOfferList(offers) {
+    for (const row of offers || []) {
+      if (!row?.in_stock || row.price == null || !row.id) continue;
+      await notifyPriceWatches(row.id, row, {
+        shopName: row.shopName,
+        reference: row.reference,
+        modelName: row.modelName,
+      });
+    }
+  }
+
+  async function updateRowsByPatch(updates) {
+    const groups = new Map();
+    for (const row of updates || []) {
+      const key = JSON.stringify(row.patch);
+      if (!groups.has(key)) groups.set(key, { patch: row.patch, ids: [] });
+      groups.get(key).ids.push(row.id);
+    }
+    for (const group of groups.values()) {
+      for (const ids of chunkArray(group.ids, POSTGREST_IN_FILTER_CHUNK)) {
+        const { error } = await admin.from('catalog_shop_offers').update(group.patch).in('id', ids);
+        if (error) throw new Error(error.message);
+      }
+    }
+  }
+
+  async function insertOfferRows(rows) {
+    const inserted = [];
+    for (const chunk of chunkArray(rows, POSTGREST_IN_FILTER_CHUNK)) {
+      const { data, error } = await admin
+        .from('catalog_shop_offers')
+        .insert(chunk)
+        .select('id, shop_id, catalog_item_id, price, currency, in_stock, short_code');
+      if (!error) {
+        inserted.push(...(data || []));
+        continue;
+      }
+      const msg = `${error.message || ''} ${error.details || ''}`;
+      const shortCollision = error.code === '23505' && /short_code/i.test(msg);
+      if (!shortCollision) throw new Error(error.message);
+      for (const row of chunk) {
+        const short_code = createShortCode ? createShortCode() : row.short_code;
+        const { data: one, error: oneErr } = await admin
+          .from('catalog_shop_offers')
+          .insert({ ...row, short_code })
+          .select('id, shop_id, catalog_item_id, price, currency, in_stock, short_code')
+          .maybeSingle();
+        if (oneErr) throw new Error(oneErr.message);
+        if (one) inserted.push(one);
+      }
+    }
+    return inserted;
   }
 
   async function brandNames(ids) {
@@ -571,10 +746,31 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
       });
     },
 
-    async updateOffer(id, patch) {
+    async updateOffer(id, patch, offerRow) {
       const { error } = await admin.from('catalog_shop_offers').update(patch).eq('id', id);
       if (error) throw new Error(error.message);
-      if (patch.in_stock && patch.price != null) await notifyPriceWatches(id);
+      if (patch.in_stock && patch.price != null) {
+        await notifyPriceWatches(id, offerRow ? { id, ...offerRow, ...patch } : null);
+      }
+    },
+
+    async applyOfferWrites({ inserts, updates, touchIds, touchPatch, notifyOffers }) {
+      if (touchIds?.length) {
+        for (const ids of chunkArray(touchIds, POSTGREST_IN_FILTER_CHUNK)) {
+          const { error } = await admin.from('catalog_shop_offers').update(touchPatch).in('id', ids);
+          if (error) throw new Error(error.message);
+        }
+      }
+      if (updates?.length) await updateRowsByPatch(updates);
+      let inserted = [];
+      if (inserts?.length) inserted = await insertOfferRows(inserts);
+      const byItem = new Map(inserted.map((row) => [`${row.shop_id}:${row.catalog_item_id}`, row]));
+      const toNotify = (notifyOffers || []).map((row) => {
+        if (row.id) return row;
+        const saved = byItem.get(`${row.shop_id}:${row.catalog_item_id}`);
+        return saved ? { ...row, ...saved } : row;
+      });
+      await notifyOfferList(toNotify);
     },
 
     async findOffer(shopId, catalogItemId) {
@@ -601,7 +797,9 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
           .select('id')
           .maybeSingle();
         if (!error) {
-          if (data?.id && row.in_stock && row.price != null) await notifyPriceWatches(data.id);
+          if (data?.id && row.in_stock && row.price != null) {
+            await notifyPriceWatches(data.id, { id: data.id, ...row, short_code });
+          }
           return short_code;
         }
         lastError = error;
@@ -672,6 +870,7 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
     },
 
     async listCatalogReferences() {
+      if (catalogReferencesCache) return catalogReferencesCache;
       const rows = [];
       const pageSize = 1000;
       for (let from = 0; ; from += pageSize) {
@@ -702,11 +901,12 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
         }
         if (!aliasRows || aliasRows.length < aliasPageSize) break;
       }
-      return rows.map((row) => ({
+      catalogReferencesCache = rows.map((row) => ({
         ...row,
         manufacturer: brands.get(row.manufacturer_id) || null,
         aliases: aliasByItem.get(row.id) || [],
       }));
+      return catalogReferencesCache;
     },
 
     async listShopOffers(shopId) {
@@ -715,7 +915,7 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
       for (let from = 0; ; from += pageSize) {
         const { data, error } = await admin
           .from('catalog_shop_offers')
-          .select('id, catalog_item_id, product_url, price, previous_price, in_stock, slot_catalog_items!inner(reference, model_name, manufacturer_id, discontinued)')
+          .select('id, shop_id, catalog_item_id, product_url, price, previous_price, currency, in_stock, short_code, slot_catalog_items!inner(reference, model_name, manufacturer_id, discontinued)')
           .eq('shop_id', shopId)
           .eq('slot_catalog_items.discontinued', false)
           .order('id', { ascending: true })
@@ -767,4 +967,6 @@ module.exports = {
   runShopOfferLookup,
   createSupabaseShopOfferIo,
   emptyOfferSummary,
+  offerFieldsChanged,
+  flushOfferWrites,
 };

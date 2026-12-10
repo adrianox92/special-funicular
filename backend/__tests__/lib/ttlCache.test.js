@@ -21,6 +21,15 @@ describe('createTtlCache', () => {
     expect(cache.get('c', 4)).toBe(3);
   });
 
+  it('delete elimina una clave', () => {
+    const cache = createTtlCache({ ttlMs: 1000, maxEntries: 5 });
+    cache.set('a', 1, 0);
+    cache.set('b', 2, 0);
+    cache.delete('a');
+    expect(cache.get('a', 1)).toBeUndefined();
+    expect(cache.get('b', 1)).toBe(2);
+  });
+
   it('clear vacía la caché', () => {
     const cache = createTtlCache({ ttlMs: 1000, maxEntries: 5 });
     cache.set('a', 1, 0);

@@ -1,5 +1,7 @@
 {
-  "language": { "label": "Sprache" },
+  "language": {
+    "label": "Sprache"
+  },
   "actions": {
     "cancel": "Abbrechen",
     "retry": "Erneut versuchen",
@@ -43,7 +45,8 @@
     "developers": "Developers",
     "catalog": "Referenzkatalog",
     "cookies": "Cookies verwalten",
-    "legalNav": "Rechtliches"
+    "legalNav": "Rechtliches",
+    "deleteAccount": "Konto löschen"
   },
   "recordedFrom": {
     "web": "Web",

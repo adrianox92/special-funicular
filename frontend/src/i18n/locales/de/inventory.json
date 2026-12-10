@@ -80,7 +80,8 @@
     "edit": "Bearbeiten",
     "editPart": "Teil bearbeiten (betrifft Inventar und Fahrzeuge)",
     "duplicate": "Duplizieren",
-    "savePart": "Teil speichern"
+    "savePart": "Teil speichern",
+    "deletePart": "Teil löschen"
   },
   "a11y": {
     "partToolbar": "Teil-Aktionen",
@@ -125,6 +126,7 @@
     "restock": "Fehler beim Auffüllen",
     "historyLoad": "Fehler beim Laden der Historie",
     "partSave": "Fehler beim Speichern des Teils",
+    "deletePart": "Fehler beim Löschen des Teils",
     "openItem": "Inventareintrag konnte nicht geöffnet werden."
   },
   "formErrors": {
@@ -158,12 +160,23 @@
     "mounted": "Teil montiert und Bestand aktualisiert",
     "restockSuccess": "Bestand aktualisiert und Kauf erfasst",
     "partUpdated": "Teil in Inventar und Fahrzeugen aktualisiert",
+    "partDeleted": "Teil gelöscht",
     "noPartHistory": "Dieses Teil hat noch keine Bestandszeilen oder Kaufhistorie."
   },
   "deleteDialog": {
     "title": "Eintrag löschen?",
     "description": "«{{name}}» wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
     "descriptionFallback": "Dies kann nicht rückgängig gemacht werden."
+  },
+  "deletePartDialog": {
+    "title": "Teil löschen?",
+    "description": "«{{name}}» wird aus dem Teilekatalog entfernt. Dies kann nicht rückgängig gemacht werden.",
+    "descriptionFallback": "Dies kann nicht rückgängig gemacht werden.",
+    "inUse": "Kann nicht gelöscht werden: {{details}}.",
+    "stockOne": "{{count}} Bestandszeile",
+    "stockMany": "{{count}} Bestandszeilen",
+    "mountedOne": "{{count}} montiertes Bauteil",
+    "mountedMany": "{{count}} montierte Bauteile"
   },
   "mountDialog": {
     "title": "Auf Fahrzeug montieren",

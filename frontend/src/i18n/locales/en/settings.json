@@ -78,6 +78,15 @@
     "passwordError": "Could not change password.",
     "debugTitle": "Debug",
     "debugDescription": "Check API URL, server status and Supabase counts without exposing secret keys.",
-    "debugLink": "Open API & data diagnostics"
+    "debugLink": "Open API & data diagnostics",
+    "deleteTitle": "Delete account",
+    "deleteDescription": "Permanently delete your Slot Database account, vehicles, timings and associated data. Also available in the Slot Lap Timer app.",
+    "deleteWarning": "This cannot be undone.",
+    "deleteButton": "Delete my account",
+    "deleteConfirm": "Permanently delete your account? This cannot be undone.",
+    "deleting": "Deleting…",
+    "deleted": "Account deleted.",
+    "deleteError": "Could not delete the account.",
+    "webRequestLink": "Request deletion without signing in"
   }
 }
