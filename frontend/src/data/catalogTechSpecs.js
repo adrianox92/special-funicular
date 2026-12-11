@@ -133,16 +133,60 @@ export function techSpecFormFromRow(row = {}) {
     if (legacy) out.spec_rear_axle_length_mm = legacy;
   }
   applyTrackFallbackToAxleLength(out);
-  out.spec_system = CATALOG_TECH_SPEC_SYSTEM_VALUES.includes(row.spec_system) ? row.spec_system : '';
+  out.spec_system = canonicalSystem(row.spec_system);
   for (const f of CATALOG_TECH_SPEC_RIM_FIELDS) {
-    out[f.key] = CATALOG_TECH_SPEC_RIM_VALUES.includes(row[f.key]) ? row[f.key] : '';
+    out[f.key] = canonicalRim(row[f.key]);
   }
-  if (row.spec_magnet === true) out.spec_magnet = 'true';
-  else if (row.spec_magnet === false) out.spec_magnet = 'false';
-  else out.spec_magnet = '';
-  out.spec_front_lights = row.spec_front_lights === true;
-  out.spec_rear_lights = row.spec_rear_lights === true;
+  const magnet = asBool(row.spec_magnet);
+  out.spec_magnet = magnet === true ? 'true' : magnet === false ? 'false' : '';
+  out.spec_front_lights = asBool(row.spec_front_lights) === true;
+  out.spec_rear_lights = asBool(row.spec_rear_lights) === true;
   return out;
+}
+
+function foldSpecKey(value) {
+  return String(value)
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '');
+}
+
+function asBool(value) {
+  if (value === true || value === false) return value;
+  if (value == null || value === '') return null;
+  const s = foldSpecKey(value);
+  if (['true', '1', 'yes', 'si', 't', 'on'].includes(s)) return true;
+  if (['false', '0', 'no', 'f', 'off'].includes(s)) return false;
+  return null;
+}
+
+const SYSTEM_FORM_ALIASES = {
+  analog: 'analog',
+  analogue: 'analog',
+  analogico: 'analog',
+  digital: 'digital',
+};
+
+const RIM_FORM_ALIASES = {
+  plastic: 'plastic',
+  plastico: 'plastic',
+  plastik: 'plastic',
+  aluminum: 'aluminum',
+  aluminium: 'aluminum',
+  aluminio: 'aluminum',
+  magnesium: 'magnesium',
+  magnesio: 'magnesium',
+};
+
+function canonicalSystem(value) {
+  if (value == null || String(value).trim() === '') return '';
+  return SYSTEM_FORM_ALIASES[foldSpecKey(value)] || '';
+}
+
+function canonicalRim(value) {
+  if (value == null || String(value).trim() === '') return '';
+  return RIM_FORM_ALIASES[foldSpecKey(value)] || '';
 }
 
 export function appendTechSpecsToFormData(fd, form) {
@@ -246,6 +290,23 @@ function isEmptyFormSpecValue(key, value) {
   if (value == null) return true;
   if (typeof value === 'boolean') return false;
   return String(value).trim() === '';
+}
+
+/**
+ * Rellena huecos de la ficha del catálogo con lo guardado en el coche.
+ * El catálogo manda si ya tiene valor; imán false cuenta como relleno.
+ * Luces solo cuentan si están marcadas.
+ */
+export function overlayEmptyTechSpecs(primary, fallback) {
+  const out = { ...(primary || {}) };
+  if (!fallback || typeof fallback !== 'object') return out;
+  for (const key of CATALOG_TECH_SPEC_KEYS) {
+    if (CATALOG_TECH_SPEC_TRACK_PAIR.includes(key)) continue;
+    if (isEmptyFormSpecValue(key, out[key]) && !isEmptyFormSpecValue(key, fallback[key])) {
+      out[key] = fallback[key];
+    }
+  }
+  return out;
 }
 
 /**

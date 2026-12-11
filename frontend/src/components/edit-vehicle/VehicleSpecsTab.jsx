@@ -101,7 +101,7 @@ export default function VehicleSpecsTab({ isModificationTab = false }) {
               <CardTitle className="text-base">{t('edit.cards.datasheet')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <VehicleCatalogDatasheet catalogItemId={vehicle.catalog_item_id} />
+              <VehicleCatalogDatasheet catalogItemId={vehicle.catalog_item_id} vehicle={vehicle} />
             </CardContent>
           </Card>
         ) : (

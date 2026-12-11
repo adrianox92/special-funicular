@@ -870,15 +870,15 @@ router.get('/suggest-for-vehicle', async (req, res) => {
 router.get('/my-requests', async (req, res) => {
   try {
     const uid = req.user.id;
-    const insertReadDb = getServiceClient() || req.supabase;
+    const ownReadDb = getServiceClient() || req.supabase;
     const [chg, ins] = await Promise.all([
-      req.supabase
+      ownReadDb
         .from('slot_catalog_change_requests')
         .select('id, catalog_item_id, status, proposed_patch, created_at, reviewed_at, rejection_reason')
         .eq('submitted_by', uid)
         .order('created_at', { ascending: false })
         .limit(50),
-      insertReadDb
+      ownReadDb
         .from('slot_catalog_insert_requests')
         .select(
           'id, proposed_reference, proposed_manufacturer_id, proposed_model_name, proposed_vehicle_type, proposed_traction, proposed_motor_position, proposed_commercial_release_year, proposed_discontinued, proposed_upcoming_release, proposed_dorsal, proposed_limited_edition, proposed_limited_edition_total, status, created_at, reviewed_at, rejection_reason, created_catalog_item_id',
@@ -1477,7 +1477,10 @@ router.post('/items/:catalogItemId/change-requests', catalogContributionsLimiter
       }
     }
 
-    const { data, error } = await req.supabase
+    // RLS de slot_catalog_change_requests rechaza el JWT si no hay policy de INSERT
+    // (mismo caso que slot_catalog_insert_requests). service_role la salta.
+    const writeDb = getServiceClient() || req.supabase;
+    const { data, error } = await writeDb
       .from('slot_catalog_change_requests')
       .insert([
         {

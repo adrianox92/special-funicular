@@ -9,6 +9,7 @@ import {
   hasCatalogTechSpecs,
   labelCatalogTechSpecRim,
   mergeEmptyTechSpecsFromCatalog,
+  overlayEmptyTechSpecs,
   resolveTechSpecAxleLengthMm,
   techSpecControlId,
   techSpecFormFromRow,
@@ -36,6 +37,41 @@ describe('catalogTechSpecs helpers', () => {
     const form = techSpecFormFromRow({ spec_front_rim: 'plastic', spec_rear_rim: 'carbon' });
     expect(form.spec_front_rim).toBe('plastic');
     expect(form.spec_rear_rim).toBe('');
+  });
+
+  test('techSpecFormFromRow acepta alias y booleanos en texto', () => {
+    const form = techSpecFormFromRow({
+      spec_system: 'Analógico',
+      spec_front_rim: 'Plástico',
+      spec_rear_rim: 'Aluminio',
+      spec_magnet: 'true',
+      spec_front_lights: 'true',
+      spec_rear_lights: 'false',
+    });
+    expect(form.spec_system).toBe('analog');
+    expect(form.spec_front_rim).toBe('plastic');
+    expect(form.spec_rear_rim).toBe('aluminum');
+    expect(form.spec_magnet).toBe('true');
+    expect(form.spec_front_lights).toBe(true);
+    expect(form.spec_rear_lights).toBe(false);
+  });
+
+  test('overlayEmptyTechSpecs rellena combos vacíos del catálogo con los del coche', () => {
+    const shown = overlayEmptyTechSpecs(
+      { spec_scale: '1:32', spec_system: null, spec_magnet: null, spec_front_lights: null },
+      {
+        spec_scale: '1:24',
+        spec_system: 'digital',
+        spec_front_rim: 'magnesium',
+        spec_magnet: true,
+        spec_front_lights: true,
+      },
+    );
+    expect(shown.spec_scale).toBe('1:32');
+    expect(shown.spec_system).toBe('digital');
+    expect(shown.spec_front_rim).toBe('magnesium');
+    expect(shown.spec_magnet).toBe(true);
+    expect(shown.spec_front_lights).toBe(true);
   });
 
   test('labelCatalogTechSpecRim traduce claves', () => {

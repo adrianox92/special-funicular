@@ -20,10 +20,9 @@ import {
   CATALOG_TECH_SPEC_NUM_FIELDS,
   CATALOG_TECH_SPEC_RIM_FIELDS,
   CATALOG_TECH_SPEC_TEXT_FIELDS,
-  formatTechSpecNumber,
   labelCatalogTechSpecRim,
   labelCatalogTechSpecSystem,
-  resolveTechSpecAxleLengthMm,
+  overlayEmptyTechSpecs,
   techSpecFormFromRow,
   validateTechSpecForm,
 } from '../../data/catalogTechSpecs';
@@ -31,7 +30,7 @@ import {
 const TEXT_BY_KEY = Object.fromEntries(CATALOG_TECH_SPEC_TEXT_FIELDS.map((f) => [f.key, f]));
 const NUM_BY_KEY = Object.fromEntries(CATALOG_TECH_SPEC_NUM_FIELDS.map((f) => [f.key, f]));
 
-export default function VehicleCatalogDatasheet({ catalogItemId }) {
+export default function VehicleCatalogDatasheet({ catalogItemId, vehicle = null }) {
   const { t } = useTranslation('vehicles');
   const { t: tCatalog } = useTranslation('catalog');
   const [item, setItem] = useState(null);
@@ -58,10 +57,13 @@ export default function VehicleCatalogDatasheet({ catalogItemId }) {
     };
   }, [catalogItemId]);
 
-  if (!catalogItemId || !item) return null;
+  if (!catalogItemId) return null;
+
+  const shown = overlayEmptyTechSpecs(item || {}, vehicle || {});
+  const specView = techSpecFormFromRow(shown);
 
   const openSuggest = () => {
-    setForm(techSpecFormFromRow(item));
+    setForm(techSpecFormFromRow(shown));
     setOpen(true);
   };
 
@@ -93,17 +95,12 @@ export default function VehicleCatalogDatasheet({ catalogItemId }) {
   const empty = t('edit.specs.catalogDatasheetEmpty');
   const label = (i18nKey) => tCatalog(`techSpecs.fields.${i18nKey}`);
   const textValue = (key) => {
-    const raw = item[key];
+    const raw = specView[key];
     return raw == null || String(raw).trim() === '' ? empty : String(raw).trim();
   };
-  const numValue = (key) => formatTechSpecNumber(item[key]) || empty;
-  const axleValue = (side) => {
-    const n = resolveTechSpecAxleLengthMm(item, side);
-    return formatTechSpecNumber(n) || empty;
-  };
   const magnetValue = () => {
-    if (item.spec_magnet === true) return tCatalog('techSpecs.yes');
-    if (item.spec_magnet === false) return tCatalog('techSpecs.no');
+    if (specView.spec_magnet === 'true') return tCatalog('techSpecs.yes');
+    if (specView.spec_magnet === 'false') return tCatalog('techSpecs.no');
     return empty;
   };
 
@@ -121,14 +118,14 @@ export default function VehicleCatalogDatasheet({ catalogItemId }) {
         {CATALOG_TECH_SPEC_TEXT_FIELDS.filter((f) => CATALOG_TECH_SPEC_LEAD_TEXT_KEYS.includes(f.key)).map((f) =>
           cell(f.key, f.i18n, textValue(f.key)),
         )}
-        {cell('spec_system', 'system', labelCatalogTechSpecSystem(item.spec_system, tCatalog) || empty)}
+        {cell('spec_system', 'system', labelCatalogTechSpecSystem(specView.spec_system, tCatalog) || empty)}
         {['spec_length_mm', 'spec_height_mm', 'spec_wheelbase_mm'].map((key) =>
-          cell(key, NUM_BY_KEY[key].i18n, numValue(key)),
+          cell(key, NUM_BY_KEY[key].i18n, textValue(key)),
         )}
-        {CATALOG_TECH_SPEC_AXLE_LENGTH_PAIR.map((key, index) =>
-          cell(key, NUM_BY_KEY[key].i18n, axleValue(index === 0 ? 'front' : 'rear')),
+        {CATALOG_TECH_SPEC_AXLE_LENGTH_PAIR.map((key) =>
+          cell(key, NUM_BY_KEY[key].i18n, textValue(key)),
         )}
-        {cell('spec_weight_g', 'weightG', numValue('spec_weight_g'))}
+        {cell('spec_weight_g', 'weightG', textValue('spec_weight_g'))}
         {cell('spec_magnet', 'magnet', magnetValue())}
         {cell('spec_motor', TEXT_BY_KEY.spec_motor.i18n, textValue('spec_motor'))}
         {cell('spec_pinion_gear', TEXT_BY_KEY.spec_pinion_gear.i18n, textValue('spec_pinion_gear'))}
@@ -137,17 +134,17 @@ export default function VehicleCatalogDatasheet({ catalogItemId }) {
         {cell(
           'spec_front_rim',
           CATALOG_TECH_SPEC_RIM_FIELDS[0].i18n,
-          labelCatalogTechSpecRim(item.spec_front_rim, tCatalog) || empty,
+          labelCatalogTechSpecRim(specView.spec_front_rim, tCatalog) || empty,
         )}
-        {cell('spec_front_rim_diameter_mm', 'frontRimDiameterMm', numValue('spec_front_rim_diameter_mm'))}
+        {cell('spec_front_rim_diameter_mm', 'frontRimDiameterMm', textValue('spec_front_rim_diameter_mm'))}
         {cell(
           'spec_rear_rim',
           CATALOG_TECH_SPEC_RIM_FIELDS[1].i18n,
-          labelCatalogTechSpecRim(item.spec_rear_rim, tCatalog) || empty,
+          labelCatalogTechSpecRim(specView.spec_rear_rim, tCatalog) || empty,
         )}
-        {cell('spec_rear_rim_diameter_mm', 'rearRimDiameterMm', numValue('spec_rear_rim_diameter_mm'))}
+        {cell('spec_rear_rim_diameter_mm', 'rearRimDiameterMm', textValue('spec_rear_rim_diameter_mm'))}
         {CATALOG_TECH_SPEC_LIGHT_FIELDS.map((f) =>
-          cell(f.key, f.i18n, item[f.key] === true ? tCatalog('techSpecs.yes') : tCatalog('techSpecs.no')),
+          cell(f.key, f.i18n, specView[f.key] === true ? tCatalog('techSpecs.yes') : tCatalog('techSpecs.no')),
         )}
       </dl>
       <Button type="button" variant="outline" size="sm" className="mt-3" onClick={openSuggest}>
