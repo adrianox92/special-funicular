@@ -51,6 +51,8 @@ export default function VehicleGeneralTab() {
     handleImageChange,
   } = useEditVehicle();
 
+  // Identidad de la ficha de catálogo (referencia, fabricante, tipo, LE).
+  // Modelo, tracción, posición del motor y dorsal son del coche del usuario.
   const fromCatalog = Boolean(vehicle.catalog_item_id);
   const lockedClass = fromCatalog ? 'bg-muted' : undefined;
 
@@ -66,7 +68,7 @@ export default function VehicleGeneralTab() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="model">{t('edit.fields.model')}</Label>
-                  <Input id="model" name="model" value={vehicle.model || ''} onChange={handleChange} required readOnly={fromCatalog} className={lockedClass} />
+                  <Input id="model" name="model" value={vehicle.model || ''} onChange={handleChange} required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="reference">{t('edit.fields.reference')}</Label>
@@ -121,7 +123,7 @@ export default function VehicleGeneralTab() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="traction">{t('edit.fields.traction')}</Label>
-                  <Input id="traction" name="traction" value={vehicle.traction || ''} onChange={handleChange} readOnly={fromCatalog} className={lockedClass} />
+                  <Input id="traction" name="traction" value={vehicle.traction || ''} onChange={handleChange} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="motor_position">{t('edit.fields.motorPosition')}</Label>
@@ -137,7 +139,6 @@ export default function VehicleGeneralTab() {
                         },
                       })
                     }
-                    disabled={fromCatalog}
                   >
                     <SelectTrigger id="motor_position">
                       <SelectValue placeholder={t('edit.optional')} />
@@ -162,7 +163,7 @@ export default function VehicleGeneralTab() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="dorsal">{t('edit.fields.dorsal')}</Label>
-                  <Input id="dorsal" name="dorsal" value={vehicle.dorsal ?? ''} onChange={handleChange} placeholder={t('edit.optional')} readOnly={fromCatalog} className={lockedClass} />
+                  <Input id="dorsal" name="dorsal" value={vehicle.dorsal ?? ''} onChange={handleChange} placeholder={t('edit.optional')} />
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch

@@ -73,15 +73,24 @@ export function techSpecControlId(idPrefix, field) {
 }
 
 /**
- * En el formulario de vehículo, motor / piñón / ruedas no se editan: se
- * muestran en solo lectura desde el catálogo. Siguen en spec_* (prefill, GET,
- * ficha pública) pero no se duplican como inputs.
+ * En el formulario de vehículo, motor de ficha / piñón / ruedas no se editan:
+ * se muestran en solo lectura desde el catálogo. Siguen en spec_* (prefill,
+ * GET, ficha pública) pero no se duplican como inputs.
+ * No aplica a model, traction, motor_position ni dorsal: esos son del coche.
  */
 export const VEHICLE_FORM_OMIT_TECH_SPEC_KEYS = [
   'spec_motor',
   'spec_pinion_gear',
   'spec_front_wheels',
   'spec_rear_wheels',
+];
+
+/** Campos del propio coche: editables aunque esté enlazado al catálogo. */
+export const CATALOG_LINKED_USER_EDITABLE_FIELDS = [
+  'model',
+  'traction',
+  'motor_position',
+  'dorsal',
 ];
 
 export const CATALOG_TECH_SPEC_KEYS = [

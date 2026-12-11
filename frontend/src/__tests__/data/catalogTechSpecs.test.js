@@ -15,6 +15,7 @@ import {
   techSpecFormFromRow,
   validateTechSpecForm,
   VEHICLE_FORM_OMIT_TECH_SPEC_KEYS,
+  CATALOG_LINKED_USER_EDITABLE_FIELDS,
 } from '../../data/catalogTechSpecs';
 
 describe('catalogTechSpecs helpers', () => {
@@ -272,5 +273,15 @@ describe('catalogTechSpecs helpers', () => {
       'spec_front_wheels',
       'spec_rear_wheels',
     ]);
+  });
+
+  test('coche enlazado al catálogo: modelo, tracción, posición del motor y dorsal siguen siendo del usuario', () => {
+    expect(CATALOG_LINKED_USER_EDITABLE_FIELDS).toEqual([
+      'model',
+      'traction',
+      'motor_position',
+      'dorsal',
+    ]);
+    expect(CATALOG_TECH_SPEC_KEYS).not.toEqual(expect.arrayContaining(CATALOG_LINKED_USER_EDITABLE_FIELDS));
   });
 });
