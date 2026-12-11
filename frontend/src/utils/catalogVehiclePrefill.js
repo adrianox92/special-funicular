@@ -1,4 +1,4 @@
-import { mergeEmptyTechSpecsFromCatalog } from '../data/catalogTechSpecs';
+import { replaceTechSpecsFromCatalog } from '../data/catalogTechSpecs';
 import { detectSwappedVehicleFields, swapModelAndReference } from './vehicleFieldSwap';
 
 function isEmptyFormValue(value) {
@@ -20,7 +20,8 @@ const IDENTITY_FROM_CATALOG = [
 
 /**
  * Enlaza un ítem de catálogo: corrige intercambio modelo/referencia si se
- * detectó, rellena solo huecos y nunca pisa lo que el usuario ya escribió.
+ * detectó, rellena solo huecos de identidad y sustituye la ficha técnica
+ * por la del modelo elegido (los campos vacíos no conservan el anterior).
  */
 export function applyCatalogItemToVehicleForm(currentForm, catalogItem) {
   if (!catalogItem?.id) return currentForm || {};
@@ -33,7 +34,7 @@ export function applyCatalogItemToVehicleForm(currentForm, catalogItem) {
     const raw = catalogItem[itemKey];
     next[formKey] = formKey === 'commercial_release_year' ? String(raw) : raw;
   }
-  Object.assign(next, mergeEmptyTechSpecsFromCatalog(next, catalogItem));
+  Object.assign(next, replaceTechSpecsFromCatalog(catalogItem));
   next.catalog_item_id = catalogItem.id;
   return next;
 }

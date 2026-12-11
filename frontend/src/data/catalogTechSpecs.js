@@ -333,3 +333,17 @@ export function mergeEmptyTechSpecsFromCatalog(currentForm, catalogRow) {
   }
   return specsOnly;
 }
+
+/**
+ * Sustituye la ficha técnica por la del ítem de catálogo elegido.
+ * Los campos vacíos del modelo nuevo quedan vacíos: no se conservan los del
+ * modelo seleccionado antes.
+ */
+export function replaceTechSpecsFromCatalog(catalogRow) {
+  const incoming = techSpecFormFromRow(catalogRow || {});
+  const specsOnly = {};
+  for (const key of CATALOG_TECH_SPEC_KEYS) {
+    specsOnly[key] = incoming[key];
+  }
+  return specsOnly;
+}

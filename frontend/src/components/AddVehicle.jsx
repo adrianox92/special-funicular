@@ -27,7 +27,7 @@ import { applyCatalogItemToVehicleForm } from '../utils/catalogVehiclePrefill';
 import { buildCreateVehicleFormData, resolveVehicleSaveSource } from '../utils/buildCreateVehicleFormData';
 import {
   emptyTechSpecForm,
-  mergeEmptyTechSpecsFromCatalog,
+  replaceTechSpecsFromCatalog,
   techSpecFormFromRow,
   validateTechSpecForm,
 } from '../data/catalogTechSpecs';
@@ -110,7 +110,7 @@ const AddVehicle = () => {
     setCatalogThumb(item.image_url || null);
     setVehicle((prev) => ({
       ...prev,
-      ...mergeEmptyTechSpecsFromCatalog(prev, item),
+      ...replaceTechSpecsFromCatalog(item),
       model: item.model_name || '',
       manufacturer: item.manufacturer || '',
       type: item.vehicle_type || '',

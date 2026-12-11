@@ -49,4 +49,24 @@ describe('applyCatalogItemToVehicleForm', () => {
     expect(next.manufacturer).toBe('Scaleauto');
     expect(next.catalog_item_id).toBe(item.id);
   });
+
+  test('al elegir otro modelo, una spec vacía no conserva la del anterior', () => {
+    const first = applyCatalogItemToVehicleForm(
+      {},
+      { ...item, spec_color: 'Rojo / Negro', spec_motor: 'Shark 25K' },
+    );
+    const second = applyCatalogItemToVehicleForm(first, {
+      ...item,
+      id: '22222222-2222-4222-8222-222222222222',
+      model_name: 'Otro',
+      spec_color: null,
+      spec_motor: '',
+      spec_body: 'Lexan',
+    });
+    expect(second.spec_color).toBe('');
+    expect(second.spec_motor).toBe('');
+    expect(second.spec_body).toBe('Lexan');
+    expect(second.model).toBe('CUPRA León Competición');
+    expect(second.catalog_item_id).toBe('22222222-2222-4222-8222-222222222222');
+  });
 });
