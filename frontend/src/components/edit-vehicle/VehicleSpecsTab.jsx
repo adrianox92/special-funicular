@@ -95,43 +95,53 @@ export default function VehicleSpecsTab({ isModificationTab = false }) {
   return (
     <div className="mt-4 space-y-4">
       {!isModificationTab && (
-        <form onSubmit={handleSubmit}>
+        vehicle?.catalog_item_id ? (
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">{t('edit.cards.datasheet')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="mb-2 text-sm text-muted-foreground">{t('edit.specs.datasheetHelp')}</p>
-              <VehicleCatalogDatasheet catalogItemId={vehicle?.catalog_item_id} />
-              <CatalogTechSpecsFields
-                form={specForm}
-                setForm={setSpecForm}
-                idPrefix="vehicle-tech"
-                omitKeys={VEHICLE_FORM_OMIT_TECH_SPEC_KEYS}
-              />
+              <VehicleCatalogDatasheet catalogItemId={vehicle.catalog_item_id} />
             </CardContent>
           </Card>
-          {error && (
-            <Alert variant="destructive" className="mt-4">
-              {error}
-            </Alert>
-          )}
-          <div className="flex justify-end gap-2 mt-4">
-            <Button variant="secondary" type="button" onClick={() => navigate('/vehicles')}>
-              {tCommon('actions.cancel')}
-            </Button>
-            <Button type="submit" name="save-vehicle" disabled={saving}>
-              {saving ? (
-                <>
-                  <Spinner className="size-4 mr-2" />
-                  {t('edit.saving')}
-                </>
-              ) : (
-                t('edit.update')
-              )}
-            </Button>
-          </div>
-        </form>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">{t('edit.cards.datasheet')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="mb-2 text-sm text-muted-foreground">{t('edit.specs.datasheetHelp')}</p>
+                <CatalogTechSpecsFields
+                  form={specForm}
+                  setForm={setSpecForm}
+                  idPrefix="vehicle-tech"
+                  omitKeys={VEHICLE_FORM_OMIT_TECH_SPEC_KEYS}
+                />
+              </CardContent>
+            </Card>
+            {error && (
+              <Alert variant="destructive" className="mt-4">
+                {error}
+              </Alert>
+            )}
+            <div className="flex justify-end gap-2 mt-4">
+              <Button variant="secondary" type="button" onClick={() => navigate('/vehicles')}>
+                {tCommon('actions.cancel')}
+              </Button>
+              <Button type="submit" name="save-vehicle" disabled={saving}>
+                {saving ? (
+                  <>
+                    <Spinner className="size-4 mr-2" />
+                    {t('edit.saving')}
+                  </>
+                ) : (
+                  t('edit.update')
+                )}
+              </Button>
+            </div>
+          </form>
+        )
       )}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h4 className="text-lg font-semibold">

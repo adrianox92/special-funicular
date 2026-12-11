@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import VehicleCatalogAssist from '../../components/VehicleCatalogSuggestions';
 import api from '../../lib/axios';
 
@@ -56,6 +57,14 @@ const sw = {
   image_url: 'https://cdn.example/sw.jpg',
 };
 
+function renderAssist(props) {
+  return render(
+    <MemoryRouter>
+      <VehicleCatalogAssist {...props} />
+    </MemoryRouter>,
+  );
+}
+
 describe('VehicleCatalogAssist', () => {
   beforeEach(() => {
     api.get.mockReset();
@@ -63,15 +72,13 @@ describe('VehicleCatalogAssist', () => {
 
   test('muestra aviso de intercambio y permite intercambiar', () => {
     const onSwapFields = jest.fn();
-    render(
-      <VehicleCatalogAssist
-        manufacturer="Scaleauto"
-        model="U10522S300"
-        reference="CUPRA LEÓN COMPETICIÓN - J. FILIPPI"
-        onSwapFields={onSwapFields}
-        onSelect={jest.fn()}
-      />,
-    );
+    renderAssist({
+      manufacturer: 'Scaleauto',
+      model: 'U10522S300',
+      reference: 'CUPRA LEÓN COMPETICIÓN - J. FILIPPI',
+      onSwapFields,
+      onSelect: jest.fn(),
+    });
     expect(screen.getByText('¿Has intercambiado modelo y referencia?')).toBeInTheDocument();
     expect(screen.getByText(/U10522S300/)).toBeInTheDocument();
     expect(screen.getByText(/CUPRA LEÓN COMPETICIÓN/)).toBeInTheDocument();
@@ -91,14 +98,12 @@ describe('VehicleCatalogAssist', () => {
       },
     });
     const onSelect = jest.fn();
-    render(
-      <VehicleCatalogAssist
-        manufacturer="NSR"
-        model="Audi R8 LMS"
-        reference=""
-        onSelect={onSelect}
-      />,
-    );
+    renderAssist({
+      manufacturer: 'NSR',
+      model: 'Audi R8 LMS',
+      reference: '',
+      onSelect,
+    });
     await waitFor(() => {
       expect(screen.getByText('Variantes parecidas — elige la correcta')).toBeInTheDocument();
     });
@@ -111,14 +116,12 @@ describe('VehicleCatalogAssist', () => {
   });
 
   test('si ya hay enlace de catálogo no busca', () => {
-    render(
-      <VehicleCatalogAssist
-        manufacturer="NSR"
-        model="Audi"
-        catalogItemId="already"
-        onSelect={jest.fn()}
-      />,
-    );
+    renderAssist({
+      manufacturer: 'NSR',
+      model: 'Audi',
+      catalogItemId: 'already',
+      onSelect: jest.fn(),
+    });
     expect(screen.getByText('Enlazado al catálogo')).toBeInTheDocument();
     expect(api.get).not.toHaveBeenCalled();
   });

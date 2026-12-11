@@ -51,6 +51,9 @@ export default function VehicleGeneralTab() {
     handleImageChange,
   } = useEditVehicle();
 
+  const fromCatalog = Boolean(vehicle.catalog_item_id);
+  const lockedClass = fromCatalog ? 'bg-muted' : undefined;
+
   return (
     <>
       <form onSubmit={handleSubmit}>
@@ -63,15 +66,15 @@ export default function VehicleGeneralTab() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="model">{t('edit.fields.model')}</Label>
-                  <Input id="model" name="model" value={vehicle.model || ''} onChange={handleChange} required />
+                  <Input id="model" name="model" value={vehicle.model || ''} onChange={handleChange} required readOnly={fromCatalog} className={lockedClass} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="reference">{t('edit.fields.reference')}</Label>
-                  <Input id="reference" name="reference" value={vehicle.reference ?? ''} onChange={handleChange} />
+                  <Input id="reference" name="reference" value={vehicle.reference ?? ''} onChange={handleChange} readOnly={fromCatalog} className={lockedClass} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="manufacturer">{t('edit.fields.manufacturer')}</Label>
-                  <Input id="manufacturer" name="manufacturer" value={vehicle.manufacturer || ''} onChange={handleChange} required />
+                  <Input id="manufacturer" name="manufacturer" value={vehicle.manufacturer || ''} onChange={handleChange} required readOnly={fromCatalog} className={lockedClass} />
                 </div>
                 <VehicleCatalogAssist
                   manufacturer={vehicle.manufacturer}
@@ -93,6 +96,7 @@ export default function VehicleGeneralTab() {
                       })
                     }
                     required
+                    disabled={fromCatalog}
                   >
                     <SelectTrigger id="type">
                       <SelectValue placeholder={t('edit.selectType')} />
@@ -117,7 +121,7 @@ export default function VehicleGeneralTab() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="traction">{t('edit.fields.traction')}</Label>
-                  <Input id="traction" name="traction" value={vehicle.traction || ''} onChange={handleChange} />
+                  <Input id="traction" name="traction" value={vehicle.traction || ''} onChange={handleChange} readOnly={fromCatalog} className={lockedClass} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="motor_position">{t('edit.fields.motorPosition')}</Label>
@@ -133,6 +137,7 @@ export default function VehicleGeneralTab() {
                         },
                       })
                     }
+                    disabled={fromCatalog}
                   >
                     <SelectTrigger id="motor_position">
                       <SelectValue placeholder={t('edit.optional')} />
@@ -157,11 +162,12 @@ export default function VehicleGeneralTab() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="dorsal">{t('edit.fields.dorsal')}</Label>
-                  <Input id="dorsal" name="dorsal" value={vehicle.dorsal ?? ''} onChange={handleChange} placeholder={t('edit.optional')} />
+                  <Input id="dorsal" name="dorsal" value={vehicle.dorsal ?? ''} onChange={handleChange} placeholder={t('edit.optional')} readOnly={fromCatalog} className={lockedClass} />
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
                     id="limited_edition"
+                    disabled={fromCatalog}
                     checked={!!vehicle.limited_edition}
                     onCheckedChange={(checked) =>
                       setVehicle((prev) => ({

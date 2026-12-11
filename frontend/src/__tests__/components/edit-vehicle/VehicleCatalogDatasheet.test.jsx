@@ -19,6 +19,7 @@ jest.mock('../../../lib/axios', () => ({
 
 const CATALOG_ITEM = {
   id: 'cat-1',
+  spec_scale: '1:32',
   spec_motor: 'S-Can 18,000rpm',
   spec_pinion_gear: '9/27',
   spec_front_wheels: 'Ø15.8',
@@ -31,14 +32,18 @@ describe('VehicleCatalogDatasheet', () => {
     api.get.mockResolvedValue({ data: CATALOG_ITEM });
   });
 
-  test('con ítem de catálogo muestra motor, piñón, ruedas y el botón', async () => {
+  test('con ítem de catálogo muestra la ficha entera en solo lectura, motor junto al resto', async () => {
     render(<VehicleCatalogDatasheet catalogItemId="cat-1" />);
 
-    expect(await screen.findByText('S-Can 18,000rpm')).toBeInTheDocument();
-    expect(screen.getByText('9/27')).toBeInTheDocument();
-    expect(screen.getByText('Ø15.8')).toBeInTheDocument();
-    expect(screen.getByText('techSpecs.fields.rearWheels')).toBeInTheDocument();
-    expect(screen.getByText('edit.specs.catalogDatasheetEmpty')).toBeInTheDocument();
+    const sheet = await screen.findByTestId('catalog-datasheet-readonly');
+    expect(sheet).toHaveTextContent('edit.specs.catalogDatasheetHelp');
+    expect(sheet).toHaveTextContent('1:32');
+    expect(sheet).toHaveTextContent('S-Can 18,000rpm');
+    expect(sheet).toHaveTextContent('9/27');
+    expect(sheet).toHaveTextContent('Ø15.8');
+    expect(sheet).toHaveTextContent('techSpecs.fields.motor');
+    expect(sheet).toHaveTextContent('techSpecs.fields.scale');
+    expect(sheet.querySelectorAll('input, select, textarea')).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'edit.specs.catalogDatasheetSuggest' })).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith('/public/catalog/items/cat-1');
   });

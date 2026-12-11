@@ -1,6 +1,9 @@
 import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui/button';
+import { catalogSlugify } from '../utils/catalogSlug';
+import { detectLocaleFromPath, localizePath } from '../i18n/localeUtils';
 import { Badge } from './ui/badge';
 import CatalogListingImage from './CatalogListingImage';
 import { useCatalogVehicleSuggestions } from '../hooks/useCatalogVehicleSuggestions';
@@ -96,6 +99,8 @@ export default function VehicleCatalogAssist({
   enabled = true,
 }) {
   const { t } = useTranslation('vehicles');
+  const { pathname } = useLocation();
+  const locale = detectLocaleFromPath(pathname);
   const { groups, loading } = useCatalogVehicleSuggestions({
     manufacturer,
     model,
@@ -110,7 +115,18 @@ export default function VehicleCatalogAssist({
   };
 
   if (catalogItemId) {
-    return <p className="text-xs text-muted-foreground">{t('catalogSuggest.linked')}</p>;
+    const href = localizePath(
+      locale,
+      `/catalogo/${catalogItemId}/${catalogSlugify(model || reference || 'coche')}`,
+    );
+    return (
+      <p className="text-xs text-muted-foreground">
+        {t('catalogSuggest.linked')}{' '}
+        <Link to={href} className="text-primary underline-offset-4 hover:underline">
+          {t('catalogSuggest.openCatalogToSuggest')}
+        </Link>
+      </p>
+    );
   }
 
   return (
