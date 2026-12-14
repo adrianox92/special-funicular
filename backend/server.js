@@ -307,6 +307,7 @@ const notificationsRoute = require('./routes/notifications');
 const adminPlatformMetricsRoute = require('./routes/adminPlatformMetrics');
 const adminSlotIntelligenceRoute = require('./routes/adminSlotIntelligence');
 const adminLapTimerLicensesRoute = require('./routes/adminLapTimerLicenses');
+const adminCatalogSpecCoverageRoute = require('./routes/adminCatalogSpecCoverage');
 
 app.use('/api/vehicles', vehiclesRoute);
 app.use('/api/timings', timingsRoute);
@@ -341,6 +342,7 @@ app.use('/api/admin', authMiddleware, adminPlatformMetricsRoute);
 app.use('/api/admin', authMiddleware, adminSlotIntelligenceRoute);
 app.use('/api/admin', authMiddleware, adminLapTimerLicensesRoute);
 app.use('/api/admin', authMiddleware, adminPromoCodesRoute);
+app.use('/api/admin', authMiddleware, adminCatalogSpecCoverageRoute);
 
 const competitionsRoute = require('./routes/competitions');
 const leaguesRoute = require('./routes/leagues');

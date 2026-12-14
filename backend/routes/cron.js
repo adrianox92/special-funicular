@@ -8,6 +8,7 @@ const { runShopOfferBatch, runShopOfferLookup, createSupabaseShopOfferIo } = req
 const { sendShopOfferReport, publicShopOfferResult } = require('../lib/shopOfferReport');
 const { createShortCode } = require('../lib/shortCode');
 const { getServiceClient } = require('../lib/supabaseClients');
+const { captureCatalogSpecCoverage } = require('../lib/catalogSpecCoverage');
 const { sendWeeklyDigestNotification } = require('../lib/notifier');
 
 const router = express.Router();
@@ -130,6 +131,25 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
     console.error('[cron] shop-offers:', e);
   } finally {
     shopOfferBatchRunning = false;
+  }
+});
+
+/**
+ * POST /api/cron/catalog-spec-snapshot
+ * Header: Authorization: Bearer ${CRON_SECRET}
+ *
+ * Render Cron diario `0 5 * * *` (05:00 UTC). Sustituye el snapshot del día
+ * en Europe/Madrid. Repetir la llamada no duplica filas.
+ */
+router.post('/catalog-spec-snapshot', cronAuth, async (req, res) => {
+  try {
+    const admin = getServiceClient();
+    if (!admin) return res.status(503).json({ error: 'Service role no disponible' });
+    const result = await captureCatalogSpecCoverage(admin);
+    res.json(result);
+  } catch (e) {
+    console.error('[cron] catalog-spec-snapshot:', e);
+    res.status(e.status || 500).json({ error: e.message || 'Error al capturar la cobertura' });
   }
 });
 

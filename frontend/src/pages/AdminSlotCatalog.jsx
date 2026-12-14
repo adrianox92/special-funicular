@@ -57,7 +57,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, MousePointerClick } from 'lucide-react';
+import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, MousePointerClick, Activity } from 'lucide-react';
+import AdminCatalogSpecCoverage from '../components/AdminCatalogSpecCoverage';
 import { catalogSlugify } from '../utils/catalogSlug';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
 import CatalogTractionSelect from '../components/CatalogTractionSelect';
@@ -323,6 +324,16 @@ function AdminSlotCatalog() {
           <>
             <LayoutDashboard className="size-4 mr-1 inline" />
             Dashboard
+          </>
+        ),
+      },
+      {
+        value: 'coverage',
+        label: 'Cobertura técnica',
+        trigger: (
+          <>
+            <Activity className="size-4 mr-1 inline" />
+            Cobertura técnica
           </>
         ),
       },
@@ -1141,9 +1152,13 @@ function AdminSlotCatalog() {
           value={tab}
           onValueChange={setTab}
           options={catalogTabOptions}
-          listClassName="sm:grid-cols-3 md:grid-cols-6"
+          listClassName="sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7"
           mobileLabel="Sección del catálogo"
         />
+
+        <TabsContent value="coverage" className="mt-4">
+          {tab === 'coverage' ? <AdminCatalogSpecCoverage /> : null}
+        </TabsContent>
 
         <TabsContent value="dashboard" className="space-y-4 mt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

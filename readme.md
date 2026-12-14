@@ -104,6 +104,18 @@ Recomprueba las ofertas scrapeadas y busca referencias nuevas. La ficha solo ens
 
 Cada ejecución mira hasta 40 ofertas ya guardadas y 20 referencias nuevas por tienda. Las más antiguas van primero. Trofeslot y Model Hobby Red (y cualquier tienda WooCommerce con el mismo adaptador) leen el listado completo de la Store API en esa misma ejecución, sin el cupo de 20. Si el precio baja, la ficha muestra el anterior tachado y el nuevo al lado.
 
+### Cobertura de especificaciones del catálogo (Render Cron, diario)
+
+Guarda un snapshot diario de cuántas fichas tienen rellena cada especificación técnica, por marca y en global. La pestaña **Cobertura técnica** del catálogo admin lee esos snapshots. La fecha del día es la de Europe/Madrid. Repetir la captura el mismo día sustituye las filas, no las duplica.
+
+1. Mismo `CRON_SECRET` que el resto de crons. Hace falta `SUPABASE_SERVICE_ROLE_KEY` en el Web Service.
+2. Cron Job con schedule **`0 5 * * *`** (05:00 UTC, cada día).
+3. Comando:
+   `POST https://special-funicular-3q60.onrender.com/api/cron/catalog-spec-snapshot`
+   con header `Authorization: Bearer <CRON_SECRET>`.
+
+El botón «Capturar ahora» de la pestaña llama a `POST /api/admin/catalog-spec-coverage/snapshot` con la sesión de un administrador.
+
 ### Requisitos Técnicos PWA
 
 - **HTTPS obligatorio**: La PWA requiere conexión segura en producción
