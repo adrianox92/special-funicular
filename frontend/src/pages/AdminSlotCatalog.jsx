@@ -253,6 +253,92 @@ function formatCatalogDiffValue(field, value) {
   return String(value);
 }
 
+function selectionMapFromDiffs(diffs, value = true) {
+  return Object.fromEntries((diffs || []).map((d) => [d.field, value]));
+}
+
+function selectedFieldNames(diffs, selectedMap) {
+  if (!diffs?.length) return [];
+  if (!selectedMap) return diffs.map((d) => d.field);
+  return diffs.filter((d) => selectedMap[d.field]).map((d) => d.field);
+}
+
+function ProposedFieldDiffs({ diffs, selected, onToggle, onSelectAll, onSelectNone }) {
+  if (!diffs?.length) {
+    return <span className="text-xs text-muted-foreground">Sin cambios detectados</span>;
+  }
+  const selectedCount = diffs.filter((d) => selected?.[d.field]).length;
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        <span className="text-muted-foreground">
+          {selectedCount}/{diffs.length} campos para aplicar
+        </span>
+        <button type="button" className="text-primary hover:underline" onClick={onSelectAll}>
+          Todos
+        </button>
+        <button type="button" className="text-primary hover:underline" onClick={onSelectNone}>
+          Ninguno
+        </button>
+      </div>
+      <ul className="text-sm space-y-2 max-h-56 overflow-y-auto pr-1">
+        {diffs.map((d, i) => (
+          <li key={`${d.field}-${i}`} className="border-b border-border/50 pb-2 last:border-0 last:pb-0">
+            <label className="flex gap-2 items-start cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-1 size-4 shrink-0 accent-primary"
+                checked={!!selected?.[d.field]}
+                onChange={() => onToggle(d.field)}
+                aria-label={`Aplicar cambio de ${d.label}`}
+              />
+              <span className="min-w-0 flex-1">
+                {d.kind === 'image' ? (
+                  <div className="space-y-1">
+                    <span className="font-medium">{d.label}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {d.before ? (
+                        <img
+                          src={cachedStorageImageUrl(d.before)}
+                          alt=""
+                          className="h-14 w-auto max-w-[120px] rounded border object-contain bg-muted/30"
+                        />
+                      ) : (
+                        <span className="text-xs text-muted-foreground">Sin imagen</span>
+                      )}
+                      <span className="text-muted-foreground">→</span>
+                      {d.after ? (
+                        <img
+                          src={cachedStorageImageUrl(d.after)}
+                          alt=""
+                          className="h-14 w-auto max-w-[120px] rounded border object-contain bg-muted/30"
+                        />
+                      ) : (
+                        <span className="text-xs text-muted-foreground">Quitar imagen</span>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <span className="font-medium">{d.label}</span>
+                    <div className="text-xs sm:text-sm mt-0.5 break-words">
+                      <span className="text-muted-foreground line-through decoration-muted-foreground/70">
+                        {formatCatalogDiffValue(d.field, d.before)}
+                      </span>
+                      <span className="mx-1 text-muted-foreground">→</span>
+                      <span>{formatCatalogDiffValue(d.field, d.after)}</span>
+                    </div>
+                  </div>
+                )}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function AdminSlotCatalog() {
   const { user } = useAuth();
   const { t } = useTranslation('catalog');
@@ -313,6 +399,8 @@ function AdminSlotCatalog() {
   const [chgReq, setChgReq] = useState([]);
   const [insReq, setInsReq] = useState([]);
   const [queuesLoading, setQueuesLoading] = useState(false);
+  /** Por solicitud: { [field]: true } para los cambios que el admin quiere aplicar. */
+  const [selectedChangeFields, setSelectedChangeFields] = useState({});
 
   const catalogTabOptions = useMemo(() => {
     const queueCount = chgReq.length + insReq.length;
@@ -507,7 +595,17 @@ function AdminSlotCatalog() {
         api.get('/catalog/change-requests', { params: { status: 'pending' } }),
         api.get('/catalog/insert-requests', { params: { status: 'pending' } }),
       ]);
-      setChgReq(c.data.requests ?? []);
+      const nextChg = c.data.requests ?? [];
+      setChgReq(nextChg);
+      setSelectedChangeFields((prev) => {
+        const next = {};
+        for (const r of nextChg) {
+          next[r.id] = prev[r.id] && Object.keys(prev[r.id]).length
+            ? prev[r.id]
+            : selectionMapFromDiffs(r.field_diffs, true);
+        }
+        return next;
+      });
       setInsReq(i.data.requests ?? []);
     } catch {
       setChgReq([]);
@@ -1087,9 +1185,34 @@ function AdminSlotCatalog() {
     }
   };
 
+  const toggleChangeField = (requestId, field) => {
+    setSelectedChangeFields((prev) => ({
+      ...prev,
+      [requestId]: {
+        ...(prev[requestId] || {}),
+        [field]: !prev[requestId]?.[field],
+      },
+    }));
+  };
+
+  const setChangeFieldsSelected = (requestId, diffs, value) => {
+    setSelectedChangeFields((prev) => ({
+      ...prev,
+      [requestId]: selectionMapFromDiffs(diffs, value),
+    }));
+  };
+
   const approveChg = async (id) => {
+    const request = chgReq.find((r) => r.id === id);
+    const diffs = request?.field_diffs || [];
+    const fields = selectedFieldNames(diffs, selectedChangeFields[id]);
+    if (diffs.length > 0 && fields.length === 0) {
+      alert('Selecciona al menos un campo para aprobar, o rechaza la solicitud.');
+      return;
+    }
     try {
-      await api.post(`/catalog/change-requests/${id}/approve`);
+      const body = diffs.length > 0 ? { fields } : {};
+      await api.post(`/catalog/change-requests/${id}/approve`, body);
       fetchQueues();
       fetchItems();
     } catch (e) {
@@ -1617,7 +1740,9 @@ function AdminSlotCatalog() {
                 <CardHeader>
                   <CardTitle>Ediciones propuestas</CardTitle>
                   <CardDescription>
-                    Comparación respecto a la ficha actual. Revisa los campos antes de aprobar.
+                    Comparación respecto a la ficha actual. Marca los campos a aplicar (todos por
+                    defecto); los no marcados se descartan. Aprobar aplica la selección; Rechazar
+                    descarta toda la propuesta.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -1659,47 +1784,13 @@ function AdminSlotCatalog() {
                               )}
                             </TableCell>
                             <TableCell className="align-top">
-                              {!r.field_diffs?.length ? (
-                                <span className="text-xs text-muted-foreground">
-                                  Sin cambios detectados
-                                </span>
-                              ) : (
-                                <ul className="text-sm space-y-2 max-h-56 overflow-y-auto pr-1">
-                                  {r.field_diffs.map((d, i) => (
-                                    <li key={`${d.field}-${i}`} className="border-b border-border/50 pb-2 last:border-0 last:pb-0">
-                                      {d.kind === 'image' ? (
-                                        <div className="space-y-1">
-                                          <span className="font-medium">{d.label}</span>
-                                          <div className="flex flex-wrap items-center gap-2">
-                                            {d.before ? (
-                                              <img src={cachedStorageImageUrl(d.before)} alt="" className="h-14 w-auto max-w-[120px] rounded border object-contain bg-muted/30" />
-                                            ) : (
-                                              <span className="text-xs text-muted-foreground">Sin imagen</span>
-                                            )}
-                                            <span className="text-muted-foreground">→</span>
-                                            {d.after ? (
-                                              <img src={cachedStorageImageUrl(d.after)} alt="" className="h-14 w-auto max-w-[120px] rounded border object-contain bg-muted/30" />
-                                            ) : (
-                                              <span className="text-xs text-muted-foreground">Quitar imagen</span>
-                                            )}
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        <div>
-                                          <span className="font-medium">{d.label}</span>
-                                          <div className="text-xs sm:text-sm mt-0.5 break-words">
-                                            <span className="text-muted-foreground line-through decoration-muted-foreground/70">
-                                              {formatCatalogDiffValue(d.field, d.before)}
-                                            </span>
-                                            <span className="mx-1 text-muted-foreground">→</span>
-                                            <span>{formatCatalogDiffValue(d.field, d.after)}</span>
-                                          </div>
-                                        </div>
-                                      )}
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
+                              <ProposedFieldDiffs
+                                diffs={r.field_diffs}
+                                selected={selectedChangeFields[r.id]}
+                                onToggle={(field) => toggleChangeField(r.id, field)}
+                                onSelectAll={() => setChangeFieldsSelected(r.id, r.field_diffs, true)}
+                                onSelectNone={() => setChangeFieldsSelected(r.id, r.field_diffs, false)}
+                              />
                             </TableCell>
                             <TableCell className="align-top text-xs break-all max-w-[14rem]">
                               {r.submitter_email ?? '—'}
@@ -1713,7 +1804,20 @@ function AdminSlotCatalog() {
                                 : '—'}
                             </TableCell>
                             <TableCell className="text-right align-top space-x-2">
-                              <Button size="sm" onClick={() => approveChg(r.id)}>Aprobar</Button>
+                              {(() => {
+                                const diffs = r.field_diffs || [];
+                                const selectedCount = selectedFieldNames(diffs, selectedChangeFields[r.id]).length;
+                                const allSelected = diffs.length === 0 || selectedCount === diffs.length;
+                                return (
+                                  <Button
+                                    size="sm"
+                                    onClick={() => approveChg(r.id)}
+                                    disabled={diffs.length > 0 && selectedCount === 0}
+                                  >
+                                    {allSelected ? 'Aprobar' : 'Aprobar seleccionados'}
+                                  </Button>
+                                );
+                              })()}
                               <Button size="sm" variant="outline" onClick={() => rejectChg(r.id)}>Rechazar</Button>
                             </TableCell>
                           </TableRow>

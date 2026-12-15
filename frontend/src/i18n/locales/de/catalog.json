@@ -14,6 +14,14 @@
     "menu": "Menü",
     "openMenu": "Menü öffnen"
   },
+  "suggestions": {
+    "statusPending": "Ausstehend",
+    "statusApproved": "Genehmigt",
+    "statusPartiallyApproved": "Teilweise genehmigt",
+    "statusRejected": "Abgelehnt",
+    "appliedCount": "Übernommen: {{count}}",
+    "rejectedCount": "Verworfen: {{count}}"
+  },
   "list": {
     "heading": "Referenzkatalog",
     "lead": "Katalogisierte Slotcars: Referenz, Marke, Typ und Erscheinungsjahr.",

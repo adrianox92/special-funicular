@@ -14,6 +14,14 @@
     "menu": "Menu",
     "openMenu": "Open menu"
   },
+  "suggestions": {
+    "statusPending": "Pending",
+    "statusApproved": "Approved",
+    "statusPartiallyApproved": "Partially approved",
+    "statusRejected": "Rejected",
+    "appliedCount": "Applied: {{count}}",
+    "rejectedCount": "Discarded: {{count}}"
+  },
   "list": {
     "heading": "Reference catalog",
     "lead": "Catalogued slot cars: reference, brand, type and commercial year.",
