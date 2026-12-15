@@ -24,7 +24,16 @@ const {
   aggregateCompletenessByManufacturerId,
   applyCatalogItemsMissingFilter,
 } = require('../lib/catalogCompleteness');
-const { parseCatalogTechSpecsFromBody, CATALOG_TECH_SPEC_SELECT } = require('../lib/catalogTechSpecs');
+const {
+  parseCatalogTechSpecsFromBody,
+  CATALOG_TECH_SPEC_SELECT,
+  CATALOG_TECH_SPEC_COLUMNS,
+  CATALOG_TECH_SPEC_NUM_FIELDS,
+} = require('../lib/catalogTechSpecs');
+const {
+  parseApprovedFieldsFromBody,
+  computeReviewOutcome,
+} = require('../lib/catalogChangeRequestReview');
 const {
   parseEanFromBody,
   parseAliasesFromBody,
@@ -289,6 +298,185 @@ function normYearForDiff(v) {
   return Number.isFinite(n) ? n : null;
 }
 
+const TECH_SPEC_NUM = new Set(CATALOG_TECH_SPEC_NUM_FIELDS);
+const TECH_SPEC_LIGHTS = new Set(['spec_front_lights', 'spec_rear_lights']);
+
+const TECH_SPEC_DIFF_LABELS = {
+  spec_scale: 'Escala',
+  spec_body: 'Carrocería',
+  spec_color: 'Color',
+  spec_motor: 'Motor',
+  spec_pinion_gear: 'Piñón / corona',
+  spec_front_wheels: 'Ruedas delanteras',
+  spec_rear_wheels: 'Ruedas traseras',
+  spec_length_mm: 'Longitud (mm)',
+  spec_height_mm: 'Altura (mm)',
+  spec_wheelbase_mm: 'Distancia entre ejes (mm)',
+  spec_front_track_mm: 'Vía delantera (mm)',
+  spec_rear_track_mm: 'Vía trasera (mm)',
+  spec_front_axle_length_mm: 'Eje delantero (mm)',
+  spec_rear_axle_length_mm: 'Eje trasero (mm)',
+  spec_front_rim_diameter_mm: 'Diámetro llanta delantera (mm)',
+  spec_rear_rim_diameter_mm: 'Diámetro llanta trasera (mm)',
+  spec_weight_g: 'Peso (g)',
+  spec_magnet: 'Imán',
+  spec_front_lights: 'Luces delanteras',
+  spec_rear_lights: 'Luces traseras',
+  spec_system: 'Sistema',
+  spec_front_rim: 'Llanta delantera',
+  spec_rear_rim: 'Llanta trasera',
+};
+
+const TECH_SPEC_RIM_LABELS = {
+  plastic: 'Plástico',
+  aluminum: 'Aluminio',
+  magnesium: 'Magnesio',
+};
+
+const TECH_SPEC_SYSTEM_LABELS = {
+  analog: 'Analógico',
+  digital: 'Digital',
+};
+
+function normSpecForDiff(field, value) {
+  if (TECH_SPEC_LIGHTS.has(field)) {
+    return value === true || value === 'true' || value === '1';
+  }
+  if (field === 'spec_magnet') {
+    if (value === true || value === 'true' || value === '1') return true;
+    if (value === false || value === 'false' || value === '0') return false;
+    return null;
+  }
+  if (TECH_SPEC_NUM.has(field)) {
+    if (value == null || value === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+  if (value == null || String(value).trim() === '') return null;
+  const s = String(value).trim();
+  return s === '' ? null : s;
+}
+
+function formatSpecDiff(field, value) {
+  const n = normSpecForDiff(field, value);
+  if (n == null) return '—';
+  if (field === 'spec_magnet' || TECH_SPEC_LIGHTS.has(field)) return n === true ? 'Sí' : 'No';
+  if (field === 'spec_system') return TECH_SPEC_SYSTEM_LABELS[n] || String(n);
+  if (field === 'spec_front_rim' || field === 'spec_rear_rim') return TECH_SPEC_RIM_LABELS[n] || String(n);
+  return String(n);
+}
+
+function pushTechSpecDiffs(changes, item, patch) {
+  if (!patch || typeof patch !== 'object') return;
+  for (const field of CATALOG_TECH_SPEC_COLUMNS) {
+    if (!Object.prototype.hasOwnProperty.call(patch, field)) continue;
+    const after = normSpecForDiff(field, patch[field]);
+    if (!item) {
+      if (after == null || (TECH_SPEC_LIGHTS.has(field) && after === false)) continue;
+      changes.push({
+        field,
+        label: TECH_SPEC_DIFF_LABELS[field] || field,
+        before: '—',
+        after: formatSpecDiff(field, patch[field]),
+      });
+      continue;
+    }
+    const before = normSpecForDiff(field, item[field]);
+    if (before === after) continue;
+    changes.push({
+      field,
+      label: TECH_SPEC_DIFF_LABELS[field] || field,
+      before: formatSpecDiff(field, item[field]),
+      after: formatSpecDiff(field, patch[field]),
+    });
+  }
+}
+
+function techSpecsFromPatch(patch, approvedSet) {
+  const out = {};
+  if (!patch || typeof patch !== 'object') return out;
+  for (const field of CATALOG_TECH_SPEC_COLUMNS) {
+    if (!Object.prototype.hasOwnProperty.call(patch, field)) continue;
+    if (approvedSet && !approvedSet.has(field)) continue;
+    out[field] = patch[field];
+  }
+  return out;
+}
+
+/**
+ * UPDATE de ficha aplicando el proposed_patch.
+ * `approvedSet` null → se escribe el patch completo (comportamiento histórico).
+ * Con set → solo las claves aprobadas (el resto del ítem no se toca).
+ */
+function buildCatalogItemUpdateFromApprovedPatch(item, patch, approvedSet) {
+  const all = !approvedSet;
+  const include = (field) => all || approvedSet.has(field);
+  const src = patch && typeof patch === 'object' ? patch : {};
+  const update = { updated_at: new Date().toISOString() };
+
+  if (include('manufacturer_id')) {
+    update.manufacturer_id =
+      src.manufacturer_id !== undefined && src.manufacturer_id !== null
+        ? String(src.manufacturer_id)
+        : item.manufacturer_id;
+  }
+  if (include('model_name')) {
+    update.model_name = src.model_name ?? item.model_name;
+    Object.assign(update, catalogCarIdentityColumns(update.model_name, item.car_identity_source));
+  }
+  if (include('vehicle_type')) {
+    update.vehicle_type = src.vehicle_type !== undefined ? src.vehicle_type : item.vehicle_type;
+  }
+  if (include('traction')) {
+    update.traction = src.traction !== undefined ? src.traction : item.traction;
+  }
+  if (include('motor_position')) {
+    update.motor_position =
+      src.motor_position !== undefined ? parseOptionalMotorPosition(src.motor_position) : item.motor_position;
+  }
+  if (include('commercial_release_year') || include('commercial_release_date')) {
+    update.commercial_release_year = resolveCatalogYearFromPatch(src, item);
+  }
+  if (include('discontinued')) {
+    update.discontinued = src.discontinued !== undefined ? Boolean(src.discontinued) : Boolean(item.discontinued);
+  }
+  if (include('upcoming_release')) {
+    update.upcoming_release =
+      src.upcoming_release !== undefined ? Boolean(src.upcoming_release) : Boolean(item.upcoming_release);
+  }
+  if (include('dorsal')) {
+    update.dorsal = src.dorsal !== undefined ? normCatalogDorsal(src.dorsal) : normCatalogDorsal(item.dorsal);
+  }
+  if (include('limited_edition') || include('limited_edition_total')) {
+    const le = include('limited_edition')
+      ? src.limited_edition !== undefined
+        ? Boolean(src.limited_edition)
+        : Boolean(item.limited_edition)
+      : Boolean(item.limited_edition);
+    const lt = include('limited_edition_total')
+      ? src.limited_edition_total !== undefined
+        ? parseCatalogLimitedEditionTotal(src.limited_edition_total)
+        : parseCatalogLimitedEditionTotal(item.limited_edition_total)
+      : parseCatalogLimitedEditionTotal(item.limited_edition_total);
+    if (include('limited_edition')) update.limited_edition = le;
+    update.limited_edition_total = le ? lt : null;
+  }
+  if (include('real_race_results_url')) {
+    update.real_race_results_url =
+      src.real_race_results_url !== undefined ? src.real_race_results_url : item.real_race_results_url;
+  }
+  if (include('real_race_photos_url')) {
+    update.real_race_photos_url =
+      src.real_race_photos_url !== undefined ? src.real_race_photos_url : item.real_race_photos_url;
+  }
+  if (include('image_url')) {
+    update.image_url = src.image_url ?? null;
+  }
+
+  Object.assign(update, techSpecsFromPatch(src, all ? null : approvedSet));
+  return update;
+}
+
 /**
  * Comparación ítem actual vs proposed_patch para la cola admin (solo campos que cambian).
  */
@@ -455,6 +643,7 @@ function computeCatalogChangeFieldDiffs(item, patch, brandNameById) {
     });
   }
 
+  pushTechSpecDiffs(changes, item, patch);
   return changes;
 }
 
@@ -562,11 +751,12 @@ function proposedPatchToFallbackDiffs(patch, brandNameById) {
       after: rp ?? '—',
     });
   }
+  pushTechSpecDiffs(changes, null, patch);
   return changes;
 }
 
 const CATALOG_ITEM_SUMMARY_SELECT =
-  'id, reference, manufacturer_id, manufacturer, model_name, vehicle_type, traction, motor_position, commercial_release_year, discontinued, upcoming_release, dorsal, limited_edition, limited_edition_total, real_race_results_url, real_race_photos_url, image_url';
+  `id, reference, manufacturer_id, manufacturer, model_name, vehicle_type, traction, motor_position, commercial_release_year, discontinued, upcoming_release, dorsal, limited_edition, limited_edition_total, real_race_results_url, real_race_photos_url, image_url, ${CATALOG_TECH_SPEC_SELECT}`;
 
 async function fetchChangeRequestCatalogItemsById(sb, rows) {
   const itemIds = [...new Set(rows.map((r) => r.catalog_item_id).filter(Boolean))];
@@ -764,7 +954,9 @@ router.get('/my-requests', async (req, res) => {
     const [chg, ins] = await Promise.all([
       req.supabase
         .from('slot_catalog_change_requests')
-        .select('id, catalog_item_id, status, proposed_patch, created_at, reviewed_at, rejection_reason')
+        .select(
+          'id, catalog_item_id, status, proposed_patch, created_at, reviewed_at, rejection_reason, applied_fields, rejected_fields',
+        )
         .eq('submitted_by', uid)
         .order('created_at', { ascending: false })
         .limit(50),
@@ -1354,6 +1546,10 @@ router.post('/items/:catalogItemId/change-requests', catalogContributionsLimiter
       image_url: item.image_url,
     };
 
+    const techSpecsParsed = parseCatalogTechSpecsFromBody(req.body, item);
+    if (!techSpecsParsed.ok) return res.status(400).json({ error: techSpecsParsed.error });
+    Object.assign(proposed_patch, techSpecsParsed.specs);
+
     const img = req.files?.image?.[0];
     if (img) {
       try {
@@ -1396,7 +1592,7 @@ router.post('/items/:catalogItemId/change-requests', catalogContributionsLimiter
 router.get('/change-requests', adminGuard, adminCatalogServiceDb, async (req, res) => {
   try {
     const status = String(req.query.status || 'pending').toLowerCase();
-    const ok = ['pending', 'approved', 'rejected', 'all'];
+    const ok = ['pending', 'approved', 'rejected', 'partially_approved', 'all'];
     const st = ok.includes(status) ? status : 'pending';
     let q = req.supabase
       .from('slot_catalog_change_requests')
@@ -1416,6 +1612,8 @@ router.get('/change-requests', adminGuard, adminCatalogServiceDb, async (req, re
 
 /**
  * POST /change-requests/:requestId/approve
+ * Body opcional: { fields: string[] } — subconjunto de claves de proposed_patch a aplicar.
+ * Sin `fields` se aplica toda la propuesta (mismo resultado que antes).
  */
 router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServiceDb, async (req, res) => {
   try {
@@ -1431,53 +1629,41 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
     }
 
     const patch = row.proposed_patch || {};
+    const parsedFields = parseApprovedFieldsFromBody(req.body, patch);
+    if (!parsedFields.ok) {
+      return res.status(400).json({ error: parsedFields.error });
+    }
+
     const { data: item, error: iErr } = await req.supabase.from('slot_catalog_items').select('*').eq('id', row.catalog_item_id).maybeSingle();
     if (iErr) return res.status(500).json({ error: iErr.message });
     if (!item) return res.status(404).json({ error: 'Ítem de catálogo no encontrado' });
 
-    if (patch.image_url && item.image_url && patch.image_url !== item.image_url) {
+    const diffs = computeCatalogChangeFieldDiffs(item, patch, new Map());
+    const outcome = computeReviewOutcome({
+      proposalDiffFields: diffs.map((d) => d.field),
+      approvedFields: parsedFields.fields,
+      all: parsedFields.all,
+    });
+    const approvedSet = parsedFields.all ? null : new Set(parsedFields.fields);
+    const applyImage =
+      parsedFields.all || (approvedSet && approvedSet.has('image_url'));
+
+    if (applyImage && patch.image_url && item.image_url && patch.image_url !== item.image_url) {
       const { error: rmErr } = await removeCatalogObjectByPublicUrl(req.supabase, item.image_url);
       if (rmErr) console.warn('[catalog] remove old image', rmErr.message);
+    }
+    if (
+      !applyImage &&
+      patch.image_url &&
+      patch.image_url !== item.image_url
+    ) {
+      const { error: rmErr } = await removeCatalogObjectByPublicUrl(req.supabase, patch.image_url);
+      if (rmErr) console.warn('[catalog] remove unused proposed image', rmErr.message);
     }
 
     const { error: upErr } = await req.supabase
       .from('slot_catalog_items')
-      .update({
-        manufacturer_id:
-          patch.manufacturer_id !== undefined && patch.manufacturer_id !== null
-            ? String(patch.manufacturer_id)
-            : item.manufacturer_id,
-        model_name: patch.model_name ?? item.model_name,
-        vehicle_type: patch.vehicle_type !== undefined ? patch.vehicle_type : item.vehicle_type,
-        traction: patch.traction !== undefined ? patch.traction : item.traction,
-        motor_position:
-          patch.motor_position !== undefined
-            ? parseOptionalMotorPosition(patch.motor_position)
-            : item.motor_position,
-        commercial_release_year: resolveCatalogYearFromPatch(patch, item),
-        discontinued: patch.discontinued !== undefined ? Boolean(patch.discontinued) : Boolean(item.discontinued),
-        upcoming_release:
-          patch.upcoming_release !== undefined ? Boolean(patch.upcoming_release) : Boolean(item.upcoming_release),
-        dorsal: patch.dorsal !== undefined ? normCatalogDorsal(patch.dorsal) : normCatalogDorsal(item.dorsal),
-        limited_edition:
-          patch.limited_edition !== undefined ? Boolean(patch.limited_edition) : Boolean(item.limited_edition),
-        limited_edition_total: (() => {
-          const le =
-            patch.limited_edition !== undefined ? Boolean(patch.limited_edition) : Boolean(item.limited_edition);
-          const lt =
-            patch.limited_edition_total !== undefined
-              ? parseCatalogLimitedEditionTotal(patch.limited_edition_total)
-              : parseCatalogLimitedEditionTotal(item.limited_edition_total);
-          return le ? lt : null;
-        })(),
-        real_race_results_url:
-          patch.real_race_results_url !== undefined ? patch.real_race_results_url : item.real_race_results_url,
-        real_race_photos_url:
-          patch.real_race_photos_url !== undefined ? patch.real_race_photos_url : item.real_race_photos_url,
-        image_url: patch.image_url ?? null,
-        ...catalogCarIdentityColumns(patch.model_name ?? item.model_name, item.car_identity_source),
-        updated_at: new Date().toISOString(),
-      })
+      .update(buildCatalogItemUpdateFromApprovedPatch(item, patch, approvedSet))
       .eq('id', row.catalog_item_id);
 
     if (upErr) return res.status(500).json({ error: upErr.message });
@@ -1485,14 +1671,21 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
     const { error: finErr } = await req.supabase
       .from('slot_catalog_change_requests')
       .update({
-        status: 'approved',
+        status: outcome.status,
         reviewed_by: req.user.id,
         reviewed_at: new Date().toISOString(),
+        applied_fields: outcome.applied_fields,
+        rejected_fields: outcome.rejected_fields,
       })
       .eq('id', requestId);
 
     if (finErr) return res.status(500).json({ error: finErr.message });
-    res.json({ ok: true });
+    res.json({
+      ok: true,
+      status: outcome.status,
+      applied_fields: outcome.applied_fields,
+      rejected_fields: outcome.rejected_fields,
+    });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -1515,6 +1708,17 @@ router.post('/change-requests/:requestId/reject', adminGuard, adminCatalogServic
       return res.status(400).json({ error: 'Solicitud no válida o ya procesada' });
     }
 
+    const patch = row.proposed_patch || {};
+    let rejectedFields = Object.keys(patch);
+    const { data: item } = await req.supabase
+      .from('slot_catalog_items')
+      .select('*')
+      .eq('id', row.catalog_item_id)
+      .maybeSingle();
+    if (item) {
+      rejectedFields = computeCatalogChangeFieldDiffs(item, patch, new Map()).map((d) => d.field);
+    }
+
     const { error } = await req.supabase
       .from('slot_catalog_change_requests')
       .update({
@@ -1522,11 +1726,13 @@ router.post('/change-requests/:requestId/reject', adminGuard, adminCatalogServic
         reviewed_by: req.user.id,
         reviewed_at: new Date().toISOString(),
         rejection_reason: reason,
+        applied_fields: [],
+        rejected_fields: rejectedFields,
       })
       .eq('id', requestId);
 
     if (error) return res.status(500).json({ error: error.message });
-    res.json({ ok: true });
+    res.json({ ok: true, status: 'rejected', applied_fields: [], rejected_fields: rejectedFields });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

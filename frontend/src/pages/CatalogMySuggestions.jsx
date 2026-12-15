@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../lib/axios';
 import { labelMotorPosition } from '../data/motorPosition';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -14,13 +15,14 @@ import {
   TableRow,
 } from '../components/ui/table';
 
-const statusLabel = {
-  pending: 'Pendiente',
-  approved: 'Aprobada',
-  rejected: 'Rechazada',
-};
-
 export default function CatalogMySuggestions() {
+  const { t } = useTranslation('catalog');
+  const statusLabel = {
+    pending: t('suggestions.statusPending'),
+    approved: t('suggestions.statusApproved'),
+    partially_approved: t('suggestions.statusPartiallyApproved'),
+    rejected: t('suggestions.statusRejected'),
+  };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [changeReq, setChangeReq] = useState([]);
@@ -107,7 +109,19 @@ export default function CatalogMySuggestions() {
                             <span className="text-xs text-muted-foreground">—</span>
                           )}
                         </TableCell>
-                        <TableCell>{statusLabel[r.status] ?? r.status}</TableCell>
+                        <TableCell>
+                          <div>{statusLabel[r.status] ?? r.status}</div>
+                          {r.status === 'partially_approved' &&
+                          Array.isArray(r.applied_fields) &&
+                          r.applied_fields.length > 0 ? (
+                            <div className="text-xs text-muted-foreground mt-0.5">
+                              {t('suggestions.appliedCount', { count: r.applied_fields.length })}
+                              {Array.isArray(r.rejected_fields) && r.rejected_fields.length > 0
+                                ? ` · ${t('suggestions.rejectedCount', { count: r.rejected_fields.length })}`
+                                : ''}
+                            </div>
+                          ) : null}
+                        </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           {r.created_at?.slice(0, 10) ?? '—'}
                         </TableCell>
