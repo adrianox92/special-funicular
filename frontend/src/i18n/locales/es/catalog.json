@@ -12,6 +12,14 @@
     "register": "Crear cuenta",
     "dashboard": "Panel"
   },
+  "suggestions": {
+    "statusPending": "Pendiente",
+    "statusApproved": "Aprobada",
+    "statusPartiallyApproved": "Aprobada parcialmente",
+    "statusRejected": "Rechazada",
+    "appliedCount": "Aplicados: {{count}}",
+    "rejectedCount": "Descartados: {{count}}"
+  },
   "list": {
     "heading": "Catálogo de referencias",
     "lead": "Modelos de slot catalogados: referencia, marca, tipo y año de comercialización.",
