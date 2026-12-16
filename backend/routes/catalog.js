@@ -31,6 +31,10 @@ const {
   CATALOG_TECH_SPEC_NUM_FIELDS,
 } = require('../lib/catalogTechSpecs');
 const {
+  parseApprovedFieldsFromBody,
+  computeReviewOutcome,
+} = require('../lib/catalogChangeRequestReview');
+const {
   parseEanFromBody,
   parseAliasesFromBody,
   parseImportAliases,
@@ -388,13 +392,90 @@ function pushTechSpecDiffs(changes, item, patch) {
   }
 }
 
-function techSpecsFromPatch(patch) {
+function techSpecsFromPatch(patch, approvedSet) {
   const out = {};
   if (!patch || typeof patch !== 'object') return out;
   for (const field of CATALOG_TECH_SPEC_COLUMNS) {
-    if (Object.prototype.hasOwnProperty.call(patch, field)) out[field] = patch[field];
+    if (!Object.prototype.hasOwnProperty.call(patch, field)) continue;
+    if (approvedSet && !approvedSet.has(field)) continue;
+    out[field] = patch[field];
   }
   return out;
+}
+
+/**
+ * UPDATE de ficha aplicando el proposed_patch.
+ * `approvedSet` null → se escribe el patch completo (comportamiento histórico de master:
+ * incluye spec_* y catalogCarIdentityColumns).
+ * Con set → solo las claves aprobadas (el resto del ítem no se toca).
+ */
+function buildCatalogItemUpdateFromApprovedPatch(item, patch, approvedSet) {
+  const all = !approvedSet;
+  const include = (field) => all || approvedSet.has(field);
+  const src = patch && typeof patch === 'object' ? patch : {};
+  const update = { updated_at: new Date().toISOString() };
+
+  if (include('manufacturer_id')) {
+    update.manufacturer_id =
+      src.manufacturer_id !== undefined && src.manufacturer_id !== null
+        ? String(src.manufacturer_id)
+        : item.manufacturer_id;
+  }
+  if (include('model_name')) {
+    update.model_name = src.model_name ?? item.model_name;
+    Object.assign(update, catalogCarIdentityColumns(update.model_name, item.car_identity_source));
+  }
+  if (include('vehicle_type')) {
+    update.vehicle_type = src.vehicle_type !== undefined ? src.vehicle_type : item.vehicle_type;
+  }
+  if (include('traction')) {
+    update.traction = src.traction !== undefined ? src.traction : item.traction;
+  }
+  if (include('motor_position')) {
+    update.motor_position =
+      src.motor_position !== undefined ? parseOptionalMotorPosition(src.motor_position) : item.motor_position;
+  }
+  if (include('commercial_release_year') || include('commercial_release_date')) {
+    update.commercial_release_year = resolveCatalogYearFromPatch(src, item);
+  }
+  if (include('discontinued')) {
+    update.discontinued = src.discontinued !== undefined ? Boolean(src.discontinued) : Boolean(item.discontinued);
+  }
+  if (include('upcoming_release')) {
+    update.upcoming_release =
+      src.upcoming_release !== undefined ? Boolean(src.upcoming_release) : Boolean(item.upcoming_release);
+  }
+  if (include('dorsal')) {
+    update.dorsal = src.dorsal !== undefined ? normCatalogDorsal(src.dorsal) : normCatalogDorsal(item.dorsal);
+  }
+  if (include('limited_edition') || include('limited_edition_total')) {
+    const le = include('limited_edition')
+      ? src.limited_edition !== undefined
+        ? Boolean(src.limited_edition)
+        : Boolean(item.limited_edition)
+      : Boolean(item.limited_edition);
+    const lt = include('limited_edition_total')
+      ? src.limited_edition_total !== undefined
+        ? parseCatalogLimitedEditionTotal(src.limited_edition_total)
+        : parseCatalogLimitedEditionTotal(item.limited_edition_total)
+      : parseCatalogLimitedEditionTotal(item.limited_edition_total);
+    if (include('limited_edition')) update.limited_edition = le;
+    update.limited_edition_total = le ? lt : null;
+  }
+  if (include('real_race_results_url')) {
+    update.real_race_results_url =
+      src.real_race_results_url !== undefined ? src.real_race_results_url : item.real_race_results_url;
+  }
+  if (include('real_race_photos_url')) {
+    update.real_race_photos_url =
+      src.real_race_photos_url !== undefined ? src.real_race_photos_url : item.real_race_photos_url;
+  }
+  if (include('image_url')) {
+    update.image_url = src.image_url ?? null;
+  }
+
+  Object.assign(update, techSpecsFromPatch(src, all ? null : approvedSet));
+  return update;
 }
 
 /**
@@ -874,7 +955,9 @@ router.get('/my-requests', async (req, res) => {
     const [chg, ins] = await Promise.all([
       ownReadDb
         .from('slot_catalog_change_requests')
-        .select('id, catalog_item_id, status, proposed_patch, created_at, reviewed_at, rejection_reason')
+        .select(
+          'id, catalog_item_id, status, proposed_patch, created_at, reviewed_at, rejection_reason, applied_fields, rejected_fields',
+        )
         .eq('submitted_by', uid)
         .order('created_at', { ascending: false })
         .limit(50),
@@ -890,7 +973,7 @@ router.get('/my-requests', async (req, res) => {
     if (chg.error) return res.status(500).json({ error: chg.error.message });
     if (ins.error) return res.status(500).json({ error: ins.error.message });
     const changeRows = await attachCatalogItemSummariesToChangeRequests(req.supabase, chg.data ?? []);
-    const insertRows = await enrichInsertRequestsWithBrandNames(insertReadDb, ins.data ?? []);
+    const insertRows = await enrichInsertRequestsWithBrandNames(ownReadDb, ins.data ?? []);
     res.json({
       change_requests: changeRows,
       insert_requests: insertRows,
@@ -1513,7 +1596,7 @@ router.post('/items/:catalogItemId/change-requests', catalogContributionsLimiter
 router.get('/change-requests', adminGuard, adminCatalogServiceDb, async (req, res) => {
   try {
     const status = String(req.query.status || 'pending').toLowerCase();
-    const ok = ['pending', 'approved', 'rejected', 'all'];
+    const ok = ['pending', 'approved', 'rejected', 'partially_approved', 'all'];
     const st = ok.includes(status) ? status : 'pending';
     let q = req.supabase
       .from('slot_catalog_change_requests')
@@ -1533,6 +1616,8 @@ router.get('/change-requests', adminGuard, adminCatalogServiceDb, async (req, re
 
 /**
  * POST /change-requests/:requestId/approve
+ * Body opcional: { fields: string[] } — subconjunto de claves de proposed_patch a aplicar.
+ * Sin `fields` se aplica toda la propuesta (mismo resultado que antes).
  */
 router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServiceDb, async (req, res) => {
   try {
@@ -1548,54 +1633,41 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
     }
 
     const patch = row.proposed_patch || {};
+    const parsedFields = parseApprovedFieldsFromBody(req.body, patch);
+    if (!parsedFields.ok) {
+      return res.status(400).json({ error: parsedFields.error });
+    }
+
     const { data: item, error: iErr } = await req.supabase.from('slot_catalog_items').select('*').eq('id', row.catalog_item_id).maybeSingle();
     if (iErr) return res.status(500).json({ error: iErr.message });
     if (!item) return res.status(404).json({ error: 'Ítem de catálogo no encontrado' });
 
-    if (patch.image_url && item.image_url && patch.image_url !== item.image_url) {
+    const diffs = computeCatalogChangeFieldDiffs(item, patch, new Map());
+    const outcome = computeReviewOutcome({
+      proposalDiffFields: diffs.map((d) => d.field),
+      approvedFields: parsedFields.fields,
+      all: parsedFields.all,
+    });
+    const approvedSet = parsedFields.all ? null : new Set(parsedFields.fields);
+    const applyImage =
+      parsedFields.all || (approvedSet && approvedSet.has('image_url'));
+
+    if (applyImage && patch.image_url && item.image_url && patch.image_url !== item.image_url) {
       const { error: rmErr } = await removeCatalogObjectByPublicUrl(req.supabase, item.image_url);
       if (rmErr) console.warn('[catalog] remove old image', rmErr.message);
+    }
+    if (
+      !applyImage &&
+      patch.image_url &&
+      patch.image_url !== item.image_url
+    ) {
+      const { error: rmErr } = await removeCatalogObjectByPublicUrl(req.supabase, patch.image_url);
+      if (rmErr) console.warn('[catalog] remove unused proposed image', rmErr.message);
     }
 
     const { error: upErr } = await req.supabase
       .from('slot_catalog_items')
-      .update({
-        manufacturer_id:
-          patch.manufacturer_id !== undefined && patch.manufacturer_id !== null
-            ? String(patch.manufacturer_id)
-            : item.manufacturer_id,
-        model_name: patch.model_name ?? item.model_name,
-        vehicle_type: patch.vehicle_type !== undefined ? patch.vehicle_type : item.vehicle_type,
-        traction: patch.traction !== undefined ? patch.traction : item.traction,
-        motor_position:
-          patch.motor_position !== undefined
-            ? parseOptionalMotorPosition(patch.motor_position)
-            : item.motor_position,
-        commercial_release_year: resolveCatalogYearFromPatch(patch, item),
-        discontinued: patch.discontinued !== undefined ? Boolean(patch.discontinued) : Boolean(item.discontinued),
-        upcoming_release:
-          patch.upcoming_release !== undefined ? Boolean(patch.upcoming_release) : Boolean(item.upcoming_release),
-        dorsal: patch.dorsal !== undefined ? normCatalogDorsal(patch.dorsal) : normCatalogDorsal(item.dorsal),
-        limited_edition:
-          patch.limited_edition !== undefined ? Boolean(patch.limited_edition) : Boolean(item.limited_edition),
-        limited_edition_total: (() => {
-          const le =
-            patch.limited_edition !== undefined ? Boolean(patch.limited_edition) : Boolean(item.limited_edition);
-          const lt =
-            patch.limited_edition_total !== undefined
-              ? parseCatalogLimitedEditionTotal(patch.limited_edition_total)
-              : parseCatalogLimitedEditionTotal(item.limited_edition_total);
-          return le ? lt : null;
-        })(),
-        real_race_results_url:
-          patch.real_race_results_url !== undefined ? patch.real_race_results_url : item.real_race_results_url,
-        real_race_photos_url:
-          patch.real_race_photos_url !== undefined ? patch.real_race_photos_url : item.real_race_photos_url,
-        image_url: patch.image_url ?? null,
-        ...techSpecsFromPatch(patch),
-        ...catalogCarIdentityColumns(patch.model_name ?? item.model_name, item.car_identity_source),
-        updated_at: new Date().toISOString(),
-      })
+      .update(buildCatalogItemUpdateFromApprovedPatch(item, patch, approvedSet))
       .eq('id', row.catalog_item_id);
 
     if (upErr) return res.status(500).json({ error: upErr.message });
@@ -1603,14 +1675,21 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
     const { error: finErr } = await req.supabase
       .from('slot_catalog_change_requests')
       .update({
-        status: 'approved',
+        status: outcome.status,
         reviewed_by: req.user.id,
         reviewed_at: new Date().toISOString(),
+        applied_fields: outcome.applied_fields,
+        rejected_fields: outcome.rejected_fields,
       })
       .eq('id', requestId);
 
     if (finErr) return res.status(500).json({ error: finErr.message });
-    res.json({ ok: true });
+    res.json({
+      ok: true,
+      status: outcome.status,
+      applied_fields: outcome.applied_fields,
+      rejected_fields: outcome.rejected_fields,
+    });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -1633,6 +1712,17 @@ router.post('/change-requests/:requestId/reject', adminGuard, adminCatalogServic
       return res.status(400).json({ error: 'Solicitud no válida o ya procesada' });
     }
 
+    const patch = row.proposed_patch || {};
+    let rejectedFields = Object.keys(patch);
+    const { data: item } = await req.supabase
+      .from('slot_catalog_items')
+      .select('*')
+      .eq('id', row.catalog_item_id)
+      .maybeSingle();
+    if (item) {
+      rejectedFields = computeCatalogChangeFieldDiffs(item, patch, new Map()).map((d) => d.field);
+    }
+
     const { error } = await req.supabase
       .from('slot_catalog_change_requests')
       .update({
@@ -1640,11 +1730,13 @@ router.post('/change-requests/:requestId/reject', adminGuard, adminCatalogServic
         reviewed_by: req.user.id,
         reviewed_at: new Date().toISOString(),
         rejection_reason: reason,
+        applied_fields: [],
+        rejected_fields: rejectedFields,
       })
       .eq('id', requestId);
 
     if (error) return res.status(500).json({ error: error.message });
-    res.json({ ok: true });
+    res.json({ ok: true, status: 'rejected', applied_fields: [], rejected_fields: rejectedFields });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
