@@ -133,7 +133,7 @@
     "lead": "What has grown around the catalog and the garage so you can use it every day.",
     "pwa": { "title": "PWA", "text": "Installable on phone and desktop." },
     "api": { "title": "API & sync", "text": "Keys for Slot Database Lap Timer, clubs and external apps." },
-    "languages": { "title": "Three languages", "text": "Interface in Spanish, English and German." },
+    "languages": { "title": "Four languages", "text": "Interface in Spanish, English, German and Italian." },
     "clubs": { "title": "Clubs", "text": "Invites, shared circuits and club leagues." },
     "profiles": { "title": "Public profile", "text": "Collection, record and best times you can share." }
   },

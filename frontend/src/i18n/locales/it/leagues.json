@@ -1,0 +1,245 @@
+{
+  "standings": {
+    "title": "Classifica generale",
+    "helpTitle": "Come si calcola la classifica",
+    "helpDns": "DNS (non disputa): 0 punti e conta per lo scarto.",
+    "helpDsq": "DSQ (squalificato): stesso trattamento del DNS (0 pt, occupa uno scarto).",
+    "helpAbsent": "Non iscritto a quella prova (cella —): non riceve una riga e non consuma uno scarto.",
+    "helpCounting": "Contano i {{count}} punteggi migliori; il resto viene barrato, DNS compreso se è tra i peggiori.",
+    "helpCountingUnset": "Se imposti “prove che contano”, restano le N migliori e si scartano le peggiori (DNS compreso).",
+    "helpTimingSync": "“Aggiorna dal timing” scrive il risultato della prova (tempi) a partire dalle sessioni del garage. Non crea DNS per chi non corre e non sovrascrive gli override dei punti.",
+    "helpOverride": "Un adeguamento dei punti (badge “adeguato”) sostituisce il risultato o il segno DNS/DSQ di quella prova nel totale generale.",
+    "countingSummary": "Si scartano le prove peggiori; contano i {{count}} punteggi migliori.",
+    "empty": "Non c'è ancora una classifica. Verrà calcolata quando le prove avranno risultati o saranno chiuse.",
+    "emptyNoEvents": "Questa lega non ha ancora prove collegate.",
+    "emptyNoEventsHint": "Senza prove non ci sono colonne né punti. Collega le competizioni perché alimentino la generale.",
+    "emptyNoResults": "Ci sono prove, ma non alimentano ancora la classifica.",
+    "emptyNoResultsHint": "Una prova chiusa conta sempre. In corso o pubblicata entra solo se ci sono già tempi.",
+    "emptyNoParticipants": "Non ci sono piloti con una riga in classifica.",
+    "emptyNoParticipantsHint": "Iscrivi partecipanti o chiudi una prova con risultati. Un no-show di un iscritto si segna come DNS.",
+    "countingUnsetBadge": "Senza scarti",
+    "emptyCountingUnset": "Non ci sono scarti configurati: tutte le righe con risultato (incl. DNS/DSQ) sommano.",
+    "emptyCountingUnsetOrganizer": "In Modifica lega, “prove che contano” tiene solo le N migliori e scarta le peggiori.",
+    "emptyOrganizerHint": "Per un no-show di un iscritto alla lega, segnalo DNS nella cella di quella prova quando ci sono colonne di classifica.",
+    "organizerHint": "Tocca una cella per segnare DNS/DSQ o adeguare i punti di un pilota iscritto.",
+    "markDns": "Segna DNS",
+    "markDsq": "Segna DSQ",
+    "clearMark": "Rimuovi segno",
+    "markTitle": "Segna DNS o DSQ",
+    "markedDns": "Segnato DNS (0 pt, conta per lo scarto)",
+    "markedDsq": "Segnato DSQ (0 pt, conta per lo scarto)",
+    "clearedMark": "Segno del risultato rimosso",
+    "saveError": "Errore nel salvataggio del risultato",
+    "pos": "Pos",
+    "driver": "Pilota",
+    "total": "Totale",
+    "csv": "CSV",
+    "socialImage": "Immagine social",
+    "exportStarted": "Download avviato",
+    "exportError": "Errore nell'esportazione",
+    "openSeason": "Vedi stagione",
+    "openSeasonHint": "Apre la scheda di questo pilota",
+    "adjustPoints": "Adegua punti",
+    "adjustPointsTitle": "Adegua i punti della prova",
+    "adjustPointsHelp": "Se il verbale del club non coincide con il calcolo, indica i punti ufficiali di questo pilota in questa prova. L'adeguamento sostituisce il risultato, il DNS o il DSQ. Togliere l'adeguamento ripristina il valore automatico.",
+    "adjustPointsField": "Punti",
+    "adjustReason": "Motivo (facoltativo)",
+    "adjustReasonHint": "Es. correzione del verbale, riconteggio giri…",
+    "adjustSave": "Salva adeguamento",
+    "adjustClear": "Rimuovi adeguamento",
+    "adjustSaved": "Punti adeguati",
+    "adjustCleared": "Adeguamento rimosso; si usa il valore automatico",
+    "adjustedBadge": "Adeguato",
+    "adjustedBy": "da {{name}}",
+    "adjustedAuthorFallback": "organizzatore"
+  },
+  "mySeason": {
+    "kicker": "Lega",
+    "titleSelf": "La mia stagione",
+    "titleOther": "Stagione di {{name}}",
+    "titleFallback": "Stagione del pilota",
+    "driverFallback": "pilota",
+    "cta": "La mia stagione",
+    "viewCta": "Vedi la mia stagione",
+    "position": "Posizione attuale",
+    "points": "Punti",
+    "pointsHint": "Dopo gli scarti",
+    "pointsValue": "{{points}} pt",
+    "place": "{{n}}°",
+    "noPoints": "Senza punti",
+    "helpTitle": "Come leggere questa scheda",
+    "helpCounting": "Contano le {{count}} prove migliori. Quelle scartate sono elencate a parte, non solo in un tooltip.",
+    "helpCountingUnset": "Tutte le prove con risultato contano; non ci sono scarti configurati.",
+    "helpDnsVsAbsent": "Il DNS (0 pt) compare e può essere scartato. “Non presente” è diverso: non c'è riga e non consuma uno scarto.",
+    "helpOverride": "Se una prova è “adeguata”, quei punti ufficiali sostituiscono il calcolo o DNS/DSQ.",
+    "racesTitle": "Dettaglio per prova",
+    "droppedTitle": "Prove scartate",
+    "countingTitle": "Prove che contano",
+    "droppedEmpty": "Nessuna prova scartata per ora.",
+    "droppedBadge": "Scarto",
+    "countsBadge": "Conta",
+    "appearance": {
+      "result": "Risultato",
+      "dns": "DNS",
+      "dsq": "DSQ",
+      "absent": "Non presente",
+      "pending": "In attesa"
+    },
+    "emptyNoCompetitions": "Questa lega non ha ancora prove collegate.",
+    "emptyNoResults": "Questo pilota non ha ancora risultati nella lega.",
+    "emptyNotFound": "Questo partecipante non è stato trovato nella lega.",
+    "openRace": "Vedi l'iscrizione alla prova"
+  },
+  "calendar": {
+    "title": "Calendario di stagione",
+    "subtitle": "Prossime, in corso e disputate. Se manca la data, si usa l'ordine della lega.",
+    "tab": "Calendario",
+    "filterLabel": "Filtra prove",
+    "filter": {
+      "all": "Tutte",
+      "upcoming": "Prossime",
+      "running": "In corso",
+      "completed": "Disputate"
+    },
+    "section": {
+      "upcoming": "Prossime",
+      "running": "In corso",
+      "completed": "Disputate"
+    },
+    "phase": {
+      "upcoming": "Prossima",
+      "running": "In corso",
+      "completed": "Disputata"
+    },
+    "empty": "Non ci sono prove collegate in questa lega.",
+    "emptyPublic": "Non ci sono prove pubbliche nel calendario.",
+    "emptySection": "Non ci sono prove in questa sezione.",
+    "noDate": "Senza data",
+    "noDatesHint": "Nessuna prova ha una data; vengono mostrati l'ordine della lega e lo stato.",
+    "orderIndex": "Prova {{n}}",
+    "dateFromClubEvent": "Data dell'evento del club",
+    "signupUntil": "Iscrizione fino al {{date}}",
+    "manage": "Gestisci",
+    "signup": "Iscriviti",
+    "publicStatus": "Stato pubblico",
+    "viewPublic": "Vedi calendario pubblico",
+    "clubSectionTitle": "Leghe del club",
+    "clubSectionEmpty": "Questo club non ha ancora leghe pubblicate.",
+    "openLeague": "Vedi lega"
+  },
+  "timingSync": {
+    "cta": "Aggiorna dal timing",
+    "title": "Crea risultato da sessione di timing",
+    "subtitle": "Copia le sessioni di timing dei veicoli collegati a questa prova. La generale si ricalcola alla lettura.",
+    "subtitleNamed": "Copia le sessioni di timing dei veicoli collegati a {{name}}. La generale si ricalcola alla lettura.",
+    "summary": "{{matched}} piloti abbinati · {{unmatched}} sessioni senza match · {{skipped}} con override intatto",
+    "roundsCount": "{{count}} manche",
+    "overrideKept": "override intatto",
+    "unmatchedPilots": "Senza sessione (non presente, non si crea DNS): {{names}}",
+    "dnsRule": "Il sync non inventa DNS né iscritti di lega per le sessioni senza match. Un iscritto senza sessione resta “non presente” e non consuma scarto. DNS/DSQ si segnano a mano in classifica.",
+    "emptyVehicles": "Non ci sono veicoli collegati agli iscritti di questa prova. Collega un veicolo o invia gli iscritti di lega alla prova e riprova.",
+    "emptySessions": "Non ci sono sessioni di timing sui veicoli di questa prova.",
+    "emptyMatches": "Ci sono sessioni, ma nessuna coincide con un iscritto della lega o della prova (email o nome).",
+    "errorTitle": "Non è stato possibile preparare il sync",
+    "loadError": "Errore nel caricamento delle sessioni di timing",
+    "applyError": "Errore nell'applicare il risultato dal timing",
+    "applied": "Risultato aggiornato dal timing: {{matched}} pilota/i",
+    "appliedOverrides": "{{count}} override rispettati",
+    "cancel": "Annulla",
+    "apply": "Applica alla prova"
+  },
+  "rules": {
+    "title": "Regole della lega",
+    "open": "Come si calcola",
+    "openSettings": "Regole di classifica",
+    "subtitle": {
+      "standings": "Scarti, DNS, DSQ, spareggi e adeguamenti che vedi in tabella.",
+      "mySeason": "Come si leggono punti, scarti e il badge Adeguato nella tua stagione.",
+      "settings": "Queste opzioni cambiano la generale all'istante (si ricalcola alla lettura)."
+    },
+    "drops": {
+      "title": "Scarti",
+      "counting": "Contano i {{count}} punteggi migliori. Il resto viene barrato (“scartata”) e non entra nel totale.",
+      "unset": "Non c'è un numero di “prove che contano”: tutte le righe con risultato (incl. DNS/DSQ) sommano. Vuoto o 0 = senza scarti.",
+      "meaning": "“Scartata” è visibile in tabella, ma non entra nel totale. Occupano un posto solo le righe che esistono: un DNS sì, un “non presente” no."
+    },
+    "dns": {
+      "title": "DNS (non disputa)",
+      "body": "0 punti e occupa un posto di scarto. Si segna a mano o si deduce se il pilota ha NP in tutti i turni di quella prova."
+    },
+    "absent": {
+      "title": "Non presente / non iscritto",
+      "body": "Cella “—”: non c'è riga in quella prova. Non riceve punti e non consuma scarto. Diverso dal DNS."
+    },
+    "dnf": {
+      "title": "DNF",
+      "body": "Non si deduce uno stato DNF. Punti e posto sono quelli del risultato registrato nella prova."
+    },
+    "dsq": {
+      "title": "DSQ (squalificato)",
+      "body": "0 punti e lo stesso trattamento del DNS per gli scarti: la riga esiste e occupa un posto."
+    },
+    "tiebreak": {
+      "title": "Spareggi",
+      "intro": "Prima contano i punti (dopo gli scarti). In caso di parità si applica il criterio della lega.",
+      "current": "In questa lega: {{mode}}",
+      "labels": {
+        "competitions_completed": "Più prove disputate",
+        "most_wins": "Più vittorie",
+        "last_race_position": "Ultima prova"
+      },
+      "modes": {
+        "competitions_completed": "più righe con punti > 0 che non sono scartate.",
+        "most_wins": "più primi posti (posizione 1) che non sono scartati.",
+        "last_race_position": "miglior posto nell'ultima prova che assegna punti, che non sia scartata e abbia una posizione."
+      },
+      "fallback": "Se la parità resta, si ordina per nome."
+    },
+    "override": {
+      "title": "Adeguato",
+      "body": "Il badge “Adeguato” è un override manuale dei punti (pilota × prova). Quel valore è quello che somma e che entra nello scarto.",
+      "priority": "Priorità: adeguamento manuale > DNS/DSQ > punti calcolati. Togliere l'adeguamento ripristina DNS/DSQ o il calcolo (o “—” se non c'è riga)."
+    },
+    "scoringEvents": {
+      "title": "Quali prove alimentano la generale",
+      "closed": "Chiusa: entra sempre, anche senza tempi (può esserci DNS/DSQ o un adeguamento).",
+      "runningPublished": "In corso o pubblicata: solo se ci sono già tempi registrati.",
+      "other": "Bozza o altri stati: non compaiono come colonna e non sommano."
+    }
+  },
+  "scoring": {
+    "perCompetition": "Questa lega usa regole di punteggio per competizione. Configura le regole in ogni prova."
+  },
+  "competitions": {
+    "empty": "Non ci sono ancora prove collegate in questa lega.",
+    "emptyHint": "Senza prove non ci sono calendario né classifica. Aggiungi competizioni esistenti; quelle chiuse o con tempi alimentano la generale."
+  },
+  "participants": {
+    "empty": "Non ci sono partecipanti iscritti alla lega.",
+    "emptyHint": "La generale può anche derivare dai risultati delle prove. Un iscritto di lega si può segnare DNS, DSQ o Adeguato.",
+    "emptyImportHint": "Se le tue prove hanno già dei piloti, usa «Importa dalle competizioni»."
+  },
+  "publicSignup": {
+    "notFound": "Lega non trovata",
+    "signupError": "Errore nell'iscrizione",
+    "backHome": "Torna all'inizio",
+    "slots": "{{count}}/{{max}} posti",
+    "participants_one": "{{count}} partecipante",
+    "participants_other": "{{count}} partecipanti",
+    "waitlistCount": "Lista d'attesa: {{count}}",
+    "closed": "Questa lega è chiusa e non accetta nuove iscrizioni.",
+    "name": "Nome del pilota *",
+    "email": "Email",
+    "vehicle": "Veicolo",
+    "vehiclePlaceholder": "Es: Porsche 911",
+    "joinWaitlist": "Unisciti alla lista d'attesa",
+    "joinLeague": "Iscriviti alla lega",
+    "confirmed": "Iscrizione confermata!",
+    "waitlisted": "Sei in lista d'attesa",
+    "waitlistedBody": "Ti sei iscritto alla lista d'attesa di {{name}} in posizione {{position}}.",
+    "confirmedBody": "Ti sei iscritto a {{name}}. Potrai iscriverti a ogni prova quando si apriranno le iscrizioni.",
+    "viewSeason": "Vedi la mia stagione",
+    "viewStandings": "Vedi classifica",
+    "close": "Chiudi"
+  }
+}

@@ -67,6 +67,28 @@ const COPY = {
       related: 'Verwandte Themen',
     },
   },
+  it: {
+    questionLength: 'La domanda deve essere compresa tra 3 e 900 caratteri.',
+    unavailable: 'L\'assistente di aiuto non è disponibile sul server.',
+    noGuide: 'Non c\'è una guida caricata. Di\' che non hai contesto sufficiente.',
+    openaiError: 'Impossibile ottenere una risposta. Riprova più tardi.',
+    emptyAnswer: 'Risposta vuota. Riprova.',
+    genericError: 'Errore nel recupero della risposta. Riprova più tardi.',
+    languageName: 'italiano',
+    systemLead:
+      'Sei l\'assistente di aiuto dell\'app web Slot Database (gestione di collezione slot/auto, tempi, circuiti, inventario e competizioni).',
+    systemRules:
+      'Rispondi SEMPRE in italiano, in modo breve e con passi numerati quando serve.\nUsa SOLO le informazioni del seguente contesto di aiuto. Se la domanda non può essere risposta con quel contesto, dillo chiaramente e suggerisci di rivedere le sezioni pertinenti (Home, Veicoli, Tempi, ecc.) senza inventare funzioni che non compaiono nella guida.\nNon inventare URL concreti; puoi citare i nomi delle sezioni del menu.',
+    headers: {
+      guideTitle: 'Slot Database — Guida e onboarding',
+      firstSteps: 'Primi passi',
+      steps: 'Passi:',
+      tips: 'Consigli:',
+      qa: 'Comportamento atteso (QA):',
+      faq: 'Domande frequenti',
+      related: 'Argomenti correlati',
+    },
+  },
 };
 
 function normalizeHelpLocale(locale) {

@@ -41,7 +41,7 @@ function catalogSlugify(text) {
   return s || 'item';
 }
 
-const OG_LOCALE = { es: 'es_ES', en: 'en_GB', de: 'de_DE' };
+const OG_LOCALE = { es: 'es_ES', en: 'en_GB', de: 'de_DE', it: 'it_IT' };
 
 function safeJsonLd(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c');

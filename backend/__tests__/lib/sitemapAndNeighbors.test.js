@@ -85,6 +85,8 @@ describe('sitemapBuilder', () => {
     expect(xml).toContain('hreflang="en"');
     expect(xml).toContain(`${origin}/en/catalog/scalextric`);
     expect(xml).toContain(`${origin}/de/katalog/ninco`);
+    expect(xml).toContain(`${origin}/it/catalogo/ninco`);
+    expect(xml).toContain('hreflang="it"');
     expect(xml).toContain('hreflang="x-default"');
     expect(xml).not.toContain(`${origin}/en/catalog</loc>`);
   });
@@ -110,6 +112,9 @@ describe('sitemapBuilder', () => {
     );
     expect(xml).toContain(
       `hreflang="de" href="${origin}/de/katalog/11111111-1111-4111-8111-111111111111/porsche-911"`,
+    );
+    expect(xml).toContain(
+      `hreflang="it" href="${origin}/it/catalogo/11111111-1111-4111-8111-111111111111/porsche-911"`,
     );
     expect(xml).toContain(
       `hreflang="x-default" href="${origin}/catalogo/11111111-1111-4111-8111-111111111111/porsche-911"`,

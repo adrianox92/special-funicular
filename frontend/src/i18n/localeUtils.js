@@ -1,10 +1,15 @@
-export const SUPPORTED_LOCALES = ['es', 'en', 'de'];
+export const SUPPORTED_LOCALES = ['es', 'en', 'de', 'it'];
 export const DEFAULT_LOCALE = 'es';
 export const LOCALE_STORAGE_KEY = 'slotdb-locale';
 
-const INTL_MAP = { es: 'es-ES', en: 'en-GB', de: 'de-DE' };
-const OG_LOCALE_MAP = { es: 'es_ES', en: 'en_GB', de: 'de_DE' };
-const OG_ALT = { es: ['en_GB', 'de_DE'], en: ['es_ES', 'de_DE'], de: ['es_ES', 'en_GB'] };
+const INTL_MAP = { es: 'es-ES', en: 'en-GB', de: 'de-DE', it: 'it-IT' };
+const OG_LOCALE_MAP = { es: 'es_ES', en: 'en_GB', de: 'de_DE', it: 'it_IT' };
+const OG_ALT = {
+  es: ['en_GB', 'de_DE', 'it_IT'],
+  en: ['es_ES', 'de_DE', 'it_IT'],
+  de: ['es_ES', 'en_GB', 'it_IT'],
+  it: ['es_ES', 'en_GB', 'de_DE'],
+};
 
 /** @param {string} locale */
 export function toIntlLocale(locale) {
@@ -24,7 +29,7 @@ export function getOgLocaleAlternates(locale) {
 /** @param {string} pathname */
 export function detectLocaleFromPath(pathname) {
   const p = pathname.split('?')[0];
-  const m = p.match(/^\/(en|de)(\/|$)/);
+  const m = p.match(/^\/(en|de|it)(\/|$)/);
   return m && SUPPORTED_LOCALES.includes(m[1]) ? m[1] : DEFAULT_LOCALE;
 }
 
@@ -36,7 +41,7 @@ export function detectLocaleFromPath(pathname) {
  */
 export function pathImpliesLocale(pathname) {
   const p = pathname.split('?')[0];
-  const m = p.match(/^\/(en|de)(\/|$)/);
+  const m = p.match(/^\/(en|de|it)(\/|$)/);
   if (m && SUPPORTED_LOCALES.includes(m[1])) {
     return m[1];
   }
@@ -49,7 +54,7 @@ export function pathImpliesLocale(pathname) {
 /** @param {string} pathname */
 export function stripLocalePrefix(pathname) {
   const p = pathname.split('?')[0];
-  let stripped = p.replace(/^\/(en|de)(?=\/|$)/, '') || '/';
+  let stripped = p.replace(/^\/(en|de|it)(?=\/|$)/, '') || '/';
   if (stripped.endsWith('/') && stripped.length > 1) stripped = stripped.slice(0, -1);
   // Bases localizadas del catálogo público → canónico /catalogo (cambio de idioma y títulos).
   if (stripped === '/catalog' || stripped.startsWith('/catalog/')) {
@@ -67,11 +72,12 @@ export function stripLocalePrefix(pathname) {
 export function catalogBasePath(locale) {
   if (locale === 'en') return '/en/catalog';
   if (locale === 'de') return '/de/katalog';
+  if (locale === 'it') return '/it/catalogo';
   return '/catalogo';
 }
 
 /**
- * Rutas que usan prefijo /en o /de en la URL (SEO público).
+ * Rutas que usan prefijo /en, /de o /it en la URL (SEO público).
  * El resto de la app cambia idioma solo vía i18n, sin prefijo en la ruta.
  * @param {string} path — sin prefijo de locale
  */
@@ -94,8 +100,7 @@ export function localizePath(locale, path) {
   }
   if (normalized === '/catalogo' || normalized.startsWith('/catalogo/')) {
     const rest = normalized.slice('/catalogo'.length);
-    const base = locale === 'en' ? '/en/catalog' : '/de/katalog';
-    return `${base}${rest}`;
+    return `${catalogBasePath(locale)}${rest}`;
   }
   if (normalized === '/') {
     return `/${locale}`;

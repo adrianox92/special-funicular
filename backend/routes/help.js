@@ -43,7 +43,7 @@ router.post(
   '/ask',
   authMiddleware,
   helpAskLimiter,
-  body('locale').optional().isIn(['es', 'en', 'de']),
+  body('locale').optional().isIn(['es', 'en', 'de', 'it']),
   body('question')
     .trim()
     .isLength({ min: 3, max: 900 })

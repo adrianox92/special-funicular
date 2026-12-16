@@ -1,6 +1,7 @@
 import es from '../../i18n/locales/es/developers.json';
 import en from '../../i18n/locales/en/developers.json';
 import de from '../../i18n/locales/de/developers.json';
+import it from '../../i18n/locales/it/developers.json';
 import { DEVELOPERS_CHANGELOG } from '../../content/developersChangelog';
 import { getDocumentTitle } from '../../utils/documentTitle';
 import i18n from '../../i18n';
@@ -38,19 +39,21 @@ function leafKeys(obj) {
 }
 
 describe('developers i18n', () => {
-  test('mismas claves ES / EN / DE', () => {
+  test('mismas claves ES / EN / DE / IT', () => {
     const keys = leafKeys(es);
     expect(leafKeys(en)).toEqual(keys);
     expect(leafKeys(de)).toEqual(keys);
+    expect(leafKeys(it)).toEqual(keys);
     leafEntries(es).forEach(([path, value]) => {
       expect(value.length).toBeGreaterThan(0);
       expect(String(leafEntries(en).find(([p]) => p === path)?.[1] || '').length).toBeGreaterThan(0);
       expect(String(leafEntries(de).find(([p]) => p === path)?.[1] || '').length).toBeGreaterThan(0);
+      expect(String(leafEntries(it).find(([p]) => p === path)?.[1] || '').length).toBeGreaterThan(0);
     });
   });
 
   test('copy pública no cita clientes internos ni staging (D13, D14)', () => {
-    [es, en, de].forEach((bundle) => {
+    [es, en, de, it].forEach((bundle) => {
       const blob = leafEntries(bundle)
         .map(([, value]) => value)
         .join('\n');

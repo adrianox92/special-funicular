@@ -22,6 +22,7 @@ Disallow: /admin/
 Disallow: /catalogo
 Disallow: /en/catalog
 Disallow: /de/katalog
+Disallow: /it/catalogo
 Disallow: /api/public/catalog
 Disallow: /sitemap-catalog-
 
@@ -31,6 +32,7 @@ User-agent: Googlebot
 Allow: /catalogo
 Allow: /en/catalog
 Allow: /de/katalog
+Allow: /it/catalogo
 Allow: /api/public/catalog
 Allow: /api/img/
 Allow: /sitemap-catalog-
@@ -52,6 +54,7 @@ User-agent: Googlebot-Image
 Allow: /catalogo
 Allow: /en/catalog
 Allow: /de/katalog
+Allow: /it/catalogo
 Allow: /api/public/catalog
 Allow: /api/img/
 Allow: /sitemap-catalog-
@@ -73,6 +76,7 @@ User-agent: Googlebot-Video
 Allow: /catalogo
 Allow: /en/catalog
 Allow: /de/katalog
+Allow: /it/catalogo
 Allow: /api/public/catalog
 Allow: /sitemap-catalog-
 Disallow: /dashboard
@@ -93,6 +97,7 @@ User-agent: Google-InspectionTool
 Allow: /catalogo
 Allow: /en/catalog
 Allow: /de/katalog
+Allow: /it/catalogo
 Allow: /api/public/catalog
 Allow: /sitemap-catalog-
 Disallow: /dashboard
@@ -114,6 +119,7 @@ User-agent: Google-Extended
 Disallow: /catalogo
 Disallow: /en/catalog
 Disallow: /de/katalog
+Disallow: /it/catalogo
 Disallow: /api/public/catalog
 Disallow: /sitemap-catalog-
 
@@ -129,5 +135,6 @@ User-agent: TelegramBot
 Allow: /catalogo
 Allow: /en/catalog
 Allow: /de/katalog
+Allow: /it/catalogo
 
 Sitemap: https://www.slotdatabase.es/sitemap.xml

@@ -18,6 +18,7 @@ export const LOCALE_LABELS = {
   es: 'ES',
   en: 'EN',
   de: 'DE',
+  it: 'IT',
 };
 
 export function formatNumber(value, locale, options) {
@@ -49,7 +50,7 @@ export function useLocale() {
   }, [location.pathname, i18n]);
 
   useEffect(() => {
-    document.documentElement.lang = locale === 'de' ? 'de' : locale === 'en' ? 'en' : 'es';
+    document.documentElement.lang = locale;
   }, [locale]);
 
   const setLocale = useCallback(

@@ -10,6 +10,7 @@ import {
 import esDashboard from '../../i18n/locales/es/dashboard.json';
 import enDashboard from '../../i18n/locales/en/dashboard.json';
 import deDashboard from '../../i18n/locales/de/dashboard.json';
+import itDashboard from '../../i18n/locales/it/dashboard.json';
 
 describe('getActivationNudgeVariant', () => {
   test('no muestra nada sin vehículos', () => {
@@ -160,11 +161,12 @@ describe('dismissActivationNudge', () => {
 });
 
 describe('i18n quiet copy', () => {
-  test('ES/EN/DE tienen las mismas claves de copy quiet', () => {
+  test('ES/EN/DE/IT tienen las mismas claves de copy quiet', () => {
     const keys = Object.keys(esDashboard.activationNudge.quiet).sort();
     expect(keys).toEqual(['holiday', 'rhythm', 'short', 'week']);
     expect(Object.keys(enDashboard.activationNudge.quiet).sort()).toEqual(keys);
     expect(Object.keys(deDashboard.activationNudge.quiet).sort()).toEqual(keys);
+    expect(Object.keys(itDashboard.activationNudge.quiet).sort()).toEqual(keys);
     keys.forEach((key) => {
       expect(esDashboard.activationNudge.quiet[key].title).toBeTruthy();
       expect(esDashboard.activationNudge.quiet[key].body).toBeTruthy();
@@ -172,6 +174,8 @@ describe('i18n quiet copy', () => {
       expect(enDashboard.activationNudge.quiet[key].body).toBeTruthy();
       expect(deDashboard.activationNudge.quiet[key].title).toBeTruthy();
       expect(deDashboard.activationNudge.quiet[key].body).toBeTruthy();
+      expect(itDashboard.activationNudge.quiet[key].title).toBeTruthy();
+      expect(itDashboard.activationNudge.quiet[key].body).toBeTruthy();
     });
   });
 });

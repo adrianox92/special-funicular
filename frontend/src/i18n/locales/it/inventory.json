@@ -1,0 +1,269 @@
+{
+  "title": "Inventario",
+  "subtitle": {
+    "parts": "Tutti i pezzi: stock in magazzino e unità montate sulle auto, consolidate per identità.",
+    "stock": "Righe di stock. Per più unità dello stesso articolo con un altro prezzo o negozio, usa «Rifornisci» e consulta lo storico acquisti."
+  },
+  "tabs": {
+    "parts": "Tutti i pezzi",
+    "stock": "Righe di stock"
+  },
+  "exportingCsv": "Esportazione CSV…",
+  "exportCsv": "Foglio di calcolo (CSV)",
+  "gridViewTitle": "Vista griglia",
+  "tableViewTitle": "Vista tabella",
+  "viewAria": "Vista",
+  "csvExport": {
+    "error": "Errore nell'esportazione in CSV",
+    "name": "Nome",
+    "reference": "Riferimento",
+    "category": "Categoria",
+    "quantity": "Quantità",
+    "unit": "Unità",
+    "unitPrice": "Prezzo unitario",
+    "lineTotal": "Importo",
+    "purchaseDate": "Data",
+    "minStock": "Stock minimo",
+    "notes": "Note",
+    "mountedOn": "Montato su",
+    "manufacturer": "Produttore",
+    "inStock": "In stock",
+    "mountedQty": "Montate",
+    "stockValue": "Importo in stock"
+  },
+  "table": {
+    "name": "Nome",
+    "reference": "Riferimento",
+    "category": "Categoria",
+    "quantity": "Quantità",
+    "unitPrice": "Prezzo unitario",
+    "lineTotal": "Importo",
+    "purchaseDate": "Data",
+    "manufacturer": "Produttore",
+    "inStock": "In stock",
+    "mountedQty": "Montate",
+    "stockValue": "Importo in stock",
+    "mountedOn": "Montato su",
+    "actions": "Azioni"
+  },
+  "filters": {
+    "category": "Categoria",
+    "allCategories": "Tutte",
+    "searchLabel": "Cerca (nome o riferimento)",
+    "searchPlaceholder": "Cerca…",
+    "lowStockOnly": "Solo stock basso",
+    "onlyMounted": "Solo montate sulle auto"
+  },
+  "pagination": {
+    "showing": "Visualizzati {{start}}–{{end}} di {{total}} {{unit}}",
+    "perPage": "Per pagina:",
+    "unitPartsOne": "pezzo",
+    "unitPartsMany": "pezzi",
+    "unitItemsOne": "articolo",
+    "unitItemsMany": "articoli"
+  },
+  "empty": {
+    "partsTitle": "Nessun pezzo",
+    "itemsTitle": "Nessun articolo",
+    "description": "Aggiungi ricambi o regola i filtri di ricerca.",
+    "addFirst": "Aggiungi il primo articolo"
+  },
+  "actions": {
+    "newItem": "Nuovo articolo",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "close": "Chiudi",
+    "delete": "Elimina",
+    "restock": "Rifornisci stock",
+    "history": "Storico acquisti",
+    "mount": "Monta sul veicolo",
+    "edit": "Modifica",
+    "editPart": "Modifica pezzo (riguarda inventario e auto)",
+    "duplicate": "Duplica",
+    "savePart": "Salva pezzo",
+    "deletePart": "Elimina pezzo"
+  },
+  "a11y": {
+    "partToolbar": "Azioni del pezzo",
+    "itemToolbar": "Azioni dell'articolo"
+  },
+  "card": {
+    "ref": "Rif:",
+    "inStock": "In stock:",
+    "mountedQty": "Montate:",
+    "quantity": "Quantità:",
+    "unitPrice": "Prezzo unitario:",
+    "purchase": "Acquisto:",
+    "openLink": "Apri link",
+    "mountedOn": "Montato su"
+  },
+  "badges": {
+    "lowStock": "Stock basso",
+    "mountedOnly": "Solo montata"
+  },
+  "list": {
+    "separatorAnd": " e ",
+    "separatorComma": ", "
+  },
+  "duplicate": {
+    "nameSuffix": " (copia)"
+  },
+  "notes": {
+    "purchasePrefix": "Acquisto: {{supplier}}"
+  },
+  "units": {
+    "uds": "Unità",
+    "pares": "Coppie",
+    "ml": "ml",
+    "metros": "Metri",
+    "juego": "Set"
+  },
+  "errors": {
+    "load": "Errore nel caricamento dell'inventario",
+    "save": "Errore nel salvataggio",
+    "delete": "Errore nell'eliminazione",
+    "mount": "Errore nel montaggio",
+    "restock": "Errore nel rifornimento dello stock",
+    "historyLoad": "Errore nel caricamento dello storico",
+    "partSave": "Errore nel salvataggio del pezzo",
+    "deletePart": "Errore nell'eliminazione del pezzo",
+    "openItem": "Non è stato possibile aprire l'articolo dell'inventario."
+  },
+  "formErrors": {
+    "nameRequired": "Il nome è obbligatorio",
+    "quantityInvalid": "La quantità deve essere un numero intero maggiore o uguale a 0",
+    "teethInvalid": "Denti non validi",
+    "rpmInvalid": "RPM non validi",
+    "gausInvalid": "Gauss non validi",
+    "minStockInvalid": "Stock minimo non valido",
+    "priceInvalid": "Prezzo non valido"
+  },
+  "mountErrors": {
+    "manufacturerRequired": "La marca del produttore è obbligatoria",
+    "selectVehicle": "Seleziona un veicolo",
+    "mountQtyMin": "La quantità da scalare deve essere almeno 1",
+    "insufficientStock": "Stock insufficiente (disponibile: {{available}})",
+    "teethRequired": "I denti sono obbligatori per pignone/corona",
+    "rpmRequired": "I RPM sono obbligatori per il motore"
+  },
+  "restockErrors": {
+    "quantityMin": "Indica quante unità aggiungi (minimo 1)",
+    "supplierRequired": "Indica dove l'hai comprato (negozio o fornitore)",
+    "purchasePriceRequired": "Indica il prezzo di acquisto per unità",
+    "purchasePriceInvalid": "Prezzo di acquisto non valido"
+  },
+  "toasts": {
+    "itemNotFound": "Articolo non trovato.",
+    "itemUpdated": "Articolo aggiornato",
+    "itemCreated": "Articolo creato",
+    "itemDeleted": "Articolo eliminato",
+    "mounted": "Pezzo montato e stock aggiornato",
+    "restockSuccess": "Stock aggiornato e acquisto registrato",
+    "partUpdated": "Pezzo aggiornato in inventario e sulle auto",
+    "partDeleted": "Pezzo eliminato",
+    "noPartHistory": "Questo pezzo non ha ancora righe di stock né storico acquisti."
+  },
+  "deleteDialog": {
+    "title": "Vuoi eliminare l'articolo?",
+    "description": "«{{name}}» verrà eliminato. Questa azione non si può annullare.",
+    "descriptionFallback": "Questa azione non si può annullare."
+  },
+  "deletePartDialog": {
+    "title": "Vuoi eliminare il pezzo?",
+    "description": "«{{name}}» verrà eliminato dal catalogo pezzi. Questa azione non si può annullare.",
+    "descriptionFallback": "Questa azione non si può annullare.",
+    "inUse": "Non si può eliminare: {{details}}.",
+    "stockOne": "{{count}} riga di stock",
+    "stockMany": "{{count}} righe di stock",
+    "mountedOne": "{{count}} componente montato",
+    "mountedMany": "{{count}} componenti montati"
+  },
+  "mountDialog": {
+    "title": "Monta sul veicolo",
+    "description": "Verrà creato un componente a partire da «{{name}}». Verranno scalate {{count}} {{unitWord}} dallo stock (ne resteranno {{left}}).",
+    "unitOne": "unità",
+    "unitMany": "unità",
+    "vehicle": "Veicolo",
+    "selectVehicle": "Seleziona veicolo",
+    "selectPlaceholder": "Seleziona…",
+    "registerAsModification": "Registra come modifica",
+    "mountQtyLabel": "Unità da scalare dall'inventario",
+    "mountQtyHint": "Per esempio 2 per un paio di gomme o cerchi, o 1 se ne cambi solo uno.",
+    "mounting": "Montaggio…",
+    "submit": "Monta e scala"
+  },
+  "restockDialog": {
+    "title": "Rifornisci stock",
+    "description": "Aggiungi unità a «{{name}}». Verranno registrati dove l'hai comprato e il prezzo per lo storico.",
+    "qtyLabel": "Unità che entrano in stock",
+    "supplierLabel": "Dove l'hai comprato",
+    "supplierPlaceholder": "Negozio, web, fornitore…",
+    "unitPriceLabel": "Prezzo unitario di acquisto (€)",
+    "purchaseDateLabel": "Data di acquisto",
+    "notesLabel": "Note (facoltative)",
+    "notesPlaceholder": "Ordine, fattura, osservazioni…",
+    "saving": "Salvataggio…",
+    "submit": "Registra acquisto e aggiungi stock"
+  },
+  "historyDialog": {
+    "title": "Storico acquisti",
+    "description": "Rifornimenti registrati per «{{name}}».",
+    "empty": "Non ci sono ancora acquisti registrati con «Rifornisci». L'acquisto iniziale dell'articolo non compare qui, a meno che non lo registri con un rifornimento.",
+    "where": "Dove:",
+    "unitPrice": "Prezzo unitario:",
+    "purchaseDate": "Data acquisto:"
+  },
+  "itemDialog": {
+    "editTitle": "Modifica articolo",
+    "newTitle": "Nuovo articolo",
+    "description": "Una riga per acquisto. La categoria definisce il tipo di pezzo e quali campi tecnici si applicano montandolo su un veicolo.",
+    "sectionProduct": "Prodotto",
+    "sectionStock": "Stock e acquisto",
+    "sectionTech": "Specifica tecnica",
+    "sectionTechHint": "Facoltativo. Le stesse informazioni di quando aggiungi un componente sull'auto: vengono proposte montando dall'inventario o collegando l'articolo mentre modifichi un veicolo.",
+    "sectionLocation": "Posizione e note",
+    "stockUnit": "Unità di stock",
+    "namePlaceholder": "Es: Corona 26d Anglewinder",
+    "referencePlaceholder": "SKU / rif. produttore (facoltativo)",
+    "urlPlaceholder": "https://… (facoltativo)",
+    "qtyInStock": "Quantità in stock",
+    "minStockAlert": "Avviso stock minimo",
+    "optional": "Facoltativo",
+    "unitPriceHint": "Per unità. Se ne monti diverse su un'auto, il costo della modifica sarà questo prezzo × unità.",
+    "manufacturerPlaceholder": "Puoi lasciarlo vuoto e compilarlo al montaggio",
+    "teethPlaceholder": "Es. 26",
+    "rpmPlaceholder": "Es. 20000",
+    "techDescPlaceholder": "Dettaglio del ricambio (non confondere con le «Note» di acquisto sotto)",
+    "mountedVehicle": "Veicolo su cui è montato",
+    "none": "Nessuno",
+    "mountedVehicleHint": "Facoltativo. Indica se questo acquisto è già montato su un'auto.",
+    "purchaseNotes": "Note di acquisto / magazzino",
+    "purchaseNotesPlaceholder": "Negozio, posizione nel cassetto, promemoria…",
+    "saving": "Salvataggio…"
+  },
+  "partDialog": {
+    "title": "Modifica pezzo",
+    "description": "Le modifiche a nome, marca, riferimento e dati tecnici si applicano alle righe di inventario e ai pezzi montati sulle auto. Quantità e prezzi non cambiano.",
+    "saving": "Salvataggio…"
+  },
+  "fields": {
+    "name": "Nome",
+    "category": "Categoria",
+    "reference": "Riferimento",
+    "url": "Link",
+    "quantity": "Quantità in stock",
+    "minStock": "Avviso stock minimo",
+    "unitPrice": "Prezzo unitario di acquisto (€)",
+    "purchaseDate": "Data di acquisto",
+    "manufacturer": "Marca (produttore)",
+    "brand": "Marca",
+    "material": "Materiale",
+    "size": "Misura",
+    "color": "Colore",
+    "teeth": "Denti",
+    "rpm": "RPM",
+    "gaus": "Gauss",
+    "description": "Descrizione",
+    "techDescription": "Descrizione tecnica"
+  }
+}

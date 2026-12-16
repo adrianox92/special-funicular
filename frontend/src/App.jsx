@@ -171,6 +171,7 @@ const AppContent = () => {
         <Route path="/" element={<HomeRoute />} />
         <Route path="/en" element={<HomeRoute />} />
         <Route path="/de" element={<HomeRoute />} />
+        <Route path="/it" element={<HomeRoute />} />
         <Route path="/login" element={<LoginOrRedirect />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/privacidad" element={<PrivacyPolicy />} />
@@ -204,6 +205,8 @@ const AppContent = () => {
         <Route path="/en/catalog/*" element={<PublicCatalogEntry />} />
         <Route path="/de/katalog" element={<PublicCatalogList />} />
         <Route path="/de/katalog/*" element={<PublicCatalogEntry />} />
+        <Route path="/it/catalogo" element={<PublicCatalogList />} />
+        <Route path="/it/catalogo/*" element={<PublicCatalogEntry />} />
 
         <Route
           path="/mis-sugerencias-catalogo"

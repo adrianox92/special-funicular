@@ -1,6 +1,7 @@
 import esCatalog from '../../i18n/locales/es/catalog.json';
 import enCatalog from '../../i18n/locales/en/catalog.json';
 import deCatalog from '../../i18n/locales/de/catalog.json';
+import itCatalog from '../../i18n/locales/it/catalog.json';
 import {
   buildCatalogItemImageAlt,
   buildCatalogItemMetaDescription,
@@ -49,6 +50,15 @@ describe('catalogSeoCopy locale', () => {
     expect(desc).toContain('Jahr');
   });
 
+  test('IT meta description no usa copy en español', () => {
+    const desc = buildCatalogItemMetaDescription(item, 'it');
+    expect(desc).toContain('auto slot');
+    expect(desc).toContain('C1234');
+    expect(desc).not.toMatch(/coche slot/i);
+    expect(desc).toMatch(/trazione/i);
+    expect(desc).toMatch(/anno/i);
+  });
+
   test('ES sigue usando copy en español', () => {
     const desc = buildCatalogItemMetaDescription(item, 'es');
     expect(desc).toMatch(/coche slot/i);
@@ -58,6 +68,7 @@ describe('catalogSeoCopy locale', () => {
   test('image alt y título siguen el locale', () => {
     expect(buildCatalogItemImageAlt(item, 'en')).toMatch(/^Slot car,/);
     expect(buildCatalogItemImageAlt(item, 'de')).toMatch(/^Slotcar,/);
+    expect(buildCatalogItemImageAlt(item, 'it')).toMatch(/^Auto slot,/);
     expect(buildCatalogItemImageAlt(item, 'es')).toMatch(/^Coche slot,/);
     expect(buildCatalogItemPageTitle(item, 'en')).toContain('Slot Database');
     expect(buildCatalogItemPageTitle(item, 'en')).toContain('C1234');
@@ -181,10 +192,11 @@ describe('catalogSeoCopy locale', () => {
     expect(json['@graph'][1].isSimilarTo).toBeUndefined();
   });
 
-  test('claves de catálogo es/en/de coinciden, incluidos los similares', () => {
+  test('claves de catálogo es/en/de/it coinciden, incluidos los similares', () => {
     const keys = leafKeys(esCatalog);
     expect(leafKeys(enCatalog)).toEqual(keys);
     expect(leafKeys(deCatalog)).toEqual(keys);
+    expect(leafKeys(itCatalog)).toEqual(keys);
     expect(esCatalog.detail.similarTitle).toBe('Vehículos similares');
     expect(enCatalog.detail.similarAria).toBe('Similar vehicles carousel');
     expect(deCatalog.seo.similarTitle).toBe('Ähnliche Fahrzeuge');
@@ -207,6 +219,11 @@ describe('catalogSeoCopy locale', () => {
     expect(de).toMatch(/Hinterrad/i);
     expect(de).not.toMatch(/Clásico/);
     expect(de).not.toMatch(/Trasera/);
+    const it = buildCatalogItemMetaDescription(itemEsValues, 'it');
+    expect(it).toMatch(/Classico/i);
+    expect(it).toMatch(/Posteriore/i);
+    expect(it).not.toMatch(/Clásico/);
+    expect(it).not.toMatch(/Trasera/);
   });
 
   test('listado filtrado localiza el recuento', () => {

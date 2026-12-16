@@ -1,5 +1,5 @@
 /**
- * Parseo de rutas públicas de catálogo (ES / EN / DE) para el SSR de Vercel.
+ * Parseo de rutas públicas de catálogo (ES / EN / DE / IT) para el SSR de Vercel.
  */
 
 const UUID_RE =
@@ -48,6 +48,7 @@ const LOCALES = [
   { code: 'es', catalog: '/catalogo' },
   { code: 'en', catalog: '/en/catalog' },
   { code: 'de', catalog: '/de/katalog' },
+  { code: 'it', catalog: '/it/catalogo' },
 ];
 
 function isCatalogItemUuid(s) {
@@ -57,6 +58,7 @@ function isCatalogItemUuid(s) {
 function catalogBasePath(locale) {
   if (locale === 'en') return '/en/catalog';
   if (locale === 'de') return '/de/katalog';
+  if (locale === 'it') return '/it/catalogo';
   return '/catalogo';
 }
 
@@ -104,7 +106,7 @@ function parseCatalogPath(segments = []) {
 /**
  * @param {string} pathname
  * @returns {{
- *   locale: 'es'|'en'|'de',
+ *   locale: 'es'|'en'|'de'|'it',
  *   kind: 'item'|'list',
  *   id?: string,
  *   slug?: string,
@@ -124,6 +126,9 @@ function parsePublicCatalogPath(pathname) {
   } else if (cleaned === '/de/katalog' || cleaned.startsWith('/de/katalog/')) {
     locale = 'de';
     rest = `/catalogo${cleaned.slice('/de/katalog'.length)}`;
+  } else if (cleaned === '/it/catalogo' || cleaned.startsWith('/it/catalogo/')) {
+    locale = 'it';
+    rest = `/catalogo${cleaned.slice('/it/catalogo'.length)}`;
   } else if (cleaned !== '/catalogo' && !cleaned.startsWith('/catalogo/')) {
     return { locale: 'es', kind: 'list', filters: parseCatalogPath([]), listPathEs: '/catalogo' };
   }

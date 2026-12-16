@@ -5,6 +5,7 @@ import {
   SUPPORTED_LOCALES,
   catalogBasePath,
   localizePath,
+  toIntlLocale,
   toOgLocale,
   getOgLocaleAlternates,
 } from '../i18n/localeUtils';
@@ -100,7 +101,7 @@ export function applyLandingPageSeo(localeOverride) {
   if (existing) existing.remove();
 
   if (origin) {
-    const inLanguage = locale === 'de' ? 'de-DE' : locale === 'en' ? 'en-GB' : 'es-ES';
+    const inLanguage = toIntlLocale(locale);
     const script = document.createElement('script');
     script.id = 'landing-jsonld';
     script.type = 'application/ld+json';

@@ -31,6 +31,17 @@ import deVehicles from '../../i18n/locales/de/vehicles.json';
 import esCompetitions from '../../i18n/locales/es/competitions.json';
 import enCompetitions from '../../i18n/locales/en/competitions.json';
 import deCompetitions from '../../i18n/locales/de/competitions.json';
+import itLanding from '../../i18n/locales/it/landing.json';
+import itLegal from '../../i18n/locales/it/legal.json';
+import itSrm from '../../i18n/locales/it/slotRaceManager.json';
+import itCatalog from '../../i18n/locales/it/catalog.json';
+import itCommon from '../../i18n/locales/it/common.json';
+import itInventory from '../../i18n/locales/it/inventory.json';
+import itHelp from '../../i18n/locales/it/help.json';
+import itProfile from '../../i18n/locales/it/profile.json';
+import itAuth from '../../i18n/locales/it/auth.json';
+import itVehicles from '../../i18n/locales/it/vehicles.json';
+import itCompetitions from '../../i18n/locales/it/competitions.json';
 
 function leafKeys(obj, prefix = '') {
   return Object.entries(obj).flatMap(([key, value]) => {
@@ -42,17 +53,18 @@ function leafKeys(obj, prefix = '') {
   }).sort();
 }
 
-function expectSameKeys(es, en, de) {
+function expectSameKeys(es, en, de, it) {
   const keys = leafKeys(es);
   expect(leafKeys(en)).toEqual(keys);
   expect(leafKeys(de)).toEqual(keys);
+  expect(leafKeys(it)).toEqual(keys);
 }
 
-describe('i18n key parity es/en/de', () => {
-  test('landing', () => expectSameKeys(esLanding, enLanding, deLanding));
-  test('legal', () => expectSameKeys(esLegal, enLegal, deLegal));
-  test('slotRaceManager', () => expectSameKeys(esSrm, enSrm, deSrm));
-  test('catalog', () => expectSameKeys(esCatalog, enCatalog, deCatalog));
+describe('i18n key parity es/en/de/it', () => {
+  test('landing', () => expectSameKeys(esLanding, enLanding, deLanding, itLanding));
+  test('legal', () => expectSameKeys(esLegal, enLegal, deLegal, itLegal));
+  test('slotRaceManager', () => expectSameKeys(esSrm, enSrm, deSrm, itSrm));
+  test('catalog', () => expectSameKeys(esCatalog, enCatalog, deCatalog, itCatalog));
 
   test('catalog tech spec labels: distancia entre ejes y eje delantero/trasero', () => {
     expect(esCatalog.techSpecs.fields.wheelbaseMm).toBe('Distancia entre ejes (mm)');
@@ -64,30 +76,35 @@ describe('i18n key parity es/en/de', () => {
     expect(enCatalog.techSpecs.fields.rearAxleLengthMm).toBe('Rear axle (mm)');
     expect(deCatalog.techSpecs.fields.frontAxleLengthMm).toBe('Vorderachse (mm)');
     expect(deCatalog.techSpecs.fields.rearAxleLengthMm).toBe('Hinterachse (mm)');
+    expect(itCatalog.techSpecs.fields.wheelbaseMm).toBe('Passo (mm)');
+    expect(itCatalog.techSpecs.fields.frontAxleLengthMm).toBe('Asse anteriore (mm)');
+    expect(itCatalog.techSpecs.fields.rearAxleLengthMm).toBe('Asse posteriore (mm)');
     const axleLabels = [
       esCatalog.techSpecs.fields.frontAxleLengthMm,
       esCatalog.techSpecs.fields.rearAxleLengthMm,
       enCatalog.techSpecs.fields.frontAxleLengthMm,
       deCatalog.techSpecs.fields.frontAxleLengthMm,
+      itCatalog.techSpecs.fields.frontAxleLengthMm,
     ].join(' ');
     expect(axleLabels.toLowerCase()).not.toMatch(/vía|via |track|achslänge|axle length|longitud de eje/);
     const fieldsJson = JSON.stringify({
       es: esCatalog.techSpecs.fields,
       en: enCatalog.techSpecs.fields,
       de: deCatalog.techSpecs.fields,
+      it: itCatalog.techSpecs.fields,
     });
     expect(fieldsJson).not.toMatch(/batalla/i);
     expect(fieldsJson).not.toMatch(/axleWidth|axle_width|Ancho de eje/i);
   });
-  test('inventory', () => expectSameKeys(esInventory, enInventory, deInventory));
-  test('help', () => expectSameKeys(esHelp, enHelp, deHelp));
-  test('profile', () => expectSameKeys(esProfile, enProfile, deProfile));
-  test('auth', () => expectSameKeys(esAuth, enAuth, deAuth));
-  test('vehicles', () => expectSameKeys(esVehicles, enVehicles, deVehicles));
+  test('inventory', () => expectSameKeys(esInventory, enInventory, deInventory, itInventory));
+  test('help', () => expectSameKeys(esHelp, enHelp, deHelp, itHelp));
+  test('profile', () => expectSameKeys(esProfile, enProfile, deProfile, itProfile));
+  test('auth', () => expectSameKeys(esAuth, enAuth, deAuth, itAuth));
+  test('vehicles', () => expectSameKeys(esVehicles, enVehicles, deVehicles, itVehicles));
   test('competitions manage', () => {
-    expectSameKeys(esCompetitions.manage, enCompetitions.manage, deCompetitions.manage);
+    expectSameKeys(esCompetitions.manage, enCompetitions.manage, deCompetitions.manage, itCompetitions.manage);
   });
   test('common cookies', () => {
-    expectSameKeys(esCommon.cookies, enCommon.cookies, deCommon.cookies);
+    expectSameKeys(esCommon.cookies, enCommon.cookies, deCommon.cookies, itCommon.cookies);
   });
 });

@@ -2,7 +2,7 @@
  * Construcción de sitemap índice + hijos (urlset).
  *
  * Convención: cada ítem de catálogo aparece UNA vez (locale ES) con xhtml:link
- * hreflang es/en/de/x-default, para no triplicar el presupuesto de rastreo.
+ * hreflang es/en/de/it/x-default, para no multiplicar el presupuesto de rastreo.
  * Las URLs en/de siguen existiendo y se anuncian como alternativas.
  */
 
@@ -13,6 +13,7 @@ const LOCALES = [
   { code: 'es', home: '/', catalog: '/catalogo' },
   { code: 'en', home: '/en', catalog: '/en/catalog' },
   { code: 'de', home: '/de', catalog: '/de/katalog' },
+  { code: 'it', home: '/it', catalog: '/it/catalogo' },
 ];
 
 /** Ítems por hijo sitemap-catalog-N.xml. 2000 (~1.7 MB) es más fiable para Googlebot que 5000 (~4 MB). */

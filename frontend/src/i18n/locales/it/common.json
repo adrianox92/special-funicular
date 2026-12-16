@@ -1,0 +1,96 @@
+{
+  "language": {
+    "label": "Lingua"
+  },
+  "actions": {
+    "cancel": "Annulla",
+    "retry": "Riprova",
+    "error": "Errore",
+    "save": "Salva",
+    "close": "Chiudi",
+    "confirm": "Conferma",
+    "delete": "Elimina",
+    "edit": "Modifica",
+    "add": "Aggiungi",
+    "back": "Indietro"
+  },
+  "loading": "Caricamento…",
+  "tabsNav": {
+    "navigation": "Navigazione",
+    "sectionLabel": "Vai alla sezione",
+    "chooseSection": "Scegli una sezione"
+  },
+  "cookies": {
+    "bannerAria": "Avviso sui cookie",
+    "title": "Usiamo i cookie per migliorare la tua esperienza",
+    "body": "I cookie necessari consentono l'accesso e la sicurezza. Con il tuo consenso usiamo anche analitiche e preferenze (tema). Puoi accettare tutto, rifiutare quelli facoltativi o configurare per categorie.",
+    "necessaryOnly": "Solo necessari",
+    "configure": "Configura",
+    "acceptAll": "Accetta tutto",
+    "settingsTitle": "Preferenze cookie",
+    "settingsLead": "Scegli quali cookie consenti. Quelli necessari sono indispensabili per il funzionamento sicuro del sito (sessione, autenticazione).",
+    "necessary": "Necessari",
+    "necessaryHint": "Sessione, sicurezza e accesso al tuo account.",
+    "analytics": "Analitiche",
+    "analyticsHint": "Uso aggregato del sito (Vercel Analytics e Speed Insights).",
+    "functional": "Funzionali",
+    "functionalHint": "Ricordare preferenze come il tema chiaro/scuro.",
+    "save": "Salva preferenze"
+  },
+  "footer": {
+    "copyright": "© {{year}} Adrian Palomera Sanz. Tutti i diritti riservati.",
+    "privacy": "Informativa sulla privacy",
+    "terms": "Termini di servizio",
+    "contact": "Contatto",
+    "developers": "Developers",
+    "catalog": "Catalogo dei riferimenti",
+    "cookies": "Gestisci cookie",
+    "legalNav": "Legale",
+    "deleteAccount": "Elimina account"
+  },
+  "recordedFrom": {
+    "web": "Web",
+    "lap_timer": "App mobile",
+    "slot_race_manager": "Slot Race Manager",
+    "import": "Importazione"
+  },
+  "setupIntelligence": {
+    "insightsTitle": "Insight di assetto",
+    "insightsHint": "Correlazione euristica tra cambi di componenti e tempi per corsia.",
+    "improved": "Dopo {{change}}, miglior giro in corsia {{lane}} ({{circuit}}): {{delta}} s più veloce ({{before}} → {{after}}).",
+    "worsened": "Dopo {{change}}, miglior giro in corsia {{lane}} ({{circuit}}): {{delta}} s più lento ({{before}} → {{after}}).",
+    "neutral": "Dopo {{change}}, nessun cambiamento chiaro in corsia {{lane}} ({{circuit}})."
+  },
+  "training": {
+    "suggestedTarget": "Obiettivo guidato suggerito: {{time}} ({{delta}} s sotto il tuo PB)",
+    "suggestedTargetConsistency": "Obiettivo guidato suggerito: {{time}} — consistenza {{consistency}}%, punta a {{delta}} s sotto il PB",
+    "suggestedTargetNoPb": "Nessun PB precedente: l'app userà la tua prima sessione come riferimento.",
+    "cardTitle": "Allenamento con Lap Timer",
+    "cardHint": "Funzione in prova per gli amministratori. L'app non è ancora pubblicata negli store.",
+    "compactTitle": "Allenamento guidato con Slot Lap Timer. Solo amministratori.",
+    "compactTitlePremium": "Allenamento guidato con Slot Lap Timer (Premium). Solo amministratori.",
+    "lapTimerBtn": "Lap Timer",
+    "circuit": "Circuito",
+    "circuitPlaceholder": "Seleziona un circuito",
+    "lane": "Corsia",
+    "loadError": "Impossibile caricare il riferimento",
+    "bestLapPb": "Miglior giro (PB):",
+    "noExactLane": "(senza corsia esatta)",
+    "openInApp": "Apri in Slot Lap Timer",
+    "loadingBaseline": "Caricamento del riferimento…",
+    "referenceSessions": "{{count}} sessione(i) di riferimento",
+    "noBaseline": "Nessun riferimento precedente per questo circuito/corsia. L'app userà la tua prima sessione come riferimento.",
+    "startTiming": "Cronometra con Lap Timer",
+    "targetDelta": "Obiettivo guidato suggerito: {{delta}} s più veloce",
+    "consistencyParen": "(consistenza {{score}}%)",
+    "guidedHistoryTitle": "Ultime sessioni guidate",
+    "guidedHistoryLine": "{{on}}/{{total}} ob. · {{best}}",
+    "createGoalTitle": "Obiettivo di allenamento",
+    "goalTargetLap": "Obiettivo (s)",
+    "createGoalBtn": "Crea obiettivo",
+    "goalSaving": "Salvataggio…",
+    "goalCreated": "Obiettivo creato",
+    "goalError": "Impossibile creare l'obiettivo",
+    "activeGoals": "{{count}} obiettivo(i) attivo(i)"
+  }
+}

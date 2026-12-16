@@ -1,7 +1,7 @@
 /**
  * Changelog público de Slot Database API.
  * Añade una entrada nueva al principio; las claves `noteKeys` viven en
- * `frontend/src/i18n/locales/{es,en,de}/developers.json` → changelog.
+ * `frontend/src/i18n/locales/{es,en,de,it}/developers.json` → changelog.
  */
 export const DEVELOPERS_CHANGELOG = [
   {

@@ -1,0 +1,14 @@
+{
+  "title": "Primi passi",
+  "titleTiming": "Registra il tuo primo tempo",
+  "timingHint": "Hai già un'auto slot in garage. Una sessione rapida (circuito → auto slot → miglior giro) è il passo successivo. Se non c'è ancora un circuito, puoi crearlo lì.",
+  "progress": "{{done}}/{{total}} completati",
+  "steps": {
+    "vehicle": "Aggiungi il tuo primo veicolo",
+    "circuit": "Crea il tuo primo circuito",
+    "timing": "Registra il tuo primo tempo"
+  },
+  "cta": "Continua",
+  "ctaTiming": "Nuova sessione",
+  "dismiss": "Nascondi checklist"
+}

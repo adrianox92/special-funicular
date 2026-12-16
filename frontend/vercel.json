@@ -120,6 +120,14 @@
       "destination": "/api/catalog-ssr?ssrPath=/de/katalog/:path*"
     },
     {
+      "source": "/it/catalogo",
+      "destination": "/api/catalog-ssr?ssrPath=/it/catalogo"
+    },
+    {
+      "source": "/it/catalogo/:path*",
+      "destination": "/api/catalog-ssr?ssrPath=/it/catalogo/:path*"
+    },
+    {
       "source": "/api/img/:path*",
       "destination": "/api/img?p=:path*"
     }

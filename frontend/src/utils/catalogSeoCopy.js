@@ -1,5 +1,5 @@
 /**
- * Copy y builders SEO del catálogo público (ES/EN/DE).
+ * Copy y builders SEO del catálogo público (ES/EN/DE/IT).
  * CJS para que SSR (Node) y SPA (webpack) compartan la misma fuente.
  */
 const BRAND = 'Slot Database';
@@ -8,6 +8,7 @@ const PACKS = {
   es: require('../i18n/locales/es/catalog.json'),
   en: require('../i18n/locales/en/catalog.json'),
   de: require('../i18n/locales/de/catalog.json'),
+  it: require('../i18n/locales/it/catalog.json'),
 };
 
 function normalizeLocale(raw) {
@@ -240,6 +241,7 @@ function catalogPublicBase(locale) {
   const loc = normalizeLocale(locale);
   if (loc === 'en') return '/en/catalog';
   if (loc === 'de') return '/de/katalog';
+  if (loc === 'it') return '/it/catalogo';
   return '/catalogo';
 }
 
@@ -331,7 +333,7 @@ function buildItemJsonLd({
   const seo = seoFor(locale);
   const loc = normalizeLocale(locale);
   const resolvedHome = homeUrl || `${origin}${homePathForLocale(loc)}`;
-  const resolvedCatalog = catalogUrl || `${origin}${loc === 'es' ? '/catalogo' : loc === 'en' ? '/en/catalog' : '/de/katalog'}`;
+  const resolvedCatalog = catalogUrl || `${origin}${catalogPublicBase(loc)}`;
   const mfg = item.manufacturer != null ? String(item.manufacturer) : '';
   const resolvedBrandList = brandListUrl || (mfg ? `${resolvedCatalog}?manufacturer=${encodeURIComponent(mfg)}` : resolvedCatalog);
   const headline = buildCatalogItemHeadline(item);

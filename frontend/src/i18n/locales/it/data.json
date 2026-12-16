@@ -1,0 +1,55 @@
+{
+  "componentTypes": {
+    "pinion": "Pignone",
+    "crown": "Corona",
+    "front_wheel": "Gomma anteriore",
+    "rear_wheel": "Gomma posteriore",
+    "front_rim": "Cerchio anteriore",
+    "rear_rim": "Cerchio posteriore",
+    "axle": "Assali",
+    "chassis": "Telaio",
+    "other": "Altri",
+    "guide": "Guida",
+    "motor": "Motore",
+    "trencillas": "Trecce",
+    "tornillos": "Viti",
+    "stoppers": "Stopper",
+    "topes_y_centradores": "Battute e centratori",
+    "cojinetes": "Cuscinetti"
+  },
+  "clubEvents": {
+    "meeting": "Riunione",
+    "competition": "Competizione",
+    "training": "Allenamento",
+    "social": "Evento sociale",
+    "maintenance": "Manutenzione",
+    "other": "Altro"
+  },
+  "maintenanceKinds": {
+    "limpieza_general": "Pulizia generale",
+    "guias": "Guide",
+    "escobillas": "Spazzole",
+    "engrase": "Ingrassaggio",
+    "iman": "Magnete",
+    "contactos": "Contatti",
+    "neumaticos": "Gomme",
+    "cables": "Cavi",
+    "suspension": "Sospensione",
+    "otro": "Altro"
+  },
+  "inventoryExtra": {
+    "aceite": "Olio / lubrificante",
+    "limpiador": "Pulitore",
+    "electronica": "Elettronica",
+    "herramienta": "Attrezzo",
+    "neumaticos": "Gomme",
+    "cables": "Cavi",
+    "suspension": "Sospensione",
+    "trencillas": "Trecce",
+    "tornillos": "Viti",
+    "stoppers": "Stopper",
+    "topes_y_centradores": "Battute e centratori",
+    "cojinetes": "Cuscinetti",
+    "otro": "Altro"
+  }
+}

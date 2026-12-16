@@ -17,10 +17,11 @@ const LOCALE_FULL_NAMES = {
   es: 'Español',
   en: 'English',
   de: 'Deutsch',
+  it: 'Italiano',
 };
 
 /**
- * Selector de idioma con icono de globo y menú desplegable (ES / EN / DE).
+ * Selector de idioma con icono de globo y menú desplegable (ES / EN / DE / IT).
  */
 function LanguageSelector({ className, size = 'default', variant }) {
   const { locale, setLocale, supportedLocales, localeLabels } = useLocale();

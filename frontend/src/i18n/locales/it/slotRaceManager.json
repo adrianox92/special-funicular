@@ -1,0 +1,116 @@
+{
+  "themeToggle": "Cambia tema",
+  "backHome": "Inizio",
+  "backHomeAria": "Torna all'inizio",
+  "goDashboard": "Vai al pannello",
+  "login": "Accedi",
+  "register": "Registrati",
+  "hero": {
+    "kicker": "Applicazione desktop per Windows",
+    "title": "Prestazioni in pista, collegate alla tua collezione",
+    "lead": "Slot Race Manager si collega al cronometro DS200, gestisce allenamenti e competizioni sul tuo computer e, se vuoi, si sincronizza con Scalextric Collection per vedere tempi e statistiche sul web dopo ogni sessione."
+  },
+  "badges": {
+    "desktop": "App desktop",
+    "offline": "Funziona senza internet",
+    "ds200": "Cronometro DS200",
+    "localData": "Dati sul tuo PC",
+    "sync": "Sincronizzazione con il web"
+  },
+  "cards": {
+    "timing": {
+      "title": "Cronometraggio in pista",
+      "blurb": "Collega il cronometro DS200 e registra ogni giro con precisione."
+    },
+    "training": {
+      "title": "Allenamento individuale",
+      "blurb": "Una corsia, metriche in tempo reale, storico e file da analizzare in Excel."
+    },
+    "competitions": {
+      "title": "Competizioni con classifica",
+      "blurb": "Rally o simultaneo, manche, classifica e modalità TV."
+    }
+  },
+  "ctaOpen": "Apri Scalextric Collection",
+  "ctaSyncAccount": "Crea un account per sincronizzare",
+  "ctaDownload": "Download (Windows)",
+  "pillars": {
+    "aria": "Pilastri di Slot Race Manager",
+    "realtime": {
+      "title": "Tempo reale",
+      "text": "Classifica e metriche aggiornate giro dopo giro durante la manche o l'allenamento."
+    },
+    "offline": {
+      "title": "Offline o con copia nel cloud",
+      "text": "Funziona senza internet. Se hai un account su Scalextric Collection e c'è connessione, i risultati vengono caricati al termine di ogni sessione o manche; altrimenti restano salvati e partono quando torna la rete."
+    },
+    "lights": {
+      "title": "Semaforo in stile F1",
+      "text": "Facoltativo: collega un semaforo elettronico con un secondo cavo e coordina le partenze come in F1."
+    },
+    "pilots": {
+      "title": "Piattaforma multi-pilota",
+      "text": "Ogni pilota collega il proprio account e vede tempi e statistiche sul web."
+    }
+  },
+  "features": {
+    "ds200": {
+      "title": "Cronometraggio DS200",
+      "description": "L'app si collega al cronometro DS200, mostra la classifica all'istante e salva tutto sul tuo computer.",
+      "bullets": [
+        "Tempi al millisecondo; le letture duplicate del cronometro vengono ignorate automaticamente",
+        "Classifica live: posizione, giri, tempi totali, ultimo giro, media, miglior tempo e distacco dal leader",
+        "Tempo minimo di giro regolabile per ignorare i rimbalzi",
+        "Puoi annullare l'ultimo giro valido di ogni corsia se c'è stato un errore",
+        "La manche può finire per numero di giri, per tempo o per segnale del cronometro"
+      ]
+    },
+    "training": {
+      "title": "Modalità allenamento",
+      "description": "Sessione su una sola corsia senza giri obiettivo: ti fermi quando vuoi. Ideale per migliorare assetto e ritmo.",
+      "bullets": [
+        "Ultimo giro, differenza rispetto al precedente e al tuo miglior giro, media degli ultimi cinque",
+        "Tendenza, regolarità e grafico degli ultimi cinquanta giri",
+        "Storico sessioni con dettaglio e download del file da analizzare in Excel"
+      ]
+    },
+    "competition": {
+      "title": "Gestione delle competizioni",
+      "description": "Competizioni con manche pianificate, classifica generale e per manche, e finestra ausiliaria per TV o proiettore.",
+      "bullets": [
+        "Modalità Rally e Simultaneo; piano automatico delle manche e rotazione delle corsie",
+        "Partenza al primo passaggio, conto alla rovescia o semaforo F1 con hardware facoltativo",
+        "Qualifica facoltativa e generazione delle manche dai tempi",
+        "Finestra TV e classifica live per il secondo monitor",
+        "Download di elenchi giri, riepiloghi e dati completi per archivio o Excel"
+      ]
+    },
+    "sync": {
+      "title": "Sincronizzazione con Scalextric Collection",
+      "description": "Facoltativo: indica l'indirizzo di questo sito, il circuito e l'accesso di ogni pilota perché i tempi compaiano sul suo account.",
+      "bullets": [
+        "Ogni pilota ottiene l'accesso accedendo con email e password dall'app desktop",
+        "Le auto locali si abbinano a quelle dell'account sul web",
+        "Manche e allenamenti vengono inviati con il dettaglio di ogni giro",
+        "Se non c'è rete, i risultati restano in sospeso e si possono inviare dopo con un solo clic"
+      ]
+    }
+  },
+  "download": {
+    "title": "Download sul PC del circuito",
+    "lead": "Disponibile per Windows: installer consigliato o versione portable in un solo file. Sul PC del circuito ti basta installare o copiare il programma, collegare il cronometro DS200 e, se lo usi, il semaforo facoltativo.",
+    "installerTitle": "Installer (consigliato)",
+    "installerText": "Include la procedura di installazione abituale di Windows. È l'opzione più comoda per lasciare il programma pronto sul computer del circuito.",
+    "installerBadge": "Installer di Slot Race Manager",
+    "portableTitle": "Portable",
+    "portableText": "Un solo file eseguibile senza installer: comodo per una prova rapida o da portare su una chiavetta USB.",
+    "portableBadge": "Versione portable (un solo file)",
+    "footnote": "Pensato per Windows. Ottieni l'installer o l'eseguibile da chi distribuisce Slot Race Manager; in pista basta il programma installato o copiato."
+  },
+  "finalCta": {
+    "title": "Attiva la sincronizzazione con Scalextric Collection",
+    "lead": "Crea il tuo account su questo sito, accedi da Slot Race Manager come pilota per collegare il tuo accesso e abbina auto e circuito perché ogni sessione compaia nel tuo profilo.",
+    "register": "Crea un account gratis",
+    "backLanding": "Torna alla landing"
+  }
+}

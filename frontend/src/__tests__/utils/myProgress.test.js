@@ -2,6 +2,7 @@ import { emptyProgress, sessionsMonthDelta, shouldShowProgressCta } from '../../
 import esDashboard from '../../i18n/locales/es/dashboard.json';
 import enDashboard from '../../i18n/locales/en/dashboard.json';
 import deDashboard from '../../i18n/locales/de/dashboard.json';
+import itDashboard from '../../i18n/locales/it/dashboard.json';
 
 describe('sessionsMonthDelta', () => {
   test('positivo, negativo e igual', () => {
@@ -67,14 +68,16 @@ describe('emptyProgress', () => {
 });
 
 describe('i18n myProgress', () => {
-  test('mismas claves ES / EN / DE', () => {
+  test('mismas claves ES / EN / DE / IT', () => {
     const keys = Object.keys(esDashboard.myProgress).sort();
     expect(Object.keys(enDashboard.myProgress).sort()).toEqual(keys);
     expect(Object.keys(deDashboard.myProgress).sort()).toEqual(keys);
+    expect(Object.keys(itDashboard.myProgress).sort()).toEqual(keys);
     keys.forEach((key) => {
       expect(String(esDashboard.myProgress[key]).length).toBeGreaterThan(0);
       expect(String(enDashboard.myProgress[key]).length).toBeGreaterThan(0);
       expect(String(deDashboard.myProgress[key]).length).toBeGreaterThan(0);
+      expect(String(itDashboard.myProgress[key]).length).toBeGreaterThan(0);
     });
   });
 });

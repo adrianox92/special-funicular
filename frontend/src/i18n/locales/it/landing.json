@@ -1,0 +1,151 @@
+{
+  "hero": {
+    "title": "Il catalogo di slot più completo, e il tuo garage sulla stessa piattaforma",
+    "subtitle": "Oltre 9.600 riferimenti e 7.000 immagini. Collezione, cronometraggio, leghe e club.",
+    "tagline": "Il catalogo di slot più completo del mercato",
+    "lead": "Oltre 9.600 riferimenti e 7.000 immagini di auto slot in 1:32, 1:43 e 1:24, con scheda tecnica e valutazioni. Con lo stesso account gestisci la tua collezione, cronometri, gareggi in leghe e club e sincronizzi con Slot Database Lap Timer.",
+    "ctaLogin": "Accedi",
+    "ctaRegister": "Crea un account gratis",
+    "ctaRegisterShort": "Crea un account",
+    "ctaCatalog": "Esplora il catalogo",
+    "ctaHaveAccount": "Hai già un account? Entra qui"
+  },
+  "nav": {
+    "catalog": "Catalogo",
+    "slotRaceManager": "Lap Timer",
+    "login": "Accedi",
+    "register": "Registrati"
+  },
+  "themeToggle": "Cambia tema",
+  "highlights": {
+    "refs": "9.600+ riferimenti",
+    "images": "7.000+ immagini",
+    "scales": "Scale 1:32, 1:43 e 1:24"
+  },
+  "cards": {
+    "catalog": { "title": "Catalogo", "blurb": "Oltre 9.600 riferimenti e 7.000 immagini, aperti senza account." },
+    "collection": { "title": "Collezione", "blurb": "Passa un modello dal catalogo al tuo garage e completa la scheda." },
+    "timings": { "title": "Tempi", "blurb": "Giri al millisecondo sul web o con Slot Database Lap Timer." },
+    "competitions": { "title": "Leghe e club", "blurb": "Competizioni, stagione e profilo pubblico del pilota." }
+  },
+  "stats": {
+    "aria": "Pilastri della piattaforma",
+    "catalog": {
+      "title": "Catalogo dei riferimenti",
+      "text": "Oltre 9.600 schede e 7.000 immagini. Il catalogo di slot più completo del mercato."
+    },
+    "precision": {
+      "title": "Precisione al ms",
+      "text": "Sul web e con Slot Database Lap Timer: il desktop è già disponibile; le app mobili, prossimamente."
+    },
+    "competitions": {
+      "title": "Club e leghe",
+      "text": "Eventi, stagione con scarti e classifica in tempo reale."
+    },
+    "inventory": {
+      "title": "Inventario dei pezzi",
+      "text": "Stock, categorie, riordino e montaggio sui veicoli."
+    }
+  },
+  "showcase": {
+    "kicker": "Catalogo dei riferimenti",
+    "title": "Il miglior catalogo di slot del mercato",
+    "lead": "Scalextric, Ninco, Avant Slot, Scaleauto e molte altre marche, in 1:32, 1:43 e 1:24. Ogni scheda riunisce riferimento, immagine e dati tecnici e, quando esistono, l'EAN e il link alla competizione reale.",
+    "cta": "Apri il catalogo",
+    "previewAria": "Carosello di modelli completi, uno per ogni marca",
+    "stats": {
+      "refs": { "value": "9.600+", "label": "riferimenti catalogati" },
+      "images": { "value": "7.000+", "label": "immagini dei modelli" },
+      "specs": { "value": "1:32 · 1:43 · 1:24", "label": "più scale nello stesso catalogo" },
+      "open": { "value": "Gratis", "label": "si consulta senza account; con account, valuti e proponi" }
+    },
+    "bullets": [
+      "Ricerca per riferimento, EAN, modello o marca",
+      "Filtri per marca, tipo, trazione, posizione del motore, anno e stato",
+      "Riferimenti in scala 1:32, 1:43 e 1:24",
+      "Scheda tecnica con misure, peso, magnete, trasmissione, luci e valutazioni",
+      "Suggerimenti di correzione e nuovi inserimenti, revisionati dal team",
+      "Dalla scheda al garage: l'inserimento dell'auto si apre con il riferimento già compilato"
+    ]
+  },
+  "features": {
+    "collection": {
+      "title": "La tua collezione, collegata al catalogo",
+      "description": "Il catalogo è la base. Da un riferimento passi al tuo garage e completi foto, acquisto, assetto e la storia di quell'auto.",
+      "bullets": [
+        "Inserimento dal catalogo per riferimento, o importazione CSV",
+        "Foto da 6 viste (frontale, profili, posteriore, superiore, telaio, 3/4)",
+        "Specifiche e componenti (motore, pignone, corona, guida, assi…)",
+        "Modifiche con costo ed esportazione della scheda in PDF",
+        "Palmarès del veicolo nelle competizioni completate",
+        "Storico di manutenzione ed evoluzione del miglior giro"
+      ]
+    },
+    "inventory": {
+      "title": "Inventario dei pezzi",
+      "description": "Pezzi e consumabili con lo stesso rigore della tua collezione: stock, prezzi e tracciabilità fino all'auto su cui li monti.",
+      "bullets": [
+        "Categorie, unità, prezzo di acquisto, date e note per ogni elemento",
+        "Stock minimo, avvisi e riordino quando è il momento di rifornire",
+        "Filtri per categoria, ricerca e pezzi con stock basso",
+        "Montaggio sui veicoli dall'inventario (lo stock si sottrae in automatico)",
+        "Storico dei movimenti e collegamento con le modifiche dell'auto",
+        "Campi specifici in base al tipo di pezzo (materiale, rapporti, ecc.)"
+      ]
+    },
+    "timing": {
+      "title": "Cronometraggio e prestazioni",
+      "description": "Registra ogni giro sul web o sincronizzalo con Slot Database Lap Timer, il cronometro per il DS200. La versione desktop è già disponibile; le app mobili non sono ancora state lanciate.",
+      "bullets": [
+        "Tempi sul giro con precisione al millisecondo",
+        "Analisi della sessione: evoluzione, istogramma e delta rispetto al miglior giro",
+        "Confronto di sessioni, assetti e prestazioni per corsia",
+        "Correlazione tra tensione e prestazioni",
+        "Obiettivi di allenamento nel pannello iniziale",
+        "Slot Database Lap Timer su desktop, anche senza connessione. App mobili, prossimamente"
+      ]
+    },
+    "competitions": {
+      "title": "Competizioni, leghe e club",
+      "description": "Dall'evento di un giorno alla stagione del club: iscrizione pubblica, classifica e un profilo pilota che puoi condividere.",
+      "bullets": [
+        "Competizioni con circuiti, categorie e piloti preferiti",
+        "Leghe di stagione con scarti, DNS, DNF, DSQ e aggiustamenti dei punti",
+        "Club con membri, circuiti, calendario e classifica",
+        "Iscrizione pubblica, classifica in tempo reale e modalità presentazione (Live TV)",
+        "Profilo pubblico: palmarès, podi e migliori tempi per circuito",
+        "Esportazione CSV e PDF dei risultati"
+      ]
+    },
+    "analytics": {
+      "title": "Dashboard e analitica",
+      "description": "Un pannello che riassume investimento, copertura del catalogo e prestazioni per decidere con i dati.",
+      "bullets": [
+        "Metriche della collezione: veicoli, investimenti e tendenze",
+        "Grafici per marca, tipo, negozio e modifiche",
+        "Copertura della collezione collegata al catalogo dei riferimenti",
+        "Evoluzione dell'investimento e top dei veicoli per costo"
+      ]
+    }
+  },
+  "extras": {
+    "heading": "E inoltre…",
+    "lead": "Quello che si è aggiunto intorno al catalogo e al garage per usarlo ogni giorno.",
+    "pwa": { "title": "PWA", "text": "Installabile su mobile e desktop." },
+    "api": { "title": "API e sync", "text": "Chiavi per Slot Database Lap Timer, club e app esterne." },
+    "languages": { "title": "Quattro lingue", "text": "Interfaccia in spagnolo, inglese, tedesco e italiano." },
+    "clubs": { "title": "Club", "text": "Inviti, circuiti condivisi e leghe del club." },
+    "profiles": { "title": "Profilo pubblico", "text": "Collezione, palmarès e migliori tempi da condividere." }
+  },
+  "cta": {
+    "title": "Inizia dal catalogo o dal tuo garage",
+    "lead": "Le schede sono pubbliche. L'account è gratis e serve per valutare, passare un modello alla tua collezione e cronometrare.",
+    "register": "Crea un account gratis",
+    "catalog": "Vedi il catalogo"
+  },
+  "seo": {
+    "title": "Slot Database | Catalogo di slot con oltre 9.600 riferimenti",
+    "description": "Il catalogo di riferimenti slot più completo del mercato: oltre 9.600 modelli e 7.000 immagini in 1:32, 1:43 e 1:24. Collezione, cronometraggio, leghe, club e Slot Database Lap Timer.",
+    "keywords": "slot, scalextric, ninco, avant slot, catalogo riferimenti slot, 1:32, 1:43, 1:24, database slot, collezione scalextric, auto slot, slot car"
+  }
+}

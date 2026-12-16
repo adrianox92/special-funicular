@@ -1,0 +1,115 @@
+{
+  "seo": {
+    "title": "Slot Database API | Developers",
+    "description": "Documentazione pubblica di Slot Database API: autenticazione con X-API-Key, quickstart personale e di club, Swagger e politica di compatibilità."
+  },
+  "nav": {
+    "login": "Accedi",
+    "dashboard": "Vai al pannello",
+    "profile": "Profilo"
+  },
+  "hero": {
+    "kicker": "Slot Database API",
+    "title": "Documentazione per integratori",
+    "lead": "Slot Database API è il contratto pubblico di sincronizzazione per strumenti di cronometraggio e gestori di pista. Permette di elencare veicoli e circuiti, registrare sessioni di tempi e sincronizzare le competizioni di club senza che ogni pilota debba usare il web.",
+    "lead2": "L'API è già usata in produzione da integratori terzi. Questa pagina descrive il contratto stabile v1: autenticazione, modalità di integrazione, attribuzione allo storico personale e politica di compatibilità."
+  },
+  "cta": {
+    "swagger": "Apri Swagger",
+    "openapi": "Scarica OpenAPI",
+    "getKey": "Ottieni un'API key nel Profilo"
+  },
+  "auth": {
+    "title": "Autenticazione",
+    "lead": "Tutte le richieste partner usano l'header X-API-Key. Puoi avere diverse key personali (creare / elencare / revocare nel Profilo; ne resta sempre almeno una attiva). Il segreto in chiaro viene mostrato solo alla creazione o alla rigenerazione.",
+    "personal": "Modalità personale: la key agisce sul garage del titolare (veicoli, circuiti e tempi).",
+    "club": "Modalità club: una key di admin/owner o l'API key del club (una per club, l'admin la ruota nella scheda del club) configura lo strumento del locale. Non serve una key per ogni socio. La key di club non accede al garage personale.",
+    "profileCta": "Vai al Profilo per gestire le tue key"
+  },
+  "personal": {
+    "title": "Quickstart · modalità personale",
+    "lead": "Per uno strumento di casa che scrive nel garage del pilota.",
+    "step1": "Genera la tua API key nel Profilo (visibile solo alla creazione o alla rigenerazione).",
+    "step2": "Apri Swagger, premi Authorize e inserisci la key in X-API-Key.",
+    "step3": "GET /api/sync/vehicles e scegli un vehicle_id.",
+    "step4": "Facoltativo: GET /api/sync/circuits (o POST per find-or-create) e prendi un circuit_id.",
+    "step5": "POST /api/sync/timings con il payload minimo dello spec.",
+    "step6": "Controlla la sessione 201 nel tuo garage di Slot Database."
+  },
+  "club": {
+    "title": "Quickstart · modalità club",
+    "lead": "Una key di admin/owner configura il locale. L'elenco si scarica da Slot Database; l'attribuzione al profilo personale avviene solo con vehicle_id.",
+    "step1": "L'admin o l'owner ottiene un'API key nel Profilo, oppure ruota l'API key del club nella scheda del club.",
+    "step2": "GET /api/sync/clubs/admin e scegli il club.",
+    "step3": "GET /api/sync/clubs/:id/members e GET /api/sync/clubs/:id/guest-members per l'elenco.",
+    "step4": "Crea manche, competizioni o prove nel tuo strumento con quei piloti.",
+    "step5": "Aggiungi esterni se serve (senza user_id di Slot Database).",
+    "step6": "Sincronizza competitions e timings. Solo chi ha un vehicle_id riceve una copia nello storico o nel garage personale."
+  },
+  "attribution": {
+    "title": "Attribuzione al profilo personale",
+    "lead": "Chi scrive (la key del club) non è la persona a cui appartiene il tempo. La copia nello storico o nel garage personale richiede un vehicle_id assegnato. Un user_id da solo non basta.",
+    "colType": "Pilota nello strumento",
+    "colInDb": "In Slot Database",
+    "colHistory": "Storico personale?",
+    "memberWithVehicleType": "Socio con user_id e vehicle_id",
+    "memberWithVehicleInDb": "Partecipante collegato + veicolo",
+    "memberWithVehicleHistory": "Sì",
+    "memberWithoutVehicleType": "Socio o invitato con account, senza vehicle_id",
+    "memberWithoutVehicleInDb": "Partecipante nella prova",
+    "memberWithoutVehicleHistory": "No (solo risultato della prova)",
+    "guestWithVehicleType": "Invitato con linked_user_id e vehicle_id",
+    "guestWithVehicleInDb": "Ospite o partecipante collegato + veicolo",
+    "guestWithVehicleHistory": "Sì",
+    "externalType": "Esterno senza user_id",
+    "externalInDb": "Valido nella competizione online, senza profilo",
+    "externalHistory": "No"
+  },
+  "docs": {
+    "title": "Swagger e contratto",
+    "lead": "Prova gli endpoint con la tua API key. Lo spec OpenAPI è la fonte di verità del contratto v1.",
+    "swaggerLabel": "Swagger UI (produzione)",
+    "openapiLabel": "OpenAPI YAML",
+    "localLabel": "Sviluppo locale",
+    "localHint": "Se esegui l'API sulla tua macchina: {{swagger}} · {{openapi}}"
+  },
+  "compat": {
+    "title": "Compatibilità e versionamento",
+    "lead": "v1 è un contratto additivo. Gli integratori possono contare sul fatto che non cambia in silenzio.",
+    "rule1": "I path stabili /api/sync/… non si eliminano né si rinominano.",
+    "rule2": "L'header di autenticazione resta X-API-Key.",
+    "rule3": "Un campo oggi facoltativo non diventa obbligatorio senza una nuova versione.",
+    "rule4": "Le risposte possono aggiungere campi; i campi stabili non si tolgono né si rinominano.",
+    "rule5": "Una breaking change arriva solo in un path versionato nuovo o dopo una deprecazione annunciata in questo changelog."
+  },
+  "changelog": {
+    "title": "Changelog",
+    "lead": "Note dell'API pubblica. Aggiorniamo questo elenco a ogni rilascio.",
+    "v1Title": "Lancio pubblico di Slot Database API",
+    "v1NoteLaunch": "Portale Developers e marchio pubblico Slot Database API.",
+    "v1NoteSwagger": "Swagger UI e OpenAPI 3 del contratto /api/sync/* in produzione.",
+    "v1NoteModes": "Documentate la modalità personale (key del pilota) e la modalità club (una key di admin/owner).",
+    "v1NoteMembers": "GET /api/sync/clubs/:id/members per scaricare l'elenco dei soci.",
+    "v1NoteVehicleId": "La copia nello storico personale richiede un vehicle_id assegnato.",
+    "v1NoteExternals": "Gli esterni senza user_id possono comparire nella competizione online; non ricevono un profilo personale.",
+    "v11Title": "Idempotenza, più key e key di club",
+    "v11NoteIdempotency": "Header facoltativo Idempotency-Key nelle scritture: senza, il comportamento non cambia; con la stessa key si reinvia la prima risposta.",
+    "v11NoteRateLimit": "Limite per API key su /api/sync/* (tetto alto per una gara). Se si supera: 429 e Retry-After.",
+    "v11NoteMultiKey": "Diverse API key personali: creare, elencare e revocare nel Profilo. Ne resta sempre almeno una attiva. Rigenerare ruota solo la key principale.",
+    "v11NoteClubKey": "API key di club (una per club). L'admin la ruota nella scheda del club. Serve per elenco e competizioni; non apre il garage personale."
+  },
+  "mcp": {
+    "title": "Assistenti (Claude e ChatGPT)",
+    "lead": "Qualsiasi utente può collegare un assistente per consultare il proprio garage (anche un riepilogo), circuiti, tempi, obiettivi, competizioni, manutenzione e inventario, e una scheda precisa del catalogo con il suo prezzo nei negozi. L'assistente può elencare quali opzioni ha. L'accesso è solo in lettura e si autorizza con l'account di Slot Database.",
+    "urlLabel": "URL del connettore",
+    "claude": "In Claude: Impostazioni, Connettori, connettore personalizzato, e incolla l'URL. Il browser apre Slot Database per accettare l'accesso in lettura.",
+    "chatgpt": "In ChatGPT: Impostazioni, Applicazioni o Connettori, server remoto, e incolla lo stesso URL. Il permesso è lo stesso.",
+    "catalog": "Il catalogo non si può elencare. L'assistente chiede solo una scheda precisa, con il riferimento e la marca, e il prezzo nei negozi di quella scheda. Quelle consultazioni condividono un massimo di 10 al minuto e 100 al giorno, e ogni consultazione resta registrata. Un account amministratore può, in più, elencare le schede incomplete di una marca o di tutte, completare fino a 25 schede per chiamata e non ha il massimo di 10 al minuto né quello di 100 al giorno. Gli altri account non vedono quegli strumenti.",
+    "revoke": "Puoi revocare l'accesso nel Profilo, accanto all'API key."
+  },
+  "support": {
+    "title": "Contatto e supporto",
+    "lead": "Dubbi sull'integrazione, sul contratto o su una key? Usa lo stesso modulo di contatto del prodotto; indica che scrivi come integratore.",
+    "cta": "Apri il modulo di contatto"
+  }
+}

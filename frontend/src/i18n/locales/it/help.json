@@ -1,0 +1,39 @@
+{
+  "page": {
+    "title": "Onboarding e aiuto",
+    "lead": "Guida per iniziare con Slot Database e riferimento di ogni sezione: cosa fa, in che ordine conviene configurarla e le buone pratiche. Puoi anche usare la ricerca qui sotto con domande in linguaggio naturale.",
+    "tocTitle": "Indice",
+    "tocDesc": "Vai a una sezione o aprila nell'app.",
+    "tocAria": "Indice dell'aiuto",
+    "recommended": "Consigliato",
+    "steps": "Passi",
+    "tips": "Cosa tenere presente",
+    "qa": "Comportamento atteso (QA)",
+    "gotchas": "Errori frequenti",
+    "footer": "Qualcosa non torna con quello che vedi sullo schermo? Controlla di essere sull'ultima versione dell'app e ricarica la pagina."
+  },
+  "assistant": {
+    "title": "Chiedi alla guida",
+    "lead": "Scrivi in linguaggio naturale (per esempio: «come aggiungo un'auto slot?»). La risposta si basa sul contenuto di questa guida.",
+    "label": "La tua domanda",
+    "placeholder": "Es.: Come registro una sessione di tempi?",
+    "submit": "Cerca risposta",
+    "searching": "Ricerca della risposta…",
+    "minLength": "Scrivi almeno 3 caratteri.",
+    "unavailableHint": "L'assistente non è disponibile in questo momento. Consulta l'indice e le sezioni di questa pagina.",
+    "unavailableNow": "L'assistente non è disponibile adesso. Puoi usare l'indice e le sezioni di questa pagina.",
+    "genericError": "Non è stato possibile ottenere una risposta. Riprova più tardi.",
+    "requestFailed": "Impossibile ottenere una risposta.",
+    "answerPlaceholder": "La risposta apparirà qui.",
+    "guideSections": "Sezioni della guida:"
+  },
+  "plain": {
+    "guideTitle": "Slot Database — Guida e onboarding",
+    "firstSteps": "Primi passi",
+    "steps": "Passi:",
+    "tips": "Consigli:",
+    "qa": "Comportamento atteso (QA):",
+    "faq": "Domande frequenti",
+    "related": "Argomenti correlati: {{topics}}."
+  }
+}

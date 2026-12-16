@@ -21,11 +21,12 @@ import { clubEventCategoryMeta } from '../constants/clubEventCategories';
 import ClubCircuitLeaderboard from '../components/ClubCircuitLeaderboard';
 import LeagueSeasonCalendar from '../components/league/LeagueSeasonCalendar';
 import LeagueStatusBadge from '../components/league/LeagueStatusBadge';
+import { toIntlLocale } from '../i18n/localeUtils';
 
 function formatClubDate(iso, locale) {
   if (!iso) return null;
   try {
-    const intl = locale === 'de' ? 'de-DE' : locale === 'en' ? 'en-GB' : 'es-ES';
+    const intl = toIntlLocale(locale);
     return new Date(iso).toLocaleDateString(intl, {
       day: 'numeric',
       month: 'short',

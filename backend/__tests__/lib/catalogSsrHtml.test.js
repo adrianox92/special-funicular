@@ -16,7 +16,7 @@ const catalogSsrHandler = require('../../../frontend/api/catalog-ssr');
 const { rewritePublicCatalogMediaUrls } = require('../../../frontend/src/utils/cachedStorageImageUrl');
 
 describe('parsePublicCatalogPath', () => {
-  test('ficha ES / EN / DE', () => {
+  test('ficha ES / EN / DE / IT', () => {
     const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     expect(parsePublicCatalogPath(`/catalogo/${id}/porsche-911`)).toEqual({
       locale: 'es',
@@ -27,6 +27,7 @@ describe('parsePublicCatalogPath', () => {
     });
     expect(parsePublicCatalogPath(`/en/catalog/${id}/porsche-911`).locale).toBe('en');
     expect(parsePublicCatalogPath(`/de/katalog/${id}/porsche-911`).locale).toBe('de');
+    expect(parsePublicCatalogPath(`/it/catalogo/${id}/porsche-911`).locale).toBe('it');
   });
 
   test('listado con marca no se confunde con ficha', () => {
@@ -185,6 +186,8 @@ describe('catalogSeoHtml', () => {
     expect(out).toContain('Porsche 911 GT3');
     expect(out).toContain('hreflang="de"');
     expect(out).toContain('/de/katalog/');
+    expect(out).toContain('hreflang="it"');
+    expect(out).toContain('/it/catalogo/');
     expect(out).toContain(`rel="canonical" href="${canonical}"`);
     expect(out).toContain(`property="og:url" content="${canonical}"`);
     expect(canonical).toMatch(/^https:\/\/www\.slotdatabase\.es\//);
