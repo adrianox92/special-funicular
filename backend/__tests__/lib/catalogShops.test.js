@@ -2,6 +2,8 @@ const {
   createShopAdapter,
   wooStoreLookup,
   listWooCatalog,
+  gdxProductHit,
+  gdxLookup,
   parseJoaquiProduct,
   joaquiCandidates,
   parseCricProduct,
@@ -368,6 +370,70 @@ describe('adaptadores de tienda', () => {
     expect(products[101]).toMatchObject({
       sku: 'SC6237R',
       price: 79.94,
+      inStock: false,
+    });
+  });
+
+  test('listWooCatalog repite el listado en cada categoría', async () => {
+    const fetchPage = jest.fn(async () => '[]');
+    await listWooCatalog('https://gdxslot.com', fetchPage, { categories: [15, 88] });
+    const categories = fetchPage.mock.calls.map((call) => new URL(call[0]).searchParams.get('category'));
+    expect(categories).toEqual(['15', '15', '15', '88', '88', '88']);
+  });
+});
+
+describe('gdxslot', () => {
+  test('la referencia sale de REF: o del final de una ficha corta, no del motor del texto largo', () => {
+    expect(gdxProductHit({
+      permalink: 'https://gdxslot.com/renault-5/',
+      sku: '',
+      name: 'Renault 5',
+      is_in_stock: true,
+      description: '<p>REF: E2126</p>',
+      prices: { price: '6495', regular_price: '6495', currency_code: 'EUR', currency_minor_unit: 2 },
+    })).toMatchObject({ sku: 'E2126', price: 64.95, inStock: true, categorySlugs: ['coches'] });
+
+    expect(gdxProductHit({
+      permalink: 'https://gdxslot.com/truck/',
+      sku: '',
+      name: 'Truck',
+      is_in_stock: true,
+      description: 'REF: TRUCK 90',
+      prices: { price: '1000', currency_code: 'EUR', currency_minor_unit: 2 },
+    }).sku).toBe('TRUCK90');
+
+    expect(gdxProductHit({
+      permalink: 'https://gdxslot.com/quattro/',
+      sku: '',
+      name: 'Audi Quattro',
+      is_in_stock: false,
+      description: 'Audi Quattro S1 E2 Rally Montecarlo 1986 Nº2 Version R SC-A66M02',
+      prices: { price: '8000', currency_code: 'EUR', currency_minor_unit: 2 },
+    }).sku).toBe('SCA66M02');
+
+    const long = 'Porsche 911 GT3 RSR Grandes detalles exterior con interior completo. Motor caja larga SC-0011 de 20.000 rpm. Llantas traseras en aluminio y neumáticos standard para la versión de competición.';
+    expect(gdxProductHit({
+      permalink: 'https://gdxslot.com/porsche/',
+      sku: '',
+      name: 'Porsche 911',
+      is_in_stock: true,
+      description: long,
+      prices: { price: '9000', currency_code: 'EUR', currency_minor_unit: 2 },
+    }).sku).toBe('');
+  });
+
+  test('la búsqueda casa la referencia escrita en la descripción', async () => {
+    const fetchPage = async () => JSON.stringify([{
+      permalink: 'https://gdxslot.com/nsr/',
+      sku: '',
+      name: 'Porsche 992',
+      is_in_stock: false,
+      description: 'P992 GT3 REF: NSR0671AW',
+      prices: { price: '7000', regular_price: '7000', currency_code: 'EUR', currency_minor_unit: 2 },
+    }]);
+    await expect(gdxLookup(fetchPage, 'NSR0671AW')).resolves.toMatchObject({
+      sku: 'NSR0671AW',
+      price: 70,
       inStock: false,
     });
   });

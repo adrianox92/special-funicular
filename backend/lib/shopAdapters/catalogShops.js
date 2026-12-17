@@ -197,42 +197,114 @@ function wooProductHit(row) {
  * también outofstock y onbackorder. El stock sale de is_in_stock y el
  * precio tachado de regular_price.
  * category acota la tienda (coches: 22 en Model Hobby Red, 344 en Speed Slot).
+ * categories repite el listado en cada id (GDXSlot: 15 con urna y 88 sin urna).
  */
 const WOO_STOCK_PASSES = [null, 'outofstock', 'onbackorder'];
 
-async function listWooCatalog(origin, fetchPage, { category } = {}) {
+function wooCategoryIds({ category, categories } = {}) {
+  if (Array.isArray(categories) && categories.length) return categories;
+  return [category || null];
+}
+
+async function listWooCatalog(origin, fetchPage, options = {}) {
+  const productHit = options.productHit || wooProductHit;
   const products = [];
   const seen = new Set();
-  for (const stockStatus of WOO_STOCK_PASSES) {
-    for (let page = 1; page <= WOO_MAX_PAGES; page += 1) {
-      const params = new URLSearchParams({
-        per_page: String(WOO_PAGE_SIZE),
-        page: String(page),
-        orderby: 'date',
-        order: 'desc',
-      });
-      if (category) params.set('category', String(category));
-      if (stockStatus) params.set('stock_status', stockStatus);
-      const raw = await fetchPage(`${origin}/wp-json/wc/store/v1/products?${params}`);
-      if (!raw) throw new Error('Listado WooCommerce vacío');
-      let rows;
-      try {
-        rows = JSON.parse(raw);
-      } catch {
-        throw new Error('Listado WooCommerce no es JSON');
+  for (const categoryId of wooCategoryIds(options)) {
+    for (const stockStatus of WOO_STOCK_PASSES) {
+      for (let page = 1; page <= WOO_MAX_PAGES; page += 1) {
+        const params = new URLSearchParams({
+          per_page: String(WOO_PAGE_SIZE),
+          page: String(page),
+          orderby: 'date',
+          order: 'desc',
+        });
+        if (categoryId) params.set('category', String(categoryId));
+        if (stockStatus) params.set('stock_status', stockStatus);
+        const raw = await fetchPage(`${origin}/wp-json/wc/store/v1/products?${params}`);
+        if (!raw) throw new Error('Listado WooCommerce vacío');
+        let rows;
+        try {
+          rows = JSON.parse(raw);
+        } catch {
+          throw new Error('Listado WooCommerce no es JSON');
+        }
+        if (!Array.isArray(rows)) throw new Error('Listado WooCommerce no es una lista');
+        for (const row of rows) {
+          const hit = productHit(row);
+          if (!hit || seen.has(hit.productUrl)) continue;
+          seen.add(hit.productUrl);
+          products.push(hit);
+        }
+        if (rows.length < WOO_PAGE_SIZE) break;
+        if (page === WOO_MAX_PAGES) throw new Error('Listado WooCommerce incompleto');
       }
-      if (!Array.isArray(rows)) throw new Error('Listado WooCommerce no es una lista');
-      for (const row of rows) {
-        const hit = wooProductHit(row);
-        if (!hit || seen.has(hit.productUrl)) continue;
-        seen.add(hit.productUrl);
-        products.push(hit);
-      }
-      if (rows.length < WOO_PAGE_SIZE) break;
-      if (page === WOO_MAX_PAGES) throw new Error('Listado WooCommerce incompleto');
     }
   }
   return products;
+}
+
+function gdxPlain(html) {
+  return String(html || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** GDXSlot deja el SKU vacío. La referencia va como «REF:» o al final de una ficha corta. */
+function gdxReferenceCode(raw) {
+  const code = normalizeCode(raw);
+  if (code.length < 4 || !/[A-Z]/.test(code) || !/\d{2,}/.test(code)) return '';
+  return ownText(code);
+}
+
+function gdxLabeledReference(html) {
+  const match = gdxPlain(html).match(/\bREF(?:ERENCIA)?\s*[:.\-]\s*([A-Z0-9][A-Z0-9.\-]*)(?:\s+([0-9]{1,4}))?/i);
+  if (!match) return '';
+  if (/\d/.test(match[1])) return match[1];
+  return match[2] ? `${match[1]}${match[2]}` : '';
+}
+
+function gdxTrailingReference(html) {
+  const text = gdxPlain(html);
+  if (!text || text.length > 180) return '';
+  return String(text.split(' ').pop() || '').replace(/[.,;:]+$/g, '');
+}
+
+function gdxSkuFromRow(row) {
+  const labeled = gdxLabeledReference(row && row.description) || gdxLabeledReference(row && row.short_description);
+  const trailing = gdxTrailingReference(row && row.description) || gdxTrailingReference(row && row.short_description);
+  return gdxReferenceCode(row && row.sku) || gdxReferenceCode(labeled) || gdxReferenceCode(trailing);
+}
+
+function gdxProductHit(row) {
+  const hit = wooProductHit(row);
+  if (!hit) return null;
+  return {
+    ...hit,
+    sku: gdxSkuFromRow(row),
+    name: ownText(hit.name),
+    productUrl: ownText(hit.productUrl),
+    categorySlugs: ['coches'],
+  };
+}
+
+async function gdxLookup(fetchPage, query) {
+  const raw = await fetchPage(`https://gdxslot.com/wp-json/wc/store/v1/products?search=${encodeURIComponent(query)}`);
+  if (!raw) return null;
+  let rows;
+  try {
+    rows = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(rows)) return null;
+  const row = rows.find((item) => {
+    const hit = gdxProductHit(item);
+    return hit && sameSku(hit.sku, query) && !isSpareProduct(hit);
+  });
+  return row ? gdxProductHit(row) : null;
 }
 
 function parseJoaquiProduct(html, pageUrl) {
@@ -924,6 +996,18 @@ const catalogShopAdapters = [
     candidates: () => [],
   }), (fetchPage) => listWooCatalog('https://www.speedslot.es', fetchPage, { category: 344 })),
   withListProducts(createShopAdapter({
+    key: 'gdxslot',
+    origin: 'https://gdxslot.com',
+    lookupOnly: true,
+    lookup: (fetchPage, query) => gdxLookup(fetchPage, query),
+    searchUrl: () => 'https://gdxslot.com/',
+    parse: parseWooProduct,
+    candidates: () => [],
+  }), (fetchPage) => listWooCatalog('https://gdxslot.com', fetchPage, {
+    categories: [15, 88],
+    productHit: gdxProductHit,
+  })),
+  withListProducts(createShopAdapter({
     key: 'clickslot',
     origin: 'https://clickslot.shop',
     lookupOnly: true,
@@ -946,6 +1030,8 @@ module.exports = {
   catalogShopAdapters,
   wooStoreLookup,
   listWooCatalog,
+  gdxProductHit,
+  gdxLookup,
   parseJoaquiProduct,
   joaquiCandidates,
   parseCricProduct,
