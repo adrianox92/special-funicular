@@ -6,7 +6,7 @@
   "privacyTitle": "Datenschutz",
   "termsTitle": "Nutzungsbedingungen",
   "contactTitle": "Kontakt",
-  "privacyUpdated": "Zuletzt aktualisiert: 4. Dezember 2026",
+  "privacyUpdated": "Zuletzt aktualisiert: 17. Dezember 2026",
   "termsUpdated": "Zuletzt aktualisiert: 8. April 2026",
   "privacy": {
     "introTitle": "Einleitung",
@@ -28,6 +28,8 @@
     "dataPurchases": "Status des Premium-Abonnements, die mit dem Kauf verknüpfte Benutzerkennung und Transaktionsverlauf über RevenueCat sowie Google Play oder den App Store. Wir erhalten oder speichern deine vollständige Kartennummer nicht.",
     "dataTechLabel": "Technische Daten:",
     "dataTech": "Sitzungskennungen, Sicherheitsprotokolle für die API und — nur auf der Website und nur wenn du nicht essenzielle Cookies akzeptierst — Leistungsmetriken und aggregierte Analysen. Die mobile App enthält keine Analyse- oder Werbe-SDKs.",
+    "dataBarcodeLabel": "Barcodes beim Anlegen eines Autos:",
+    "dataBarcode": "wenn du beim Anlegen eines Autos einen Barcode scannst oder eintippst und es kein Katalogblatt gibt, speichern wir den Code, das Datum, die Herkunft (Kamera oder Tastatur) und deine Nutzerkennung, um den Katalog zu verbessern. Wir speichern keine Kamerabilder, keinen Standort und keine Gerätedaten. Jede einzelne Lesung bewahren wir 12 Monate auf; die Zusammenfassung je Code, bis sie geklärt ist.",
     "mobileTitle": "Mobile App Slot Database Lap Counter",
     "mobileLead": "Die Rundenzeit-App (Slot Lap Timer) ist Teil von Slot Database. Diese Punkte gelten speziell fürs Mobilgerät:",
     "mobileCameraLabel": "Kamera:",

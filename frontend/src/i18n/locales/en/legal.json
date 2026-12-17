@@ -6,7 +6,7 @@
   "privacyTitle": "Privacy policy",
   "termsTitle": "Terms of service",
   "contactTitle": "Contact",
-  "privacyUpdated": "Last updated: 4 December 2026",
+  "privacyUpdated": "Last updated: 17 December 2026",
   "termsUpdated": "Last updated: 8 April 2026",
   "privacy": {
     "introTitle": "Introduction",
@@ -28,6 +28,8 @@
     "dataPurchases": "Premium subscription status, the user identifier linked to the purchase and transaction history managed through RevenueCat and Google Play or the App Store. We do not receive or store your full card number.",
     "dataTechLabel": "Technical data:",
     "dataTech": "session identifiers, security logs needed for the API and — on the website only, and only if you accept non-essential cookies — performance metrics and aggregated analytics. The mobile app does not include analytics or advertising SDKs.",
+    "dataBarcodeLabel": "Barcodes when adding a car:",
+    "dataBarcode": "if you scan or type a barcode while adding a car and there is no catalog sheet, we store the code, the date, the source (camera or keyboard) and your user id to improve the catalog. We do not store camera images, location or device details. Each reading is kept for 12 months; the aggregate per code is kept until it is resolved.",
     "mobileTitle": "Slot Database Lap Counter mobile app",
     "mobileLead": "The lap-timing app (Slot Lap Timer) is part of Slot Database. These points are specific to the mobile app:",
     "mobileCameraLabel": "Camera:",

@@ -82,6 +82,19 @@ const helpAskLimiter = rateLimit({
   },
 });
 
+/** Búsqueda exacta por código de barras al dar de alta un coche. */
+const barcodeLookupLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiadas búsquedas de códigos. Inténtalo más tarde.' },
+  keyGenerator: (req) => {
+    if (req.user?.id) return `user:${req.user.id}`;
+    return ipKeyGenerator(req.ip);
+  },
+});
+
 /** Sugerencias de catálogo y valoraciones: por usuario autenticado */
 const catalogContributionsLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -206,6 +219,7 @@ module.exports = {
   contactLimiter,
   helpAskLimiter,
   catalogContributionsLimiter,
+  barcodeLookupLimiter,
   syncApiKeyLimiter,
   createSyncApiKeyLimiter,
   getSyncRateLimitMax,

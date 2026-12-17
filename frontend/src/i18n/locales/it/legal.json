@@ -6,7 +6,7 @@
   "privacyTitle": "Informativa sulla privacy",
   "termsTitle": "Termini di servizio",
   "contactTitle": "Contatto",
-  "privacyUpdated": "Ultimo aggiornamento: 4 dicembre 2026",
+  "privacyUpdated": "Ultimo aggiornamento: 17 dicembre 2026",
   "termsUpdated": "Ultimo aggiornamento: 8 aprile 2026",
   "privacy": {
     "introTitle": "Introduzione",
@@ -28,6 +28,8 @@
     "dataPurchases": "stato dell'abbonamento Premium, identificativo utente associato all'acquisto e storico delle transazioni gestito tramite RevenueCat e gli store Google Play o App Store. Non riceviamo né memorizziamo il numero completo della tua carta.",
     "dataTechLabel": "Dati tecnici:",
     "dataTech": "identificativi di sessione, registri di sicurezza necessari per l'API e — solo sul web e se accetti cookie non essenziali — metriche di prestazioni e analitica aggregata. L'app mobile non include SDK di analitica né di pubblicità.",
+    "dataBarcodeLabel": "Codici a barre in fase di inserimento:",
+    "dataBarcode": "se scansioni o scrivi un codice a barre quando aggiungi un'auto e non c'è una scheda, conserviamo il codice, la data, l'origine (fotocamera o tastiera) e il tuo utente per migliorare il catalogo. Non conserviamo immagini della fotocamera, posizione né dati del dispositivo. Il dettaglio di ogni lettura resta 12 mesi; l'aggregato per codice, finché non viene risolto.",
     "mobileTitle": "App mobile Slot Database Lap Counter",
     "mobileLead": "L'app di cronometraggio (Slot Lap Timer) fa parte di Slot Database. Questi punti sono specifici del mobile:",
     "mobileCameraLabel": "Fotocamera:",

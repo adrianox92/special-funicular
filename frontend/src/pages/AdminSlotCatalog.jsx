@@ -57,7 +57,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, MousePointerClick, Activity } from 'lucide-react';
+import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, MousePointerClick, Activity, Barcode } from 'lucide-react';
 import AdminCatalogSpecCoverage from '../components/AdminCatalogSpecCoverage';
 import { catalogSlugify } from '../utils/catalogSlug';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
@@ -70,6 +70,7 @@ import { cachedStorageImageUrl } from '../utils/cachedStorageImageUrl';
 import CatalogListingImage from '../components/CatalogListingImage';
 import CatalogTechSpecsFields from '../components/CatalogTechSpecsFields';
 import CatalogAliasesFields from '../components/CatalogAliasesFields';
+import AdminBarcodeMisses from '../components/AdminBarcodeMisses';
 import {
   appendTechSpecsToFormData,
   emptyTechSpecForm,
@@ -345,6 +346,8 @@ function AdminSlotCatalog() {
   const isAdmin = isLicenseAdminUser(user);
 
   const [tab, setTab] = useState('dashboard');
+  const [pendingBarcodeEan, setPendingBarcodeEan] = useState(null);
+  const [barcodeRefresh, setBarcodeRefresh] = useState(0);
 
   const [catalogStats, setCatalogStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -453,6 +456,16 @@ function AdminSlotCatalog() {
           <>
             <GitPullRequest className="size-4 mr-1 inline" />
             Colas ({queueCount})
+          </>
+        ),
+      },
+      {
+        value: 'barcodeMisses',
+        label: 'Códigos sin ficha',
+        trigger: (
+          <>
+            <Barcode className="size-4 mr-1 inline" />
+            Códigos sin ficha
           </>
         ),
       },
@@ -945,6 +958,7 @@ function AdminSlotCatalog() {
   };
 
   const openCreate = () => {
+    setPendingBarcodeEan(null);
     setEditMode('create');
     setEditingId(null);
     setForm(emptyItem);
@@ -956,7 +970,21 @@ function AdminSlotCatalog() {
     setEditOpen(true);
   };
 
+  const openCreateWithEan = (storedEan, normalizedEan) => {
+    setEditMode('create');
+    setEditingId(null);
+    setForm({ ...emptyItem, ean: storedEan || '' });
+    setImageFile(null);
+    setExistingImageUrl(null);
+    setClearImage(false);
+    setNewImageObjectUrl(null);
+    setFormTab('general');
+    setPendingBarcodeEan(normalizedEan || null);
+    setEditOpen(true);
+  };
+
   const openEdit = (row) => {
+    setPendingBarcodeEan(null);
     setEditMode('edit');
     setEditingId(row.id);
     setForm({
@@ -994,6 +1022,7 @@ function AdminSlotCatalog() {
   };
 
   const openDuplicate = (row) => {
+    setPendingBarcodeEan(null);
     setEditMode('duplicate');
     setEditingId(null);
     setForm({
@@ -1068,10 +1097,24 @@ function AdminSlotCatalog() {
       if (imageFile) fd.append('image', imageFile);
       if (editMode === 'edit' && clearImage && !imageFile) fd.append('clear_image', 'true');
 
+      let createdItem = null;
       if (editMode === 'create' || editMode === 'duplicate') {
-        await api.post('/catalog/items', fd);
+        const created = await api.post('/catalog/items', fd);
+        createdItem = created.data;
       } else {
         await api.put(`/catalog/items/${editingId}`, fd);
+      }
+      if (pendingBarcodeEan && createdItem?.id) {
+        try {
+          await api.post(
+            `/catalog/admin/barcode-misses/${encodeURIComponent(pendingBarcodeEan)}/created`,
+            { catalog_item_id: createdItem.id },
+          );
+          setBarcodeRefresh((n) => n + 1);
+        } catch (err) {
+          toast.error(err.response?.data?.error || 'La ficha se creó, pero el código sigue pendiente');
+        }
+        setPendingBarcodeEan(null);
       }
       setEditOpen(false);
       fetchItems();
@@ -1275,12 +1318,18 @@ function AdminSlotCatalog() {
           value={tab}
           onValueChange={setTab}
           options={catalogTabOptions}
-          listClassName="sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7"
+          listClassName="sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8"
           mobileLabel="Sección del catálogo"
         />
 
         <TabsContent value="coverage" className="mt-4">
           {tab === 'coverage' ? <AdminCatalogSpecCoverage /> : null}
+        </TabsContent>
+
+        <TabsContent value="barcodeMisses" className="mt-4">
+          {tab === 'barcodeMisses' ? (
+            <AdminBarcodeMisses onCreateWithEan={openCreateWithEan} refreshKey={barcodeRefresh} />
+          ) : null}
         </TabsContent>
 
         <TabsContent value="dashboard" className="space-y-4 mt-4">

@@ -194,3 +194,54 @@ describe('AddVehicle submit — FormData de los tres flujos', () => {
     expect(fd.get('vehicle_save_source')).toBe('manual');
   });
 });
+
+describe('AddVehicle — código de barras', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    window.matchMedia = jest.fn().mockImplementation((query) => ({
+      matches: false,
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    }));
+    api.get.mockResolvedValue({ data: { items: [] } });
+  });
+
+  test('en puntero fino no hay botón de cámara', () => {
+    renderAdd();
+    fireEvent.click(screen.getByRole('tab', { name: 'addPage.tabCatalog' }));
+    expect(screen.queryByRole('button', { name: 'addPage.scanButton' })).not.toBeInTheDocument();
+  });
+
+  test('un GTIN tecleado llama a lookup-ean y «Usar esta ficha» rellena el formulario', async () => {
+    const eanItem = {
+      ...catalogItem,
+      reference: 'C4555',
+      model_name: 'Porsche 911',
+      manufacturer: 'Scalextric',
+    };
+    api.get.mockImplementation((url) => {
+      if (String(url).includes('/catalog/lookup-ean')) {
+        return Promise.resolve({ data: { status: 'single', items: [eanItem] } });
+      }
+      return Promise.resolve({ data: { items: [] } });
+    });
+    renderAdd();
+    fireEvent.click(screen.getByRole('tab', { name: 'addPage.tabCatalog' }));
+    fireEvent.change(screen.getByPlaceholderText('addPage.catalogSearchPlaceholder'), {
+      target: { value: '4006381333931' },
+    });
+
+    const useItem = await screen.findByRole('button', { name: 'addPage.scanUseItem' });
+    expect(api.get).toHaveBeenCalledWith('/catalog/lookup-ean', expect.objectContaining({
+      params: expect.objectContaining({
+        code: '4006381333931',
+        source: 'typed',
+        surface: 'desktop',
+      }),
+    }));
+    fireEvent.click(useItem);
+    expect(field('reference').value).toBe('C4555');
+    expect(field('model').value).toBe('Porsche 911');
+  });
+});

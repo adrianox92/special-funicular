@@ -14,7 +14,7 @@ const {
   uploadBrandLogoBuffer,
   removeCatalogObjectByPublicUrl,
 } = require('../lib/catalogImageStorage');
-const { catalogContributionsLimiter } = require('../middleware/rateLimits');
+const { catalogContributionsLimiter, barcodeLookupLimiter } = require('../middleware/rateLimits');
 const { isExcelImportFile, normalizeBlankColumnHeaders } = require('../lib/vehicleImport');
 const { parseImportCommercialReleaseYear } = require('../lib/importDateParse');
 const { fetchSupabaseRangePage } = require('../lib/supabaseRangePage');
@@ -48,6 +48,20 @@ const {
   normalizeEan,
 } = require('../lib/catalogAliases');
 const { suggestCatalogItemsForVehicle } = require('../lib/catalogVehicleSuggest');
+const { parseGtin } = require('../lib/barcodeGtin');
+const {
+  normalizeEnum,
+  SOURCES,
+  SURFACES,
+  findCatalogItemsByGtin,
+  recordBarcodeMiss,
+} = require('../lib/barcodeLookup');
+const {
+  listBarcodeMisses,
+  linkBarcodeMiss,
+  markBarcodeMissCreated,
+  ignoreBarcodeMiss,
+} = require('../lib/barcodeAdmin');
 
 const router = express.Router();
 
@@ -922,6 +936,39 @@ router.get('/search', async (req, res) => {
     }
     const items = Array.from(byId.values()).slice(0, 20);
     res.json({ items });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/**
+ * GET /lookup-ean?code=&source=camera|manual|typed&surface=&scan_session_id=
+ * Coincidencia exacta por GTIN. Si no hay ficha, registra el miss antes de responder.
+ */
+router.get('/lookup-ean', barcodeLookupLimiter, async (req, res) => {
+  try {
+    const parsed = parseGtin(req.query.code);
+    if (!parsed) return res.json({ status: 'invalid', items: [] });
+    const items = await findCatalogItemsByGtin(req.supabase, parsed);
+    if (items.length === 0) {
+      const source = normalizeEnum(req.query.source, SOURCES);
+      const surface = normalizeEnum(req.query.surface, SURFACES);
+      const scanSessionId = isUuid(String(req.query.scan_session_id ?? ''))
+        ? String(req.query.scan_session_id)
+        : null;
+      await recordBarcodeMiss(getServiceClient(), {
+        parsed,
+        userId: req.user?.id || null,
+        source,
+        surface,
+        scanSessionId,
+      });
+      return res.json({ status: 'none', items: [] });
+    }
+    return res.json({
+      status: items.length === 1 ? 'single' : 'multiple',
+      items,
+    });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -2413,6 +2460,68 @@ router.delete('/brands/:id', adminGuard, adminCatalogServiceDb, async (req, res)
     if (error) return res.status(500).json({ error: error.message });
     if (brand.logo_url) await removeCatalogObjectByPublicUrl(req.supabase, brand.logo_url);
     res.status(204).end();
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+function sendBarcodeAdminResult(res, result) {
+  if (result?.error) return res.status(result.error.status).json({ error: result.error.message });
+  return res.json(result);
+}
+
+/**
+ * GET /admin/barcode-misses?status=pending&sort=users|scans|recent
+ */
+router.get('/admin/barcode-misses', adminGuard, adminCatalogServiceDb, async (req, res) => {
+  try {
+    const items = await listBarcodeMisses(req.supabase, {
+      status: req.query.status,
+      sort: req.query.sort,
+    });
+    res.json({ items });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+router.post('/admin/barcode-misses/:ean/link', adminGuard, adminCatalogServiceDb, async (req, res) => {
+  try {
+    const result = await linkBarcodeMiss(
+      req.supabase,
+      req.params.ean,
+      req.body?.catalog_item_id,
+      req.user?.id,
+    );
+    sendBarcodeAdminResult(res, result);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+router.post('/admin/barcode-misses/:ean/created', adminGuard, adminCatalogServiceDb, async (req, res) => {
+  try {
+    const result = await markBarcodeMissCreated(
+      req.supabase,
+      req.params.ean,
+      req.body?.catalog_item_id,
+      req.user?.id,
+    );
+    sendBarcodeAdminResult(res, result);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+router.post('/admin/barcode-misses/:ean/ignore', adminGuard, adminCatalogServiceDb, async (req, res) => {
+  try {
+    const result = await ignoreBarcodeMiss(
+      req.supabase,
+      req.params.ean,
+      req.body?.note,
+      req.user?.id,
+    );
+    sendBarcodeAdminResult(res, result);
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../lib/axios';
@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from './ui/select';
 import CatalogListingImage from './CatalogListingImage';
+import BarcodeScanButton from './BarcodeScanButton';
 import CatalogTechSpecsFields from './CatalogTechSpecsFields';
 import VehicleCatalogAssist from './VehicleCatalogSuggestions';
 import { applyCatalogItemToVehicleForm } from '../utils/catalogVehiclePrefill';
@@ -31,6 +32,8 @@ import {
   techSpecFormFromRow,
   validateTechSpecForm,
 } from '../data/catalogTechSpecs';
+import { isDebouncedCatalogGtin, parseGtin } from '../utils/barcodeGtin';
+import { createScanSessionId, detectBarcodeSurface } from '../utils/barcodeSurface';
 
 const IMAGE_FIELD_NAMES = ['front', 'left', 'right', 'rear', 'top', 'chassis', 'three_quarters'];
 
@@ -51,6 +54,10 @@ const AddVehicle = () => {
   const [catalogItemId, setCatalogItemId] = useState(null);
   const [catalogThumb, setCatalogThumb] = useState(null);
   const [catalogLinkSource, setCatalogLinkSource] = useState(null);
+  const [eanLookup, setEanLookup] = useState(null);
+  const [eanMiss, setEanMiss] = useState(false);
+  const scanSessionId = useRef(createScanSessionId());
+  const skipTypedLookup = useRef(false);
 
   const [vehicle, setVehicle] = useState({
     model: '',
@@ -98,11 +105,73 @@ const AddVehicle = () => {
     }
   }, []);
 
+  const runEanLookup = useCallback(async (code, source) => {
+    setCatalogLoading(true);
+    setEanMiss(false);
+    try {
+      const { data } = await api.get('/catalog/lookup-ean', {
+        params: {
+          code,
+          source,
+          surface: detectBarcodeSurface(),
+          scan_session_id: scanSessionId.current,
+        },
+      });
+      if (data?.status === 'single' || data?.status === 'multiple') {
+        setEanLookup({ status: data.status, items: data.items || [] });
+        setCatalogResults([]);
+        return;
+      }
+      setEanLookup(null);
+      setEanMiss(data?.status === 'none');
+      await searchCatalog(code);
+    } catch {
+      setEanLookup(null);
+      setEanMiss(false);
+      await searchCatalog(code);
+    } finally {
+      setCatalogLoading(false);
+    }
+  }, [searchCatalog]);
+
   useEffect(() => {
-    if (!user || entryMode !== 'catalog') return;
-    const timer = setTimeout(() => searchCatalog(catalogQuery), 350);
+    if (!user || entryMode !== 'catalog') return undefined;
+    const timer = setTimeout(() => {
+      if (skipTypedLookup.current) {
+        skipTypedLookup.current = false;
+        return;
+      }
+      if (isDebouncedCatalogGtin(catalogQuery)) {
+        runEanLookup(catalogQuery.trim(), 'typed');
+        return;
+      }
+      setEanLookup(null);
+      setEanMiss(false);
+      searchCatalog(catalogQuery);
+    }, 350);
     return () => clearTimeout(timer);
-  }, [catalogQuery, entryMode, user, searchCatalog]);
+  }, [catalogQuery, entryMode, user, searchCatalog, runEanLookup]);
+
+  const onBarcodeDetect = (code, source) => {
+    skipTypedLookup.current = true;
+    setEntryMode('catalog');
+    setCatalogQuery(code);
+    runEanLookup(code, source);
+  };
+
+  const onCatalogQueryBlur = () => {
+    if (entryMode !== 'catalog') return;
+    const parsed = parseGtin(catalogQuery);
+    if (parsed && parsed.digits.length === 8) {
+      runEanLookup(catalogQuery.trim(), 'typed');
+    }
+  };
+
+  const dismissEanLookup = () => {
+    setEanLookup(null);
+    setEanMiss(false);
+    searchCatalog(catalogQuery);
+  };
 
   const applyCatalogItem = (item) => {
     setCatalogItemId(item.id);
@@ -533,14 +602,51 @@ const AddVehicle = () => {
                 <CardTitle className="text-base">{t('addPage.catalogSearchTitle')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Input
-                  placeholder={t('addPage.catalogSearchPlaceholder')}
-                  value={catalogQuery}
-                  onChange={e => setCatalogQuery(e.target.value)}
-                />
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    className="flex-1"
+                    placeholder={t('addPage.catalogSearchPlaceholder')}
+                    value={catalogQuery}
+                    onChange={e => setCatalogQuery(e.target.value)}
+                    onBlur={onCatalogQueryBlur}
+                  />
+                  <BarcodeScanButton onDetect={onBarcodeDetect} />
+                </div>
                 {catalogLoading && <p className="text-sm text-muted-foreground">{t('addPage.catalogSearching')}</p>}
+                {eanMiss && (
+                  <p className="text-sm text-muted-foreground">{t('addPage.scanMiss')}</p>
+                )}
+                {eanLookup && (eanLookup.status === 'single' || eanLookup.status === 'multiple') && (
+                  <div className="space-y-2">
+                    {eanLookup.status === 'multiple' && (
+                      <p className="text-sm text-muted-foreground">{t('addPage.scanMultipleHint')}</p>
+                    )}
+                    {eanLookup.items.map((item) => (
+                      <div key={item.id} className="flex items-center gap-3 rounded-md border p-3">
+                        <CatalogListingImage
+                          imageUrl={item.image_url}
+                          alt=""
+                          className="h-14 w-14 rounded object-cover"
+                        />
+                        <div className="min-w-0 flex-1 text-sm">
+                          <p className="font-medium">{item.reference}</p>
+                          <p className="truncate text-muted-foreground">
+                            {item.manufacturer} {item.model_name}
+                          </p>
+                        </div>
+                        <Button type="button" size="sm" onClick={() => applyCatalogItem(item)}>
+                          {t('addPage.scanUseItem')}
+                        </Button>
+                      </div>
+                    ))}
+                    <Button type="button" variant="ghost" size="sm" onClick={dismissEanLookup}>
+                      {t('addPage.scanNotThis')}
+                    </Button>
+                  </div>
+                )}
+                {(catalogResults.length > 0 || (!eanLookup && !eanMiss && catalogQuery.trim().length >= 1 && !catalogLoading)) && (
                 <ul className="max-h-56 overflow-auto border rounded-md divide-y">
-                  {catalogResults.length === 0 && catalogQuery.trim().length >= 1 && !catalogLoading && (
+                  {catalogResults.length === 0 && !eanLookup && !eanMiss && catalogQuery.trim().length >= 1 && !catalogLoading && (
                     <li className="p-3 text-sm text-muted-foreground">{t('addPage.catalogNoResults')}</li>
                   )}
                   {catalogResults.map(item => (
@@ -560,6 +666,7 @@ const AddVehicle = () => {
                     </li>
                   ))}
                 </ul>
+                )}
                 {catalogItemId && (
                   <p className="text-xs text-muted-foreground">{t('addPage.catalogSelectedHint')}</p>
                 )}
