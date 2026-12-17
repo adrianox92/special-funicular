@@ -20,11 +20,12 @@ import { stashPendingMarketingConsent } from '../utils/marketingConsentStorage';
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login, loginWithGoogle, requestPasswordReset } = useAuth();
+  const { login, loginWithGoogle, loginWithApple, requestPasswordReset } = useAuth();
   const { t } = useTranslation('auth');
   const [activeTab, setActiveTab] = useState('login');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const [error, setError] = useState(null);
   const [infoMessage, setInfoMessage] = useState(null);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -101,13 +102,19 @@ const Login = () => {
     }
   };
 
+  const socialBusy = loading || googleLoading || appleLoading;
+
+  const stashMarketingIfRegistering = () => {
+    if (activeTab === 'register' && marketingOptIn) {
+      stashPendingMarketingConsent(true);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setError(null);
     setGoogleLoading(true);
     try {
-      if (activeTab === 'register' && marketingOptIn) {
-        stashPendingMarketingConsent(true);
-      }
+      stashMarketingIfRegistering();
       const dest = afterAuthPath();
       await loginWithGoogle(`/login?returnUrl=${encodeURIComponent(dest)}`);
     } catch (err) {
@@ -116,16 +123,39 @@ const Login = () => {
     }
   };
 
+  const handleAppleSignIn = async () => {
+    setError(null);
+    setAppleLoading(true);
+    try {
+      stashMarketingIfRegistering();
+      const dest = afterAuthPath();
+      await loginWithApple(`/login?returnUrl=${encodeURIComponent(dest)}`);
+    } catch (err) {
+      setError(err.message ?? t('appleError'));
+      setAppleLoading(false);
+    }
+  };
+
   const handleGoogleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (!googleLoading && !loading) {
+      if (!socialBusy) {
         handleGoogleSignIn();
       }
     }
   };
 
+  const handleAppleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!socialBusy) {
+        handleAppleSignIn();
+      }
+    }
+  };
+
   const googleLabel = googleLoading ? t('connectingGoogle') : t('continueWithGoogle');
+  const appleLabel = appleLoading ? t('connectingApple') : t('continueWithApple');
 
   return (
     <div className="flex justify-center items-center min-h-screen py-12 px-4">
@@ -168,7 +198,7 @@ const Login = () => {
                       autoComplete="email"
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading || googleLoading}>
+                  <Button type="submit" className="w-full" disabled={loading || googleLoading || appleLoading}>
                     {loading ? t('sending') : t('sendLink')}
                   </Button>
                   <p className="text-center text-sm">
@@ -192,9 +222,21 @@ const Login = () => {
                       type="button"
                       variant="outline"
                       className="w-full"
+                      onClick={handleAppleSignIn}
+                      onKeyDown={handleAppleKeyDown}
+                      disabled={socialBusy}
+                      aria-label={t('signInWithApple')}
+                      tabIndex={0}
+                    >
+                      {appleLabel}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
                       onClick={handleGoogleSignIn}
                       onKeyDown={handleGoogleKeyDown}
-                      disabled={loading || googleLoading}
+                      disabled={socialBusy}
                       aria-label={t('signInWithGoogle')}
                       tabIndex={0}
                     >
@@ -247,7 +289,7 @@ const Login = () => {
                         autoComplete="current-password"
                       />
                     </div>
-                    <Button type="submit" className="w-full" disabled={loading || googleLoading}>
+                    <Button type="submit" className="w-full" disabled={socialBusy}>
                       {loading ? t('loggingIn') : t('loginButton')}
                     </Button>
                   </form>
@@ -282,9 +324,21 @@ const Login = () => {
                   type="button"
                   variant="outline"
                   className="w-full"
+                  onClick={handleAppleSignIn}
+                  onKeyDown={handleAppleKeyDown}
+                  disabled={socialBusy}
+                  aria-label={t('registerWithApple')}
+                  tabIndex={0}
+                >
+                  {appleLabel}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
                   onClick={handleGoogleSignIn}
                   onKeyDown={handleGoogleKeyDown}
-                  disabled={loading || googleLoading}
+                  disabled={socialBusy}
                   aria-label={t('registerWithGoogle')}
                   tabIndex={0}
                 >
@@ -333,7 +387,7 @@ const Login = () => {
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading || googleLoading}>
+                <Button type="submit" className="w-full" disabled={socialBusy}>
                   {loading ? t('registering') : t('registerButton')}
                 </Button>
               </form>

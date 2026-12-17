@@ -39,16 +39,20 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const loginWithGoogle = async (returnPath) => {
+  const loginWithOAuth = async (provider, returnPath) => {
     const safePath = isSafeReturnUrl(returnPath) ? returnPath.trim() : '/dashboard';
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
+      provider,
       options: {
         redirectTo: `${window.location.origin}${safePath}`,
       },
     });
     if (error) throw error;
   };
+
+  const loginWithGoogle = (returnPath) => loginWithOAuth('google', returnPath);
+
+  const loginWithApple = (returnPath) => loginWithOAuth('apple', returnPath);
 
   const logout = async () => {
     invalidateApiAccessTokenCache();
@@ -76,6 +80,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     loginWithGoogle,
+    loginWithApple,
     logout,
     requestPasswordReset,
     refreshUser,
