@@ -518,7 +518,34 @@
     "evidenceSessions": "{{count}} Übergänge",
     "suggestComponentImprove": "{{component}} wechseln korrelierte mit −{{delta}} s ({{sessions}} Sitzungen)",
     "suggestComponentRevert": "{{component}} zurücksetzen: +{{delta}} s in {{sessions}} Sitzungen",
-    "suggestStagnant": "Anderes Setup testen: {{config}} ohne Fortschritt ({{sessions}} Sitzungen, {{days}} Tage)"
+    "suggestStagnant": "Anderes Setup testen: {{config}} ohne Fortschritt ({{sessions}} Sitzungen, {{days}} Tage)",
+    "laneImpact": {
+      "title": "Welche Modifikation hat jede Runde verbessert?",
+      "hint": "Pro Strecke und Spur werden die Sitzungen der Reihe nach verglichen. Ändert sich das Setup, wird die beste Runde mit dem neuen Setup mit der besten Runde des vorherigen auf derselben Strecke und Spur verglichen.",
+      "circuitFilter": "Nach Strecke filtern",
+      "allCircuits": "Alle Strecken",
+      "empty": "Noch keine Setup-Änderungen mit Sitzungen auf derselben Strecke und Spur vor und nach der Änderung.",
+      "laneHeading": "{{circuit}} · Spur {{lane}}",
+      "laneMeta_one": "{{count}} Sitzung · beste {{best}}",
+      "laneMeta_other": "{{count}} Sitzungen · beste {{best}}",
+      "bestChange": "Größte Verbesserung hier: {{change}} (−{{delta}} s)",
+      "noImprovement": "Keine Setup-Änderung hat die beste Runde auf dieser Spur verbessert.",
+      "dateCol": "Ab",
+      "changeCol": "Setup-Änderung",
+      "beforeCol": "Beste vorher",
+      "afterCol": "Beste nachher",
+      "deltaCol": "Δ",
+      "unknownChange": "Änderung ohne Details",
+      "sessionsBeforeAfter": "{{before}} Sitzungen vorher · {{after}} nachher",
+      "direction": {
+        "improved": "Verbessert",
+        "worsened": "Verschlechtert",
+        "neutral": "Keine klare Änderung (< 0,02 s)"
+      },
+      "lanesWithoutChanges_one": "{{count}} Spur mit nur einem Setup wird nicht angezeigt.",
+      "lanesWithoutChanges_other": "{{count}} Spuren mit nur einem Setup werden nicht angezeigt.",
+      "disclaimer": "Dies ist eine Korrelation: Streckenzustand, Fahrer oder Temperatur spielen ebenfalls eine Rolle. Unterschiede unter 0,02 s gelten als keine Änderung."
+    }
   },
   "duplicateModal": {
     "title": "Fahrzeug duplizieren",

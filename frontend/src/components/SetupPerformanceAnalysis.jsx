@@ -31,6 +31,7 @@ import {
   detectStagnantConfigs,
   buildSetupSuggestions,
 } from '../utils/setupIntelligence';
+import LaneChangeImpact from './LaneChangeImpact';
 
 /** Heurística: correlación modificación ↔ delta de mejor vuelta tras cambio de config. */
 export function computeModLapCorrelations(timings = []) {
@@ -422,6 +423,8 @@ const SetupPerformanceAnalysis = ({ timings = [] }) => {
 
   return (
     <div className="space-y-6">
+      <LaneChangeImpact timings={timings} />
+
       {setupSuggestions.length > 0 && (
         <Card className="border-primary/20">
           <CardHeader className="pb-2">

@@ -292,3 +292,177 @@ export function buildSetupSuggestions(rankings = [], stagnant = []) {
 }
 
 export { formatTime as formatSetupInsightTime };
+
+/* ------------------------------------------------------------------ */
+/* Impacto de cada cambio de reglaje por circuito y carril             */
+/* ------------------------------------------------------------------ */
+
+/** Campos del componente que definen el reglaje (ignora ids, fechas, precios…). */
+const SETUP_FIELDS = ['element', 'manufacturer', 'size', 'teeth', 'rpm', 'material'];
+
+const componentKey = (c) => SETUP_FIELDS.map((f) => String(c?.[f] ?? '')).join('|');
+
+const setupFingerprint = (specs) => {
+  if (!Array.isArray(specs) || specs.length === 0) return null;
+  return specs
+    .map((c) => `${c.component_type || 'other'}#${componentKey(c)}`)
+    .sort()
+    .join(';');
+};
+
+const pickSetupFields = (c) => {
+  const out = {};
+  SETUP_FIELDS.forEach((f) => {
+    if (c?.[f] != null && c[f] !== '') out[f] = c[f];
+  });
+  return out;
+};
+
+/**
+ * Diferencias estructuradas entre dos snapshots, agrupadas por component_type.
+ * @returns {Array<{ component_type: string; before: object[]; after: object[] }>}
+ */
+export function diffSetupSnapshots(prevSnap, currSnap) {
+  const group = (specs) => {
+    const map = {};
+    (Array.isArray(specs) ? specs : []).forEach((c) => {
+      const type = c?.component_type || 'other';
+      if (!map[type]) map[type] = [];
+      map[type].push(c);
+    });
+    return map;
+  };
+  const prev = group(parseSnapshot(prevSnap));
+  const curr = group(parseSnapshot(currSnap));
+  const types = [...new Set([...Object.keys(prev), ...Object.keys(curr)])].sort();
+  const diffs = [];
+  types.forEach((type) => {
+    const p = prev[type] || [];
+    const c = curr[type] || [];
+    const pKey = p.map(componentKey).sort().join(';');
+    const cKey = c.map(componentKey).sort().join(';');
+    if (pKey !== cKey) {
+      diffs.push({
+        component_type: type,
+        before: p.map(pickSetupFields),
+        after: c.map(pickSetupFields),
+      });
+    }
+  });
+  return diffs;
+}
+
+const bestLapSeconds = (t) => {
+  const v = t?.best_lap_timestamp ?? timeToSeconds(t?.best_lap_time);
+  return v != null && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null;
+};
+
+const chronological = (a, b) => {
+  const d = new Date(a.timing_date) - new Date(b.timing_date);
+  if (d !== 0 && !Number.isNaN(d)) return d;
+  const c = new Date(a.created_at || 0) - new Date(b.created_at || 0);
+  if (c !== 0 && !Number.isNaN(c)) return c;
+  return String(a.id ?? '').localeCompare(String(b.id ?? ''));
+};
+
+/**
+ * Para cada circuito + carril, recorre las sesiones en orden cronológico, las agrupa en
+ * "tandas" consecutivas con el mismo reglaje y compara la mejor vuelta de cada tanda con
+ * la de la tanda anterior en ese mismo circuito y carril.
+ *
+ * Supuestos (v1):
+ * - Se compara la mejor vuelta (mínimo) de cada tanda, no la media.
+ * - |Δ| < neutralThreshold (0,02 s por defecto) se considera sin cambio.
+ * - Sesiones sin carril, sin snapshot o sin mejor vuelta se ignoran.
+ * - No se controla nada más (pista, piloto, temperatura…): es correlación, no causa.
+ *
+ * @param {object[]} timings
+ * @param {{ neutralThreshold?: number }} [opts]
+ * @returns {Array<{
+ *   key: string; circuitId: string|null; circuitLabel: string; lane: string;
+ *   sessionCount: number; bestSec: number|null; changes: object[]; bestChange: object|null;
+ * }>}
+ */
+export function computeLaneChangeImpact(timings = [], opts = {}) {
+  const neutral = opts.neutralThreshold ?? 0.02;
+  const groups = {};
+
+  (timings || []).forEach((t) => {
+    if (t?.lane == null || String(t.lane).trim() === '') return;
+    const specs = parseSnapshot(t.setup_snapshot);
+    const fp = setupFingerprint(specs);
+    const sec = bestLapSeconds(t);
+    if (!fp || sec == null) return;
+    const circuitId = t.circuit_id || null;
+    const circuitLabel = t.circuits?.name || t.circuit || '—';
+    const key = `${circuitId || circuitLabel}::${String(t.lane).trim()}`;
+    if (!groups[key]) {
+      groups[key] = { key, circuitId, circuitLabel, lane: String(t.lane).trim(), sessions: [] };
+    }
+    groups[key].sessions.push({ timing: t, fp, sec });
+  });
+
+  return Object.values(groups)
+    .map((g) => {
+      g.sessions.sort((a, b) => chronological(a.timing, b.timing));
+      const stints = [];
+      g.sessions.forEach((s) => {
+        const last = stints[stints.length - 1];
+        if (last && last.fp === s.fp) {
+          last.sessions.push(s);
+          last.bestSec = Math.min(last.bestSec, s.sec);
+          last.lastDate = s.timing.timing_date;
+        } else {
+          stints.push({
+            fp: s.fp,
+            snapshot: s.timing.setup_snapshot,
+            sessions: [s],
+            bestSec: s.sec,
+            firstDate: s.timing.timing_date,
+            lastDate: s.timing.timing_date,
+          });
+        }
+      });
+
+      const changes = [];
+      for (let i = 1; i < stints.length; i++) {
+        const prev = stints[i - 1];
+        const curr = stints[i];
+        const delta = curr.bestSec - prev.bestSec;
+        let direction = 'neutral';
+        if (delta <= -neutral) direction = 'improved';
+        else if (delta >= neutral) direction = 'worsened';
+        changes.push({
+          date: curr.firstDate,
+          diffs: diffSetupSnapshots(prev.snapshot, curr.snapshot),
+          beforeSec: prev.bestSec,
+          afterSec: curr.bestSec,
+          deltaSec: delta,
+          direction,
+          beforeSessions: prev.sessions.length,
+          afterSessions: curr.sessions.length,
+        });
+      }
+
+      const improved = changes.filter((c) => c.direction === 'improved');
+      const bestChange = improved.length
+        ? improved.reduce((best, c) => (c.deltaSec < best.deltaSec ? c : best))
+        : null;
+
+      return {
+        key: g.key,
+        circuitId: g.circuitId,
+        circuitLabel: g.circuitLabel,
+        lane: g.lane,
+        sessionCount: g.sessions.length,
+        bestSec: g.sessions.length ? Math.min(...g.sessions.map((s) => s.sec)) : null,
+        changes,
+        bestChange,
+      };
+    })
+    .sort((a, b) => {
+      const c = String(a.circuitLabel).localeCompare(String(b.circuitLabel));
+      if (c !== 0) return c;
+      return String(a.lane).localeCompare(String(b.lane), undefined, { numeric: true });
+    });
+}
