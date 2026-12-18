@@ -16,7 +16,7 @@ Schema-checkea `tests/fixtures/partner-sync/**` contra el contrato congelado (si
 - [ ] El test `contractFixtures` está verde
 - [ ] `git diff` de handlers sync está **vacío** (P0 es docs + fixtures)
 - [ ] Fixtures SLT llevan `X-Client-App: lap-timer` + `X-Client-Version`
-- [ ] Fixtures DS **no** llevan `X-Client-App` / `X-Client-Version`
+- [ ] Fixtures DS llevan `X-Client-App: slot-race-manager` + `X-Client-Version`
 
 ## Live (cuando haya key de prueba; no bloquea P0)
 
@@ -41,7 +41,7 @@ Base: `https://slotdatabase.es` (D14: no hay staging partner). Header: `X-API-Ke
 ### ds200-manager (training + competiciones)
 
 - [ ] `GET|POST /api/sync/circuits` → 200/201
-- [ ] `POST /api/sync/timings` (`ds200-manager/post-timings-training.json`) → 201 (sin `X-Client-App`)
+- [ ] `POST /api/sync/timings` (`ds200-manager/post-timings-training.json`) → 201, `recorded_from: slot_race_manager` (con `X-Client-App: slot-race-manager`)
 - [ ] `GET /api/sync/competitions` → 200
 - [ ] `POST /api/sync/competitions` → 201
 - [ ] `POST .../participants` → 201 `{ participants }`

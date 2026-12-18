@@ -42,8 +42,8 @@ Si cliente y servidor discrepan, **se documenta**. No se “arregla” el client
 |--------|-------------------------|----------------------------------|----------|
 | `X-API-Key` | **Sí, en cada sync** | **Sí** | Required. Sin él → `401` |
 | `Content-Type: application/json` | **Sí, en cada sync** | **Sí** | Bodies POST/PUT |
-| `X-Client-App` | **`lap-timer`** (confirmado) | **No lo envía** | Opcional. Mapea a `recorded_from` |
-| `X-Client-Version` | **`<APP_VERSION>`** (nombre exacto `X-Client-Version`) | **No lo envía** | Opcional; no valida |
+| `X-Client-App` | **`lap-timer`** (confirmado) | **`slot-race-manager`** (desde dic 2026, `src/core/clientHeaders.js`) | Opcional. Mapea a `recorded_from` |
+| `X-Client-Version` | **`<APP_VERSION>`** (nombre exacto `X-Client-Version`) | **`app.getVersion()`** | Opcional; no valida |
 
 - Middleware: `req.headers['x-api-key']` (case-insensitive).
 - **No** Bearer JWT en `/api/sync/*` (salvo `POST /api/sync/test-notification`, JWT web, no partner).
@@ -61,7 +61,7 @@ Si cliente y servidor discrepan, **se documenta**. No se “arregla” el client
 - SlotLapTimer: key de Perfil (no confirmado un login email/password en `api.ts` para sync).
 - ds200-manager: login con credenciales → `api_key` (**A**, `POST /api/auth/api-key`).
 
-**Consecuencia D0:** un `POST /timings` de ds200-manager **no** lleva `X-Client-App`, así que `recorded_from` cae en el default del servidor (`web`) salvo que el body mande `recorded_from`. No se añade el header en el cliente desde este PR.
+**Consecuencia D0 (actualizado dic 2026):** ds200-manager ya envía `X-Client-App: slot-race-manager`, así que sus `POST /timings` se graban con `recorded_from = slot_race_manager`. Builds anteriores siguen sin cabecera y caen en `web`.
 
 ---
 
@@ -147,7 +147,7 @@ Cada fila: `participant_id`, `round_number` (**no** `heat_number`), `best_lap_ti
 ## 3. ds200-manager — `src/core/syncService.js` (A)
 
 **Modo:** escritorio / estación + competiciones (Rally / Simultáneo) + entrenamiento a garaje.  
-Headers: **`X-API-Key` + `Content-Type` solamente.** No manda `X-Client-App` ni `X-Client-Version` (no inventar `slot-race-manager` en fixtures).
+Headers: `X-API-Key`, `Content-Type`, `X-Client-App: slot-race-manager`, `X-Client-Version: <app version>` (desde dic 2026; builds anteriores solo `X-API-Key` + `Content-Type`).
 
 ### 3.1 Endpoints
 
@@ -186,7 +186,7 @@ Emite `participant_id`, `round_number` (= número de manga / heat, **ya mapeado*
 
 ### 3.3 Respuestas stable
 
-Igual que §2.3 para vehicles/circuits/timings/competitions. `recorded_from` en un POST de DS **no** será `slot_race_manager` con el cliente actual.
+Igual que §2.3 para vehicles/circuits/timings/competitions. `recorded_from` en un POST de DS es `slot_race_manager` con el cliente actual (`web` en builds anteriores).
 
 ### 3.4 Residual (HAR opcional)
 
@@ -231,10 +231,10 @@ Checklist: `docs/partner-sync/SMOKE_CHECKLIST.md`
 3. **`sync_meta`:** el handler lo añade siempre; la guía no lo lista. Aditivo.
 4. **`average_time`:** required en garaje; **derivado** en timings de competición. SLT puede mandar `average_time` opcional en `CompetitionTimingPayload`; el servidor no lo usa como fuente.
 5. **Guest:** cliente SLT exige `laps`; servidor no. Cliente no manda `total_time`/`average_time`.
-6. **Competitions las escriben ambos.** SLT: `POST /:id/timings` + `PUT` status (**A**). DS: create/list/detail/participants/timings (**A**). El handler de copia personal sigue etiquetando `recorded_from: 'lap_timer'` hardcoded aunque el push lo haga DS.
+6. **Competitions las escriben ambos.** SLT: `POST /:id/timings` + `PUT` status (**A**). DS: create/list/detail/participants/timings (**A**). La copia personal etiqueta `recorded_from` según `X-Client-App` del push (sin cabecera: `lap_timer`, por compatibilidad).
 7. **`round_number`:** ambos clientes envían `round_number` en el wire. DS mapea heat → `round_number` en `buildCompetitionSyncTimingRows`. El servidor no acepta `heat_number`.
 8. **`GET /timings?session_type`:** SLT lo manda; el handler **no lee** `session_type`. No se cambia el runtime.
-9. **`X-Client-App`:** SLT sí (`lap-timer`); DS no. Los POST de DS se graban como `recorded_from=web` salvo body explícito.
+9. **`X-Client-App`:** SLT `lap-timer`; DS `slot-race-manager` (desde dic 2026). Builds antiguos de DS sin cabecera se graban como `recorded_from=web`.
 10. **1 key vs N keys:** copy de Slot Race Manager vs D8. Runtime = 1 key = 1 `user_id`.
 11. **D10:** `GET /api/sync/clubs/:id/members` implementado en P1 (admin/owner, API key). Los clientes actuales aún no lo llaman.
 12. **Formato de tiempos:** competitions exigen `mm:ss.mmm` estricto para derivar media; garaje solo “truthy”.

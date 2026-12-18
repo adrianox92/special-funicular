@@ -15,7 +15,9 @@
     "path": "/api/sync/circuits",
     "headers": {
       "X-API-Key": "sc_test_fixture_not_a_secret",
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "X-Client-App": "slot-race-manager",
+      "X-Client-Version": "1.0.0"
     },
     "query": {},
     "body": {
@@ -42,5 +44,5 @@
       "user_id": "88888888-8888-4888-8888-888888888888"
     }
   },
-  "notes": "syncService.js calls POST /api/sync/circuits. Response is the circuit object, not { circuit, created }. No X-Client-App."
+  "notes": "syncService.js calls POST /api/sync/circuits. Response is the circuit object, not { circuit, created }. Sends X-Client-App: slot-race-manager."
 }

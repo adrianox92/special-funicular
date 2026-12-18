@@ -154,8 +154,8 @@ describe('partner-sync contract fixtures (P0, no runtime hit)', () => {
       expect(fixture.evidence).toBe('A');
     }
     if (fixture.client === 'ds200-manager') {
-      expect(fixture.request.headers['X-Client-App']).toBeUndefined();
-      expect(fixture.request.headers['X-Client-Version']).toBeUndefined();
+      expect(fixture.request.headers['X-Client-App']).toBe('slot-race-manager');
+      expect(fixture.request.headers['X-Client-Version']).toEqual(expect.any(String));
     }
 
     const key = routeKey(fixture.request.method, fixture.request.path);

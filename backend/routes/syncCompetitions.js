@@ -11,6 +11,7 @@ const { deriveCompetitionAverageFromTotalAndLaps } = require('../lib/competition
 const { calculateDistanceAndSpeed, updateVehicleOdometer, DEFAULT_SCALE_FACTOR } = require('../lib/distanceCalculator');
 const { insertVehicleTimingFromSyncBody } = require('../lib/vehicleTimingInsert');
 const { clubScopeClubId } = require('../lib/syncKeyScope');
+const { resolveClientContext } = require('../lib/clientApp');
 const {
   countCompetitionTimings,
   promoteCompetitionToRunningOnFirstTiming,
@@ -93,6 +94,7 @@ function sortParticipantsByStartOrder(participants) {
  */
 async function syncPersonalTimingFromCompetition(supabase, participant, timingData, competitionMeta, extras = {}) {
   if (!participant?.vehicle_id) return;
+  const recordedFrom = extras.recordedFrom || 'lap_timer';
 
   const { data: vehicle } = await supabase
     .from('vehicles')
@@ -117,7 +119,7 @@ async function syncPersonalTimingFromCompetition(supabase, participant, timingDa
     total_time_timestamp: timingData.total_time_timestamp,
     average_time_timestamp: timingData.average_time_timestamp,
     session_type: 'HEAT',
-    recorded_from: 'lap_timer',
+    recorded_from: recordedFrom,
   };
 
   if (Array.isArray(extras.lap_times) && extras.lap_times.length > 0) {
@@ -126,7 +128,7 @@ async function syncPersonalTimingFromCompetition(supabase, participant, timingDa
 
   try {
     const result = await insertVehicleTimingFromSyncBody(supabase, vehicle.user_id, body, {
-      recordedFrom: 'lap_timer',
+      recordedFrom,
     });
     if (!result.success) {
       console.warn('personal sync from competition timing:', result.error);
@@ -581,6 +583,11 @@ router.post(
 
       if (!competition) return res.status(404).json({ error: 'Competición no encontrada' });
 
+      // Copia personal: etiqueta con la app que envía (X-Client-App). Sin cabecera se
+      // mantiene 'lap_timer' por compatibilidad con clientes antiguos.
+      const { recordedFrom: headerRecordedFrom } = resolveClientContext(req);
+      const personalRecordedFrom = headerRecordedFrom !== 'web' ? headerRecordedFrom : 'lap_timer';
+
       const timingsBefore = await countCompetitionTimings(supabaseAdmin, competitionId);
       const created = [];
       const updated = [];
@@ -729,7 +736,7 @@ router.post(
             participant,
             timingData,
             competition,
-            { lap_times: normalizedLapTimes },
+            { lap_times: normalizedLapTimes, recordedFrom: personalRecordedFrom },
           );
         }
       }
