@@ -19,7 +19,9 @@
     "path": "/api/sync/timings",
     "headers": {
       "X-API-Key": "sc_test_fixture_not_a_secret",
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "X-Client-App": "slot-race-manager",
+      "X-Client-Version": "1.0.0"
     },
     "query": {},
     "body": {
@@ -76,7 +78,7 @@
       "laps": 10,
       "average_time": "00:08.210",
       "session_type": "TRAINING",
-      "recorded_from": "web",
+      "recorded_from": "slot_race_manager",
       "sync_meta": {
         "previous_best_lap_seconds": 8.4,
         "delta_vs_pb_seconds": -0.19,
@@ -84,5 +86,5 @@
       }
     }
   },
-  "notes": "buildTimingPayload + pushTiming confirmed. Client does not send X-Client-App, so recorded_from defaults to web unless the body sets recorded_from. lap_times shape is {lap_number, time_seconds, time_text}."
+  "notes": "buildTimingPayload + pushTiming confirmed. Client sends X-Client-App: slot-race-manager, so recorded_from is slot_race_manager. lap_times shape is {lap_number, time_seconds, time_text}."
 }
