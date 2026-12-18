@@ -131,5 +131,95 @@
     "adminPaidAria": "Paid Slot Race Manager licence",
     "adminPaidLabel": "Mark my account as a paid Slot Race Manager licence",
     "saving": "Saving…"
+  },
+  "publicProfile": {
+    "title": "Public profile",
+    "lead": "Choose what others see on your driver profile.",
+    "back": "Back to profile",
+    "tabs": {
+      "general": "General",
+      "sections": "Sections",
+      "garage": "Garage",
+      "competitions": "Competitions"
+    },
+    "status": {
+      "on": "Published",
+      "off": "Hidden"
+    },
+    "general": {
+      "title": "Identity and link",
+      "description": "Turn the profile on and choose how you introduce yourself.",
+      "location": "Location",
+      "locationPlaceholder": "e.g. London",
+      "bio": "About",
+      "bioPlaceholder": "Tell the community what you race and which club you belong to…",
+      "bioCount": "{{count}}/{{max}}",
+      "view": "View my profile"
+    },
+    "sections": {
+      "title": "Visible sections",
+      "description": "Disabled sections are never sent to the public profile.",
+      "stats": "Stats summary",
+      "statsHint": "Number of cars, circuits, wins and podiums.",
+      "brands": "Favourite brands",
+      "brandsHint": "Most frequent brands in your collection.",
+      "collection": "Collection",
+      "collectionHint": "The garage cars you mark as visible.",
+      "best_times": "Best times by circuit",
+      "best_timesHint": "Only cars with visible lap times count.",
+      "voltage": "Session voltage",
+      "voltageHint": "Show the voltage next to each best time.",
+      "upcoming_competitions": "Upcoming competitions",
+      "upcoming_competitionsHint": "Published or running races you are entered in.",
+      "palmares": "Verified palmares",
+      "palmaresHint": "Positions in finished competitions.",
+      "participated": "Participation history",
+      "participatedHint": "Every competition you have raced in.",
+      "organized": "Organised competitions",
+      "organizedHint": "The ones you created as organiser.",
+      "clubs": "Clubs",
+      "clubsHint": "Clubs you are a member of.",
+      "compare": "Head-to-head comparison",
+      "compareHint": "Lets other drivers compare their times with yours."
+    },
+    "garage": {
+      "title": "Cars in your garage",
+      "description": "Choose which cars appear and whether their lap times are shown.",
+      "defaults": "New cars",
+      "defaultVisible": "Automatically show cars you add",
+      "defaultTimings": "Show their lap times by default",
+      "search": "Search your garage…",
+      "showAll": "Show all",
+      "hideAll": "Hide all",
+      "hideAllTimes": "Hide all lap times",
+      "showAllTimes": "Show all lap times",
+      "visible": "Visible",
+      "timings": "Times",
+      "timingsCount_one": "{{count}} session",
+      "timingsCount_other": "{{count}} sessions",
+      "feature": "Feature in the header",
+      "featured": "Featured",
+      "empty": "You have no cars in your garage.",
+      "noMatch": "No car matches.",
+      "summary": "{{visible}} of {{total}} visible · {{timings}} with times"
+    },
+    "competitions": {
+      "title": "Upcoming competitions",
+      "description": "Choose which ones appear on your profile. Only published or running competitions are listed.",
+      "empty": "You are not entered in any upcoming competition.",
+      "show": "Show",
+      "sectionOff": "The upcoming competitions section is turned off in “Sections”."
+    },
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Public profile saved.",
+    "unsaved": "You have unsaved changes.",
+    "discard": "Discard",
+    "summaryCard": {
+      "title": "Public driver profile",
+      "description": "Your public page with collection, lap times and competitions. You decide what is shown.",
+      "configure": "Set up public profile",
+      "noSlug": "You haven't chosen a URL yet."
+    }
   }
 }

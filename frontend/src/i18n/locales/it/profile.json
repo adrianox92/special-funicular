@@ -131,5 +131,95 @@
     "adminPaidAria": "Licenza a pagamento Slot Race Manager",
     "adminPaidLabel": "Segna il mio account come licenza a pagamento (Slot Race Manager)",
     "saving": "Salvataggio…"
+  },
+  "publicProfile": {
+    "title": "Profilo pubblico",
+    "lead": "Scegli cosa vedono gli altri nel tuo profilo pilota.",
+    "back": "Torna al profilo",
+    "tabs": {
+      "general": "Generale",
+      "sections": "Sezioni",
+      "garage": "Garage",
+      "competitions": "Competizioni"
+    },
+    "status": {
+      "on": "Pubblicato",
+      "off": "Nascosto"
+    },
+    "general": {
+      "title": "Identità e link",
+      "description": "Attiva il profilo e scegli come presentarti.",
+      "location": "Località",
+      "locationPlaceholder": "es. Milano",
+      "bio": "Presentazione",
+      "bioPlaceholder": "Racconta alla community cosa guidi e in quale club corri…",
+      "bioCount": "{{count}}/{{max}}",
+      "view": "Vedi il mio profilo"
+    },
+    "sections": {
+      "title": "Sezioni visibili",
+      "description": "Le sezioni disattivate non vengono mai inviate al profilo pubblico.",
+      "stats": "Riepilogo statistiche",
+      "statsHint": "Numero di auto, circuiti, vittorie e podi.",
+      "brands": "Marche preferite",
+      "brandsHint": "Le marche più presenti nella tua collezione.",
+      "collection": "Collezione",
+      "collectionHint": "Le auto del garage che segni come visibili.",
+      "best_times": "Migliori tempi per circuito",
+      "best_timesHint": "Contano solo le auto con tempi visibili.",
+      "voltage": "Tensione della sessione",
+      "voltageHint": "Mostra la tensione accanto a ogni miglior tempo.",
+      "upcoming_competitions": "Prossime competizioni",
+      "upcoming_competitionsHint": "Gare pubblicate o in corso a cui sei iscritto.",
+      "palmares": "Palmarès verificato",
+      "palmaresHint": "Piazzamenti in competizioni concluse.",
+      "participated": "Storico partecipazioni",
+      "participatedHint": "Tutte le competizioni a cui hai partecipato.",
+      "organized": "Competizioni organizzate",
+      "organizedHint": "Quelle che hai creato come organizzatore.",
+      "clubs": "Club",
+      "clubsHint": "I club di cui sei membro.",
+      "compare": "Confronto testa a testa",
+      "compareHint": "Permette ad altri piloti di confrontare i loro tempi con i tuoi."
+    },
+    "garage": {
+      "title": "Auto del tuo garage",
+      "description": "Scegli quali auto compaiono e se mostrare i loro tempi.",
+      "defaults": "Auto nuove",
+      "defaultVisible": "Mostra automaticamente le auto che aggiungi",
+      "defaultTimings": "Mostra i loro tempi per impostazione predefinita",
+      "search": "Cerca nel garage…",
+      "showAll": "Mostra tutte",
+      "hideAll": "Nascondi tutte",
+      "hideAllTimes": "Nascondi tutti i tempi",
+      "showAllTimes": "Mostra tutti i tempi",
+      "visible": "Visibile",
+      "timings": "Tempi",
+      "timingsCount_one": "{{count}} sessione",
+      "timingsCount_other": "{{count}} sessioni",
+      "feature": "Metti in evidenza nell'intestazione",
+      "featured": "In evidenza",
+      "empty": "Non hai auto nel garage.",
+      "noMatch": "Nessuna auto corrisponde.",
+      "summary": "{{visible}} di {{total}} visibili · {{timings}} con tempi"
+    },
+    "competitions": {
+      "title": "Prossime competizioni",
+      "description": "Scegli quali compaiono nel tuo profilo. Sono elencate solo competizioni pubblicate o in corso.",
+      "empty": "Non sei iscritto a nessuna competizione in programma.",
+      "show": "Mostra",
+      "sectionOff": "La sezione «Prossime competizioni» è disattivata in «Sezioni»."
+    },
+    "save": "Salva modifiche",
+    "saving": "Salvataggio…",
+    "saved": "Profilo pubblico salvato.",
+    "unsaved": "Hai modifiche non salvate.",
+    "discard": "Annulla",
+    "summaryCard": {
+      "title": "Profilo pubblico del pilota",
+      "description": "La tua pagina pubblica con collezione, tempi e competizioni. Decidi tu cosa mostrare.",
+      "configure": "Configura profilo pubblico",
+      "noSlug": "Non hai ancora scelto un URL."
+    }
   }
 }

@@ -131,5 +131,95 @@
     "adminPaidAria": "Licencia de pago Slot Race Manager",
     "adminPaidLabel": "Marcar mi cuenta como licencia de pago (Slot Race Manager)",
     "saving": "Guardando…"
+  },
+  "publicProfile": {
+    "title": "Ficha pública",
+    "lead": "Elige qué ven los demás en tu ficha de piloto.",
+    "back": "Volver al perfil",
+    "tabs": {
+      "general": "General",
+      "sections": "Secciones",
+      "garage": "Garaje",
+      "competitions": "Competiciones"
+    },
+    "status": {
+      "on": "Publicada",
+      "off": "Oculta"
+    },
+    "general": {
+      "title": "Identidad y enlace",
+      "description": "Activa la ficha y define cómo te presentas.",
+      "location": "Ubicación",
+      "locationPlaceholder": "ej. Madrid",
+      "bio": "Presentación",
+      "bioPlaceholder": "Cuéntale a la comunidad qué pilotas, en qué club corres…",
+      "bioCount": "{{count}}/{{max}}",
+      "view": "Ver mi ficha"
+    },
+    "sections": {
+      "title": "Qué secciones se muestran",
+      "description": "Las secciones desactivadas no se envían a la ficha pública.",
+      "stats": "Resumen de estadísticas",
+      "statsHint": "Número de coches, circuitos, victorias y podios.",
+      "brands": "Marcas favoritas",
+      "brandsHint": "Marcas más repetidas en tu colección.",
+      "collection": "Colección",
+      "collectionHint": "Los coches de tu garaje que marques como visibles.",
+      "best_times": "Mejores tiempos por circuito",
+      "best_timesHint": "Solo cuentan los coches con tiempos visibles.",
+      "voltage": "Voltaje de la sesión",
+      "voltageHint": "Muestra el voltaje junto a cada mejor tiempo.",
+      "upcoming_competitions": "Próximas competiciones",
+      "upcoming_competitionsHint": "Carreras publicadas o en curso donde estás inscrito.",
+      "palmares": "Palmarés verificado",
+      "palmaresHint": "Puestos en competiciones finalizadas.",
+      "participated": "Historial de participaciones",
+      "participatedHint": "Todas las competiciones en las que has corrido.",
+      "organized": "Competiciones organizadas",
+      "organizedHint": "Las que has creado como organizador.",
+      "clubs": "Clubes",
+      "clubsHint": "Clubes de los que eres miembro.",
+      "compare": "Comparativa head-to-head",
+      "compareHint": "Permite que otros pilotos comparen sus tiempos con los tuyos."
+    },
+    "garage": {
+      "title": "Coches de tu garaje",
+      "description": "Decide qué coches aparecen y si se muestran sus tiempos.",
+      "defaults": "Coches nuevos",
+      "defaultVisible": "Mostrar automáticamente los coches que añadas",
+      "defaultTimings": "Mostrar sus tiempos por defecto",
+      "search": "Buscar en el garaje…",
+      "showAll": "Mostrar todos",
+      "hideAll": "Ocultar todos",
+      "hideAllTimes": "Ocultar todos los tiempos",
+      "showAllTimes": "Mostrar todos los tiempos",
+      "visible": "Visible",
+      "timings": "Tiempos",
+      "timingsCount_one": "{{count}} sesión",
+      "timingsCount_other": "{{count}} sesiones",
+      "feature": "Destacar en la cabecera",
+      "featured": "Destacado",
+      "empty": "No tienes coches en el garaje.",
+      "noMatch": "Ningún coche coincide.",
+      "summary": "{{visible}} de {{total}} visibles · {{timings}} con tiempos"
+    },
+    "competitions": {
+      "title": "Próximas competiciones",
+      "description": "Elige cuáles aparecen en tu ficha. Solo se listan competiciones publicadas o en curso.",
+      "empty": "No estás inscrito en ninguna competición próxima.",
+      "show": "Mostrar",
+      "sectionOff": "La sección de próximas competiciones está desactivada en «Secciones»."
+    },
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Ficha pública guardada.",
+    "unsaved": "Tienes cambios sin guardar.",
+    "discard": "Descartar",
+    "summaryCard": {
+      "title": "Ficha pública de piloto",
+      "description": "Tu página pública con colección, tiempos y competiciones. Tú decides qué se muestra.",
+      "configure": "Configurar ficha pública",
+      "noSlug": "Aún no has elegido una URL."
+    }
   }
 }

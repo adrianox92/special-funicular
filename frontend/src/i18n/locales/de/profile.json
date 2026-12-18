@@ -131,5 +131,95 @@
     "adminPaidAria": "Bezahlte Slot-Race-Manager-Lizenz",
     "adminPaidLabel": "Mein Konto als bezahlte Slot-Race-Manager-Lizenz markieren",
     "saving": "Wird gespeichert…"
+  },
+  "publicProfile": {
+    "title": "Öffentliches Profil",
+    "lead": "Wähle, was andere auf deinem Fahrerprofil sehen.",
+    "back": "Zurück zum Profil",
+    "tabs": {
+      "general": "Allgemein",
+      "sections": "Bereiche",
+      "garage": "Garage",
+      "competitions": "Wettbewerbe"
+    },
+    "status": {
+      "on": "Veröffentlicht",
+      "off": "Verborgen"
+    },
+    "general": {
+      "title": "Identität und Link",
+      "description": "Aktiviere das Profil und lege fest, wie du dich vorstellst.",
+      "location": "Ort",
+      "locationPlaceholder": "z. B. Berlin",
+      "bio": "Über mich",
+      "bioPlaceholder": "Erzähl der Community, was du fährst und in welchem Club…",
+      "bioCount": "{{count}}/{{max}}",
+      "view": "Mein Profil ansehen"
+    },
+    "sections": {
+      "title": "Sichtbare Bereiche",
+      "description": "Deaktivierte Bereiche werden nie an das öffentliche Profil gesendet.",
+      "stats": "Statistik-Übersicht",
+      "statsHint": "Anzahl Autos, Strecken, Siege und Podien.",
+      "brands": "Lieblingsmarken",
+      "brandsHint": "Häufigste Marken deiner Sammlung.",
+      "collection": "Sammlung",
+      "collectionHint": "Die Autos, die du als sichtbar markierst.",
+      "best_times": "Bestzeiten pro Strecke",
+      "best_timesHint": "Nur Autos mit sichtbaren Zeiten zählen.",
+      "voltage": "Spannung der Session",
+      "voltageHint": "Zeigt die Spannung neben jeder Bestzeit.",
+      "upcoming_competitions": "Kommende Wettbewerbe",
+      "upcoming_competitionsHint": "Veröffentlichte oder laufende Rennen, für die du angemeldet bist.",
+      "palmares": "Verifiziertes Palmarès",
+      "palmaresHint": "Platzierungen in beendeten Wettbewerben.",
+      "participated": "Teilnahmeverlauf",
+      "participatedHint": "Alle Wettbewerbe, an denen du teilgenommen hast.",
+      "organized": "Organisierte Wettbewerbe",
+      "organizedHint": "Die du als Organisator erstellt hast.",
+      "clubs": "Clubs",
+      "clubsHint": "Clubs, in denen du Mitglied bist.",
+      "compare": "Head-to-Head-Vergleich",
+      "compareHint": "Andere Fahrer können ihre Zeiten mit deinen vergleichen."
+    },
+    "garage": {
+      "title": "Autos in deiner Garage",
+      "description": "Wähle, welche Autos erscheinen und ob ihre Zeiten gezeigt werden.",
+      "defaults": "Neue Autos",
+      "defaultVisible": "Neue Autos automatisch zeigen",
+      "defaultTimings": "Ihre Zeiten standardmäßig zeigen",
+      "search": "Garage durchsuchen…",
+      "showAll": "Alle zeigen",
+      "hideAll": "Alle verbergen",
+      "hideAllTimes": "Alle Zeiten verbergen",
+      "showAllTimes": "Alle Zeiten zeigen",
+      "visible": "Sichtbar",
+      "timings": "Zeiten",
+      "timingsCount_one": "{{count}} Session",
+      "timingsCount_other": "{{count}} Sessions",
+      "feature": "Im Kopfbereich hervorheben",
+      "featured": "Hervorgehoben",
+      "empty": "Du hast keine Autos in der Garage.",
+      "noMatch": "Kein Auto passt.",
+      "summary": "{{visible}} von {{total}} sichtbar · {{timings}} mit Zeiten"
+    },
+    "competitions": {
+      "title": "Kommende Wettbewerbe",
+      "description": "Wähle, welche auf deinem Profil erscheinen. Nur veröffentlichte oder laufende Wettbewerbe.",
+      "empty": "Du bist für keinen kommenden Wettbewerb angemeldet.",
+      "show": "Zeigen",
+      "sectionOff": "Der Bereich „Kommende Wettbewerbe“ ist unter „Bereiche“ deaktiviert."
+    },
+    "save": "Änderungen speichern",
+    "saving": "Speichern…",
+    "saved": "Öffentliches Profil gespeichert.",
+    "unsaved": "Du hast ungespeicherte Änderungen.",
+    "discard": "Verwerfen",
+    "summaryCard": {
+      "title": "Öffentliches Fahrerprofil",
+      "description": "Deine öffentliche Seite mit Sammlung, Zeiten und Wettbewerben. Du entscheidest, was gezeigt wird.",
+      "configure": "Öffentliches Profil einrichten",
+      "noSlug": "Du hast noch keine URL gewählt."
+    }
   }
 }

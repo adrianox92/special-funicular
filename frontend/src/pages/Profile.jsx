@@ -19,7 +19,8 @@ import {
   TableRow,
 } from '../components/ui/table';
 import { Switch } from '../components/ui/switch';
-import { Key, Copy, RefreshCw, Eye, EyeOff, User, KeyRound, Globe, Trash2, BookOpen, ExternalLink, Link2 } from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { Key, Copy, RefreshCw, Eye, EyeOff, User, KeyRound, Globe, Trash2, BookOpen, ExternalLink, Link2, Settings2 } from 'lucide-react';
 import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import MarketingConsentCard from '../components/MarketingConsentCard';
 import { PARTNER_SWAGGER_PRODUCTION_URL } from '../utils/partnerApiUrls';
@@ -61,7 +62,6 @@ const Profile = () => {
   const [adminPaidSaving, setAdminPaidSaving] = useState(false);
 
   const [pilotLoading, setPilotLoading] = useState(true);
-  const [pilotSaving, setPilotSaving] = useState(false);
   const [pilotError, setPilotError] = useState(null);
   const [pilotSuccess, setPilotSuccess] = useState(null);
   const [pilotForm, setPilotForm] = useState({ slug: '', display_name: '', enabled: false });
@@ -174,30 +174,6 @@ const Profile = () => {
   useEffect(() => {
     fetchPilotProfile();
   }, [fetchPilotProfile]);
-
-  const savePilotProfile = async () => {
-    setPilotSaving(true);
-    setPilotError(null);
-    setPilotSuccess(null);
-    try {
-      const { data } = await api.patch('/pilot-profile', {
-        slug: pilotForm.slug.trim() || null,
-        display_name: pilotForm.display_name.trim() || null,
-        enabled: pilotForm.enabled,
-      });
-      setPilotForm({
-        slug: data.slug || '',
-        display_name: data.display_name || '',
-        enabled: !!data.enabled,
-      });
-      setPilotSuccess(t('pilot.saved'));
-      setTimeout(() => setPilotSuccess(null), 4000);
-    } catch (err) {
-      setPilotError(err.response?.data?.error || t('pilot.saveError'));
-    } finally {
-      setPilotSaving(false);
-    }
-  };
 
   const copyPilotUrl = async () => {
     const s = pilotForm.slug?.trim();
@@ -457,9 +433,14 @@ const Profile = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="size-5" />
-            {t('pilot.title')}
+            {t('publicProfile.summaryCard.title')}
+            {!pilotLoading ? (
+              <Badge variant={pilotForm.enabled ? 'default' : 'secondary'} className="ml-1">
+                {pilotForm.enabled ? t('publicProfile.status.on') : t('publicProfile.status.off')}
+              </Badge>
+            ) : null}
           </CardTitle>
-          <CardDescription>{t('pilot.description')}</CardDescription>
+          <CardDescription>{t('publicProfile.summaryCard.description')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {pilotLoading ? (
@@ -469,49 +450,21 @@ const Profile = () => {
             </div>
           ) : (
             <>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <Switch
-                  id="pilot-enabled"
-                  checked={pilotForm.enabled}
-                  onCheckedChange={(v) => setPilotForm((prev) => ({ ...prev, enabled: !!v }))}
-                  disabled={pilotSaving}
-                />
-                <Label htmlFor="pilot-enabled" className="cursor-pointer">
-                  {t('pilot.showPublic')}
-                </Label>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="pilot-slug">{t('pilot.slug')}</Label>
-                <Input
-                  id="pilot-slug"
-                  placeholder={t('pilot.slugPlaceholder')}
-                  value={pilotForm.slug}
-                  onChange={(e) => setPilotForm((prev) => ({ ...prev, slug: e.target.value }))}
-                  disabled={pilotSaving}
-                />
-                <p className="text-xs text-muted-foreground">
-                  {t('pilot.slugHint')}{' '}
-                  <code className="rounded bg-muted px-1">
-                    /piloto/{pilotForm.slug?.trim() || t('pilot.slugFallback')}
-                  </code>
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="pilot-display">{t('pilot.displayName')}</Label>
-                <Input
-                  id="pilot-display"
-                  placeholder={t('pilot.displayPlaceholder')}
-                  value={pilotForm.display_name}
-                  onChange={(e) => setPilotForm((prev) => ({ ...prev, display_name: e.target.value }))}
-                  disabled={pilotSaving}
-                />
-              </div>
+              <p className="text-sm text-muted-foreground">
+                {pilotForm.slug?.trim() ? (
+                  <code className="rounded bg-muted px-1.5 py-0.5">/piloto/{pilotForm.slug.trim()}</code>
+                ) : (
+                  t('publicProfile.summaryCard.noSlug')
+                )}
+              </p>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={savePilotProfile} disabled={pilotSaving}>
-                  {pilotSaving ? <Spinner className="size-4 mr-2" /> : null}
-                  {t('pilot.save')}
+                <Button asChild>
+                  <Link to="/profile/public">
+                    <Settings2 className="size-4 mr-2" />
+                    {t('publicProfile.summaryCard.configure')}
+                  </Link>
                 </Button>
-                <Button type="button" variant="outline" onClick={copyPilotUrl} disabled={pilotSaving || !pilotForm.enabled || !pilotForm.slug?.trim()}>
+                <Button type="button" variant="outline" onClick={copyPilotUrl} disabled={!pilotForm.enabled || !pilotForm.slug?.trim()}>
                   <Copy className="size-4 mr-2" />
                   {t('pilot.copyPublic')}
                 </Button>
