@@ -208,4 +208,60 @@ describe('PublicPilotProfile', () => {
     expect(screen.getByText(/3 Fahrzeuge/i)).toBeInTheDocument();
     expect(screen.getAllByText('Verifiziertes Palmarès').length).toBeGreaterThan(0);
   });
+
+  test('muestra próximas competiciones, bio y clubes', async () => {
+    await renderProfile({
+      ...PROFILE,
+      bio: 'Corro GT en el club',
+      location: 'Madrid',
+      clubs: [{ id: 'cl1', name: 'Slot Madrid', slug: 'slot-madrid' }],
+      upcoming_competitions: [
+        {
+          id: 'u1',
+          name: 'Resistencia 6h',
+          status: 'published',
+          event_date: '2999-01-10',
+          role: 'waitlist',
+          vehicle_label: 'Slot.it Porsche 911 RSR',
+          public_slug: 'resistencia',
+        },
+      ],
+    });
+    const upcoming = screen.getByRole('region', { name: /próximas competiciones/i });
+    expect(within(upcoming).getByText('Resistencia 6h')).toBeInTheDocument();
+    expect(within(upcoming).getByText('Lista de espera')).toBeInTheDocument();
+    expect(within(upcoming).getByText(/con Slot\.it Porsche 911 RSR/)).toBeInTheDocument();
+    expect(screen.getByText('Corro GT en el club')).toBeInTheDocument();
+    expect(screen.getByText('Slot Madrid')).toBeInTheDocument();
+    expect(screen.getByText('Madrid')).toBeInTheDocument();
+  });
+
+  test('respeta las secciones desactivadas por el piloto', async () => {
+    await renderProfile({
+      ...PROFILE,
+      sections: { collection: false, compare: false, palmares: false, best_times: false },
+    });
+    expect(screen.queryByRole('region', { name: /colección/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Copa Skoda')).not.toBeInTheDocument();
+    expect(screen.queryByText('Club Slot')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^comparar$/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Test Copa')).toBeInTheDocument();
+  });
+
+  test('abre la ficha del coche con sus mejores vueltas', async () => {
+    await renderProfile({
+      ...PROFILE,
+      vehicles: [
+        {
+          ...PROFILE.vehicles[0],
+          show_timings: true,
+          best_laps: [{ circuit_name: 'Club Slot', best_lap_time: '00:08.123', best_lap_seconds: 8.123 }],
+        },
+        { ...PROFILE.vehicles[1], show_timings: false, best_laps: [] },
+      ],
+    });
+    fireEvent.click(screen.getByRole('button', { name: /ver detalles de ninco audi r8/i }));
+    expect(await screen.findByText(/no muestra los tiempos de este coche/i)).toBeInTheDocument();
+  });
 });
+
