@@ -36,6 +36,7 @@ import CompetitionStatus from './pages/CompetitionStatus';
 import CompetitionPresentation from './pages/CompetitionPresentation';
 import AppTimingRedirect from './pages/AppTimingRedirect';
 import Profile from './pages/Profile';
+import PublicProfileSettings from './pages/PublicProfileSettings';
 import PublicPilotProfile from './pages/PublicPilotProfile';
 import SettingsPage from './pages/SettingsPage';
 import DebugDataPathPage from './pages/DebugDataPathPage';
@@ -345,6 +346,17 @@ const AppContent = () => {
             <PrivateRoute>
               <AuthedShell>
                 <Profile />
+              </AuthedShell>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/profile/public"
+          element={
+            <PrivateRoute>
+              <AuthedShell>
+                <PublicProfileSettings />
               </AuthedShell>
             </PrivateRoute>
           }
