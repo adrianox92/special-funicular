@@ -66,3 +66,57 @@ describe('diffSetupSnapshots', () => {
     expect(diffSetupSnapshots(a, b)).toEqual([{ component_type: 'guide', before: [], after: [{ element: 'G' }] }]);
   });
 });
+
+describe('summarizeSetupChange', () => {
+  // eslint-disable-next-line global-require
+  const { summarizeSetupChange } = require('./setupIntelligence');
+
+  it('muestra solo lo añadido y separa las piezas que cambian de categoría', () => {
+    const before = [
+      { component_type: 'front_rim', element: 'Zero Grip' },
+      { component_type: 'front_wheel', element: 'Urano' },
+      { component_type: 'other', element: 'Alerón' },
+    ];
+    const after = [
+      { component_type: 'front_rim', element: 'Urano' },
+      { component_type: 'front_wheel', element: 'Zero Grip' },
+      { component_type: 'other', element: 'Alerón' },
+      { component_type: 'other', element: 'Correa' },
+    ];
+    const { items, moved } = summarizeSetupChange(before, after);
+    expect(items).toEqual([{ kind: 'added', component_type: 'other', to: { element: 'Correa' } }]);
+    expect(moved).toHaveLength(2);
+  });
+
+  it('empareja una sustitución dentro del mismo tipo', () => {
+    const { items } = summarizeSetupChange(
+      [{ component_type: 'pinion', element: 'Sloting', teeth: 11 }],
+      [{ component_type: 'pinion', element: 'Sloting', teeth: 12 }],
+    );
+    expect(items).toEqual([{
+      kind: 'replaced',
+      component_type: 'pinion',
+      from: { element: 'Sloting', teeth: 11 },
+      to: { element: 'Sloting', teeth: 12 },
+    }]);
+  });
+});
+
+describe('groupLaneImpactByCircuit', () => {
+  // eslint-disable-next-line global-require
+  const { groupLaneImpactByCircuit } = require('./setupIntelligence');
+
+  it('junta los carriles que comparten el mismo cambio', () => {
+    const s = (t) => JSON.stringify([{ component_type: 'pinion', element: 'S', teeth: t }]);
+    const timings = [
+      { id: 1, timing_date: '2026-03-20', circuit_id: 'c', circuit: 'Pedreña', lane: '1', setup_snapshot: s(11), best_lap_timestamp: 11.7 },
+      { id: 2, timing_date: '2026-03-20', circuit_id: 'c', circuit: 'Pedreña', lane: '2', setup_snapshot: s(11), best_lap_timestamp: 11.6 },
+      { id: 3, timing_date: '2026-03-26', circuit_id: 'c', circuit: 'Pedreña', lane: '1', setup_snapshot: s(12), best_lap_timestamp: 11.2 },
+      { id: 4, timing_date: '2026-03-26', circuit_id: 'c', circuit: 'Pedreña', lane: '2', setup_snapshot: s(12), best_lap_timestamp: 11.25 },
+    ];
+    const [circuit] = groupLaneImpactByCircuit(computeLaneChangeImpact(timings));
+    expect(circuit.events).toHaveLength(1);
+    expect(circuit.events[0].results.map((r) => r.lane)).toEqual(['1', '2']);
+    expect(circuit.best.result.lane).toBe('1');
+  });
+});

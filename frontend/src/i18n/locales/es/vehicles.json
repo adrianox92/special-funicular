@@ -521,30 +521,26 @@
     "suggestStagnant": "Probar otro reglaje: {{config}} lleva {{sessions}} sesiones sin progreso ({{days}} días)",
     "laneImpact": {
       "title": "¿Qué modificación mejoró cada vuelta?",
-      "hint": "Por cada circuito y carril se comparan las sesiones en orden. Cuando cambia el reglaje, se compara la mejor vuelta con el reglaje nuevo frente a la mejor con el anterior, en ese mismo circuito y carril.",
+      "hint": "Cada vez que cambiaste el reglaje, comparamos tu mejor vuelta antes y después en el mismo circuito y carril.",
       "circuitFilter": "Filtrar por circuito",
       "allCircuits": "Todos los circuitos",
       "empty": "Aún no hay cambios de reglaje con sesiones en el mismo circuito y carril antes y después del cambio.",
-      "laneHeading": "{{circuit}} · Carril {{lane}}",
-      "laneMeta_one": "{{count}} sesión · mejor {{best}}",
-      "laneMeta_other": "{{count}} sesiones · mejor {{best}}",
-      "bestChange": "El cambio que más mejoró aquí: {{change}} (−{{delta}} s)",
       "noImprovement": "Ningún cambio de reglaje ha mejorado la mejor vuelta en este carril.",
-      "dateCol": "Desde",
-      "changeCol": "Cambio de reglaje",
-      "beforeCol": "Mejor antes",
-      "afterCol": "Mejor después",
-      "deltaCol": "Δ",
-      "unknownChange": "Cambio sin detalle",
-      "sessionsBeforeAfter": "{{before}} sesiones antes · {{after}} después",
       "direction": {
         "improved": "Mejoró",
         "worsened": "Empeoró",
         "neutral": "Sin cambio claro (< 0,02 s)"
       },
-      "lanesWithoutChanges_one": "{{count}} carril con un único reglaje no se muestra.",
-      "lanesWithoutChanges_other": "{{count}} carriles con un único reglaje no se muestran.",
-      "disclaimer": "Es una correlación: el estado de la pista, el piloto o la temperatura también influyen. Las diferencias menores de 0,02 s se consideran sin cambio."
+      "disclaimer": "Es una correlación: el estado de la pista, el piloto o la temperatura también influyen. Las diferencias menores de 0,02 s se consideran sin cambio.",
+      "laneBest": "Carril {{lane}}: mejor {{best}}",
+      "laneLabel": "Carril {{lane}}",
+      "changeOn": "Cambio del {{date}}",
+      "bestChangeShort": "Tu mayor mejora: −{{delta}} s en el carril {{lane}}, con el cambio del {{date}} (resaltado abajo).",
+      "onlyReclassified": "Solo se reclasificaron piezas",
+      "reclassified_one": "Además, {{count}} pieza cambió de categoría (no es un cambio físico).",
+      "reclassified_other": "Además, {{count}} piezas cambiaron de categoría (no es un cambio físico).",
+      "itemAdded": "{{type}}: añadido {{name}}",
+      "itemRemoved": "{{type}}: quitado {{name}}"
     }
   },
   "duplicateModal": {

@@ -521,30 +521,26 @@
     "suggestStagnant": "Try another setup: {{config}} has {{sessions}} sessions without progress ({{days}} days)",
     "laneImpact": {
       "title": "Which modification improved each lap?",
-      "hint": "For each circuit and lane, sessions are compared in order. When the setup changes, the best lap with the new setup is compared against the best lap with the previous one, on the same circuit and lane.",
+      "hint": "Every time you changed the setup, we compare your best lap before and after on the same circuit and lane.",
       "circuitFilter": "Filter by circuit",
       "allCircuits": "All circuits",
       "empty": "No setup changes yet with sessions on the same circuit and lane before and after the change.",
-      "laneHeading": "{{circuit}} · Lane {{lane}}",
-      "laneMeta_one": "{{count}} session · best {{best}}",
-      "laneMeta_other": "{{count}} sessions · best {{best}}",
-      "bestChange": "Biggest improvement here: {{change}} (−{{delta}} s)",
       "noImprovement": "No setup change has improved the best lap on this lane.",
-      "dateCol": "From",
-      "changeCol": "Setup change",
-      "beforeCol": "Best before",
-      "afterCol": "Best after",
-      "deltaCol": "Δ",
-      "unknownChange": "Change without details",
-      "sessionsBeforeAfter": "{{before}} sessions before · {{after}} after",
       "direction": {
         "improved": "Improved",
         "worsened": "Worsened",
         "neutral": "No clear change (< 0.02 s)"
       },
-      "lanesWithoutChanges_one": "{{count}} lane with a single setup is not shown.",
-      "lanesWithoutChanges_other": "{{count}} lanes with a single setup are not shown.",
-      "disclaimer": "This is a correlation: track condition, driver or temperature also play a part. Differences under 0.02 s count as no change."
+      "disclaimer": "This is a correlation: track condition, driver or temperature also play a part. Differences under 0.02 s count as no change.",
+      "laneBest": "Lane {{lane}}: best {{best}}",
+      "laneLabel": "Lane {{lane}}",
+      "changeOn": "Change on {{date}}",
+      "bestChangeShort": "Your biggest improvement: −{{delta}} s on lane {{lane}}, with the change on {{date}} (highlighted below).",
+      "onlyReclassified": "Parts were only reclassified",
+      "reclassified_one": "Also, {{count}} part changed category (not a physical change).",
+      "reclassified_other": "Also, {{count}} parts changed category (not a physical change).",
+      "itemAdded": "{{type}}: added {{name}}",
+      "itemRemoved": "{{type}}: removed {{name}}"
     }
   },
   "duplicateModal": {
