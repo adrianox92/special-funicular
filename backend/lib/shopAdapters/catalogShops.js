@@ -335,16 +335,28 @@ function joaquiCandidates(html, query) {
 }
 
 function parseCricProduct(html, pageUrl) {
-  const price = String(html || '').match(/itemprop="price"\s+content="([0-9.]+)"/i);
-  const availability = String(html || '').match(/itemprop="availability"\s+content="([^"]+)"/i);
-  return {
-    productUrl: pageUrl,
-    price: price ? parseEuroAmount(price[1]) : null,
-    currency: 'EUR',
-    inStock: /schema\.org\/InStock/i.test(availability ? availability[1] : ''),
-    sku: null,
-    gtin: null,
+  const source = String(html || '');
+  const ld = parseJsonLdProduct(source, pageUrl);
+  const legacyPrice = source.match(/itemprop="price"\s+content="([0-9.]+)"/i);
+  const legacyAvail = source.match(/itemprop="availability"\s+content="([^"]+)"/i);
+  const shown = source.match(/class="crk-price[^"]*"[^>]*>\s*([^<]+)/i);
+  if (!ld && !legacyPrice && !legacyAvail && !shown) return null;
+  const price = (ld && ld.price != null)
+    ? ld.price
+    : parseEuroAmount(shown && shown[1]) ?? parseEuroAmount(legacyPrice && legacyPrice[1]);
+  const was = source.match(/class="[^"]*\bcrk-price-was\b[^"]*"[^>]*>\s*([^<]+)/i);
+  const regular = parseEuroAmount(was && was[1]);
+  const hit = {
+    productUrl: (ld && ld.productUrl) || pageUrl,
+    price,
+    currency: (ld && ld.currency) || 'EUR',
+    inStock: ld ? ld.inStock : /schema\.org\/(?:InStock|LimitedAvailability)/i.test(legacyAvail ? legacyAvail[1] : ''),
+    sku: (ld && ld.sku) || null,
+    gtin: (ld && ld.gtin) || null,
+    name: (ld && ld.name) || null,
   };
+  if (regular != null && price != null && regular > price) hit.regularPrice = regular;
+  return hit;
 }
 
 /** Criccrac guarda SC-6350R y TOP-7301. El catálogo suele llevar SC6350R y TOP7301, y el filtro es literal. */
@@ -362,61 +374,43 @@ function criccracAttempts(query) {
   return attempts;
 }
 
-async function criccracSearch(query, fetchImpl) {
-  const body = new URLSearchParams({
-    'menu_data[parameter_id]': 'criccrac_website_list',
-    'menu_data[session_variable]': 'lista-de-productos',
-    'menu_data[limit]': '20',
-    'menu_data[specific][Itemid]': '1891',
-    mode: 'ajax',
-    reset_form: 'false',
-    userid: '0',
-    'form_data[referencia]': query,
-    'form_data[start]': '0',
-    'form_data[action_type]': 'filter',
-    'form_data[action_subtype]': 'referencia',
-    'form_data[dual_system_module]': 'slot',
-  });
-  const res = await fetchImpl('https://www.criccrac.com/index.php?option=com_paracom&task=tablerender.get_tablerender_data', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/x-www-form-urlencoded',
-      'user-agent': 'SlotDatabaseCatalogBot/1.0 (+https://www.slotdatabase.es)',
-      accept: 'application/json',
-    },
-    body,
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  return Object.values(json.results || {});
+function criccracCard(chunk) {
+  const end = chunk.indexOf('</article>');
+  const body = end > 0 ? chunk.slice(0, end) : chunk;
+  const href = body.match(/href="(https:\/\/www\.criccrac\.com\/p\/[^"#]+)"/i);
+  const ref = body.match(/crk-cat-card-ref">\s*([^<]+)/i);
+  if (!href || !ref || !ref[1].trim()) return null;
+  const priceText = body.match(/crk-card-price[^>]*>\s*([^<]+)/i);
+  const was = body.match(/class="[^"]*\bcrk-price-was\b[^"]*"[^>]*>\s*([^<]+)/i);
+  const name = body.match(/crk-card-name[^>]*>([^<]+)/i);
+  const label = (body.match(/crk-sema-pill[^>]*>([^<]+)/i) || [])[1] || '';
+  const price = parseEuroAmount(priceText && priceText[1]);
+  const regular = parseEuroAmount(was && was[1]);
+  const hit = {
+    productUrl: ownText(href[1]),
+    sku: ownText(ref[1].trim()),
+    name: ownText(name ? name[1].trim() : ''),
+    price,
+    currency: 'EUR',
+    inStock: /crk-cart-btn/i.test(body) && !/sin stock|agotad/i.test(label),
+    categorySlugs: ['coches'],
+  };
+  if (regular != null && price != null && regular > price) hit.regularPrice = regular;
+  return hit;
 }
 
-async function criccracLookup(query, fetchImpl = fetch) {
+function criccracCards(html) {
+  return String(html || '').split('<article').slice(1).map(criccracCard).filter(Boolean);
+}
+
+async function criccracLookup(query, fetchPage = fetchShopPage) {
   for (const attempt of criccracAttempts(query)) {
-    const rows = await criccracSearch(attempt, fetchImpl);
-    const row = rows.find((item) => {
-      if (!sameSku(item && item.product_code, query)) return false;
-      return !isSpareProduct(criccracHit(item));
-    });
-    if (row) return criccracHit(row);
+    const html = await fetchPage(`https://www.criccrac.com/buscar?q=${encodeURIComponent(attempt)}`);
+    if (!html) continue;
+    const row = criccracCards(html).find((item) => sameSku(item.sku, query) && !isSpareProduct(item));
+    if (row) return row;
   }
   return null;
-}
-
-function criccracHit(row) {
-  const slots = (row && row.custom_slots) || {};
-  const href = String(slots.thumbnail_link || '').match(/href="([^"]+)"/);
-  const shown = String(slots.item_add_to_cart_and_price || '').match(/price_with_vat[^>]*>([^<]+)/i);
-  const name = String(row.product_name || row.name || slots.item_name || '').trim();
-  return {
-    productUrl: href ? absoluteUrl(href[1], 'https://www.criccrac.com') : null,
-    price: parseEuroAmount(shown && shown[1]),
-    currency: 'EUR',
-    inStock: String(row.is_salable) === '1',
-    sku: row.product_code,
-    gtin: null,
-    name: name || null,
-  };
 }
 
 const HTYC_SEARCH = 'https://eu-fra4-storefront-api.ecwid.com/storefront/api/v1/32502256/catalog/search';
@@ -949,7 +943,7 @@ const catalogShopAdapters = [
     key: 'criccrac',
     origin: 'https://www.criccrac.com',
     lookupOnly: true,
-    lookup: (_fetchPage, query) => criccracLookup(query),
+    lookup: (fetchPage, query) => criccracLookup(query, fetchPage),
     searchUrl: () => 'https://www.criccrac.com/',
     parse: parseCricProduct,
     candidates: () => [],

@@ -463,73 +463,86 @@ describe('joaquimoslot', () => {
   });
 });
 
+function cricCard({ sku, price, url, name, stock = 'in' }) {
+  const pill = stock === 'out'
+    ? '<span class="crk-sema-pill">Sin stock</span><a class="crk-avisar-btn" href="/avisar">Avisar</a>'
+    : '<button class="crk-cart-btn">Comprar</button><span class="crk-sema-pill">Última unidad</span>';
+  return `<article class="crk-card">
+    <a href="${url}" class="crk-card__link"></a>
+    <h2 class="crk-card-name">${name}</h2>
+    <p class="crk-card-price">${price}</p>
+    ${pill}
+    <span class="crk-cat-card-ref">${sku}</span>
+  </article>`;
+}
+
 describe('criccrac', () => {
-  test('el precio publicado es el de la ficha con IVA y el stock sale de is_salable', async () => {
-    const fetchImpl = jest.fn(async () => ({
-      ok: true,
-      json: async () => ({
-        results: {
-          1: {
-            product_code: 'SC-6224RS',
-            is_salable: '1',
-            custom_slots: {
-              thumbnail_link: '<a href="/tienda/product/21082-sc-6224rs">foto</a>',
-              item_add_to_cart_and_price: '<span class="price_with_vat">89,52€</span>',
-            },
-          },
-        },
-      }),
+  test('la búsqueda lee precio con IVA, referencia y stock de la ficha nueva', async () => {
+    const fetchPage = jest.fn(async () => cricCard({
+      sku: 'SC-6224RS',
+      price: '89,52&nbsp;€',
+      url: 'https://www.criccrac.com/p/sc-6224rs',
+      name: 'A7R GT3',
     }));
 
-    await expect(criccracLookup('SC-6224RS', fetchImpl)).resolves.toMatchObject({
-      productUrl: 'https://www.criccrac.com/tienda/product/21082-sc-6224rs',
+    await expect(criccracLookup('SC-6224RS', fetchPage)).resolves.toMatchObject({
+      productUrl: 'https://www.criccrac.com/p/sc-6224rs',
       price: 89.52,
       sku: 'SC-6224RS',
       inStock: true,
     });
     expect(parseCricProduct(
+      `<script type="application/ld+json">{"@type":"Product","sku":"SC-6224RS","offers":{"price":"89.52","priceCurrency":"EUR","availability":"https://schema.org/InStock","url":"https://www.criccrac.com/p/sc-6224rs"}}</script>`,
+      'https://www.criccrac.com/p/sc-6224rs',
+    )).toMatchObject({ price: 89.52, sku: 'SC-6224RS', inStock: true });
+    expect(parseCricProduct(
       '<span itemprop="price" content="89.52">89,52 €</span><meta itemprop="availability" content="http://schema.org/InStock" />',
       'https://www.criccrac.com/tienda/product/21082-sc-6224rs',
     )).toMatchObject({ price: 89.52, inStock: true });
+    expect(parseCricProduct('<html></html>', 'https://www.criccrac.com/p/rota')).toBeNull();
+  });
+
+  test('un resultado sin botón de compra queda sin stock', async () => {
+    const fetchPage = async () => cricCard({
+      sku: 'SC-10256L',
+      price: '15,20 €',
+      url: 'https://www.criccrac.com/p/sc-10256l',
+      name: 'Callaway GT3',
+      stock: 'out',
+    });
+    await expect(criccracLookup('SC-10256L', fetchPage)).resolves.toMatchObject({
+      sku: 'SC-10256L',
+      price: 15.2,
+      inStock: false,
+    });
   });
 
   test('SC6350R se busca también como SC-6350R y no se queda con la variante RS', async () => {
-    const fetchImpl = jest.fn(async (_url, init) => {
-      const ref = new URLSearchParams(init.body).get('form_data[referencia]');
-      if (ref !== 'SC-6350R') return { ok: true, json: async () => ({ results: {} }) };
-      return {
-        ok: true,
-        json: async () => ({
-          results: {
-            1: {
-              product_code: 'SC-6350RS',
-              is_salable: '1',
-              name: 'Callaway RS',
-              custom_slots: {
-                thumbnail_link: '<a href="/tienda/product/19199-sc-6350rs">foto</a>',
-                item_add_to_cart_and_price: '<span class="price_with_vat">89,95€</span>',
-              },
-            },
-            2: {
-              product_code: 'SC-6350R',
-              is_salable: '1',
-              name: 'Callaway R',
-              custom_slots: {
-                thumbnail_link: '<a href="/tienda/product/16263-sc-6350r">foto</a>',
-                item_add_to_cart_and_price: '<span class="price_with_vat">49,95€</span>',
-              },
-            },
-          },
+    const fetchPage = jest.fn(async (url) => {
+      const ref = new URL(url).searchParams.get('q');
+      if (ref !== 'SC-6350R') return '<html></html>';
+      return [
+        cricCard({
+          sku: 'SC-6350RS',
+          price: '89,95 €',
+          url: 'https://www.criccrac.com/p/sc-6350rs',
+          name: 'Callaway RS',
         }),
-      };
+        cricCard({
+          sku: 'SC-6350R',
+          price: '49,95 €',
+          url: 'https://www.criccrac.com/p/sc-6350r',
+          name: 'Callaway R',
+        }),
+      ].join('');
     });
 
-    await expect(criccracLookup('SC6350R', fetchImpl)).resolves.toMatchObject({
-      productUrl: 'https://www.criccrac.com/tienda/product/16263-sc-6350r',
+    await expect(criccracLookup('SC6350R', fetchPage)).resolves.toMatchObject({
+      productUrl: 'https://www.criccrac.com/p/sc-6350r',
       sku: 'SC-6350R',
       price: 49.95,
     });
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
   });
 });
 

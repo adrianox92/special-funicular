@@ -15,6 +15,11 @@
     "back": "Volver"
   },
   "loading": "Cargando…",
+  "appUpdate": {
+    "region": "Actualización de la aplicación",
+    "message": "Hay una versión nueva. Actualiza para ver los últimos cambios.",
+    "action": "Actualizar"
+  },
   "tabsNav": {
     "navigation": "Navegación",
     "sectionLabel": "Ir a la sección",

@@ -64,6 +64,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { LapTimerPremiumProvider } from './context/LapTimerPremiumContext';
 import { useCookieConsent } from './context/CookieConsentContext';
 import CookieBanner from './components/CookieBanner';
+import PwaUpdateBar from './components/PwaUpdateBar';
 import CookieSettingsDialog from './components/CookieSettingsDialog';
 import InstallPWAButton from './components/InstallPWAButton';
 import { logPWADiagnostics } from './utils/pwaDiagnostics';
@@ -607,6 +608,7 @@ function App() {
         <LapTimerPremiumProvider>
           <Router>
             <div>
+              <PwaUpdateBar />
               <CookieBanner />
               <CookieSettingsDialog />
               <MarketingConsentSync />
