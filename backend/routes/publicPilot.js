@@ -5,6 +5,8 @@ const { calculatePoints } = require('../lib/pointsCalculator');
 const { fetchVehicleImagesForVehicleIds } = require('../lib/fetchVehicleImagesForVehicleIds');
 const { resolvePublicVehicleCardImage } = require('../lib/publicVehicleCardImage');
 const { CATALOG_TECH_SPEC_SELECT } = require('../lib/catalogTechSpecs');
+const { resolveSections, buildVehicleVisibilityMap } = require('../lib/pilotProfileVisibility');
+const { PARTICIPANT_SELECT, loadUpcomingCompetitions } = require('../lib/pilotUpcomingCompetitions');
 
 const router = express.Router();
 const supabase = getAnonClient();
@@ -22,6 +24,30 @@ function bestLapSecondsFromRow(row) {
   return parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + parseInt(m[3], 10) / 1000;
 }
 
+const PUBLIC_PROFILE_SELECT =
+  'user_id, slug, enabled, display_name, bio, location, featured_vehicle_id, sections, vehicles_default_visible, vehicles_default_show_timings, hidden_competition_ids, created_at';
+
+/** Tope de circuitos por vehículo en la ficha (mejores vueltas). */
+const VEHICLE_BEST_LAPS_MAX = 5;
+
+/**
+ * Vehículos del piloto con su visibilidad resuelta.
+ * @returns {Promise<{ vehicles: object[], visibility: Map<string, { visible: boolean, show_timings: boolean }> }>}
+ */
+async function loadVehiclesWithVisibility(profile, select = 'id') {
+  const [{ data: vehicles, error: vErr }, { data: rows, error: rErr }] = await Promise.all([
+    supabaseAdmin.from('vehicles').select(select).eq('user_id', profile.user_id).order('model', { ascending: true }),
+    supabaseAdmin
+      .from('pilot_public_profile_vehicles')
+      .select('vehicle_id, visible, show_timings')
+      .eq('user_id', profile.user_id),
+  ]);
+  if (vErr) throw vErr;
+  if (rErr) console.error('pilot_public_profile_vehicles', rErr);
+  const list = vehicles || [];
+  return { vehicles: list, visibility: buildVehicleVisibilityMap(profile, list, rErr ? [] : rows || []) };
+}
+
 /**
  * GET /api/public/pilot/:slug/compare/:otherSlug — head-to-head MVP en circuitos comunes.
  * Debe ir ANTES de /:slug.
@@ -37,7 +63,7 @@ router.get('/:slug/compare/:otherSlug', async (req, res) => {
     const loadProfile = async (slug) => {
       const { data } = await supabase
         .from('pilot_public_profiles')
-        .select('user_id, slug, display_name')
+        .select(PUBLIC_PROFILE_SELECT)
         .ilike('slug', slug)
         .eq('enabled', true)
         .maybeSingle();
@@ -48,13 +74,14 @@ router.get('/:slug/compare/:otherSlug', async (req, res) => {
     if (!profileA || !profileB) {
       return res.status(404).json({ error: 'Perfil no encontrado', code: 'NOT_FOUND' });
     }
+    if (!resolveSections(profileA.sections).compare) {
+      return res.status(404).json({ error: 'Comparativa no disponible', code: 'COMPARE_DISABLED' });
+    }
 
-    const bestByUserCircuit = async (userId) => {
-      const { data: vehicles } = await supabaseAdmin
-        .from('vehicles')
-        .select('id')
-        .eq('user_id', userId);
-      const vehicleIds = (vehicles || []).map((v) => v.id);
+    const bestByUserCircuit = async (profile) => {
+      // Solo cuentan los coches cuyos tiempos el piloto ha decidido mostrar.
+      const { vehicles, visibility } = await loadVehiclesWithVisibility(profile);
+      const vehicleIds = vehicles.filter((v) => visibility.get(v.id)?.show_timings).map((v) => v.id);
       if (vehicleIds.length === 0) return new Map();
 
       const { data: timings } = await supabase
@@ -81,8 +108,8 @@ router.get('/:slug/compare/:otherSlug', async (req, res) => {
     };
 
     const [mapA, mapB] = await Promise.all([
-      bestByUserCircuit(profileA.user_id),
-      bestByUserCircuit(profileB.user_id),
+      bestByUserCircuit(profileA),
+      bestByUserCircuit(profileB),
     ]);
 
     const shared = [];
@@ -131,7 +158,7 @@ router.get('/:slug', async (req, res) => {
 
     const { data: profile, error: pErr } = await supabase
       .from('pilot_public_profiles')
-      .select('user_id, slug, enabled, display_name')
+      .select(PUBLIC_PROFILE_SELECT)
       .ilike('slug', slug)
       .eq('enabled', true)
       .maybeSingle();
@@ -141,18 +168,24 @@ router.get('/:slug', async (req, res) => {
     }
 
     const userId = profile.user_id;
+    const sections = resolveSections(profile.sections);
 
-    const { data: vehicles, error: vErr } = await supabaseAdmin
-      .from('vehicles')
-      .select(`id, model, manufacturer, type, catalog_item_id, ${CATALOG_TECH_SPEC_SELECT}`)
-      .eq('user_id', userId)
-      .order('model', { ascending: true });
-
-    if (vErr) {
+    let allVehicles;
+    let visibility;
+    try {
+      ({ vehicles: allVehicles, visibility } = await loadVehiclesWithVisibility(
+        profile,
+        `id, model, manufacturer, type, catalog_item_id, ${CATALOG_TECH_SPEC_SELECT}`,
+      ));
+    } catch (vErr) {
       return res.status(500).json({ error: vErr.message });
     }
 
-    const vehicleIds = (vehicles || []).map((v) => v.id);
+    // Solo salen de la API los coches que el piloto ha marcado como visibles.
+    const allVehicleIds = allVehicles.map((v) => v.id);
+    const vehicles = allVehicles.filter((v) => visibility.get(v.id)?.visible);
+    const vehicleIds = vehicles.map((v) => v.id);
+    const timingVehicleIds = vehicles.filter((v) => visibility.get(v.id)?.show_timings).map((v) => v.id);
     const imagesByVehicle = new Map();
     if (vehicleIds.length > 0) {
       // Service role: vehicle_images suele estar restringido por RLS al dueño.
@@ -179,21 +212,12 @@ router.get('/:slug', async (req, res) => {
       }
     }
 
-    const vehiclesOut = (vehicles || []).map((v) => {
-      const { catalog_item_id: _omitCatalogId, ...publicVehicle } = v;
-      return {
-        ...publicVehicle,
-        image: resolvePublicVehicleCardImage({
-          vehicleImages: imagesByVehicle.get(v.id) || [],
-          catalogImageUrl: catalogImageById.get(v.catalog_item_id) || null,
-        }),
-      };
-    });
-
     /** @type {Map<string, any>} */
     const bestByCircuit = new Map();
+    /** @type {Map<string, Map<string, any>>} vehicle_id -> (circuit -> mejor vuelta) */
+    const bestByVehicle = new Map();
 
-    if (vehicleIds.length > 0) {
+    if (timingVehicleIds.length > 0) {
       const { data: timings, error: tErr } = await supabase
         .from('vehicle_timings')
         .select(
@@ -210,7 +234,7 @@ router.get('/:slug', async (req, res) => {
           circuits(id, name)
         `,
         )
-        .in('vehicle_id', vehicleIds)
+        .in('vehicle_id', timingVehicleIds)
         .order('timing_date', { ascending: false });
 
       if (tErr) {
@@ -226,6 +250,18 @@ router.get('/:slug', async (req, res) => {
         const sec = bestLapSecondsFromRow(row);
         if (!Number.isFinite(sec)) continue;
 
+        if (!bestByVehicle.has(row.vehicle_id)) bestByVehicle.set(row.vehicle_id, new Map());
+        const perVehicle = bestByVehicle.get(row.vehicle_id);
+        const prevV = perVehicle.get(key);
+        if (!prevV || sec < prevV.best_lap_seconds) {
+          perVehicle.set(key, {
+            circuit_name: circuitLabel,
+            best_lap_time: row.best_lap_time,
+            best_lap_seconds: sec,
+            timing_date: row.timing_date,
+          });
+        }
+
         const prev = bestByCircuit.get(key);
         if (!prev || sec < prev.best_lap_seconds) {
           const veh = vehicleMap[row.vehicle_id];
@@ -234,7 +270,7 @@ router.get('/:slug', async (req, res) => {
             circuit_name: circuitLabel,
             best_lap_time: row.best_lap_time,
             best_lap_seconds: sec,
-            supply_voltage_volts: row.supply_voltage_volts,
+            supply_voltage_volts: sections.voltage ? row.supply_voltage_volts : null,
             timing_date: row.timing_date,
             session_type: row.session_type,
             vehicle_id: row.vehicle_id,
@@ -245,9 +281,28 @@ router.get('/:slug', async (req, res) => {
       }
     }
 
-    const best_times_by_circuit = Array.from(bestByCircuit.values()).sort((a, b) =>
-      a.circuit_name.localeCompare(b.circuit_name, 'es'),
-    );
+    const vehiclesOut = vehicles.map((v) => {
+      const { catalog_item_id: _omitCatalogId, ...publicVehicle } = v;
+      const showTimings = Boolean(visibility.get(v.id)?.show_timings);
+      const laps = showTimings
+        ? Array.from((bestByVehicle.get(v.id) || new Map()).values())
+            .sort((a, b) => a.best_lap_seconds - b.best_lap_seconds)
+            .slice(0, VEHICLE_BEST_LAPS_MAX)
+        : [];
+      return {
+        ...publicVehicle,
+        image: resolvePublicVehicleCardImage({
+          vehicleImages: imagesByVehicle.get(v.id) || [],
+          catalogImageUrl: catalogImageById.get(v.catalog_item_id) || null,
+        }),
+        show_timings: showTimings,
+        best_laps: laps,
+      };
+    });
+
+    const best_times_by_circuit = sections.best_times
+      ? Array.from(bestByCircuit.values()).sort((a, b) => a.circuit_name.localeCompare(b.circuit_name, 'es'))
+      : [];
 
     const { data: organized, error: oErr } = await supabase
       .from('competitions')
@@ -269,36 +324,10 @@ router.get('/:slug', async (req, res) => {
     }));
 
     let partRows = [];
-    const q1 = supabase
-      .from('competition_participants')
-      .select(
-        `
-        id,
-        driver_name,
-        competition_id,
-        vehicle_id,
-        registered_by,
-        competitions(id, name, public_slug, created_at, circuit_name)
-      `,
-      )
-      .eq('registered_by', userId);
-
     const [r1, r2] = await Promise.all([
-      q1,
-      vehicleIds.length > 0
-        ? supabase
-            .from('competition_participants')
-            .select(
-              `
-        id,
-        driver_name,
-        competition_id,
-        vehicle_id,
-        registered_by,
-        competitions(id, name, public_slug, created_at, circuit_name)
-      `,
-            )
-            .in('vehicle_id', vehicleIds)
+      supabase.from('competition_participants').select(PARTICIPANT_SELECT).eq('registered_by', userId),
+      allVehicleIds.length > 0
+        ? supabase.from('competition_participants').select(PARTICIPANT_SELECT).in('vehicle_id', allVehicleIds)
         : Promise.resolve({ data: [] }),
     ]);
 
@@ -334,17 +363,83 @@ router.get('/:slug', async (req, res) => {
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
     );
 
-    const palmares = await buildVerifiedPalmares(userId, partRows);
+    const palmares = sections.palmares || sections.stats ? await buildVerifiedPalmares(userId, partRows) : [];
+
+    let upcoming_competitions = [];
+    if (sections.upcoming_competitions) {
+      try {
+        const visibleVehicleById = new Map(vehicles.map((v) => [v.id, v]));
+        const items = await loadUpcomingCompetitions(supabaseAdmin, {
+          userId,
+          vehicleIds: allVehicleIds,
+          participantRows: partRows,
+          hiddenIds: profile.hidden_competition_ids || [],
+        });
+        upcoming_competitions = items
+          .filter((c) => !c.hidden)
+          .map(({ hidden: _h, vehicle_id: vehicleId, ...c }) => {
+            const veh = vehicleId ? visibleVehicleById.get(vehicleId) : null;
+            return {
+              ...c,
+              vehicle_label: veh ? [veh.manufacturer, veh.model].filter(Boolean).join(' ') : null,
+            };
+          });
+      } catch (e) {
+        console.error('upcoming competitions', e);
+      }
+    }
+
+    let clubs = [];
+    if (sections.clubs) {
+      const { data: clubRows, error: cErr } = await supabaseAdmin
+        .from('club_members')
+        .select('role, clubs(id, name, slug, city)')
+        .eq('user_id', userId);
+      if (cErr) {
+        console.error('pilot clubs', cErr);
+      } else {
+        clubs = (clubRows || [])
+          .filter((r) => r.clubs?.id)
+          .map((r) => ({
+            id: r.clubs.id,
+            name: r.clubs.name,
+            slug: r.clubs.slug,
+            city: r.clubs.city || null,
+            role: r.role,
+          }))
+          .sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
+      }
+    }
+
+    const featured =
+      profile.featured_vehicle_id && visibility.get(profile.featured_vehicle_id)?.visible
+        ? profile.featured_vehicle_id
+        : null;
 
     res.json({
       slug: profile.slug,
       display_name: profile.display_name,
+      bio: profile.bio || null,
+      location: profile.location || null,
+      member_since: profile.created_at || null,
+      featured_vehicle_id: featured,
+      sections,
       user_id: userId,
-      vehicles: vehiclesOut,
+      vehicles: sections.collection ? vehiclesOut : [],
+      vehicles_count: vehiclesOut.length,
       best_times_by_circuit,
-      competitions_organized,
-      competitions_participated,
-      palmares,
+      competitions_organized: sections.organized ? competitions_organized : [],
+      competitions_participated: sections.participated ? competitions_participated : [],
+      palmares: sections.palmares ? palmares : [],
+      palmares_summary: sections.stats
+        ? {
+            total: palmares.length,
+            wins: palmares.filter((p) => p.position === 1).length,
+            podiums: palmares.filter((p) => p.position >= 1 && p.position <= 3).length,
+          }
+        : null,
+      upcoming_competitions,
+      clubs,
     });
   } catch (e) {
     console.error('GET /public/pilot/:slug:', e);
