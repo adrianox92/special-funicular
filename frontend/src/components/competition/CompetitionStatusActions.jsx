@@ -1,29 +1,44 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { Play } from 'lucide-react';
 import axios from '../../lib/axios';
 import { Button } from '../ui/button';
 import ConfirmDialog from './ConfirmDialog';
 
-/** Siguiente acción manual según el estado (ver backend/lib/competitionLifecycle.js). */
-const NEXT_ACTION = {
-  draft: { to: 'published', key: 'publish', variant: 'secondary' },
-  published: { to: 'draft', key: 'unpublish', variant: 'outline' },
-  running: { to: 'closed', key: 'close', variant: 'destructive' },
-  closed: { to: 'published', key: 'reopen', variant: 'outline' },
+/** Acciones manuales de estado (ver backend/lib/competitionLifecycle.js). */
+export const STATUS_ACTIONS = {
+  publish: { to: 'published', variant: 'secondary' },
+  start: { to: 'running', variant: 'default', icon: Play },
+  unpublish: { to: 'draft', variant: 'outline' },
+  close: { to: 'closed', variant: 'destructive' },
+  reopen: { to: 'published', variant: 'outline' },
+};
+
+/** Acción principal según el estado. */
+export const PRIMARY_ACTION = {
+  draft: 'publish',
+  published: 'start',
+  running: 'close',
+  closed: 'reopen',
+};
+
+/** Acción secundaria (va en el menú de la cabecera). */
+export const SECONDARY_ACTION = {
+  published: 'unpublish',
 };
 
 /**
- * Botón único de cambio de estado con confirmación y explicación de lo que implica.
+ * Hook: cambia el estado tras confirmar. Devuelve el diálogo listo para renderizar.
  */
-export default function CompetitionStatusActions({ competitionId, status, onChanged, size = 'sm', className }) {
+export function useStatusAction({ competitionId, actionKey, onChanged }) {
   const { t } = useTranslation('competitions');
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const action = NEXT_ACTION[status || 'published'];
-  if (!action) return null;
+  const action = actionKey ? STATUS_ACTIONS[actionKey] : null;
 
   const confirm = async () => {
+    if (!action) return;
     try {
       setSaving(true);
       await axios.patch(`/competitions/${competitionId}/status`, { status: action.to });
@@ -37,6 +52,40 @@ export default function CompetitionStatusActions({ competitionId, status, onChan
     }
   };
 
+  const dialog = action ? (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      title={t(`statusActions.${actionKey}.title`)}
+      description={t(`statusActions.${actionKey}.description`)}
+      confirmLabel={t(`statusActions.${actionKey}.confirm`)}
+      destructive={actionKey === 'close'}
+      confirmDisabled={saving}
+      onConfirm={confirm}
+    />
+  ) : null;
+
+  return { action, openDialog: () => setOpen(true), dialog };
+}
+
+/**
+ * Botón de la acción principal de estado, con confirmación que explica lo que implica.
+ */
+export default function CompetitionStatusActions({
+  competitionId,
+  status,
+  actionKey,
+  onChanged,
+  size = 'sm',
+  className,
+  disabled = false,
+}) {
+  const { t } = useTranslation('competitions');
+  const key = actionKey || PRIMARY_ACTION[status || 'published'];
+  const { action, openDialog, dialog } = useStatusAction({ competitionId, actionKey: key, onChanged });
+  if (!action) return null;
+  const Icon = action.icon;
+
   return (
     <>
       <Button
@@ -44,20 +93,13 @@ export default function CompetitionStatusActions({ competitionId, status, onChan
         size={size}
         variant={action.variant}
         className={className}
-        onClick={() => setOpen(true)}
+        disabled={disabled}
+        onClick={openDialog}
       >
-        {t(`detail.${action.key}`)}
+        {Icon ? <Icon className="size-4" /> : null}
+        {t(`detail.${key}`)}
       </Button>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={t(`statusActions.${action.key}.title`)}
-        description={t(`statusActions.${action.key}.description`)}
-        confirmLabel={t(`statusActions.${action.key}.confirm`)}
-        destructive={action.key === 'close'}
-        confirmDisabled={saving}
-        onConfirm={confirm}
-      />
+      {dialog}
     </>
   );
 }

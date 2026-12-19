@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { Users, Trash2, Pencil, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, ArrowUp, ArrowDown, Calendar, Flag } from 'lucide-react';
@@ -278,6 +278,10 @@ const CompetitionParticipants = ({ onCompetitionChange }) => {
     [setSearchParams],
   );
 
+  const loadedOnceRef = useRef(false);
+  const onCompetitionChangeRef = useRef(onCompetitionChange);
+  onCompetitionChangeRef.current = onCompetitionChange;
+
   const loadCompetition = useCallback(async () => {
     try {
       setLoading(true);
@@ -286,6 +290,9 @@ const CompetitionParticipants = ({ onCompetitionChange }) => {
       setParticipants(response.data.participants || []);
       setStartOrderDraft({});
       setError(null);
+      // Tras un cambio (no en la primera carga) avisa al detalle para refrescar la lista de comprobación.
+      if (loadedOnceRef.current) onCompetitionChangeRef.current?.();
+      loadedOnceRef.current = true;
     } catch (err) {
       console.error('Error al cargar competición:', err);
       setError(t('detail.loadError'));

@@ -36,7 +36,7 @@ const {
   normalizeStatus,
   timingForbiddenReason,
   participantMutationForbiddenReason,
-  metadataEditForbiddenReason,
+  resolveMetadataEdit,
   signupForbiddenReason,
   registrationDeadlineForbiddenReason,
   validateManualStatusTransition,
@@ -755,6 +755,45 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+/**
+ * Guarda el motivo de un desbloqueo de ajustes por fuerza mayor (competición iniciada o cerrada).
+ * @returns {Promise<string|null>} mensaje de error o null
+ */
+async function recordSettingsUnlock(competitionId, userId, status, reason, changes) {
+  const { error } = await supabase.from('competition_settings_unlocks').insert([
+    {
+      competition_id: competitionId,
+      user_id: userId,
+      status_at_unlock: status || null,
+      reason,
+      changes: changes || {},
+    },
+  ]);
+  if (error) {
+    console.error('Error al registrar desbloqueo de ajustes:', error);
+    return 'No se pudo registrar el motivo del desbloqueo. Inténtalo de nuevo.';
+  }
+  return null;
+}
+
+/** Cuenta tiempos registrados en rondas posteriores a `maxRound`. */
+async function countTimingsBeyondRound(competitionId, maxRound) {
+  const { data: parts, error: partErr } = await supabase
+    .from('competition_participants')
+    .select('id')
+    .eq('competition_id', competitionId);
+  if (partErr) throw new Error(partErr.message);
+  const ids = (parts || []).map((p) => p.id);
+  if (ids.length === 0) return 0;
+  const { count, error } = await supabase
+    .from('competition_timings')
+    .select('*', { count: 'exact', head: true })
+    .in('participant_id', ids)
+    .gt('round_number', maxRound);
+  if (error) throw new Error(error.message);
+  return count || 0;
+}
+
 // Actualizar una competición
 router.put('/:id', async (req, res) => {
   try {
@@ -768,15 +807,21 @@ router.put('/:id', async (req, res) => {
       registration_deadline,
       is_multi_stage,
       laps_per_round,
+      force_unlock_reason,
     } = req.body;
 
-    const access = await requireManageCompetition(supabase, req.user, id, 'id, num_slots, rounds, organizer, club_id, is_multi_stage');
+    const access = await requireManageCompetition(
+      supabase,
+      req.user,
+      id,
+      'id, num_slots, rounds, organizer, club_id, is_multi_stage, status',
+    );
     if (!access.ok) return access.respond(res);
     const existingComp = access.competition;
 
-    const metaBlock = metadataEditForbiddenReason(existingComp.status);
-    if (metaBlock) {
-      return res.status(400).json({ error: metaBlock });
+    const editCheck = resolveMetadataEdit(existingComp.status, force_unlock_reason);
+    if (editCheck.error) {
+      return res.status(400).json({ error: editCheck.error });
     }
 
     // Validaciones
@@ -813,12 +858,18 @@ router.put('/:id', async (req, res) => {
 
     // Verificar que no se reduzca el número de rondas si ya hay tiempos registrados
     if (rounds) {
-      // Aquí podrías añadir lógica para verificar si ya hay tiempos registrados
-      // Por ahora, solo verificamos que el valor sea válido
       if (rounds < 1) {
-        return res.status(400).json({ 
-          error: 'El número de rondas debe ser al menos 1' 
+        return res.status(400).json({
+          error: 'El número de rondas debe ser al menos 1',
         });
+      }
+      if (rounds < existingComp.rounds) {
+        const beyond = await countTimingsBeyondRound(id, rounds);
+        if (beyond > 0) {
+          return res.status(400).json({
+            error: `No se puede reducir a ${rounds} rondas: hay ${beyond} tiempos registrados en rondas posteriores. Elimínalos antes.`,
+          });
+        }
       }
     }
 
@@ -876,6 +927,19 @@ router.put('/:id', async (req, res) => {
       }
     }
 
+    if (editCheck.forced) {
+      const unlockErr = await recordSettingsUnlock(
+        id,
+        req.user.id,
+        existingComp.status,
+        editCheck.reason,
+        updateData,
+      );
+      if (unlockErr) {
+        return res.status(500).json({ error: unlockErr });
+      }
+    }
+
     const { data, error } = await supabase
       .from('competitions')
       .update(updateData)
@@ -907,6 +971,32 @@ router.put('/:id', async (req, res) => {
     res.json(data);
   } catch (error) {
     console.error('Error en PUT /competitions/:id:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Historial de desbloqueos de ajustes por fuerza mayor (solo gestión)
+router.get('/:id/settings-unlocks', param('id').isUUID(), handleValidationErrors, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const access = await requireManageCompetition(supabase, req.user, id);
+    if (!access.ok) return access.respond(res);
+
+    const { data, error } = await supabase
+      .from('competition_settings_unlocks')
+      .select('id, user_id, status_at_unlock, reason, changes, created_at')
+      .eq('competition_id', id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      // Tabla aún no migrada: no romper la pantalla de ajustes.
+      console.error('Error al obtener desbloqueos de ajustes:', error);
+      return res.json([]);
+    }
+    res.json(data || []);
+  } catch (error) {
+    console.error('Error en GET /competitions/:id/settings-unlocks:', error);
     res.status(500).json({ error: error.message });
   }
 });
@@ -979,9 +1069,9 @@ router.put(
         });
       }
 
-      const metaBlock = metadataEditForbiddenReason(existingComp.status);
-      if (metaBlock) {
-        return res.status(400).json({ error: metaBlock });
+      const editCheck = resolveMetadataEdit(existingComp.status, req.body.force_unlock_reason);
+      if (editCheck.error) {
+        return res.status(400).json({ error: editCheck.error });
       }
 
       const maxRound = existingComp.rounds;
@@ -1043,6 +1133,19 @@ router.put(
             circuit_name: circuitNameToStore,
             laps_per_round: lapsPerRound,
           });
+        }
+      }
+
+      if (editCheck.forced) {
+        const unlockErr = await recordSettingsUnlock(
+          id,
+          req.user.id,
+          existingComp.status,
+          editCheck.reason,
+          { round_stages: rowsToUpsert },
+        );
+        if (unlockErr) {
+          return res.status(500).json({ error: unlockErr });
         }
       }
 
