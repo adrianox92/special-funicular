@@ -10,6 +10,7 @@ import { Label } from './ui/label';
 import { Button } from './ui/button';
 import { Alert, AlertDescription } from './ui/alert';
 import LanguageSelector from './LanguageSelector';
+import { AppleSignInButton, GoogleSignInButton } from './SocialSignInButtons';
 import {
   clearStoredReturnUrl,
   persistReturnUrl,
@@ -218,10 +219,7 @@ const Login = () => {
               ) : (
                 <>
                   <div className="space-y-4">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full"
+                    <AppleSignInButton
                       onClick={handleAppleSignIn}
                       onKeyDown={handleAppleKeyDown}
                       disabled={socialBusy}
@@ -229,11 +227,8 @@ const Login = () => {
                       tabIndex={0}
                     >
                       {appleLabel}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full"
+                    </AppleSignInButton>
+                    <GoogleSignInButton
                       onClick={handleGoogleSignIn}
                       onKeyDown={handleGoogleKeyDown}
                       disabled={socialBusy}
@@ -241,7 +236,7 @@ const Login = () => {
                       tabIndex={0}
                     >
                       {googleLabel}
-                    </Button>
+                    </GoogleSignInButton>
                     <div className="relative">
                       <div className="absolute inset-0 flex items-center">
                         <span className="w-full border-t" />
@@ -320,10 +315,7 @@ const Login = () => {
                     </span>
                   </span>
                 </label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
+                <AppleSignInButton
                   onClick={handleAppleSignIn}
                   onKeyDown={handleAppleKeyDown}
                   disabled={socialBusy}
@@ -331,11 +323,8 @@ const Login = () => {
                   tabIndex={0}
                 >
                   {appleLabel}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
+                </AppleSignInButton>
+                <GoogleSignInButton
                   onClick={handleGoogleSignIn}
                   onKeyDown={handleGoogleKeyDown}
                   disabled={socialBusy}
@@ -343,7 +332,7 @@ const Login = () => {
                   tabIndex={0}
                 >
                   {googleLabel}
-                </Button>
+                </GoogleSignInButton>
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t" />
