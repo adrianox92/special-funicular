@@ -970,5 +970,19 @@
     "provisionalText_one": "{{count}} time is missing. You can export it now; the PDF will be marked as provisional.",
     "provisionalText_other": "{{count}} times are missing. You can export it now; the PDF will be marked as provisional.",
     "closeHint": "Once closed, nobody can record or change times and the standings become final."
+  },
+  "duplicate": {
+    "menu": "Duplicate",
+    "title": "Duplicate competition",
+    "description": "Creates a draft with the same setup, categories, points rules and per-stage circuits.",
+    "defaultName": "{{name}} (copy)",
+    "includeParticipants": "Also copy the drivers",
+    "includeParticipantsHint": "Handy for series and leagues with the same grid. Times are not copied.",
+    "notCopied": "Date, signup deadline, times, pending signups and the uploaded regulation PDF (its link is kept) are not copied. You will land in Settings to review them.",
+    "cancel": "Cancel",
+    "submit": "Duplicate",
+    "saving": "Duplicating…",
+    "done": "Competition duplicated as a draft",
+    "error": "Could not duplicate the competition"
   }
 }

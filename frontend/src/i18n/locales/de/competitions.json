@@ -970,5 +970,19 @@
     "provisionalText_one": "Es fehlt {{count}} Zeit. Du kannst schon exportieren; das PDF wird als vorläufig markiert.",
     "provisionalText_other": "Es fehlen {{count}} Zeiten. Du kannst schon exportieren; das PDF wird als vorläufig markiert.",
     "closeHint": "Nach dem Schließen kann niemand mehr Zeiten erfassen oder ändern, und die Wertung ist endgültig."
+  },
+  "duplicate": {
+    "menu": "Duplizieren",
+    "title": "Wettbewerb duplizieren",
+    "description": "Erstellt einen Entwurf mit denselben Einstellungen, Kategorien, Punkteregeln und Etappenstrecken.",
+    "defaultName": "{{name}} (Kopie)",
+    "includeParticipants": "Auch die Fahrer kopieren",
+    "includeParticipantsHint": "Praktisch für Serien und Ligen mit gleichem Starterfeld. Zeiten werden nicht kopiert.",
+    "notCopied": "Datum, Anmeldeschluss, Zeiten, offene Anmeldungen und das hochgeladene Reglement-PDF (der Link bleibt) werden nicht kopiert. Danach landest du in den Einstellungen.",
+    "cancel": "Abbrechen",
+    "submit": "Duplizieren",
+    "saving": "Wird dupliziert…",
+    "done": "Wettbewerb als Entwurf dupliziert",
+    "error": "Wettbewerb konnte nicht dupliziert werden"
   }
 }

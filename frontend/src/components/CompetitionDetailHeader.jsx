@@ -14,7 +14,9 @@ import {
   Undo2,
   MapPin,
   CalendarClock,
+  Copy,
 } from 'lucide-react';
+import DuplicateCompetitionDialog from './competition/DuplicateCompetitionDialog';
 import { formatCompetitionEventDate } from '../utils/competitionEventInfo';
 import { useAuth } from '../context/AuthContext';
 import { isLicenseAdminUser } from '../lib/licenseAdmin';
@@ -48,6 +50,7 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
   const navigate = useNavigate();
   const { user } = useAuth();
   const [timingSyncOpen, setTimingSyncOpen] = useState(false);
+  const [duplicateOpen, setDuplicateOpen] = useState(false);
 
   const canUseOrganizerTools = Boolean(
     (user?.id && competition?.organizer === user.id) || isLicenseAdminUser(user),
@@ -195,6 +198,10 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
                     <Settings className="size-4" />
                     {t('settings.title')}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setDuplicateOpen(true)}>
+                    <Copy className="size-4" />
+                    {t('duplicate.menu')}
+                  </DropdownMenuItem>
                   {closeAction.action && (
                     <>
                       <DropdownMenuSeparator className="sm:hidden" />
@@ -247,6 +254,13 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
 
       {secondary.dialog}
       {closeAction.dialog}
+      {canUseOrganizerTools && (
+        <DuplicateCompetitionDialog
+          competition={{ ...competition, id: competitionId }}
+          open={duplicateOpen}
+          onOpenChange={setDuplicateOpen}
+        />
+      )}
 
       {competition.league?.id ? (
         <LeagueTimingSyncDialog

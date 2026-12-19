@@ -970,5 +970,19 @@
     "provisionalText_one": "Manca {{count}} tempo. Puoi già esportarla; il PDF sarà segnato come provvisorio.",
     "provisionalText_other": "Mancano {{count}} tempi. Puoi già esportarla; il PDF sarà segnato come provvisorio.",
     "closeHint": "Una volta chiusa, nessuno potrà registrare o modificare tempi e la classifica diventa definitiva."
+  },
+  "duplicate": {
+    "menu": "Duplica",
+    "title": "Duplica competizione",
+    "description": "Crea una bozza con la stessa configurazione, categorie, regole punti e circuiti per tappa.",
+    "defaultName": "{{name}} (copia)",
+    "includeParticipants": "Copia anche i piloti",
+    "includeParticipantsHint": "Utile per serie e campionati con la stessa griglia. I tempi non vengono copiati.",
+    "notCopied": "Data, scadenza iscrizioni, tempi, iscrizioni in sospeso e il PDF del regolamento caricato (il link resta) non vengono copiati. Poi andrai nelle Impostazioni per rivederli.",
+    "cancel": "Annulla",
+    "submit": "Duplica",
+    "saving": "Duplicazione…",
+    "done": "Competizione duplicata come bozza",
+    "error": "Impossibile duplicare la competizione"
   }
 }

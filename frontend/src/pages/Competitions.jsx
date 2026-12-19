@@ -13,7 +13,9 @@ import {
   Search,
   Trash2,
   MapPin,
+  Copy,
 } from 'lucide-react';
+import DuplicateCompetitionDialog from '../components/competition/DuplicateCompetitionDialog';
 import { formatCompetitionEventDate } from '../utils/competitionEventInfo';
 import axios from '../lib/axios';
 import { Button } from '../components/ui/button';
@@ -68,6 +70,7 @@ const Competitions = () => {
   const [error, setError] = useState(null);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [duplicateSource, setDuplicateSource] = useState(null);
   const [roleTab, setRoleTab] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [query, setQuery] = useState('');
@@ -240,6 +243,11 @@ const Competitions = () => {
       </div>
 
       <CreateCompetitionWizard open={wizardOpen} onOpenChange={setWizardOpen} />
+      <DuplicateCompetitionDialog
+        competition={duplicateSource}
+        open={Boolean(duplicateSource)}
+        onOpenChange={(open) => !open && setDuplicateSource(null)}
+      />
       <ConfirmDialog
         open={Boolean(deleteId)}
         onOpenChange={(open) => !open && setDeleteId(null)}
@@ -379,7 +387,11 @@ const Competitions = () => {
                               )}
                               {canManage && (
                                 <>
-                                  {competition.public_slug && <DropdownMenuSeparator />}
+                                  <DropdownMenuItem onSelect={() => setDuplicateSource(competition)}>
+                                    <Copy className="size-4" />
+                                    {t('duplicate.menu')}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
                                   <DropdownMenuItem
                                     className="text-destructive focus:text-destructive"
                                     onSelect={() => setDeleteId(competition.id)}
