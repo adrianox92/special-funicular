@@ -118,7 +118,10 @@
       "category": "Categoria",
       "vehicle": "Veicolo",
       "points": "Punti",
-      "actions": "Azioni"
+      "actions": "Azioni",
+      "pointsShort": "{{count}} pt",
+      "moveUp": "Sposta su nell’ordine di partenza",
+      "moveDown": "Sposta giù nell’ordine di partenza"
     },
     "externalVehicle": "Esterno",
     "noCategory": "Senza categoria",
@@ -382,7 +385,8 @@
       "general": "Generale",
       "generalTitle": "Classifica generale",
       "categoryTitle": "Classifica — {{name}}",
-      "empty": "Nessun tempo per mostrare la classifica"
+      "empty": "Nessun tempo per mostrare la classifica",
+      "roundsShort": "{{done}}/{{total}} turni"
     },
     "progress": {
       "title": "Avanzamento",
@@ -938,5 +942,24 @@
     "created": "Competizione creata come bozza",
     "createError": "Impossibile creare la competizione",
     "setupError": "La competizione è stata creata, ma non è stato possibile aggiungere la categoria o i piloti"
+  },
+  "race": {
+    "roundOf": "Turno {{round}} di {{total}}",
+    "timesCount": "{{done}}/{{total}} tempi",
+    "nextOnTrack": "Prossimo in pista",
+    "registerFor": "Tempo di {{name}}",
+    "allDone": "Tutti i tempi sono registrati.",
+    "tabGrid": "Griglia",
+    "gridTitle": "Turno × pilota",
+    "gridHint": "Tocca una casella vuota per registrare il tempo, o una verde per modificarlo.",
+    "gridLegend": "Verde: tempo registrato. NP: non partecipa. Vuoto: in attesa.",
+    "roundShort": "T{{n}}",
+    "cellDone": "{{name}}, turno {{round}}: {{time}}",
+    "cellNp": "{{name}}, turno {{round}}: non partecipa",
+    "cellPending": "{{name}}, turno {{round}}: in attesa",
+    "provisionalTitle": "Classifica provvisoria",
+    "provisionalText_one": "Manca {{count}} tempo. Puoi già esportarla; il PDF sarà segnato come provvisorio.",
+    "provisionalText_other": "Mancano {{count}} tempi. Puoi già esportarla; il PDF sarà segnato come provvisorio.",
+    "closeHint": "Una volta chiusa, nessuno potrà registrare o modificare tempi e la classifica diventa definitiva."
   }
 }

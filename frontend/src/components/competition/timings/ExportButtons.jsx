@@ -10,11 +10,14 @@ const FORMATS = [
   { key: 'csv', ext: 'csv', icon: FileSpreadsheet },
   { key: 'pdf', ext: 'pdf', icon: FileText },
   { key: 'xlsx', ext: 'xlsx', icon: Table2 },
-  { key: 'social', ext: 'pdf', icon: Share2, suffix: 'social' },
+  { key: 'social', ext: 'pdf', icon: Share2, suffix: 'social', needsComplete: true },
 ];
 
-/** Botones de exportación de resultados. */
-export default function ExportButtons({ competition, className = 'flex flex-wrap gap-2' }) {
+/**
+ * Botones de exportación. CSV, PDF y Excel están siempre disponibles (si faltan tiempos, el PDF sale
+ * marcado como provisional); la imagen para redes solo con todos los tiempos.
+ */
+export default function ExportButtons({ competition, complete = true, className = 'flex flex-wrap gap-2' }) {
   const { t } = useTranslation('competitions');
   const handle = async (fmt) => {
     try {
@@ -28,7 +31,7 @@ export default function ExportButtons({ competition, className = 'flex flex-wrap
   };
   return (
     <div className={className}>
-      {FORMATS.map((fmt) => {
+      {FORMATS.filter((fmt) => complete || !fmt.needsComplete).map((fmt) => {
         const Icon = fmt.icon;
         return (
           <Button key={fmt.key} variant="outline" onClick={() => handle(fmt)}>

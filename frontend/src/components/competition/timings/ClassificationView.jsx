@@ -67,7 +67,34 @@ export default function ClassificationView({ data }) {
             : t('timingsPage.classification.categoryTitle', { name: categoryName || '' })}
         </h3>
         {rows.length > 0 ? (
-          <div className="overflow-x-auto">
+          <>
+          {/* Móvil: lista compacta (posición, piloto, tiempo, puntos) */}
+          <ol className="divide-y sm:hidden">
+            {rows.map((row, index) => (
+              <li key={row.id} className="flex items-center gap-3 py-2.5">
+                <Badge variant="secondary" className={`size-7 shrink-0 justify-center rounded-full p-0 ${PODIUM[row.position] || ''}`}>
+                  {row.position}
+                </Badge>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{getParticipantName(row.participant_id)}</p>
+                  <p className="truncate text-xs tabular-nums text-muted-foreground">
+                    {secondsToTimeString(row.total_time_seconds)}
+                    {index > 0 ? ` · ${formatTimeDiff(row.total_time_seconds - rows[0].total_time_seconds)}` : ''}
+                    {' · '}
+                    {t('timingsPage.classification.roundsShort', {
+                      done: row.rounds_completed - row.rounds_dnp,
+                      total: competition?.rounds || 0,
+                    })}
+                    {row.penalty_seconds > 0 ? ` · +${row.penalty_seconds}s` : ''}
+                  </p>
+                </div>
+                <Badge variant="outline" className="shrink-0 tabular-nums">
+                  {t('manage.table.pointsShort', { count: pointsByParticipant[row.participant_id] ?? 0 })}
+                </Badge>
+              </li>
+            ))}
+          </ol>
+          <div className="hidden overflow-x-auto sm:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -123,6 +150,7 @@ export default function ClassificationView({ data }) {
               </TableBody>
             </Table>
           </div>
+          </>
         ) : (
           <p className="text-muted-foreground text-center py-8">{t('timingsPage.classification.empty')}</p>
         )}

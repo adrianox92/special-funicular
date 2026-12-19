@@ -79,6 +79,7 @@ export default function CompetitionStatusActions({
   size = 'sm',
   className,
   disabled = false,
+  label,
 }) {
   const { t } = useTranslation('competitions');
   const key = actionKey || PRIMARY_ACTION[status || 'published'];
@@ -97,7 +98,7 @@ export default function CompetitionStatusActions({
         onClick={openDialog}
       >
         {Icon ? <Icon className="size-4" /> : null}
-        {t(`detail.${key}`)}
+        {label || t(`detail.${key}`)}
       </Button>
       {dialog}
     </>
