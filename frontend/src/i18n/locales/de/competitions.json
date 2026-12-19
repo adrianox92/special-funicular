@@ -386,7 +386,9 @@
       "generalTitle": "Gesamtwertung",
       "categoryTitle": "Wertung — {{name}}",
       "empty": "Noch keine Zeiten für eine Wertung",
-      "roundsShort": "{{done}}/{{total}} Runden"
+      "roundsShort": "{{done}}/{{total}} Runden",
+      "roundsBehind_one": "-{{count}} Runde",
+      "roundsBehind_other": "-{{count}} Runden"
     },
     "progress": {
       "title": "Fortschritt",

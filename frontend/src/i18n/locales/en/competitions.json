@@ -386,7 +386,9 @@
       "generalTitle": "Overall standings",
       "categoryTitle": "Standings — {{name}}",
       "empty": "No timings yet to show standings",
-      "roundsShort": "{{done}}/{{total}} rounds"
+      "roundsShort": "{{done}}/{{total}} rounds",
+      "roundsBehind_one": "-{{count}} round",
+      "roundsBehind_other": "-{{count}} rounds"
     },
     "progress": {
       "title": "Competition progress",

@@ -386,7 +386,9 @@
       "generalTitle": "Clasificación general",
       "categoryTitle": "Clasificación — {{name}}",
       "empty": "No hay tiempos registrados para mostrar la clasificación",
-      "roundsShort": "{{done}}/{{total}} rondas"
+      "roundsShort": "{{done}}/{{total}} rondas",
+      "roundsBehind_one": "-{{count}} ronda",
+      "roundsBehind_other": "-{{count}} rondas"
     },
     "progress": {
       "title": "Progreso de la competición",

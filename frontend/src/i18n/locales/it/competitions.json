@@ -386,7 +386,9 @@
       "generalTitle": "Classifica generale",
       "categoryTitle": "Classifica — {{name}}",
       "empty": "Nessun tempo per mostrare la classifica",
-      "roundsShort": "{{done}}/{{total}} turni"
+      "roundsShort": "{{done}}/{{total}} turni",
+      "roundsBehind_one": "-{{count}} manche",
+      "roundsBehind_other": "-{{count}} manche"
     },
     "progress": {
       "title": "Avanzamento",

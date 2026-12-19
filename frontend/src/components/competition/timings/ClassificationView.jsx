@@ -15,6 +15,8 @@ const PODIUM = {
   3: 'bg-blue-600 hover:bg-blue-600 text-white',
 };
 
+const racedOf = (row) => (row.rounds_completed || 0) - (row.rounds_dnp || 0);
+
 /** Clasificación general o por categoría. */
 export default function ClassificationView({ data }) {
   const { t } = useTranslation('competitions');
@@ -28,6 +30,12 @@ export default function ClassificationView({ data }) {
     getVehicleInfo,
   } = data;
   const [activeTab, setActiveTab] = useState('general');
+  // Con menos rondas corridas el tiempo no es comparable: se muestra cuántas rondas faltan.
+  const gapLabel = (row, ref) => {
+    const missing = racedOf(ref) - racedOf(row);
+    if (missing > 0) return t('timingsPage.classification.roundsBehind', { count: missing });
+    return formatTimeDiff(row.total_time_seconds - ref.total_time_seconds);
+  };
 
   const categoryRows = useMemo(() => {
     const map = {};
@@ -79,7 +87,7 @@ export default function ClassificationView({ data }) {
                   <p className="truncate text-sm font-medium">{getParticipantName(row.participant_id)}</p>
                   <p className="truncate text-xs tabular-nums text-muted-foreground">
                     {secondsToTimeString(row.total_time_seconds)}
-                    {index > 0 ? ` · ${formatTimeDiff(row.total_time_seconds - rows[0].total_time_seconds)}` : ''}
+                    {index > 0 ? ` · ${gapLabel(row, rows[0])}` : ''}
                     {' · '}
                     {t('timingsPage.classification.roundsShort', {
                       done: row.rounds_completed - row.rounds_dnp,
@@ -113,9 +121,9 @@ export default function ClassificationView({ data }) {
               <TableBody>
                 {rows.map((row, index) => {
                   const leaderDiff =
-                    index === 0 ? '-' : formatTimeDiff(row.total_time_seconds - rows[0].total_time_seconds);
+                    index === 0 ? '-' : gapLabel(row, rows[0]);
                   const previousDiff =
-                    index === 0 ? '-' : formatTimeDiff(row.total_time_seconds - rows[index - 1].total_time_seconds);
+                    index === 0 ? '-' : gapLabel(row, rows[index - 1]);
                   return (
                     <TableRow key={row.id}>
                       <TableCell>
