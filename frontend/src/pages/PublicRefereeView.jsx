@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription } from '../components/ui/alert';
@@ -14,6 +15,7 @@ const publicRefereeApi = axios.create({
 
 const PublicRefereeView = () => {
   const { token } = useParams();
+  const { t } = useTranslation('competitions');
   const [competition, setCompetition] = useState(null);
   const [participants, setParticipants] = useState([]);
   const [timings, setTimings] = useState([]);
@@ -47,11 +49,11 @@ const PublicRefereeView = () => {
       setError(null);
     } catch (e) {
       console.error(e);
-      setError(e.response?.data?.error || 'Enlace no válido o desactivado');
+      setError(e.response?.data?.error || t('refereeView.invalidLink'));
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, t]);
 
   useEffect(() => {
     loadCompetitionData();
@@ -66,7 +68,7 @@ const PublicRefereeView = () => {
     return (
       <div className="mt-4 flex flex-col items-center justify-center gap-3 min-h-[40vh]">
         <Spinner className="size-8" />
-        <p className="text-muted-foreground">Cargando…</p>
+        <p className="text-muted-foreground">{t('refereeView.loading')}</p>
       </div>
     );
   }
@@ -87,7 +89,7 @@ const PublicRefereeView = () => {
       <div className="mt-4 p-4 max-w-lg mx-auto">
         <Alert>
           <AlertDescription>
-            Aún no hay participantes confirmados en esta competición.
+            {t('refereeView.noConfirmed')}
           </AlertDescription>
         </Alert>
       </div>

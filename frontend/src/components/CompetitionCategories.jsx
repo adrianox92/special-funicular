@@ -29,6 +29,7 @@ import {
 } from './ui/alert-dialog';
 import CompetitionRegulation from './CompetitionRegulation';
 import { hasRegulation } from '../utils/competitionRegulation';
+import { useTranslation } from 'react-i18next';
 
 const REGULATION_MAX = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -40,6 +41,7 @@ const emptyForm = () => ({
 });
 
 const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = false }) => {
+  const { t } = useTranslation('competitions');
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -59,7 +61,7 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
       setError(null);
     } catch (err) {
       console.error('Error al cargar categorías:', err);
-      setError('Error al cargar las categorías');
+      setError(t('categories.loadError'));
     } finally {
       setLoading(false);
     }
@@ -88,7 +90,7 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
 
   const uploadCategoryRegulation = async (categoryId, file) => {
     if (file.size > REGULATION_MAX) {
-      throw new Error('El archivo no puede superar 10 MB');
+      throw new Error(t('categories.fileTooBig'));
     }
     const fd = new FormData();
     fd.append('file', file);
@@ -100,11 +102,11 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
   const handleSave = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      setSaveError('El nombre de la categoría es requerido');
+      setSaveError(t('categories.nameRequired'));
       return;
     }
     if (formData.regulationMode === 'file' && pendingFile && pendingFile.size > REGULATION_MAX) {
-      setSaveError('El archivo no puede superar 10 MB');
+      setSaveError(t('categories.fileTooBig'));
       return;
     }
 
@@ -141,10 +143,10 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
       setPendingFile(null);
       loadCategories();
       onCategoryChange?.();
-      toast.success(editingCategory ? 'Categoría actualizada' : 'Categoría creada');
+      toast.success(editingCategory ? t('categories.updated') : t('categories.created'));
     } catch (err) {
       console.error('Error al guardar categoría:', err);
-      setSaveError(err.response?.data?.error || err.message || 'Error al guardar la categoría');
+      setSaveError(err.response?.data?.error || err.message || t('categories.saveError'));
     } finally {
       setSaving(false);
     }
@@ -168,10 +170,10 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
           : prev
       );
       setFormData((prev) => ({ ...prev, regulationMode: 'none' }));
-      toast.success('Fichero de reglamento eliminado');
+      toast.success(t('categories.fileRemoved'));
       loadCategories();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Error al eliminar el fichero');
+      toast.error(err.response?.data?.error || t('categories.fileRemoveError'));
     } finally {
       setSaving(false);
     }
@@ -190,7 +192,7 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
       onCategoryChange?.();
     } catch (err) {
       console.error('Error al eliminar categoría:', err);
-      toast.error('Error al eliminar la categoría');
+      toast.error(t('categories.deleteError'));
     }
   };
 
@@ -200,12 +202,12 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
         <CardHeader>
           <h6 className="font-semibold flex items-center gap-2">
             <Tags className="size-4" />
-            Categorías
+            {t('categories.title')}
           </h6>
         </CardHeader>
         <CardContent className="text-center py-8">
           <Spinner className="size-6 mx-auto mb-2" />
-          <p className="text-muted-foreground text-sm">Cargando categorías...</p>
+          <p className="text-muted-foreground text-sm">{t('categories.loading')}</p>
         </CardContent>
       </Card>
     );
@@ -223,12 +225,12 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
         <CardHeader className="flex flex-row items-center justify-between">
           <h6 className="font-semibold flex items-center gap-2">
             <Tags className="size-4" />
-            Categorías ({categories.length})
+            {t('categories.titleCount', { count: categories.length })}
           </h6>
           {!readOnly && (
             <Button size="sm" onClick={() => openModal()} className="flex items-center gap-1">
               <Plus className="size-4" />
-              Añadir
+              {t('categories.add')}
             </Button>
           )}
         </CardHeader>
@@ -242,11 +244,11 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
           {categories.length === 0 ? (
             <div className="text-center py-8">
               <Tags className="size-8 mx-auto text-muted-foreground mb-3" />
-              <p className="text-muted-foreground mb-4">No hay categorías definidas</p>
+              <p className="text-muted-foreground mb-4">{t('categories.empty')}</p>
               {!readOnly && (
                 <Button variant="outline" size="sm" onClick={() => openModal()} className="flex items-center gap-1 mx-auto">
                   <Plus className="size-4" />
-                  Crear Primera Categoría
+                  {t('categories.createFirst')}
                 </Button>
               )}
             </div>
@@ -262,7 +264,7 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
                     {hasRegulation(category) && (
                       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                         <FileText className="size-3.5" />
-                        Reglamento
+                        {t('categories.regulation')}
                       </span>
                     )}
                   </div>
@@ -292,15 +294,15 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
       <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => !open && setDeleteConfirm({ open: false, categoryId: null })}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar categoría?</AlertDialogTitle>
+            <AlertDialogTitle>{t('categories.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              ¿Estás seguro de que quieres eliminar esta categoría? Esta acción no se puede deshacer.
+              {t('categories.deleteText')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t('timingsPage.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Eliminar
+              {t('timingsPage.deleteConfirm.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -313,9 +315,9 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Tags className="size-5" />
-              {editingCategory ? 'Editar Categoría' : 'Nueva Categoría'}
+              {editingCategory ? t('categories.editTitle') : t('categories.newTitle')}
             </DialogTitle>
-            <DialogDescription>Define una categoría para agrupar participantes similares</DialogDescription>
+            <DialogDescription>{t('categories.subtitle')}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSave}>
             <div className="space-y-4 py-4">
@@ -325,23 +327,23 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
                 </Alert>
               )}
               <div className="space-y-2">
-                <Label htmlFor="category-name">Nombre de la categoría</Label>
+                <Label htmlFor="category-name">{t('categories.name')}</Label>
                 <Input
                   id="category-name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Ej: F1, GT, Rally, Clásicos..."
+                  placeholder={t('categories.namePlaceholder')}
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Reglamento (opcional)</Label>
+                <Label>{t('categories.regulationOptional')}</Label>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { value: 'none', label: 'Sin reglamento' },
-                    { value: 'url', label: 'URL externa' },
-                    { value: 'file', label: 'Subir fichero' },
+                    { value: 'none', label: t('categories.regModes.none') },
+                    { value: 'url', label: t('categories.regModes.url') },
+                    { value: 'file', label: t('categories.regModes.file') },
                   ].map((opt) => (
                     <Button
                       key={opt.value}
@@ -361,7 +363,7 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
 
               {formData.regulationMode === 'url' && (
                 <div className="space-y-2">
-                  <Label htmlFor="category-regulation-url">URL del reglamento</Label>
+                  <Label htmlFor="category-regulation-url">{t('categories.regulationUrl')}</Label>
                   <Input
                     id="category-regulation-url"
                     type="url"
@@ -392,7 +394,7 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
                       </Button>
                     </div>
                   )}
-                  <Label htmlFor="category-regulation-file">Fichero (PDF o Word, máx. 10 MB)</Label>
+                  <Label htmlFor="category-regulation-file">{t('categories.regulationFile')}</Label>
                   <Input
                     id="category-regulation-file"
                     type="file"
@@ -403,15 +405,15 @@ const CompetitionCategories = ({ competitionId, onCategoryChange, readOnly = fal
               )}
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowModal(false)}>Cancelar</Button>
+              <Button type="button" variant="outline" onClick={() => setShowModal(false)}>{t('timingsPage.cancel')}</Button>
               <Button type="submit" disabled={saving}>
                 {saving ? (
                   <>
                     <Spinner className="size-4 mr-2" />
-                    Guardando...
+                    {t('timingsPage.saving')}
                   </>
                 ) : (
-                  editingCategory ? 'Actualizar' : 'Crear'
+                  editingCategory ? t('ruleForm.update') : t('ruleForm.create')
                 )}
               </Button>
             </DialogFooter>

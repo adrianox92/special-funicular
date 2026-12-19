@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { Trophy, Users, Calendar, Flag, CheckCircle, AlertTriangle, ArrowLeft, FileText, ExternalLink } from 'lucide-react';
 import axios from '../lib/axios';
 import { useTheme } from '../context/ThemeContext';
@@ -72,14 +73,15 @@ const SignupLayout = ({ headerLogoSrc, headerRight, title, children }) => (
   </div>
 );
 
-const RegulationNotice = ({ link, title = 'Reglamento' }) => {
+const RegulationNotice = ({ link, title }) => {
+  const { t } = useTranslation('competitions');
   if (!link) return null;
   return (
     <Alert className="border-primary/30 bg-primary/5">
       <FileText className="size-4" />
       <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <span>
-          <strong>{title}:</strong> consulta las normas antes de inscribirte.
+          <strong>{title || t('categories.regulation')}:</strong> {t('signupPage.regulationNotice')}
         </span>
         <Button variant="outline" size="sm" asChild className="shrink-0">
           <a href={link.href} target="_blank" rel="noopener noreferrer">
@@ -93,6 +95,7 @@ const RegulationNotice = ({ link, title = 'Reglamento' }) => {
 };
 
 const CompetitionSignup = () => {
+  const { t, i18n } = useTranslation('competitions');
   const { slug } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
@@ -130,9 +133,9 @@ const CompetitionSignup = () => {
     } catch (err) {
       console.error('Error al cargar competición:', err);
       if (err.response?.status === 404) {
-        setError('Competición no encontrada');
+        setError(t('publicStatusPage.notFound'));
       } else {
-        setError('Error al cargar la información de la competición');
+        setError(t('publicStatusPage.loadError'));
       }
     } finally {
       setLoading(false);
@@ -179,24 +182,24 @@ const CompetitionSignup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      setSubmitError('El nombre es requerido');
+      setSubmitError(t('signupPage.errors.name'));
       return;
     }
     if (!formData.email.trim()) {
-      setSubmitError('El email es requerido');
+      setSubmitError(t('signupPage.errors.email'));
       return;
     }
     if (competition.categories?.length > 0 && !formData.category_id) {
-      setSubmitError('Debes seleccionar una categoría');
+      setSubmitError(t('signupPage.errors.category'));
       return;
     }
     const useOwnVehicle = Boolean(user?.id) && vehicleSource === 'own';
     if (useOwnVehicle && !formData.vehicle_id) {
-      setSubmitError('Selecciona un vehículo de tu colección');
+      setSubmitError(t('signups.errors.pickVehicle'));
       return;
     }
     if (!useOwnVehicle && !formData.vehicle.trim()) {
-      setSubmitError('El vehículo es requerido');
+      setSubmitError(t('signupPage.errors.vehicle'));
       return;
     }
     try {
@@ -221,14 +224,14 @@ const CompetitionSignup = () => {
       setFormData({ name: '', email: '', category_id: '', vehicle: '', vehicle_id: '' });
     } catch (err) {
       console.error('Error al enviar inscripción:', err);
-      setSubmitError(err.response?.data?.error || 'Error al enviar la inscripción');
+      setSubmitError(err.response?.data?.error || t('signupPage.errors.submit'));
     } finally {
       setSubmitting(false);
     }
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
+    return new Date(dateString).toLocaleDateString(i18n.language, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -240,7 +243,7 @@ const CompetitionSignup = () => {
       <SignupLayout headerLogoSrc={headerLogoSrc}>
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-center px-4 py-16 sm:px-6">
           <Spinner className="size-8 mb-4" />
-          <p className="text-muted-foreground">Cargando información de la competición...</p>
+          <p className="text-muted-foreground">{t('timingsPage.loading')}</p>
         </div>
       </SignupLayout>
     );
@@ -253,11 +256,11 @@ const CompetitionSignup = () => {
           <Card className="text-center py-12">
             <CardContent>
               <AlertTriangle className="size-12 mx-auto text-destructive mb-4" />
-              <h4 className="mb-4">Error</h4>
+              <h4 className="mb-4">{t('signupPage.error')}</h4>
               <p className="text-muted-foreground mb-6">{error}</p>
               <Button variant="outline" onClick={() => navigate('/')} className="flex items-center gap-2 mx-auto">
                 <ArrowLeft className="size-4" />
-                Volver al inicio
+                {t('signupPage.backHome')}
               </Button>
             </CardContent>
           </Card>
@@ -293,10 +296,10 @@ const CompetitionSignup = () => {
       headerRight={
         <Button variant="outline" size="sm" onClick={() => navigate('/')} className="flex items-center gap-2">
           <ArrowLeft className="size-4" />
-          Volver
+          {t('signupPage.back')}
         </Button>
       }
-      title={<h1 className="text-2xl font-bold">Inscripción a Competición</h1>}
+      title={<h1 className="text-2xl font-bold">{t('signupPage.title')}</h1>}
     >
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -313,8 +316,8 @@ const CompetitionSignup = () => {
                 <div className="flex items-center gap-2 text-muted-foreground mb-2">
                   <Users className="size-4" />
                   <small>
-                    Pilotos confirmados: {participantsCount}/{competition.num_slots}
-                    {waitlistCount > 0 ? ` · Lista espera: ${waitlistCount}` : ''}
+                    {t('signupPage.confirmed', { count: participantsCount, total: competition.num_slots })}
+                    {waitlistCount > 0 ? ` · ${t('signupPage.waitlist', { count: waitlistCount })}` : ''}
                   </small>
                 </div>
                 <div className="h-2 rounded-full bg-muted overflow-hidden mb-2">
@@ -325,14 +328,14 @@ const CompetitionSignup = () => {
                 </div>
                 {slotsFull && effectiveStatus === 'published' && (
                   <span className="text-sm font-medium text-amber-700 dark:text-amber-400">
-                    Plazas completas — inscripción con lista de espera
+                    {t('signupPage.fullWaitlist')}
                   </span>
                 )}
               </div>
               <div className="space-y-2 mb-4">
                 <div className="flex items-center gap-2 text-muted-foreground text-sm">
                   <Calendar className="size-4" />
-                  Creada: {formatDate(competition.created_at)}
+                  {t('signupPage.created', { date: formatDate(competition.created_at) })}
                 </div>
                 {competition.registration_deadline && (
                   <div
@@ -343,23 +346,23 @@ const CompetitionSignup = () => {
                     }`}
                   >
                     <Calendar className="size-4" />
-                    Inscripciones hasta: {formatDate(competition.registration_deadline)}
+                    {t('signupPage.deadline', { date: formatDate(competition.registration_deadline) })}
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-muted-foreground text-sm">
                   <Trophy className="size-4" />
-                  Rondas: {competition.rounds}
+                  {t('signupPage.rounds', { count: competition.rounds })}
                 </div>
                 {competition.circuit_name && (
                   <div className="flex items-center gap-2 text-muted-foreground text-sm">
                     <Flag className="size-4" />
-                    Circuito: {competition.circuit_name}
+                    {t('signupPage.circuit', { name: competition.circuit_name })}
                   </div>
                 )}
               </div>
               {competition.categories?.length > 0 && (
                 <div>
-                  <h6 className="font-medium mb-2">Categorías disponibles:</h6>
+                  <h6 className="font-medium mb-2">{t('signupPage.categories')}</h6>
                   <div className="flex flex-wrap gap-2">
                     {competition.categories.map((cat) => (
                       <span
@@ -379,7 +382,7 @@ const CompetitionSignup = () => {
           {/* Form */}
           <Card className="lg:col-span-2">
             <CardHeader>
-              <h5 className="font-semibold">Formulario de Inscripción</h5>
+              <h5 className="font-semibold">{t('signupPage.formTitle')}</h5>
             </CardHeader>
             <CardContent>
               {!canSignup ? (
@@ -387,18 +390,11 @@ const CompetitionSignup = () => {
                   <AlertTriangle className="size-4" />
                   <AlertDescription>
                     {registrationDeadlineExpired ? (
-                      <>
-                        <strong>Plazo de inscripción cerrado.</strong> La fecha límite para inscribirse ha finalizado.
-                      </>
+                      <Trans t={t} i18nKey="signupPage.closed.deadline" components={{ strong: <strong /> }} />
                     ) : effectiveStatus !== 'published' ? (
-                      <>
-                        <strong>Inscripción no disponible.</strong> Esta competición no está abierta a nuevas
-                        inscripciones en este momento.
-                      </>
+                      <Trans t={t} i18nKey="signupPage.closed.status" components={{ strong: <strong /> }} />
                     ) : (
-                      <>
-                        <strong>La competición ya ha comenzado.</strong> Ya no es posible inscribirse.
-                      </>
+                      <Trans t={t} i18nKey="signupPage.closed.started" components={{ strong: <strong /> }} />
                     )}
                   </AlertDescription>
                 </Alert>
@@ -411,8 +407,7 @@ const CompetitionSignup = () => {
                     <Alert className="mb-4 border-amber-600/50 bg-amber-50 dark:bg-amber-950/30">
                       <AlertTriangle className="size-4 text-amber-700" />
                       <AlertDescription>
-                        Las plazas de piloto están completas. Si envías el formulario, pasarás a la{' '}
-                        <strong>lista de espera</strong>. Te avisaremos por correo si se libera una plaza.
+                        <Trans t={t} i18nKey="signupPage.fullAlert" components={{ strong: <strong /> }} />
                       </AlertDescription>
                     </Alert>
                   )}
@@ -425,17 +420,17 @@ const CompetitionSignup = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="name">Nombre completo *</Label>
+                      <Label htmlFor="name">{t('signupPage.fields.name')} *</Label>
                       <Input
                         id="name"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="Tu nombre completo"
+                        placeholder={t('signupPage.fields.namePlaceholder')}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="email">Email *</Label>
+                      <Label htmlFor="email">{t('signupPage.fields.email')} *</Label>
                       <Input
                         id="email"
                         type="email"
@@ -449,14 +444,14 @@ const CompetitionSignup = () => {
 
                   {hasCategories ? (
                     <div className="space-y-2">
-                      <Label>Categoría *</Label>
+                      <Label>{t('signupPage.fields.category')} *</Label>
                       <Select
                         value={formData.category_id}
                         onValueChange={(v) => setFormData({ ...formData, category_id: v })}
                         required
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Selecciona una categoría" />
+                          <SelectValue placeholder={t('signupPage.fields.categoryPlaceholder')} />
                         </SelectTrigger>
                         <SelectContent>
                           {competition.categories.map((cat) => (
@@ -464,24 +459,24 @@ const CompetitionSignup = () => {
                           ))}
                         </SelectContent>
                       </Select>
-                      <p className="text-sm text-muted-foreground">Selecciona la categoría en la que quieres competir</p>
+                      <p className="text-sm text-muted-foreground">{t('signupPage.fields.categoryHelp')}</p>
                       {categoryRegulation && (
                         <RegulationNotice
                           link={categoryRegulation}
-                          title={`Reglamento de ${selectedCategory?.name || 'la categoría'}`}
+                          title={t('signupPage.categoryRegulation', { name: selectedCategory?.name || '' })}
                         />
                       )}
                     </div>
                   ) : (
                     <Alert>
                       <AlertDescription>
-                        Esta competición no tiene categorías. Te inscribirás en la competición general.
+                        {t('signupPage.noCategories')}
                       </AlertDescription>
                     </Alert>
                   )}
 
                   <div className="space-y-2">
-                    <Label htmlFor="vehicle">Vehículo con el que competirás *</Label>
+                    <Label htmlFor="vehicle">{t('signupPage.fields.vehicle')} *</Label>
                     {user?.id ? (
                       <>
                         <div className="flex flex-wrap gap-4">
@@ -493,7 +488,7 @@ const CompetitionSignup = () => {
                               onChange={() => setVehicleSource('own')}
                               className="rounded-full"
                             />
-                            De mi colección
+                            {t('signupPage.fields.fromCollection')}
                           </label>
                           <label className="flex items-center gap-2 cursor-pointer">
                             <input
@@ -503,7 +498,7 @@ const CompetitionSignup = () => {
                               onChange={() => setVehicleSource('text')}
                               className="rounded-full"
                             />
-                            Otro (texto)
+                            {t('signupPage.fields.other')}
                           </label>
                         </div>
                         {vehicleSource === 'own' ? (
@@ -516,7 +511,7 @@ const CompetitionSignup = () => {
                             />
                           ) : (
                             <p className="text-sm text-muted-foreground">
-                              No tienes vehículos en tu colección. Cambia a «Otro (texto)» para escribir un modelo.
+                              {t('signupPage.fields.noVehicles')}
                             </p>
                           )
                         ) : (
@@ -524,7 +519,7 @@ const CompetitionSignup = () => {
                             id="vehicle"
                             value={formData.vehicle}
                             onChange={(e) => setFormData({ ...formData, vehicle: e.target.value })}
-                            placeholder="Ej: Scalextric Ferrari F1, Carrera Porsche 911..."
+                            placeholder={t('signupPage.fields.vehiclePlaceholder')}
                           />
                         )}
                       </>
@@ -534,15 +529,11 @@ const CompetitionSignup = () => {
                           id="vehicle"
                           value={formData.vehicle}
                           onChange={(e) => setFormData({ ...formData, vehicle: e.target.value })}
-                          placeholder="Ej: Scalextric Ferrari F1, Carrera Porsche 911..."
+                          placeholder={t('signupPage.fields.vehiclePlaceholder')}
                           required
                         />
                         <p className="text-sm text-muted-foreground">
-                          Especifica el modelo y marca de tu vehículo.{' '}
-                          <Link to="/login" className="underline">
-                            Inicia sesión
-                          </Link>{' '}
-                          para elegir uno de tu colección.
+                          <Trans t={t} i18nKey="signupPage.fields.loginHint" components={{ login: <Link to="/login" className="underline" /> }} />
                         </p>
                       </>
                     )}
@@ -557,12 +548,12 @@ const CompetitionSignup = () => {
                     {submitting ? (
                       <>
                         <Spinner className="size-4" />
-                        Enviando inscripción...
+                        {t('signupPage.sending')}
                       </>
                     ) : (
                       <>
                         <CheckCircle className="size-4" />
-                        {slotsFull ? 'Unirme a la lista de espera' : 'Enviar inscripción'}
+                        {slotsFull ? t('signupPage.joinWaitlist') : t('signupPage.submit')}
                       </>
                     )}
                   </Button>
@@ -584,29 +575,22 @@ const CompetitionSignup = () => {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-green-600 dark:text-green-400">
                 <CheckCircle className="size-5" />
-                {signupResult?.waitlisted ? 'Estás en lista de espera' : '¡Inscripción enviada!'}
+                {signupResult?.waitlisted ? t('signupPage.success.waitlistTitle') : t('signupPage.success.title')}
               </DialogTitle>
               <DialogDescription>
                 {signupResult?.waitlisted ? (
-                  <>
-                    Plazas completas. Tu posición en la lista de espera:{' '}
-                    <strong>{signupResult.position ?? '—'}</strong>. Te enviaremos un correo si pasas a pendiente de
-                    aprobación.
-                  </>
+                  <Trans t={t} i18nKey="signupPage.success.waitlistText" values={{ position: signupResult.position ?? '—' }} components={{ strong: <strong /> }} />
                 ) : (
-                  <>
-                    Tu inscripción ha sido enviada correctamente. El organizador revisará tu solicitud y te contactará
-                    si es necesario.
-                  </>
+                  t('signupPage.success.text')
                 )}
               </DialogDescription>
             </DialogHeader>
             <p className="text-sm text-muted-foreground">
-              <strong>Competición:</strong> {competition?.name}
+              <strong>{t('signupPage.success.competition')}</strong> {competition?.name}
             </p>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowSuccessModal(false)}>Cerrar</Button>
-              <Button onClick={() => navigate('/')}>Volver al inicio</Button>
+              <Button variant="outline" onClick={() => setShowSuccessModal(false)}>{t('publicStatusPage.close')}</Button>
+              <Button onClick={() => navigate('/')}>{t('signupPage.backHome')}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
