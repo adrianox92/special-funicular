@@ -1,4 +1,5 @@
 const express = require('express');
+const { loadEventInfo } = require('../lib/competitionEventInfo');
 const router = express.Router();
 const { getServiceClient, getServiceOrAnonClient } = require('../lib/supabaseClients');
 /** Service role: lecturas públicas por slug; el API filtra borradores y valida inscripciones. */
@@ -477,9 +478,11 @@ router.get('/:slug', async (req, res) => {
       appendRegulationFileUrl(supabaseStorage, cat)
     );
     const enrichedCompetition = appendRegulationFileUrl(supabaseStorage, competition);
+    const eventInfo = await loadEventInfo(supabase, competition.id);
 
     const response = {
       ...enrichedCompetition,
+      ...eventInfo,
       categories: enrichedCategories,
       participants_count: participantsCount || 0,
       signups_count: signupsPending || 0,
@@ -831,7 +834,8 @@ router.get('/:slug/status', async (req, res) => {
         circuit_name: competition.circuit_name,
         rounds: competition.rounds,
         num_slots: competition.num_slots,
-        created_at: competition.created_at
+        created_at: competition.created_at,
+        ...(await loadEventInfo(supabase, competition.id)),
       },
       status: {
         is_completed: isCompleted,

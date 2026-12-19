@@ -31,6 +31,9 @@ export function emptyCompetitionForm() {
     club_id: '',
     registration_deadline: '',
     is_multi_stage: false,
+    event_date: '',
+    start_time: '',
+    location: '',
   };
 }
 
@@ -44,6 +47,9 @@ export function competitionToForm(c) {
     club_id: c?.club_id || '',
     registration_deadline: isoToLocalInput(c?.registration_deadline),
     is_multi_stage: Boolean(c?.is_multi_stage),
+    event_date: c?.event_date ? String(c.event_date).slice(0, 10) : '',
+    start_time: c?.start_time ? String(c.start_time).slice(0, 5) : '',
+    location: c?.location || '',
   };
 }
 
@@ -52,9 +58,22 @@ export function lapsEnabled(form) {
   return !form.is_multi_stage && parseInt(form.rounds || '1', 10) <= 1;
 }
 
-/** Cuerpo para POST/PUT /competitions a partir del formulario. */
-export function formToPayload(form) {
+/**
+ * Cuerpo para POST/PUT /competitions a partir del formulario.
+ * Fecha, hora y lugar solo se envían si tienen valor, salvo con includeEmptyEvent
+ * (Ajustes, para poder borrarlos), así crear sigue funcionando sin la migración.
+ */
+export function formToPayload(form, { includeEmptyEvent = false } = {}) {
+  const event = {
+    event_date: form.event_date || null,
+    start_time: form.event_date && form.start_time ? form.start_time : null,
+    location: form.location?.trim() || null,
+  };
+  const eventPayload = includeEmptyEvent
+    ? event
+    : Object.fromEntries(Object.entries(event).filter(([, v]) => v != null));
   return {
+    ...eventPayload,
     name: form.name.trim(),
     num_slots: parseInt(form.num_slots, 10),
     rounds: parseInt(form.rounds, 10),
@@ -201,6 +220,53 @@ export function CircuitField({ form, onChange, circuitOptions, disabled }) {
       <p className="text-xs text-muted-foreground">
         {form.is_multi_stage ? t('form.circuitHintMultiStage') : t('form.circuitHint')}
       </p>
+    </div>
+  );
+}
+
+export function EventFields({ form, onChange, disabled, hasClub }) {
+  const { t } = useTranslation('competitions');
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-[1fr_auto] gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="cf-event-date">{t('form.eventDate')}</Label>
+          <Input
+            id="cf-event-date"
+            type="date"
+            value={form.event_date}
+            onChange={(e) =>
+              onChange({ event_date: e.target.value, ...(e.target.value ? {} : { start_time: '' }) })
+            }
+            disabled={disabled}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="cf-start-time">{t('form.startTime')}</Label>
+          <Input
+            id="cf-start-time"
+            type="time"
+            className="w-28"
+            value={form.start_time}
+            onChange={(e) => onChange({ start_time: e.target.value })}
+            disabled={disabled || !form.event_date}
+          />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="cf-location">{t('form.location')}</Label>
+        <Input
+          id="cf-location"
+          placeholder={t('form.locationPlaceholder')}
+          value={form.location}
+          onChange={(e) => onChange({ location: e.target.value })}
+          disabled={disabled}
+          maxLength={500}
+        />
+        <p className="text-xs text-muted-foreground">
+          {hasClub ? t('form.eventHintClub') : t('form.eventHint')}
+        </p>
+      </div>
     </div>
   );
 }

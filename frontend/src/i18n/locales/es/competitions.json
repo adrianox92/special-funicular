@@ -772,7 +772,8 @@
       "waitlistText": "Plazas completas. Tu posición en la lista de espera: <strong>{{position}}</strong>. Te enviaremos un correo si pasas a pendiente de aprobación.",
       "text": "Tu inscripción se ha enviado. El organizador la revisará y te contactará si hace falta.",
       "competition": "Competición:"
-    }
+    },
+    "eventDate": "Fecha: {{date}}"
   },
   "refereePanel": {
     "title": "Modo árbitro",
@@ -902,7 +903,13 @@
       "name": "Ponle un nombre a la competición.",
       "slots": "Indica cuántas plazas hay (1 o más).",
       "rounds": "Indica cuántas rondas hay (1 o más)."
-    }
+    },
+    "eventDate": "Fecha del evento (opcional)",
+    "startTime": "Hora",
+    "location": "Lugar (opcional)",
+    "locationPlaceholder": "Ej.: Local del club, Calle Mayor 5",
+    "eventHint": "Se muestra en la lista y en las páginas públicas de inscripción y estado.",
+    "eventHintClub": "Se muestra en la lista, en las páginas públicas y se añade al calendario del club (y a su .ics)."
   },
   "wizard": {
     "title": "Nueva competición",

@@ -772,7 +772,8 @@
       "waitlistText": "All places are taken. Your waiting list position: <strong>{{position}}</strong>. We'll email you if you move to pending approval.",
       "text": "Your sign-up was sent. The organizer will review it and contact you if needed.",
       "competition": "Competition:"
-    }
+    },
+    "eventDate": "Date: {{date}}"
   },
   "refereePanel": {
     "title": "Referee mode",
@@ -902,7 +903,13 @@
       "name": "Give the competition a name.",
       "slots": "Enter how many places there are (1 or more).",
       "rounds": "Enter how many rounds there are (1 or more)."
-    }
+    },
+    "eventDate": "Event date (optional)",
+    "startTime": "Time",
+    "location": "Venue (optional)",
+    "locationPlaceholder": "E.g. Club room, 5 High Street",
+    "eventHint": "Shown in the list and on the public signup and status pages.",
+    "eventHintClub": "Shown in the list and public pages, and added to the club calendar (and its .ics)."
   },
   "wizard": {
     "title": "New competition",

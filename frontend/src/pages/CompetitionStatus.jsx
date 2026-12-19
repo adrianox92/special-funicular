@@ -16,7 +16,10 @@ import {
   ChevronDown,
   ChevronRight,
   Share2,
+  MapPin,
+  CalendarClock,
 } from 'lucide-react';
+import { formatCompetitionEventDate } from '../utils/competitionEventInfo';
 import axios from '../lib/axios';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
@@ -472,7 +475,24 @@ const CompetitionStatus = () => {
                   </Badge>
                 )}
               </div>
-              <p className="text-muted-foreground text-sm">{t('publicStatusPage.createdOn', { date: formatDate(competition.created_at) })}</p>
+              {competition.event_date || competition.location ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                  {competition.event_date && (
+                    <span className="flex items-center gap-1.5">
+                      <CalendarClock className="size-4" />
+                      {formatCompetitionEventDate(competition, i18n.language)}
+                    </span>
+                  )}
+                  {competition.location && (
+                    <span className="flex items-center gap-1.5">
+                      <MapPin className="size-4" />
+                      {competition.location}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-sm">{t('publicStatusPage.createdOn', { date: formatDate(competition.created_at) })}</p>
+              )}
             </div>
             <div className="flex justify-center">
               <div className="text-center">

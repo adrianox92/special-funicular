@@ -26,6 +26,7 @@ const {
 } = require('../lib/competitionParticipation');
 const { isLicenseAdminUser } = require('../lib/licenseAdminAuth');
 const { resolveCircuitForClubCompetition } = require('../lib/clubCircuits');
+const { parseEventInfo, syncClubCalendarEvent } = require('../lib/competitionEventInfo');
 const {
   getNextStartOrder,
   findStartOrderConflict,
@@ -429,6 +430,11 @@ router.post('/', competitionCreateValidators, handleValidationErrors, async (req
       return res.status(400).json({ error: 'Fecha límite de inscripción inválida' });
     }
 
+    const eventInfo = parseEventInfo(req.body);
+    if (eventInfo.error) {
+      return res.status(400).json({ error: eventInfo.error });
+    }
+
     const insertData = {
       name: name.trim(),
       public_slug: public_slug,
@@ -442,6 +448,7 @@ router.post('/', competitionCreateValidators, handleValidationErrors, async (req
       registration_deadline: parsedDeadline,
       is_multi_stage: Boolean(is_multi_stage),
       laps_per_round: laps_per_round != null ? laps_per_round : null,
+      ...eventInfo.fields,
     };
 
     const { data, error } = await supabase
@@ -453,6 +460,11 @@ router.post('/', competitionCreateValidators, handleValidationErrors, async (req
     if (error) {
       console.error('Error al crear competición:', error);
       return res.status(500).json({ error: error.message });
+    }
+
+    if (data.event_date) {
+      const calErr = await syncClubCalendarEvent(supabase, data, req.user.id);
+      if (calErr) console.warn('No se pudo crear el evento del club para la competición:', calErr);
     }
 
     res.status(201).json(data);
@@ -927,6 +939,23 @@ router.put('/:id', async (req, res) => {
       }
     }
 
+    const touchesEventInfo = ['event_date', 'start_time', 'location'].some((k) =>
+      Object.prototype.hasOwnProperty.call(req.body, k),
+    );
+    if (touchesEventInfo) {
+      // Se leen aparte para que el PUT siga funcionando sin la migración de fecha/lugar.
+      const { data: currentEvent } = await supabase
+        .from('competitions')
+        .select('event_date, start_time')
+        .eq('id', id)
+        .maybeSingle();
+      const eventInfo = parseEventInfo(req.body, currentEvent || {});
+      if (eventInfo.error) {
+        return res.status(400).json({ error: eventInfo.error });
+      }
+      Object.assign(updateData, eventInfo.fields);
+    }
+
     if (editCheck.forced) {
       const unlockErr = await recordSettingsUnlock(
         id,
@@ -950,6 +979,11 @@ router.put('/:id', async (req, res) => {
     if (error) {
       console.error('Error al actualizar competición:', error);
       return res.status(500).json({ error: error.message });
+    }
+
+    if (touchesEventInfo || (updateData.name && data.event_date)) {
+      const calErr = await syncClubCalendarEvent(supabase, data, req.user.id);
+      if (calErr) console.warn('No se pudo actualizar el evento del club de la competición:', calErr);
     }
 
     const effectiveRounds = data.rounds;

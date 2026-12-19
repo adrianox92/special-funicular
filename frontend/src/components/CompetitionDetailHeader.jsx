@@ -12,7 +12,10 @@ import {
   Trophy,
   Tv,
   Undo2,
+  MapPin,
+  CalendarClock,
 } from 'lucide-react';
+import { formatCompetitionEventDate } from '../utils/competitionEventInfo';
 import { useAuth } from '../context/AuthContext';
 import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import { Button } from './ui/button';
@@ -40,7 +43,7 @@ function absoluteUrl(path) {
 }
 
 const CompetitionDetailHeader = ({ competition, competitionId, section, onSectionChange, onRefresh }) => {
-  const { t } = useTranslation('competitions');
+  const { t, i18n } = useTranslation('competitions');
   const { t: tLeagues } = useTranslation('leagues');
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -114,6 +117,18 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
                       {t('detail.leagueBadge', { name: competition.league.name })}
                     </Badge>
                   </Link>
+                )}
+                {competition.event_date && (
+                  <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <CalendarClock className="size-3.5" />
+                    {formatCompetitionEventDate(competition, i18n.language)}
+                  </span>
+                )}
+                {competition.location && (
+                  <span className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+                    <MapPin className="size-3.5 shrink-0" />
+                    <span className="truncate">{competition.location}</span>
+                  </span>
                 )}
               </>
             )}
