@@ -155,6 +155,7 @@ const CompetitionTimings = ({ mode = 'race', onStatusChange }) => {
                   competitionId={id}
                   status="running"
                   actionKey="close"
+                  label={t('statusActions.close.confirm')}
                   size="default"
                   className="w-full sm:w-auto"
                   onChanged={() => {
@@ -179,7 +180,7 @@ const CompetitionTimings = ({ mode = 'race', onStatusChange }) => {
                   <Smartphone className="size-4" />
                   {t('timingsPage.refereeMode')}
                 </Button>
-                <Button onClick={() => setFormTarget({})} disabled={!canRegister}>
+                <Button variant="outline" onClick={() => setFormTarget({})} disabled={!canRegister}>
                   <Plus className="size-4" />
                   {isComplete ? t('timingsPage.completedButton') : t('timingsPage.registerTiming')}
                   {canRegister && (

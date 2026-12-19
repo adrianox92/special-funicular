@@ -385,7 +385,8 @@
       "general": "Overall",
       "generalTitle": "Overall standings",
       "categoryTitle": "Standings — {{name}}",
-      "empty": "No timings yet to show standings"
+      "empty": "No timings yet to show standings",
+      "roundsShort": "{{done}}/{{total}} rounds"
     },
     "progress": {
       "title": "Competition progress",

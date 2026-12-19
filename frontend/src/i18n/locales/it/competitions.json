@@ -385,7 +385,8 @@
       "general": "Generale",
       "generalTitle": "Classifica generale",
       "categoryTitle": "Classifica — {{name}}",
-      "empty": "Nessun tempo per mostrare la classifica"
+      "empty": "Nessun tempo per mostrare la classifica",
+      "roundsShort": "{{done}}/{{total}} turni"
     },
     "progress": {
       "title": "Avanzamento",
