@@ -477,7 +477,7 @@
     },
     "close": {
       "title": "Wettbewerb schließen?",
-      "description": "Niemand kann mehr Zeiten erfassen oder ändern. Die Wertung wird endgültig. Bei Bedarf kannst du ihn wieder öffnen.",
+      "description": "Niemand kann mehr Zeiten eintragen oder ändern. Die Wertung wird endgültig und Fahrer, die sich über die öffentliche Seite angemeldet haben, erhalten eine E-Mail. Du kannst ihn bei Bedarf wieder öffnen.",
       "confirm": "Wettbewerb schließen"
     },
     "reopen": {

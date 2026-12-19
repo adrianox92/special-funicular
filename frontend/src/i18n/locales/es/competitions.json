@@ -477,7 +477,7 @@
     },
     "close": {
       "title": "¿Cerrar la competición?",
-      "description": "Nadie podrá registrar ni cambiar tiempos. La clasificación queda como definitiva. Podrás reabrirla si hace falta.",
+      "description": "Nadie podrá registrar ni cambiar tiempos. La clasificación queda como definitiva y se avisa por email a los pilotos inscritos desde la página pública. Podrás reabrirla si hace falta.",
       "confirm": "Cerrar competición"
     },
     "reopen": {

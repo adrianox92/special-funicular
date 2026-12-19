@@ -46,6 +46,7 @@ const {
   externalStatusFromStatus,
 } = require('../lib/competitionLifecycle');
 const { sendWaitlistPromotionEmail } = require('../lib/waitlistMailer');
+const { notifySignupApproved, notifyResultsPublished } = require('../lib/competitionNotices');
 const { generateRefereeAccessToken, buildRefereeUrl } = require('../lib/refereeLink');
 const {
   listCompetitionTimings,
@@ -1308,6 +1309,8 @@ router.patch(
         console.error('Error al actualizar estado:', error);
         return res.status(500).json({ error: error.message });
       }
+
+      if (nextStatus === 'closed') notifyResultsPublished(supabase, id);
 
       res.json(data);
     } catch (error) {
@@ -3380,7 +3383,12 @@ router.post('/:id/signups/:signupId/approve', async (req, res) => {
     const { id, signupId } = req.params;
     const { vehicle_id, vehicle_model } = req.body;
 
-    const access = await requireManageCompetition(supabase, req.user, id, 'id, num_slots, organizer, club_id');
+    const access = await requireManageCompetition(
+      supabase,
+      req.user,
+      id,
+      'id, name, public_slug, num_slots, organizer, club_id',
+    );
     if (!access.ok) return access.respond(res);
     const competition = access.competition;
 
@@ -3469,6 +3477,20 @@ router.post('/:id/signups/:signupId/approve', async (req, res) => {
       console.error('Error al eliminar inscripción:', deleteError);
       // No fallamos aquí porque el participante ya se creó
     }
+
+    // Guardar el email para el aviso de resultados (sin la migración, se ignora).
+    if (signup.email) {
+      try {
+        const { error: emailErr } = await supabase
+          .from('competition_participants')
+          .update({ contact_email: signup.email })
+          .eq('id', participant.id);
+        if (emailErr) console.warn('No se pudo guardar contact_email del participante:', emailErr.message);
+      } catch (e) {
+        console.warn('No se pudo guardar contact_email del participante:', e.message);
+      }
+    }
+    notifySignupApproved({ email: signup.email, name: signup.name, competition });
 
     res.json(participant);
   } catch (error) {

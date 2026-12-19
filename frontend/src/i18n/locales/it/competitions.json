@@ -477,7 +477,7 @@
     },
     "close": {
       "title": "Chiudere la competizione?",
-      "description": "Nessuno potrà registrare o modificare tempi. La classifica diventa definitiva. Potrai riaprirla se serve.",
+      "description": "Nessuno potrà registrare o modificare tempi. La classifica diventa definitiva e i piloti iscritti dalla pagina pubblica ricevono un'email. Potrai riaprirla se serve.",
       "confirm": "Chiudi competizione"
     },
     "reopen": {

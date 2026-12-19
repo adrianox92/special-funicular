@@ -1,5 +1,6 @@
 const express = require('express');
 const { loadEventInfo } = require('../lib/competitionEventInfo');
+const { notifyWaitlisted } = require('../lib/competitionNotices');
 const router = express.Router();
 const { getServiceClient, getServiceOrAnonClient } = require('../lib/supabaseClients');
 /** Service role: lecturas públicas por slug; el API filtra borradores y valida inscripciones. */
@@ -520,7 +521,7 @@ router.post('/:slug/signup', optionalAuthMiddleware, async (req, res) => {
     // Obtener la competición por public_slug
     const { data: competition, error: compError } = await supabase
       .from('competitions')
-      .select('id, num_slots, status, registration_deadline, organizer')
+      .select('id, name, num_slots, status, registration_deadline, organizer')
       .eq('public_slug', slug)
       .single();
 
@@ -679,6 +680,16 @@ router.post('/:slug/signup', optionalAuthMiddleware, async (req, res) => {
     if (signupError) {
       console.error('Error al crear inscripción:', signupError);
       return res.status(500).json({ error: 'Error al procesar la inscripción' });
+    }
+
+    if (signup.is_waitlist) {
+      notifyWaitlisted({
+        email: signup.email,
+        name: signup.name,
+        competition: { name: competition.name, public_slug: slug },
+        position: signup.waitlist_position,
+        locale: req.headers['accept-language'],
+      });
     }
 
     res.status(201).json({

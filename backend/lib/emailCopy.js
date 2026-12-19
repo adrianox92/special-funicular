@@ -2,6 +2,27 @@
 
 const COPY = {
   es: {
+    competitionNotices: {
+      fallbackCompetition: 'la competición',
+      greetingNamed: 'Hola {{name}},',
+      greeting: 'Hola,',
+      footer: 'Recibes este aviso porque te inscribiste en esta competición en Slot Database.',
+      approved: {
+        subject: 'Inscripción aprobada — {{competition}}',
+        body: 'El organizador ha aprobado tu inscripción en <strong>{{competition}}</strong>. ¡Ya estás en la parrilla!',
+        cta: 'Ver la competición',
+      },
+      waitlisted: {
+        subject: 'En lista de espera — {{competition}}',
+        body: 'Las plazas de <strong>{{competition}}</strong> están completas. Estás en la <strong>lista de espera (puesto {{position}})</strong> y te avisaremos si se libera una plaza.',
+        cta: 'Ver la competición',
+      },
+      results: {
+        subject: 'Resultados publicados — {{competition}}',
+        body: 'Ya están publicados los resultados de <strong>{{competition}}</strong>.',
+        cta: 'Ver la clasificación',
+      },
+    },
     waitlist: {
       fallbackCompetition: 'la competición',
       subject: 'Plaza disponible — {{competition}}',
@@ -27,6 +48,27 @@ const COPY = {
     },
   },
   en: {
+    competitionNotices: {
+      fallbackCompetition: 'the competition',
+      greetingNamed: 'Hi {{name}},',
+      greeting: 'Hi,',
+      footer: 'You are receiving this because you signed up for this competition on Slot Database.',
+      approved: {
+        subject: 'Signup approved — {{competition}}',
+        body: 'The organiser has approved your signup for <strong>{{competition}}</strong>. You are on the grid!',
+        cta: 'View the competition',
+      },
+      waitlisted: {
+        subject: 'On the waiting list — {{competition}}',
+        body: '<strong>{{competition}}</strong> is full. You are on the <strong>waiting list (position {{position}})</strong> and we will let you know if a spot opens.',
+        cta: 'View the competition',
+      },
+      results: {
+        subject: 'Results published — {{competition}}',
+        body: 'The results of <strong>{{competition}}</strong> are now published.',
+        cta: 'View the standings',
+      },
+    },
     waitlist: {
       fallbackCompetition: 'the competition',
       subject: 'A spot is available — {{competition}}',
@@ -52,6 +94,27 @@ const COPY = {
     },
   },
   de: {
+    competitionNotices: {
+      fallbackCompetition: 'dem Wettbewerb',
+      greetingNamed: 'Hallo {{name}},',
+      greeting: 'Hallo,',
+      footer: 'Du erhältst diese Nachricht, weil du dich bei Slot Database für diesen Wettbewerb angemeldet hast.',
+      approved: {
+        subject: 'Anmeldung bestätigt — {{competition}}',
+        body: 'Der Organisator hat deine Anmeldung für <strong>{{competition}}</strong> bestätigt. Du bist im Starterfeld!',
+        cta: 'Wettbewerb ansehen',
+      },
+      waitlisted: {
+        subject: 'Auf der Warteliste — {{competition}}',
+        body: '<strong>{{competition}}</strong> ist voll. Du stehst auf der <strong>Warteliste (Platz {{position}})</strong> und wir melden uns, wenn ein Platz frei wird.',
+        cta: 'Wettbewerb ansehen',
+      },
+      results: {
+        subject: 'Ergebnisse veröffentlicht — {{competition}}',
+        body: 'Die Ergebnisse von <strong>{{competition}}</strong> sind jetzt veröffentlicht.',
+        cta: 'Wertung ansehen',
+      },
+    },
     waitlist: {
       fallbackCompetition: 'dem Wettbewerb',
       subject: 'Platz frei — {{competition}}',
