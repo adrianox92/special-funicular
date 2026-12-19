@@ -2430,10 +2430,12 @@ router.get('/:id/export/pdf', async (req, res) => {
     }
     const { competition, payload } = loaded;
 
+    const needTimings = payload.participants.length * payload.competition.rounds;
     const pdfBuffer = await generateCompetitionPDF(competition, payload.participants, payload.timings, {
       sortedParticipants: payload.sortedParticipants,
       rules: payload.rules,
       categoryRankings: payload.categoryRankings,
+      provisional: needTimings === 0 || payload.timings.length < needTimings,
     });
 
     const base = safeFilenamePart(competition.name);

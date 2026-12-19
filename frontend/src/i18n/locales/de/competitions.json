@@ -118,7 +118,10 @@
       "category": "Kategorie",
       "vehicle": "Fahrzeug",
       "points": "Punkte",
-      "actions": "Aktionen"
+      "actions": "Aktionen",
+      "pointsShort": "{{count}} Pkt.",
+      "moveUp": "In der Startreihenfolge nach oben",
+      "moveDown": "In der Startreihenfolge nach unten"
     },
     "externalVehicle": "Extern",
     "noCategory": "Keine Kategorie",
@@ -382,7 +385,10 @@
       "general": "Gesamt",
       "generalTitle": "Gesamtwertung",
       "categoryTitle": "Wertung — {{name}}",
-      "empty": "Noch keine Zeiten für eine Wertung"
+      "empty": "Noch keine Zeiten für eine Wertung",
+      "roundsShort": "{{done}}/{{total}} Runden",
+      "roundsBehind_one": "-{{count}} Runde",
+      "roundsBehind_other": "-{{count}} Runden"
     },
     "progress": {
       "title": "Fortschritt",
@@ -938,5 +944,24 @@
     "created": "Wettbewerb als Entwurf erstellt",
     "createError": "Wettbewerb konnte nicht erstellt werden",
     "setupError": "Der Wettbewerb wurde erstellt, aber Kategorie oder Fahrer konnten nicht hinzugefügt werden"
+  },
+  "race": {
+    "roundOf": "Runde {{round}} von {{total}}",
+    "timesCount": "{{done}}/{{total}} Zeiten",
+    "nextOnTrack": "Als Nächstes auf der Strecke",
+    "registerFor": "Zeit für {{name}}",
+    "allDone": "Alle Zeiten sind erfasst.",
+    "tabGrid": "Raster",
+    "gridTitle": "Runde × Fahrer",
+    "gridHint": "Tippe auf eine Lücke, um die Zeit zu erfassen, oder auf ein grünes Feld, um sie zu bearbeiten.",
+    "gridLegend": "Grün: Zeit erfasst. NT: nicht teilgenommen. Leer: ausstehend.",
+    "roundShort": "R{{n}}",
+    "cellDone": "{{name}}, Runde {{round}}: {{time}}",
+    "cellNp": "{{name}}, Runde {{round}}: nicht teilgenommen",
+    "cellPending": "{{name}}, Runde {{round}}: ausstehend",
+    "provisionalTitle": "Vorläufige Wertung",
+    "provisionalText_one": "Es fehlt {{count}} Zeit. Du kannst schon exportieren; das PDF wird als vorläufig markiert.",
+    "provisionalText_other": "Es fehlen {{count}} Zeiten. Du kannst schon exportieren; das PDF wird als vorläufig markiert.",
+    "closeHint": "Nach dem Schließen kann niemand mehr Zeiten erfassen oder ändern, und die Wertung ist endgültig."
   }
 }

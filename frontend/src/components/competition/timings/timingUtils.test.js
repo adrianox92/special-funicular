@@ -40,6 +40,18 @@ describe('timingUtils', () => {
     expect(a.rounds_completed).toBe(2);
   });
 
+  test('quien ha corrido más rondas va delante aunque sume más tiempo', () => {
+    const timings = [
+      { participant_id: 'corto', round_number: 1, total_time: '01:00.000', laps: 10 },
+      { participant_id: 'largo', round_number: 1, total_time: '01:05.000', laps: 10 },
+      { participant_id: 'largo', round_number: 2, total_time: '01:05.000', laps: 10 },
+      { participant_id: 'np', round_number: 1, total_time: '00:58.000', laps: 10 },
+      { participant_id: 'np', round_number: 2, did_not_participate: true },
+    ];
+    const rows = buildAggregatedTimes(timings, { rounds: 2, hasCategoryRules: true });
+    expect(rows.map((r) => r.participant_id)).toEqual(['largo', 'np', 'corto']);
+  });
+
   test('ordena una ronda dejando NP al final', () => {
     const { sorted, bestLap } = sortRoundTimings([
       { id: 1, did_not_participate: true },

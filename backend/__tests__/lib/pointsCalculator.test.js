@@ -180,3 +180,38 @@ describe('pointsCalculator — Power Stage', () => {
     expect(sorted.map((t) => t.participant_id)).toEqual(['p2', 'p3', 'p1']);
   });
 });
+
+describe('pointsCalculator — orden de la clasificación', () => {
+  const competition = { rounds: 2 };
+  const participants = [
+    { id: 'corto', driver_name: 'Corto' },
+    { id: 'largo', driver_name: 'Largo' },
+    { id: 'np', driver_name: 'NP' },
+  ];
+
+  it('ordena por rondas corridas antes que por tiempo total', () => {
+    const timings = [
+      { participant_id: 'corto', round_number: 1, total_time: '01:00.000', laps: 10 },
+      { participant_id: 'largo', round_number: 1, total_time: '01:05.000', laps: 10 },
+      { participant_id: 'largo', round_number: 2, total_time: '01:05.000', laps: 10 },
+      { participant_id: 'np', round_number: 1, total_time: '00:58.000', laps: 10 },
+      { participant_id: 'np', round_number: 2, did_not_participate: true },
+    ];
+    const { sortedParticipants } = calculatePoints({ competition, participants, timings, rules: [] });
+    expect(sortedParticipants.map((p) => p.participant_id)).toEqual(['largo', 'np', 'corto']);
+  });
+
+  it('la regla final no premia a quien hizo NP en una ronda', () => {
+    const timings = [
+      { participant_id: 'corto', round_number: 1, total_time: '01:00.000', laps: 10 },
+      { participant_id: 'corto', round_number: 2, total_time: '01:00.000', laps: 10 },
+      { participant_id: 'largo', round_number: 1, total_time: '01:05.000', laps: 10 },
+      { participant_id: 'largo', round_number: 2, total_time: '01:05.000', laps: 10 },
+      { participant_id: 'np', round_number: 1, total_time: '00:58.000', laps: 10 },
+      { participant_id: 'np', round_number: 2, did_not_participate: true },
+    ];
+    const rules = [{ rule_type: 'final', points_structure: { 1: 10, 2: 6, 3: 3 } }];
+    const { pointsByParticipant } = calculatePoints({ competition, participants, timings, rules });
+    expect(pointsByParticipant).toEqual({ corto: 10, largo: 6, np: 3 });
+  });
+});

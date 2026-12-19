@@ -118,7 +118,10 @@
       "category": "Category",
       "vehicle": "Vehicle",
       "points": "Points",
-      "actions": "Actions"
+      "actions": "Actions",
+      "pointsShort": "{{count}} pts",
+      "moveUp": "Move up the starting order",
+      "moveDown": "Move down the starting order"
     },
     "externalVehicle": "External",
     "noCategory": "No category",
@@ -382,7 +385,10 @@
       "general": "Overall",
       "generalTitle": "Overall standings",
       "categoryTitle": "Standings — {{name}}",
-      "empty": "No timings yet to show standings"
+      "empty": "No timings yet to show standings",
+      "roundsShort": "{{done}}/{{total}} rounds",
+      "roundsBehind_one": "-{{count}} round",
+      "roundsBehind_other": "-{{count}} rounds"
     },
     "progress": {
       "title": "Competition progress",
@@ -938,5 +944,24 @@
     "created": "Competition created as a draft",
     "createError": "Could not create the competition",
     "setupError": "The competition was created, but the category or drivers could not be added"
+  },
+  "race": {
+    "roundOf": "Round {{round}} of {{total}}",
+    "timesCount": "{{done}}/{{total}} times",
+    "nextOnTrack": "Next on track",
+    "registerFor": "Time for {{name}}",
+    "allDone": "All times are recorded.",
+    "tabGrid": "Grid",
+    "gridTitle": "Round × driver",
+    "gridHint": "Tap a gap to record that time, or a green box to edit it.",
+    "gridLegend": "Green: time recorded. DNS: did not start. Empty: pending.",
+    "roundShort": "R{{n}}",
+    "cellDone": "{{name}}, round {{round}}: {{time}}",
+    "cellNp": "{{name}}, round {{round}}: did not start",
+    "cellPending": "{{name}}, round {{round}}: pending",
+    "provisionalTitle": "Provisional standings",
+    "provisionalText_one": "{{count}} time is missing. You can export it now; the PDF will be marked as provisional.",
+    "provisionalText_other": "{{count}} times are missing. You can export it now; the PDF will be marked as provisional.",
+    "closeHint": "Once closed, nobody can record or change times and the standings become final."
   }
 }

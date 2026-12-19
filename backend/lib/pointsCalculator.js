@@ -44,22 +44,28 @@ function getRulesForCategory(allRules, categoryId) {
   return result;
 }
 
+/** Rondas realmente corridas (registradas y no NP). */
+function racedRounds(stat) {
+  return (Number(stat?.rounds_completed) || 0) - (Number(stat?.rounds_dnp) || 0);
+}
+
 /**
- * Orden estándar: puntos desc → tiempo asc → rondas completadas desc.
+ * Orden estándar: puntos desc → rondas corridas desc → tiempo asc.
+ * Las rondas corridas van antes que el tiempo para que un NP o una ronda
+ * pendiente no mejoren la posición al bajar el tiempo total.
  */
 function sortByPointsThenTime(stats) {
   return stats.slice().sort((a, b) => {
     if (a.points !== b.points) {
       return b.points - a.points;
     }
+    const racedDiff = racedRounds(b) - racedRounds(a);
+    if (racedDiff !== 0) return racedDiff;
     if (a.total_time_seconds && b.total_time_seconds) {
       return a.total_time_seconds - b.total_time_seconds;
     }
     if (a.total_time_seconds && !b.total_time_seconds) return -1;
     if (!a.total_time_seconds && b.total_time_seconds) return 1;
-    if (a.rounds_completed !== b.rounds_completed) {
-      return b.rounds_completed - a.rounds_completed;
-    }
     return 0;
   });
 }
@@ -225,10 +231,14 @@ function calculatePointsCore({ competition, participants, timings, rules }) {
       const hasAnyParticipation = (timesByParticipant[p.id] || []).some(
         (t) => !t.did_not_participate
       );
+      const racedCount = (timesByParticipant[p.id] || []).filter(
+        (t) => !t.did_not_participate
+      ).length;
       return {
         participant_id: p.id,
         total_time: totalTime,
         has_participation: hasAnyParticipation,
+        raced_rounds: racedCount,
       };
     });
 
@@ -236,6 +246,7 @@ function calculatePointsCore({ competition, participants, timings, rules }) {
       if (a.has_participation !== b.has_participation) {
         return a.has_participation ? -1 : 1;
       }
+      if (a.raced_rounds !== b.raced_rounds) return b.raced_rounds - a.raced_rounds;
       return a.total_time - b.total_time;
     });
 

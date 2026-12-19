@@ -123,8 +123,8 @@ const CompetitionDetail = () => {
           />
         </>
       )}
-      {section === 'race' && <CompetitionTimings key="race" mode="race" />}
-      {section === 'results' && <CompetitionTimings key="results" mode="results" />}
+      {section === 'race' && <CompetitionTimings key="race" mode="race" onStatusChange={refresh} />}
+      {section === 'results' && <CompetitionTimings key="results" mode="results" onStatusChange={refresh} />}
       {section === 'settings' && <CompetitionSettings competition={competition} onSaved={refresh} />}
     </div>
   );

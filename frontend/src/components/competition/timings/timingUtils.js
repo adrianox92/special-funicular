@@ -77,7 +77,8 @@ export function mapParticipantStatToAggregatedRow(stat, totalRounds) {
 }
 
 /**
- * Clasificación agregada en cliente: puntos (si no hay reglas por categoría) → tiempo → rondas corridas.
+ * Clasificación agregada en cliente: puntos (si no hay reglas por categoría) → rondas corridas → tiempo.
+ * Las rondas corridas van antes que el tiempo para que un NP o una ronda pendiente no mejoren la posición.
  */
 export function buildAggregatedTimes(timings, { rounds = 0, pointsByParticipant = {}, hasCategoryRules = false } = {}) {
   const aggregatedData = {};
@@ -121,14 +122,15 @@ export function buildAggregatedTimes(timings, { rounds = 0, pointsByParticipant 
         const ptsB = pointsByParticipant[b.participant_id] ?? 0;
         if (ptsA !== ptsB) return ptsB - ptsA;
       }
+      const racedA = a.rounds_completed - a.rounds_dnp;
+      const racedB = b.rounds_completed - b.rounds_dnp;
+      if (racedA !== racedB) return racedB - racedA;
       if (a.total_time_seconds && b.total_time_seconds) {
         return a.total_time_seconds - b.total_time_seconds;
       }
       if (a.total_time_seconds && !b.total_time_seconds) return -1;
       if (!a.total_time_seconds && b.total_time_seconds) return 1;
-      const racedA = a.rounds_completed - a.rounds_dnp;
-      const racedB = b.rounds_completed - b.rounds_dnp;
-      return racedB - racedA;
+      return 0;
     })
     .map((data, index) => ({
       ...data,
