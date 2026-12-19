@@ -34,8 +34,10 @@ import {
 import { Spinner } from './ui/spinner';
 import { toast } from 'sonner';
 import RuleFormModal from './RuleFormModal';
+import { useTranslation } from 'react-i18next';
 
 const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [], onTemplateApplied, disabled = false }) => {
+  const { t } = useTranslation('competitions');
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -54,7 +56,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
       setError(null);
     } catch (err) {
       console.error('Error al cargar plantillas:', err);
-      setError('Error al cargar las plantillas');
+      setError(t('templates.loadError'));
     } finally {
       setLoading(false);
     }
@@ -70,9 +72,9 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
 
   const getRuleTypeDescription = (type) => {
     switch (type) {
-      case 'per_round': return 'Por ronda';
-      case 'final': return 'Final';
-      case 'power_stage': return 'Power Stage';
+      case 'per_round': return t('rules.types.per_round');
+      case 'final': return t('rules.types.final');
+      case 'power_stage': return t('rules.types.power_stage');
       default: return type;
     }
   };
@@ -100,14 +102,14 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
         : null;
       toast.success(
         categoryLabel
-          ? `Plantilla aplicada para la categoría ${categoryLabel}`
-          : 'Plantilla aplicada correctamente'
+          ? t('templates.appliedCategory', { name: categoryLabel })
+          : t('templates.applied')
       );
       onTemplateApplied?.();
       onHide();
     } catch (err) {
       console.error('Error al aplicar plantilla:', err);
-      toast.error(err.response?.data?.error || 'Error al aplicar la plantilla');
+      toast.error(err.response?.data?.error || t('templates.applyError'));
     } finally {
       setApplying(false);
     }
@@ -119,35 +121,35 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
       await axios.delete(`/competition-rules/${deleteConfirm.templateId}`);
       setDeleteConfirm({ open: false, templateId: null });
       loadTemplates();
-      toast.success('Plantilla eliminada');
+      toast.success(t('templates.deleted'));
     } catch (err) {
       console.error('Error al eliminar plantilla:', err);
-      toast.error(err.response?.data?.error || 'Error al eliminar la plantilla');
+      toast.error(err.response?.data?.error || t('templates.deleteError'));
     }
   };
 
   const filterTemplates = (list) =>
-    list.filter((t) =>
-      t.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      t.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      getRuleTypeDescription(t.rule_type).toLowerCase().includes(searchTerm.toLowerCase())
+    list.filter((tpl) =>
+      tpl.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tpl.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getRuleTypeDescription(tpl.rule_type).toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-  const systemTemplates = filterTemplates(templates.filter((t) => t.created_by == null));
-  const userTemplates = filterTemplates(templates.filter((t) => t.created_by != null));
+  const systemTemplates = filterTemplates(templates.filter((tpl) => tpl.created_by == null));
+  const userTemplates = filterTemplates(templates.filter((tpl) => tpl.created_by != null));
 
   const renderPointsBadges = (template) => {
     if (template.rule_type === 'best_time_per_round') {
       return (
         <Badge variant="secondary">
-          {template.points_structure?.points} pts por mejor vuelta
+          {t('rules.ptsBestLap', { points: template.points_structure?.points })}
         </Badge>
       );
     }
     return Object.entries(template.points_structure || {})
       .sort(([a], [b]) => parseInt(a) - parseInt(b))
       .map(([pos, pts]) => (
-        <Badge key={pos} variant="secondary">{pos}º: {pts} pts</Badge>
+        <Badge key={pos} variant="secondary">{t('rules.ptsPosition', { pos, pts })}</Badge>
       ));
   };
 
@@ -164,16 +166,16 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
               {template.use_bonus_best_lap && (
                 <Badge variant="secondary" className="flex items-center gap-1 w-fit">
                   <Settings className="size-3" />
-                  Bonus
+                  {t('rules.bonus')}
                 </Badge>
               )}
               {template.rule_type === 'power_stage' && Array.isArray(template.target_rounds) && template.target_rounds.length > 0 && (
                 <Badge variant="outline">
-                  Rondas: {template.target_rounds.join(', ')}
+                  {t('rules.rounds', { list: template.target_rounds.join(', ') })}
                 </Badge>
               )}
               <Badge variant="outline">
-                {isOwn ? 'Personal' : 'Sistema'}
+                {isOwn ? t('templates.personal') : t('templates.system')}
               </Badge>
             </div>
             {template.description && (
@@ -190,12 +192,12 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
               {applying ? (
                 <>
                   <Spinner className="size-4" />
-                  Aplicando...
+                  {t('templates.applying')}
                 </>
               ) : (
                 <>
                   <Copy className="size-4" />
-                  Aplicar
+                  {t('templates.apply')}
                 </>
               )}
             </Button>
@@ -208,7 +210,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
                     setEditingTemplate(template);
                     setShowTemplateModal(true);
                   }}
-                  title="Editar plantilla"
+                  title={t('ruleForm.editTemplate')}
                 >
                   <Pencil className="size-4" />
                 </Button>
@@ -217,7 +219,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
                   size="sm"
                   className="text-destructive hover:text-destructive"
                   onClick={() => setDeleteConfirm({ open: true, templateId: template.id })}
-                  title="Eliminar plantilla"
+                  title={t('templates.delete')}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -241,10 +243,10 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
               <Wand2 className="size-5" />
-              Aplicar Plantilla de Reglas
+              {t('templates.title')}
             </SheetTitle>
             <SheetDescription>
-              Selecciona una plantilla del sistema o una de tus plantillas personalizadas
+              {t('templates.subtitle')}
             </SheetDescription>
           </SheetHeader>
 
@@ -258,7 +260,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
               <Alert variant="destructive">
                 <X className="size-4" />
                 <AlertDescription>
-                  No se pueden aplicar plantillas porque ya hay tiempos registrados en la competición.
+                  {t('templates.lockedByTimings')}
                 </AlertDescription>
               </Alert>
             )}
@@ -274,22 +276,22 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
                 }}
               >
                 <Plus className="size-4" />
-                Nueva plantilla
+                {t('templates.new')}
               </Button>
             </div>
 
             {!disabled && categories.length > 0 && (
               <div className="space-y-2 rounded-lg border p-4">
-                <Label>{'Categoría'}</Label>
+                <Label>{t('templates.category')}</Label>
                 <Select
                   value={categoryId || 'all'}
                   onValueChange={(v) => setCategoryId(v === 'all' ? '' : v)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Todas las categorías" />
+                    <SelectValue placeholder={t('ruleForm.allCategories')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todas las categorías (global)</SelectItem>
+                    <SelectItem value="all">{t('ruleForm.allCategoriesGlobal')}</SelectItem>
                     {categories.map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         {cat.name}
@@ -298,11 +300,9 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
                   </SelectContent>
                 </Select>
                 <p className="text-sm text-muted-foreground">
-                  La plantilla se creará como regla{' '}
                   {categoryId
-                    ? `solo para la categoría ${categories.find((c) => c.id === categoryId)?.name || ''}`
-                    : 'válida para todos los participantes'}
-                  .
+                    ? t('templates.scopeCategory', { name: categories.find((c) => c.id === categoryId)?.name || '' })
+                    : t('templates.scopeAll')}
                 </p>
               </div>
             )}
@@ -310,7 +310,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar plantillas..."
+                placeholder={t('templates.search')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9"
@@ -320,26 +320,26 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
             {loading ? (
               <div className="text-center py-8">
                 <Spinner className="size-8 mx-auto mb-2" />
-                <p className="text-muted-foreground text-sm">Cargando plantillas...</p>
+                <p className="text-muted-foreground text-sm">{t('templates.loading')}</p>
               </div>
             ) : !hasFilteredResults ? (
               <div className="text-center py-8">
                 <Wand2 className="size-12 mx-auto text-muted-foreground mb-3" />
                 <p className="text-muted-foreground">
-                  {searchTerm ? 'No se encontraron plantillas que coincidan' : 'No hay plantillas disponibles'}
+                  {searchTerm ? t('templates.noMatch') : t('templates.none')}
                 </p>
               </div>
             ) : (
               <div className="space-y-6">
                 {userTemplates.length > 0 && (
                   <div className="space-y-3">
-                    <h6 className="font-semibold text-sm">Mis plantillas</h6>
+                    <h6 className="font-semibold text-sm">{t('templates.mine')}</h6>
                     {userTemplates.map((template) => renderTemplateCard(template, { isOwn: true }))}
                   </div>
                 )}
                 {systemTemplates.length > 0 && (
                   <div className="space-y-3">
-                    <h6 className="font-semibold text-sm">Plantillas del sistema</h6>
+                    <h6 className="font-semibold text-sm">{t('templates.systemTitle')}</h6>
                     {systemTemplates.map((template) => renderTemplateCard(template, { isOwn: false }))}
                   </div>
                 )}
@@ -349,12 +349,10 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
             <div className="rounded-lg border p-4 bg-muted/50">
               <h6 className="font-semibold flex items-center gap-2 mb-2">
                 <Trophy className="size-4" />
-                ¿Qué son las plantillas?
+                {t('templates.whatTitle')}
               </h6>
               <p className="text-sm text-muted-foreground">
-                Las plantillas son reglas de puntuación reutilizables. Puedes usar las predefinidas,
-                crear las tuyas propias o guardar una regla existente como plantilla personal.
-                Una vez aplicada, puedes modificar la regla en la competición sin afectar la plantilla.
+                {t('templates.whatText')}
               </p>
             </div>
           </div>
@@ -375,15 +373,15 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
       <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => !open && setDeleteConfirm({ open: false, templateId: null })}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar plantilla?</AlertDialogTitle>
+            <AlertDialogTitle>{t('templates.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta plantilla personalizada se eliminará permanentemente. Las competiciones donde ya la hayas aplicado no se verán afectadas.
+              {t('templates.deleteText')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t('timingsPage.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={confirmDeleteTemplate} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Eliminar
+              {t('timingsPage.deleteConfirm.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

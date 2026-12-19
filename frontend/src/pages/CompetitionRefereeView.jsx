@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, AlertTriangle } from 'lucide-react';
 import axios from '../lib/axios';
 import { Button } from '../components/ui/button';
@@ -14,6 +15,7 @@ const CompetitionRefereeView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation('competitions');
 
   const [competition, setCompetition] = useState(null);
   const [participants, setParticipants] = useState([]);
@@ -44,11 +46,11 @@ const CompetitionRefereeView = () => {
       setError(null);
     } catch (e) {
       console.error(e);
-      setError(e.response?.data?.error || 'Error al cargar los datos');
+      setError(e.response?.data?.error || t('refereeView.loadError'));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => {
     loadCompetitionData();
@@ -80,7 +82,7 @@ const CompetitionRefereeView = () => {
     return (
       <div className="mt-4 flex flex-col items-center justify-center gap-3 min-h-[40vh]">
         <Spinner className="size-8" />
-        <p className="text-muted-foreground">Cargando…</p>
+        <p className="text-muted-foreground">{t('refereeView.loading')}</p>
       </div>
     );
   }
@@ -93,7 +95,7 @@ const CompetitionRefereeView = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
         <Button variant="outline" className="mt-4" onClick={() => navigate(competitionDetailPath(id, { section: 'timings' }))}>
-          Volver a tiempos
+          {t('refereeView.backToTimings')}
         </Button>
       </div>
     );
@@ -103,11 +105,11 @@ const CompetitionRefereeView = () => {
     return (
       <div className="mt-4 p-4 max-w-lg mx-auto space-y-4">
         <Alert>
-          <AlertDescription>No tienes permiso para usar el modo árbitro en esta competición.</AlertDescription>
+          <AlertDescription>{t('refereeView.noPermission')}</AlertDescription>
         </Alert>
         <Button variant="outline" onClick={() => navigate(competitionDetailPath(id, { section: 'timings' }))}>
           <ArrowLeft className="size-4 mr-2" />
-          Volver
+          {t('refereeView.backToTimings')}
         </Button>
       </div>
     );
@@ -117,10 +119,10 @@ const CompetitionRefereeView = () => {
     return (
       <div className="mt-4 p-4 space-y-4">
         <Alert>
-          <AlertDescription>Añade participantes antes de registrar tiempos.</AlertDescription>
+          <AlertDescription>{t('refereeView.noParticipants')}</AlertDescription>
         </Alert>
         <Button variant="outline" onClick={() => navigate(competitionDetailPath(id))}>
-          Ir a participantes
+          {t('refereeView.goToParticipants')}
         </Button>
       </div>
     );

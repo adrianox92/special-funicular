@@ -49,6 +49,7 @@ import {
   usableBestLapSeconds,
 } from '../utils/competitionRoundStandings';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 
 async function toastBlobError(err, fallback) {
   try {
@@ -66,6 +67,7 @@ async function toastBlobError(err, fallback) {
 }
 
 const CompetitionStatus = () => {
+  const { t, i18n } = useTranslation('competitions');
   const { slug } = useParams();
   const navigate = useNavigate();
   const [competitionData, setCompetitionData] = useState(null);
@@ -81,11 +83,11 @@ const CompetitionStatus = () => {
 
   const statusTabOptions = useMemo(
     () => [
-      { value: 'summary', label: 'Resumen' },
-      { value: 'general', label: 'Clasificación general' },
-      { value: 'round', label: 'Por ronda' },
+      { value: 'summary', label: t('publicStatusPage.tabs.summary') },
+      { value: 'general', label: t('publicStatusPage.tabs.general') },
+      { value: 'round', label: t('publicStatusPage.tabs.round') },
     ],
-    [],
+    [t],
   );
 
   useEffect(() => {
@@ -134,7 +136,7 @@ const CompetitionStatus = () => {
       setRules(rulesResponse.data);
     } catch (err) {
       console.error('Error al cargar el estado:', err);
-      setError(err.response?.data?.error || 'Error al cargar los datos de la competición');
+      setError(err.response?.data?.error || t('publicStatusPage.loadError'));
     } finally {
       setLoading(false);
     }
@@ -142,7 +144,7 @@ const CompetitionStatus = () => {
 
   const formatTime = (time) => time || '-';
   const formatDate = (dateString) =>
-    new Date(dateString).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+    new Date(dateString).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' });
 
   const timeStringToSeconds = (str) => {
     if (!str) return 0;
@@ -190,7 +192,7 @@ const CompetitionStatus = () => {
       triggerBlobDownload(response.data, `competicion_${name}_${new Date().toISOString().split('T')[0]}.csv`);
     } catch (err) {
       console.error(err);
-      await toastBlobError(err, 'Error al exportar CSV');
+      await toastBlobError(err, t('export.error', { format: 'CSV' }));
     }
   };
 
@@ -204,7 +206,7 @@ const CompetitionStatus = () => {
       triggerBlobDownload(response.data, `competicion_${name}_${new Date().toISOString().split('T')[0]}.pdf`);
     } catch (err) {
       console.error(err);
-      await toastBlobError(err, 'Error al exportar PDF');
+      await toastBlobError(err, t('export.error', { format: 'PDF' }));
     }
   };
 
@@ -218,7 +220,7 @@ const CompetitionStatus = () => {
       triggerBlobDownload(response.data, `competicion_${name}_${new Date().toISOString().split('T')[0]}.xlsx`);
     } catch (err) {
       console.error(err);
-      await toastBlobError(err, 'Error al exportar Excel');
+      await toastBlobError(err, t('export.error', { format: 'Excel' }));
     }
   };
 
@@ -233,10 +235,10 @@ const CompetitionStatus = () => {
         response.data,
         `competicion_${name}_social_${new Date().toISOString().split('T')[0]}.pdf`
       );
-      toast.success('PDF para redes descargado');
+      toast.success(t('export.socialDone'));
     } catch (err) {
       console.error(err);
-      await toastBlobError(err, 'Error al generar PDF para redes');
+      await toastBlobError(err, t('export.error', { format: t('export.formats.social') }));
     }
   };
 
@@ -295,7 +297,7 @@ const CompetitionStatus = () => {
     return (
       <div className="flex flex-col justify-center items-center min-h-[50vh] py-12">
         <Spinner className="size-8 mb-4" />
-        <p className="text-muted-foreground">Cargando estado de la competición...</p>
+        <p className="text-muted-foreground">{t('timingsPage.loading')}</p>
       </div>
     );
   }
@@ -311,7 +313,7 @@ const CompetitionStatus = () => {
   if (!competitionData) {
     return (
       <Alert variant="destructive">
-        <AlertDescription>Competición no encontrada</AlertDescription>
+        <AlertDescription>{t('publicStatusPage.notFound')}</AlertDescription>
       </Alert>
     );
   }
@@ -345,8 +347,8 @@ const CompetitionStatus = () => {
 
   const generalClassificationTitle =
     activeClassificationTab === 'general' || !hasCategoryRules
-      ? 'Clasificación general'
-      : `Clasificación — ${categoryRankings.find((r) => r.category_id === activeClassificationTab)?.category_name || 'Categoría'}`;
+      ? t('publicStatusPage.tabs.general')
+      : t('timingsPage.classification.categoryTitle', { name: categoryRankings.find((r) => r.category_id === activeClassificationTab)?.category_name || '' });
 
   const hasPowerStageRules = rules.some((r) => r.rule_type === 'power_stage');
 
@@ -356,20 +358,20 @@ const CompetitionStatus = () => {
         <TableHeader>
           <TableRow>
             <TableHead>Pos.</TableHead>
-            <TableHead>Piloto</TableHead>
-            {showCategoryColumn && <TableHead>Categoría</TableHead>}
-            <TableHead>Vehículo</TableHead>
-            <TableHead className="tabular-nums">Rondas</TableHead>
-            <TableHead className="tabular-nums">Tiempo total</TableHead>
+            <TableHead>{t('timingsPage.cols.driver')}</TableHead>
+            {showCategoryColumn && <TableHead>{t('publicStatusPage.cols.category')}</TableHead>}
+            <TableHead>{t('timingsPage.cols.vehicle')}</TableHead>
+            <TableHead className="tabular-nums">{t('timingsPage.cols.rounds')}</TableHead>
+            <TableHead className="tabular-nums">{t('timingsPage.cols.totalTime')}</TableHead>
             {rules.length > 0 && hasPowerStageRules && (
               <TableHead className="tabular-nums">⚡ PS</TableHead>
             )}
-            {rules.length > 0 && <TableHead className="tabular-nums">Puntos</TableHead>}
+            {rules.length > 0 && <TableHead className="tabular-nums">{t('timingsPage.cols.points')}</TableHead>}
             {showGeneralExtraColumns && (
               <>
-                <TableHead className="tabular-nums">Mejor vuelta</TableHead>
-                <TableHead className="tabular-nums">Dif. líder</TableHead>
-                <TableHead className="tabular-nums">Dif. anterior</TableHead>
+                <TableHead className="tabular-nums">{t('timingsPage.cols.bestLap')}</TableHead>
+                <TableHead className="tabular-nums">{t('publicStatusPage.cols.gapLeader')}</TableHead>
+                <TableHead className="tabular-nums">{t('publicStatusPage.cols.gapPrev')}</TableHead>
               </>
             )}
           </TableRow>
@@ -470,12 +472,12 @@ const CompetitionStatus = () => {
                   </Badge>
                 )}
               </div>
-              <p className="text-muted-foreground text-sm">Creada el {formatDate(competition.created_at)}</p>
+              <p className="text-muted-foreground text-sm">{t('publicStatusPage.createdOn', { date: formatDate(competition.created_at) })}</p>
             </div>
             <div className="flex justify-center">
               <div className="text-center">
                 <Trophy className="size-12 text-primary mb-2" />
-                <p className="text-sm font-medium">Competición Pública</p>
+                <p className="text-sm font-medium">{t('publicStatusPage.publicCompetition')}</p>
               </div>
             </div>
           </div>
@@ -488,16 +490,16 @@ const CompetitionStatus = () => {
           onValueChange={setActiveTab}
           options={statusTabOptions}
           listClassName="max-w-xl sm:grid-cols-3"
-          mobileLabel="Sección de la competición"
+          mobileLabel={t('detail.sectionLabel')}
         />
 
         <TabsContent value="summary" className="space-y-6 mt-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { icon: Users, label: 'Participantes', value: status.participants_count },
-              { icon: Flag, label: 'Rondas', value: competition.rounds },
-              { icon: Clock, label: 'Tiempos', value: status.times_registered },
-              { icon: Star, label: 'Progreso', value: `${status.progress_percentage}%` },
+              { icon: Users, label: t('timingsPage.progress.participants'), value: status.participants_count },
+              { icon: Flag, label: t('timingsPage.cols.rounds'), value: competition.rounds },
+              { icon: Clock, label: t('timingsPage.progress.timings'), value: status.times_registered },
+              { icon: Star, label: t('publicStatusPage.progress'), value: `${status.progress_percentage}%` },
             ].map(({ icon: Icon, label, value }) => (
               <Card key={label} className="text-center">
                 <CardContent className="pt-6">
@@ -512,9 +514,9 @@ const CompetitionStatus = () => {
           <Card>
             <CardContent className="pt-6">
               <div className="flex justify-between items-center mb-2">
-                <h5 className="font-semibold">Progreso de la Competición</h5>
+                <h5 className="font-semibold">{t('timingsPage.progress.title')}</h5>
                 <span className="text-muted-foreground text-sm">
-                  {status.times_registered} de {status.total_required_times} tiempos
+                  {t('publicStatusPage.timingsOf', { done: status.times_registered, total: status.total_required_times })}
                 </span>
               </div>
               <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -524,7 +526,7 @@ const CompetitionStatus = () => {
                 />
               </div>
               <p className="text-sm text-muted-foreground mt-2">
-                {isCompleted ? '¡Competición completada!' : `${status.times_remaining} tiempos restantes`}
+                {isCompleted ? t('timingsPage.completeTitle') : t('publicStatusPage.remaining', { count: status.times_remaining })}
               </p>
             </CardContent>
           </Card>
@@ -533,10 +535,10 @@ const CompetitionStatus = () => {
             <Card className="global-best-lap">
               <CardContent className="pt-6 text-center">
                 <Trophy className="size-10 mx-auto mb-2 text-primary" />
-                <h4 className="font-semibold mb-2">Mejor Vuelta Global</h4>
+                <h4 className="font-semibold mb-2">{t('publicStatusPage.globalBestLap')}</h4>
                 <div className="text-2xl font-bold text-primary mb-2">{formatTime(global_best_lap.time)}</div>
                 <p className="text-muted-foreground">
-                  Por <strong>{global_best_lap.driver}</strong>
+                  {t('publicStatusPage.by')} <strong>{global_best_lap.driver}</strong>
                 </p>
               </CardContent>
             </Card>
@@ -551,7 +553,7 @@ const CompetitionStatus = () => {
             >
               <span className="flex items-center gap-2">
                 <Users className="size-5 shrink-0" />
-                Participantes y vueltas por ronda
+                {t('publicStatusPage.participantsLaps')}
               </span>
               {participantDetailsOpen ? (
                 <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -578,7 +580,7 @@ const CompetitionStatus = () => {
                           </div>
                           <div className="mb-3">
                             <div className="flex justify-between text-sm text-muted-foreground mb-1">
-                              <span>Progreso:</span>
+                              <span>{t('publicStatusPage.progressLabel')}</span>
                               <span>
                                 {participant.rounds_completed}/{competition.rounds}
                               </span>
@@ -593,7 +595,7 @@ const CompetitionStatus = () => {
                           <div className="grid grid-cols-2 gap-4 text-center">
                             <div>
                               <div className="font-semibold text-primary">{formatTime(participant.best_lap_time)}</div>
-                              <small className="text-muted-foreground">Mejor Vuelta</small>
+                              <small className="text-muted-foreground">{t('publicStatusPage.bestLapShort')}</small>
                             </div>
                             <div>
                               <div className="font-semibold">
@@ -609,12 +611,12 @@ const CompetitionStatus = () => {
                                   participant.total_time
                                 )}
                               </div>
-                              <small className="text-muted-foreground">Total</small>
+                              <small className="text-muted-foreground">{t('timingsPage.cols.total')}</small>
                             </div>
                           </div>
                           {participant.timings?.length > 0 && (
                             <div className="mt-3">
-                              <small className="text-muted-foreground block mb-2">Tiempos por ronda:</small>
+                              <small className="text-muted-foreground block mb-2">{t('publicStatusPage.timesPerRound')}</small>
                               <div className="grid grid-cols-2 gap-2">
                                 {participant.timings.map((timing) => (
                                   <button
@@ -624,7 +626,7 @@ const CompetitionStatus = () => {
                                     onClick={() =>
                                       setRoundDetail({ driverName: participant.driver_name, timing })
                                     }
-                                    aria-label={`Ver detalle ronda ${timing.round_number}, ${participant.driver_name}`}
+                                    aria-label={t('publicStatusPage.roundDetailAria', { n: timing.round_number, name: participant.driver_name })}
                                   >
                                     <small className="font-semibold block">R{timing.round_number}</small>
                                     <small className="text-muted-foreground">
@@ -661,7 +663,7 @@ const CompetitionStatus = () => {
                   <ul className="mt-2 list-disc list-inside">
                     {competitionData.best_time_ties.map((tie) => (
                       <li key={tie.round}>
-                        Ronda {tie.round}: tiempo {tie.time}
+                        {t('publicStatusPage.tie', { n: tie.round, time: tie.time })}
                       </li>
                     ))}
                   </ul>
@@ -681,7 +683,7 @@ const CompetitionStatus = () => {
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={handlePresentationMode}>
                   <Tv className="size-4 mr-1" />
-                  Modo Presentación
+                  {t('publicStatusPage.presentationMode')}
                 </Button>
                 {isCompleted && (
                   <>
@@ -699,7 +701,7 @@ const CompetitionStatus = () => {
                     </Button>
                     <Button variant="outline" size="sm" onClick={handleExportSocial}>
                       <Share2 className="size-4 mr-1" />
-                      Para redes
+                      {t('export.formats.social')}
                     </Button>
                   </>
                 )}
@@ -710,7 +712,7 @@ const CompetitionStatus = () => {
                 <Tabs value={activeClassificationTab} onValueChange={setActiveClassificationTab}>
                   <TabsList className="flex h-auto min-h-9 w-full flex-wrap gap-1">
                     <TabsTrigger value="general" className="text-xs sm:text-sm">
-                      General
+                      {t('timingsPage.classification.general')}
                     </TabsTrigger>
                     {categoryRankings.map((ranking) => (
                       <TabsTrigger
@@ -731,14 +733,14 @@ const CompetitionStatus = () => {
                   size="sm"
                   onClick={() => setShowGeneralExtraColumns((v) => !v)}
                 >
-                  {showGeneralExtraColumns ? 'Ocultar columnas extra' : 'Ver más columnas'}
+                  {showGeneralExtraColumns ? t('publicStatusPage.hideColumns') : t('publicStatusPage.moreColumns')}
                 </Button>
               </div>
               {displayedGeneralParticipants.length > 0 ? (
                 renderGeneralClassificationTable(displayedGeneralParticipants)
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-muted-foreground">No hay participantes registrados</p>
+                  <p className="text-muted-foreground">{t('publicStatusPage.noParticipants')}</p>
                 </div>
               )}
             </CardContent>
@@ -751,10 +753,10 @@ const CompetitionStatus = () => {
               <div>
                 <h5 className="font-semibold flex items-center gap-2 mb-2">
                   <Flag className="size-5" />
-                  Clasificación por ronda
+                  {t('publicStatusPage.roundTitle')}
                 </h5>
                 <label htmlFor="round-select" className="sr-only">
-                  Seleccionar ronda
+                  {t('publicStatusPage.selectRound')}
                 </label>
                 <select
                   id="round-select"
@@ -764,7 +766,7 @@ const CompetitionStatus = () => {
                 >
                   {Array.from({ length: competition.rounds }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>
-                      Ronda {n}
+                      {t('timingsPage.roundTitle', { n })}
                     </option>
                   ))}
                 </select>
@@ -774,26 +776,25 @@ const CompetitionStatus = () => {
               {!roundBoard.isComplete && (
                 <Alert>
                   <AlertDescription>
-                    Esta ronda aún no está completa: faltan registros de tiempo de algunos participantes. La tabla
-                    siguiente es provisional.
+                    {t('publicStatusPage.roundIncomplete')}
                   </AlertDescription>
                 </Alert>
               )}
               {participants.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No hay participantes registrados</p>
+                <p className="text-muted-foreground text-center py-8">{t('publicStatusPage.noParticipants')}</p>
               ) : roundBoard.rows.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">No hay datos para esta ronda.</p>
+                <p className="text-muted-foreground text-center py-8">{t('publicStatusPage.noRoundData')}</p>
               ) : (
                 <div className="overflow-x-auto rounded-md border">
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-16">Pos.</TableHead>
-                        <TableHead>Piloto</TableHead>
-                        <TableHead className="tabular-nums">Total</TableHead>
+                        <TableHead>{t('timingsPage.cols.driver')}</TableHead>
+                        <TableHead className="tabular-nums">{t('timingsPage.cols.total')}</TableHead>
                         <TableHead className="tabular-nums">Dif.</TableHead>
-                        <TableHead className="tabular-nums">Mejor vuelta</TableHead>
-                        <TableHead className="tabular-nums text-right">Vueltas</TableHead>
+                        <TableHead className="tabular-nums">{t('timingsPage.cols.bestLap')}</TableHead>
+                        <TableHead className="tabular-nums text-right">{t('timingsPage.cols.laps')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -829,13 +830,13 @@ const CompetitionStatus = () => {
                             <span className="text-muted-foreground tabular-nums">{ROUND_TIME_PLACEHOLDER}</span>
                           );
                         } else {
-                          const t = row.timing;
-                          const penalty = Number(t?.penalty_seconds) || 0;
-                          const adjSec = timingAdjustedSeconds(t);
+                          const tm = row.timing;
+                          const penalty = Number(tm?.penalty_seconds) || 0;
+                          const adjSec = timingAdjustedSeconds(tm);
                           totalCell =
                             penalty > 0 ? (
                               <span
-                                title={`Original: ${t.total_time} + ${penalty.toFixed(3)}s penalización`}
+                                title={t('timingsPage.penaltyTooltip', { base: tm.total_time, penalty: penalty.toFixed(3) })}
                                 className="cursor-help tabular-nums inline-flex items-center gap-1"
                               >
                                 {secondsToTimeString(adjSec)}
@@ -888,36 +889,36 @@ const CompetitionStatus = () => {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {roundDetail ? `Ronda ${roundDetail.timing.round_number} — ${roundDetail.driverName}` : ''}
+              {roundDetail ? t('publicStatusPage.roundDetailTitle', { n: roundDetail.timing.round_number, name: roundDetail.driverName }) : ''}
             </DialogTitle>
-            <DialogDescription className="sr-only">Detalle de tiempos y datos de la ronda seleccionada</DialogDescription>
+            <DialogDescription className="sr-only">{t('publicStatusPage.roundDetailSr')}</DialogDescription>
           </DialogHeader>
           {roundDetail && (
             <div className="space-y-3 text-sm">
               {roundDetail.timing.did_not_participate ? (
                 <Badge variant="secondary" className="bg-muted text-muted-foreground">
-                  NP — No participó
+                  {t('timingsPage.npLong')}
                 </Badge>
               ) : (
                 <dl className="grid gap-2">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">Mejor vuelta</dt>
+                    <dt className="text-muted-foreground">{t('timingsPage.cols.bestLap')}</dt>
                     <dd className="font-medium tabular-nums">{formatTime(roundDetail.timing.best_lap_time)}</dd>
                   </div>
                   {Number(roundDetail.timing.penalty_seconds) > 0 ? (
                     <>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-muted-foreground">Tiempo sin penalización</dt>
+                        <dt className="text-muted-foreground">{t('publicStatusPage.timeNoPenalty')}</dt>
                         <dd className="font-medium tabular-nums">{formatTime(roundDetail.timing.total_time)}</dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-muted-foreground">Penalización</dt>
+                        <dt className="text-muted-foreground">{t('publicStatusPage.penalty')}</dt>
                         <dd className="font-medium tabular-nums text-amber-700 dark:text-amber-500">
                           +{Number(roundDetail.timing.penalty_seconds).toFixed(3)} s
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4 border-t border-border pt-2 mt-1">
-                        <dt className="text-muted-foreground font-medium">Tiempo total</dt>
+                        <dt className="text-muted-foreground font-medium">{t('timingsPage.cols.totalTime')}</dt>
                         <dd className="font-semibold tabular-nums">
                           <span className="inline-flex items-center gap-1">
                             {secondsToTimeString(roundTotalAdjustedSeconds(roundDetail.timing))}
@@ -928,37 +929,37 @@ const CompetitionStatus = () => {
                     </>
                   ) : (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">Tiempo total</dt>
+                      <dt className="text-muted-foreground">{t('timingsPage.cols.totalTime')}</dt>
                       <dd className="font-medium tabular-nums">{formatTime(roundDetail.timing.total_time)}</dd>
                     </div>
                   )}
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">Media</dt>
+                    <dt className="text-muted-foreground">{t('publicStatusPage.average')}</dt>
                     <dd className="font-medium tabular-nums">{formatTime(roundDetail.timing.average_time)}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">Vueltas</dt>
+                    <dt className="text-muted-foreground">{t('timingsPage.cols.laps')}</dt>
                     <dd className="font-medium">{roundDetail.timing.laps ?? '—'}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">Carril</dt>
+                    <dt className="text-muted-foreground">{t('timingsPage.form.lane')}</dt>
                     <dd className="font-medium">{roundDetail.timing.lane ?? '—'}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">Fecha</dt>
+                    <dt className="text-muted-foreground">{t('publicStatusPage.date')}</dt>
                     <dd className="font-medium">
                       {roundDetail.timing.timing_date ? formatDate(roundDetail.timing.timing_date) : '—'}
                     </dd>
                   </div>
                   {roundDetail.timing.driver ? (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">Piloto (registro)</dt>
+                      <dt className="text-muted-foreground">{t('publicStatusPage.driverRecord')}</dt>
                       <dd className="font-medium text-right break-words">{roundDetail.timing.driver}</dd>
                     </div>
                   ) : null}
                   {roundDetail.timing.circuit ? (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">Circuito (registro)</dt>
+                      <dt className="text-muted-foreground">{t('publicStatusPage.circuitRecord')}</dt>
                       <dd className="font-medium text-right break-words">{roundDetail.timing.circuit}</dd>
                     </div>
                   ) : null}
@@ -968,7 +969,7 @@ const CompetitionStatus = () => {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setRoundDetail(null)}>
-              Cerrar
+              {t('publicStatusPage.close')}
             </Button>
           </DialogFooter>
         </DialogContent>

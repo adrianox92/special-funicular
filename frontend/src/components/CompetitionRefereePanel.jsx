@@ -21,24 +21,9 @@ import {
   DialogTitle,
 } from './ui/dialog';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
+import { averageTimeFromTotalAndLaps } from './competition/timings/timingUtils';
 
-function averageTimeFromTotalAndLaps(totalTimeStr, lapsStr) {
-  if (!totalTimeStr || lapsStr === '' || lapsStr === undefined || lapsStr === null) {
-    return '';
-  }
-  const match = totalTimeStr.match(/^(\d{2}):(\d{2})\.(\d{3})$/);
-  if (!match) return '';
-  const [, min, sec, ms] = match.map(Number);
-  const totalSeconds = min * 60 + sec + ms / 1000;
-  if (totalSeconds <= 0) return '';
-  const laps = parseInt(lapsStr, 10);
-  if (!Number.isFinite(laps) || laps <= 0) return '';
-  const averageSeconds = totalSeconds / laps;
-  const avgMinutes = Math.floor(averageSeconds / 60);
-  const avgSeconds = Math.floor(averageSeconds % 60);
-  const avgMilliseconds = Math.floor((averageSeconds % 1) * 1000);
-  return `${String(avgMinutes).padStart(2, '0')}:${String(avgSeconds).padStart(2, '0')}.${String(avgMilliseconds).padStart(3, '0')}`;
-}
 
 /**
  * @param {object} props
@@ -63,6 +48,8 @@ export default function CompetitionRefereePanel({
   onBack,
   showBackButton = true,
 }) {
+  const { t } = useTranslation('competitions');
+  const { t: tc } = useTranslation('common');
   const [timingModal, setTimingModal] = useState({ open: false, timing: null, participant: null });
   const [form, setForm] = useState({
     best_lap_time: '',
@@ -77,9 +64,9 @@ export default function CompetitionRefereePanel({
 
   const timingsByRound = React.useMemo(() => {
     const map = {};
-    (timings || []).forEach((t) => {
-      if (!map[t.round_number]) map[t.round_number] = [];
-      map[t.round_number].push(t);
+    (timings || []).forEach((tm) => {
+      if (!map[tm.round_number]) map[tm.round_number] = [];
+      map[tm.round_number].push(tm);
     });
     return map;
   }, [timings]);
@@ -120,7 +107,7 @@ export default function CompetitionRefereePanel({
 
     const average_time = averageTimeFromTotalAndLaps(form.total_time, form.laps);
     if (!average_time) {
-      toast.error('Tiempo total (00:00.000) y vueltas obligatorios.');
+      toast.error(t('refereePanel.toast.required'));
       return;
     }
 
@@ -142,15 +129,15 @@ export default function CompetitionRefereePanel({
     try {
       if (timing?.id) {
         await apiRequest('put', `/timings/${timing.id}`, payload);
-        toast.success('Tiempo actualizado');
+        toast.success(t('refereePanel.toast.updated'));
       } else {
         await apiRequest('post', '/timings', payload);
-        toast.success('Tiempo registrado');
+        toast.success(t('refereePanel.toast.created'));
       }
       closeTimingModal();
       await onReload();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'No se pudo guardar');
+      toast.error(err.response?.data?.error || t('refereePanel.toast.saveError'));
     } finally {
       setSavingTiming(false);
     }
@@ -163,27 +150,27 @@ export default function CompetitionRefereePanel({
         round_number: round,
         did_not_participate: true,
       });
-      toast.success('Marcado como NP');
+      toast.success(t('refereePanel.toast.npMarked'));
       await onReload();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Error al marcar NP');
+      toast.error(err.response?.data?.error || t('refereePanel.toast.npError'));
     }
   };
 
   const savePenalty = async () => {
-    const t = penaltyModal.timing;
-    if (!t) return;
+    const pt = penaltyModal.timing;
+    if (!pt) return;
     setPenaltyLoading(true);
     try {
-      await apiRequest('patch', `/timings/${t.id}/penalty`, {
+      await apiRequest('patch', `/timings/${pt.id}/penalty`, {
         penalty_seconds: Number(penaltyValue) || 0,
       });
       setPenaltyModal({ open: false, timing: null });
       setPenaltyValue('0');
       await onReload();
-      toast.success('Penalización guardada');
+      toast.success(t('refereePanel.toast.penaltySaved'));
     } catch {
-      toast.error('Error al guardar la penalización');
+      toast.error(t('refereePanel.toast.penaltyError'));
     } finally {
       setPenaltyLoading(false);
     }
@@ -201,14 +188,14 @@ export default function CompetitionRefereePanel({
     <div className="mx-auto max-w-lg px-3 pb-10 pt-4 space-y-4">
       <div className="flex items-center gap-2">
         {showBackButton && onBack ? (
-          <Button variant="outline" size="icon" onClick={onBack} aria-label="Volver">
+          <Button variant="outline" size="icon" onClick={onBack} aria-label={tc('actions.back')}>
             <ChevronLeft className="size-4" />
           </Button>
         ) : null}
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-bold leading-tight flex items-center gap-2">
             <Smartphone className="size-5 shrink-0" />
-            Modo árbitro
+            {t('refereePanel.title')}
           </h1>
           <p className="text-sm text-muted-foreground truncate">{competition?.name}</p>
         </div>
@@ -222,14 +209,14 @@ export default function CompetitionRefereePanel({
             size="icon"
             disabled={round <= 1}
             onClick={() => setRound((r) => Math.max(1, r - 1))}
-            aria-label="Ronda anterior"
+            aria-label={t('refereePanel.prevRound')}
           >
             <ChevronLeft className="size-4" />
           </Button>
           <div className="text-center">
-            <p className="text-2xl font-bold tabular-nums">Ronda {round}</p>
+            <p className="text-2xl font-bold tabular-nums">{t('refereePanel.round', { round })}</p>
             <p className="text-xs text-muted-foreground">
-              {roundCompleteCount}/{participants.length} registrados
+              {t('refereePanel.registered', { done: roundCompleteCount, total: participants.length })}
             </p>
           </div>
           <Button
@@ -238,7 +225,7 @@ export default function CompetitionRefereePanel({
             size="icon"
             disabled={round >= maxRound}
             onClick={() => setRound((r) => Math.min(maxRound, r + 1))}
-            aria-label="Ronda siguiente"
+            aria-label={t('refereePanel.nextRound')}
           >
             <ChevronRight className="size-4" />
           </Button>
@@ -247,16 +234,16 @@ export default function CompetitionRefereePanel({
 
       <ul className="space-y-3">
         {participants.map((p) => {
-          const t = getTimingForParticipant(p.id);
-          const dnp = t?.did_not_participate;
-          const hasTime = t && !dnp;
+          const tm = getTimingForParticipant(p.id);
+          const dnp = tm?.did_not_participate;
+          const hasTime = tm && !dnp;
           return (
             <li key={p.id}>
               <Card className="overflow-hidden">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-semibold leading-snug">{p.driver_name || 'Piloto'}</p>
+                      <p className="font-semibold leading-snug">{p.driver_name || t('refereePanel.driverFallback')}</p>
                       <p className="text-xs text-muted-foreground truncate">
                         {p.vehicles
                           ? `${p.vehicles.manufacturer} ${p.vehicles.model}`
@@ -264,30 +251,30 @@ export default function CompetitionRefereePanel({
                       </p>
                     </div>
                     {dnp ? (
-                      <Badge variant="secondary">NP</Badge>
+                      <Badge variant="secondary">{t('timingsPage.np')}</Badge>
                     ) : hasTime ? (
                       <Badge variant="default" className="shrink-0">
                         <Clock className="size-3 mr-1" />
                         OK
                       </Badge>
                     ) : (
-                      <Badge variant="outline">Pendiente</Badge>
+                      <Badge variant="outline">{t('refereePanel.pending')}</Badge>
                     )}
                   </div>
 
                   {hasTime ? (
                     <div className="text-sm space-y-1 rounded-md bg-muted/40 p-2">
                       <p>
-                        <span className="text-muted-foreground">Total: </span>
-                        {t.total_time || '—'}
+                        <span className="text-muted-foreground">{t('refereePanel.total')}</span>
+                        {tm.total_time || '—'}
                       </p>
                       <p>
-                        <span className="text-muted-foreground">MV: </span>
-                        {t.best_lap_time || '—'}
+                        <span className="text-muted-foreground">{t('refereePanel.bestLapShort')}</span>
+                        {tm.best_lap_time || '—'}
                       </p>
-                      {Number(t.penalty_seconds) > 0 ? (
+                      {Number(tm.penalty_seconds) > 0 ? (
                         <p className="text-amber-700 dark:text-amber-400">
-                          Penalización: +{t.penalty_seconds}s
+                          {t('refereePanel.penalty', { seconds: tm.penalty_seconds })}
                         </p>
                       ) : null}
                     </div>
@@ -298,23 +285,23 @@ export default function CompetitionRefereePanel({
                       type="button"
                       size="sm"
                       className="flex-1 min-w-[100px]"
-                      onClick={() => openTimingModal(p, t)}
+                      onClick={() => openTimingModal(p, tm)}
                     >
-                      {hasTime || dnp ? 'Cambiar tiempo' : 'Tiempo'}
+                      {hasTime || dnp ? t('refereePanel.changeTime') : t('refereePanel.time')}
                     </Button>
-                    {!dnp && t ? (
+                    {!dnp && tm ? (
                       <Button
                         type="button"
                         size="sm"
                         variant="secondary"
                         className="gap-1"
                         onClick={() => {
-                          setPenaltyModal({ open: true, timing: t });
-                          setPenaltyValue(String(t.penalty_seconds ?? 0));
+                          setPenaltyModal({ open: true, timing: tm });
+                          setPenaltyValue(String(tm.penalty_seconds ?? 0));
                         }}
                       >
                         <Flag className="size-3.5" />
-                        Pena
+                        {t('refereePanel.penaltyShort')}
                       </Button>
                     ) : null}
                     {!dnp ? (
@@ -326,7 +313,7 @@ export default function CompetitionRefereePanel({
                         onClick={() => handleMarkNP(p.id)}
                       >
                         <Ban className="size-3.5" />
-                        NP
+                        {t('timingsPage.np')}
                       </Button>
                     ) : null}
                   </div>
@@ -341,13 +328,13 @@ export default function CompetitionRefereePanel({
         <DialogContent className="max-h-[min(90dvh,calc(100dvh-2rem))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              Ronda {round} — {timingModal.participant?.driver_name || ''}
+              {t('refereePanel.dialogTitle', { round, driver: timingModal.participant?.driver_name || '' })}
             </DialogTitle>
           </DialogHeader>
           <form onSubmit={submitTiming} className="grid gap-4 py-2">
             <TimeInputHint />
             <div className="space-y-2">
-              <Label htmlFor="ref-total">Tiempo total (mm:ss.mmm)</Label>
+              <Label htmlFor="ref-total">{t('refereePanel.totalTime')}</Label>
               <TimeInput
                 id="ref-total"
                 value={form.total_time}
@@ -355,7 +342,7 @@ export default function CompetitionRefereePanel({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ref-laps">Vueltas</Label>
+              <Label htmlFor="ref-laps">{t('refereePanel.laps')}</Label>
               <Input
                 id="ref-laps"
                 type="number"
@@ -365,7 +352,7 @@ export default function CompetitionRefereePanel({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ref-best">Mejor vuelta (mm:ss.mmm)</Label>
+              <Label htmlFor="ref-best">{t('refereePanel.bestLap')}</Label>
               <TimeInput
                 id="ref-best"
                 value={form.best_lap_time}
@@ -373,7 +360,7 @@ export default function CompetitionRefereePanel({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ref-lane">Carril (opcional)</Label>
+              <Label htmlFor="ref-lane">{t('refereePanel.lane')}</Label>
               <Input
                 id="ref-lane"
                 value={form.lane}
@@ -382,10 +369,10 @@ export default function CompetitionRefereePanel({
             </div>
             <DialogFooter className="flex-col gap-2 sm:flex-row">
               <Button type="button" variant="outline" onClick={closeTimingModal} disabled={savingTiming}>
-                Cancelar
+                {tc('actions.cancel')}
               </Button>
               <Button type="submit" disabled={savingTiming}>
-                {savingTiming ? 'Guardando…' : 'Guardar'}
+                {savingTiming ? t('refereePanel.saving') : tc('actions.save')}
               </Button>
             </DialogFooter>
           </form>
@@ -395,7 +382,7 @@ export default function CompetitionRefereePanel({
       <Dialog open={penaltyModal.open} onOpenChange={(o) => !o && setPenaltyModal({ open: false, timing: null })}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Penalización (segundos)</DialogTitle>
+            <DialogTitle>{t('refereePanel.penaltyTitle')}</DialogTitle>
           </DialogHeader>
           <Input
             type="number"
@@ -406,10 +393,10 @@ export default function CompetitionRefereePanel({
           />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setPenaltyModal({ open: false, timing: null })}>
-              Cancelar
+              {tc('actions.cancel')}
             </Button>
             <Button type="button" onClick={savePenalty} disabled={penaltyLoading}>
-              {penaltyLoading ? 'Guardando…' : 'Guardar'}
+              {penaltyLoading ? t('refereePanel.saving') : tc('actions.save')}
             </Button>
           </DialogFooter>
         </DialogContent>

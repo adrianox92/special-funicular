@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { Users, Trash2, Pencil, ArrowLeft, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, ArrowUp, ArrowDown, Calendar, Flag } from 'lucide-react';
+import { Users, Trash2, Pencil, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, ArrowUp, ArrowDown, Calendar, Flag } from 'lucide-react';
 import axios from '../lib/axios';
 import CompetitionSignups from '../components/CompetitionSignups';
 import CompetitionCategories from '../components/CompetitionCategories';
 import CompetitionRulesPanel from '../components/CompetitionRulesPanel';
 import CompetitionRoundStages from './CompetitionRoundStages';
-import CompetitionStatusBadge from '../components/CompetitionStatusBadge';
 import LiveEventHubLinks from '../components/LiveEventHubLinks';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -56,7 +55,6 @@ import {
   AlertDialogTitle,
 } from '../components/ui/alert-dialog';
 
-import { competitionDetailPath } from '../utils/competitionRoutes';
 
 const SETUP_TABS = new Set(['participants', 'signups', 'stages', 'categories', 'rules']);
 
@@ -100,9 +98,8 @@ function getCompetitionProgressStatus(competition, participantsCount, timingsCou
   return { label: status, variant: 'outline' };
 }
 
-const CompetitionParticipants = ({ embedded = false, onCompetitionChange }) => {
+const CompetitionParticipants = ({ onCompetitionChange }) => {
   const { id: competitionId } = useParams();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { t, i18n } = useTranslation('competitions');
@@ -114,7 +111,6 @@ const CompetitionParticipants = ({ embedded = false, onCompetitionChange }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const tabFromUrl = searchParams.get('tab');
-  const [localTab, setLocalTab] = useState('participants');
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [addForm, setAddForm] = useState({
@@ -268,22 +264,18 @@ const CompetitionParticipants = ({ embedded = false, onCompetitionChange }) => {
     : false;
 
   const activeTab = useMemo(() => {
-    const raw = embedded ? tabFromUrl : localTab;
+    const raw = tabFromUrl;
     if (!SETUP_TABS.has(raw)) return 'participants';
     if (raw === 'signups' && !canUseOrganizerTools) return 'participants';
     if (raw === 'stages' && !showRoundConfigTab) return 'participants';
     return raw;
-  }, [embedded, tabFromUrl, localTab, canUseOrganizerTools, showRoundConfigTab]);
+  }, [tabFromUrl, canUseOrganizerTools, showRoundConfigTab]);
 
   const onTabChange = useCallback(
     (value) => {
-      if (embedded) {
-        setSearchParams({ section: 'setup', tab: value }, { replace: true });
-      } else {
-        setLocalTab(value);
-      }
+      setSearchParams({ section: 'setup', tab: value }, { replace: true });
     },
-    [embedded, setSearchParams],
+    [setSearchParams],
   );
 
   const loadCompetition = useCallback(async () => {
@@ -891,19 +883,7 @@ const CompetitionParticipants = ({ embedded = false, onCompetitionChange }) => {
     }
   }, [competitionId, sortedParticipants, loadCompetition, t]);
 
-  const patchCompetitionStatus = useCallback(
-    async (status) => {
-      try {
-        await axios.patch(`/competitions/${competitionId}/status`, { status });
-        toast.success(t('detail.statusUpdated'));
-        await loadCompetition();
-        onCompetitionChange?.();
-      } catch (err) {
-        toast.error(err.response?.data?.error || t('detail.statusUpdateError'));
-      }
-    },
-    [competitionId, loadCompetition, onCompetitionChange, t],
-  );
+
 
   const generatePublicLink = () => {
     if (competition?.public_slug && competition.categories && competition.categories.length > 0) {
@@ -944,7 +924,6 @@ const CompetitionParticipants = ({ embedded = false, onCompetitionChange }) => {
   }
 
   const isFull = participants.length >= competition.num_slots;
-  const canStartCompetition = participants.length > 0;
   const publicLink = generatePublicLink();
   const statusLink = generateStatusLink();
   const progressPercent = (participants.length / competition.num_slots) * 100;
@@ -960,11 +939,6 @@ const CompetitionParticipants = ({ embedded = false, onCompetitionChange }) => {
             <span>
               <Trans i18nKey="manage.alerts.draftHtml" ns="competitions" components={{ strong: <strong /> }} />
             </span>
-            {!embedded && (
-              <Button type="button" size="sm" variant="secondary" onClick={() => patchCompetitionStatus('published')}>
-                {t('detail.publish')}
-              </Button>
-            )}
           </AlertDescription>
         </Alert>
       )}
@@ -995,108 +969,6 @@ const CompetitionParticipants = ({ embedded = false, onCompetitionChange }) => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {!embedded && (
-      <>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={() => navigate('/competitions')}>
-              <ArrowLeft className="size-4 mr-2" />
-              {tCommon('actions.back')}
-            </Button>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold">{competition.name}</h1>
-                <CompetitionStatusBadge status={competition.status} />
-                {canUseOrganizerTools && (
-                  <>
-                    {effectiveCompetitionStatus === 'draft' && (
-                      <Button type="button" size="sm" variant="secondary" onClick={() => patchCompetitionStatus('published')}>
-                        {t('detail.publish')}
-                      </Button>
-                    )}
-                    {effectiveCompetitionStatus === 'published' && (
-                      <Button type="button" size="sm" variant="outline" onClick={() => patchCompetitionStatus('draft')}>
-                        {t('detail.unpublish')}
-                      </Button>
-                    )}
-                    {effectiveCompetitionStatus === 'running' && (
-                      <Button type="button" size="sm" variant="destructive" onClick={() => patchCompetitionStatus('closed')}>
-                        {t('detail.close')}
-                      </Button>
-                    )}
-                    {effectiveCompetitionStatus === 'closed' && (
-                      <Button type="button" size="sm" variant="outline" onClick={() => patchCompetitionStatus('published')}>
-                        {t('detail.reopen')}
-                      </Button>
-                    )}
-                  </>
-                )}
-                {competition.league && (
-                  <Link to={`/leagues/${competition.league.id}`}>
-                    <Badge variant="secondary" className="hover:bg-secondary/80">
-                      {t('detail.leagueBadge', { name: competition.league.name })}
-                    </Badge>
-                  </Link>
-                )}
-              </div>
-              <p className="text-muted-foreground text-sm">
-                {canUseOrganizerTools ? t('manage.subtitleOrganizer') : t('manage.subtitleMember')}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {canUseOrganizerTools && publicLink && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  navigator.clipboard.writeText(publicLink);
-                  toast.success(t('manage.linkCopiedToClipboard'));
-                }}
-                title={t('manage.copySignupLinkTitle')}
-              >
-                <Link2 className="size-4 mr-2" />
-                {t('manage.signupFormButton')}
-              </Button>
-            )}
-            {!canUseOrganizerTools && publicLink && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  window.open(publicLink, '_blank', 'noopener,noreferrer');
-                }}
-              >
-                <Link2 className="size-4 mr-2" />
-                {t('detail.openSignup')}
-              </Button>
-            )}
-            {canUseOrganizerTools && (
-              <Button
-                onClick={() => navigate(competitionDetailPath(competitionId, { section: 'timings' }))}
-                disabled={!canStartCompetition}
-                title={
-                  !canStartCompetition
-                    ? t('manage.needParticipantForTimings')
-                    : t('manage.manageTimingsTitle')
-                }
-              >
-                <Clock className="size-4 mr-2" />
-                {t('manage.manageTimings')}
-              </Button>
-            )}
-            {!canUseOrganizerTools && canStartCompetition && (
-              <Button variant="outline" size="sm" onClick={() => navigate(competitionDetailPath(competitionId, { section: 'timings' }))}>
-                <Clock className="size-4 mr-2" />
-                {t('manage.viewTimings')}
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-      </>
-      )}
 
       {/* Info card */}
       <Card>

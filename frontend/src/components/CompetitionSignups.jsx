@@ -34,8 +34,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './ui/alert-dialog';
+import { useTranslation } from 'react-i18next';
 
 const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
+  const { t, i18n } = useTranslation('competitions');
   const [signups, setSignups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -65,7 +67,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
       setError(null);
     } catch (err) {
       console.error('Error al cargar inscripciones:', err);
-      setError('Error al cargar las inscripciones');
+      setError(t('signups.loadError'));
     } finally {
       setLoading(false);
     }
@@ -102,19 +104,19 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
     let approveData = {};
     if (approveMode === 'member') {
       if (!selectedSignup?.vehicle_id && !(selectedSignup?.vehicle || '').trim()) {
-        setApproveError('La inscripción no tiene vehículo; elige otra opción.');
+        setApproveError(t('signups.errors.noVehicle'));
         return;
       }
       approveData = {};
     } else if (approveMode === 'organizer') {
       if (!approveForm.vehicle_id) {
-        setApproveError('Selecciona un vehículo de tu colección');
+        setApproveError(t('signups.errors.pickVehicle'));
         return;
       }
       approveData = { vehicle_id: approveForm.vehicle_id };
     } else if (approveMode === 'custom') {
       if (!approveForm.vehicle_model.trim()) {
-        setApproveError('Escribe el modelo del vehículo');
+        setApproveError(t('signups.errors.typeModel'));
         return;
       }
       approveData = { vehicle_model: approveForm.vehicle_model.trim() };
@@ -134,7 +136,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
       onSignupApproved?.();
     } catch (err) {
       console.error('Error al aprobar inscripción:', err);
-      setApproveError(err.response?.data?.error || 'Error al aprobar la inscripción');
+      setApproveError(err.response?.data?.error || t('signups.errors.approve'));
     } finally {
       setApproving(false);
     }
@@ -153,12 +155,12 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
       onSignupApproved?.();
     } catch (err) {
       console.error('Error al rechazar inscripción:', err);
-      toast.error('Error al rechazar la inscripción');
+      toast.error(t('signups.errors.reject'));
     }
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
+    return new Date(dateString).toLocaleDateString(i18n.language, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -173,12 +175,12 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
         <CardHeader>
           <h6 className="font-semibold flex items-center gap-2">
             <Users className="size-4" />
-            Inscripciones Públicas
+            {t('signups.title')}
           </h6>
         </CardHeader>
         <CardContent className="text-center py-8">
           <Spinner className="size-6 mx-auto mb-2" />
-          <p className="text-muted-foreground text-sm">Cargando inscripciones...</p>
+          <p className="text-muted-foreground text-sm">{t('signups.loading')}</p>
         </CardContent>
       </Card>
     );
@@ -190,7 +192,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
         <CardHeader>
           <h6 className="font-semibold flex items-center gap-2">
             <Users className="size-4" />
-            Inscripciones pendientes de validar ({pendingSignups.length})
+            {t('signups.pendingTitle', { count: pendingSignups.length })}
           </h6>
         </CardHeader>
         <CardContent>
@@ -203,7 +205,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
           {pendingSignups.length === 0 ? (
             <div className="text-center py-8">
               <Users className="size-8 mx-auto text-muted-foreground mb-3" />
-              <p className="text-muted-foreground">No hay inscripciones pendientes</p>
+              <p className="text-muted-foreground">{t('signups.nonePending')}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -229,7 +231,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                       <Car className="size-4" />
                       {formatMemberVehicle(signup) || signup.vehicle}
                       {signup.vehicle_id && (
-                        <Badge variant="outline" className="ml-1">De su colección</Badge>
+                        <Badge variant="outline" className="ml-1">{t('signups.fromCollection')}</Badge>
                       )}
                     </div>
                     {signup.competition_categories && (
@@ -242,7 +244,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => openApproveModal(signup)} className="flex items-center gap-1">
                       <Check className="size-4" />
-                      Aprobar
+                      {t('signups.approve')}
                     </Button>
                     <Button
                       size="sm"
@@ -251,7 +253,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                       className="flex items-center gap-1"
                     >
                       <X className="size-4" />
-                      Rechazar
+                      {t('signups.reject')}
                     </Button>
                   </div>
                 </div>
@@ -265,12 +267,12 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
         <CardHeader>
           <h6 className="font-semibold flex items-center gap-2">
             <Users className="size-4" />
-            Lista de espera ({waitlistedSignups.length})
+            {t('signups.waitlistTitle', { count: waitlistedSignups.length })}
           </h6>
         </CardHeader>
         <CardContent>
           {waitlistedSignups.length === 0 ? (
-            <p className="text-muted-foreground text-sm text-center py-6">Nadie en lista de espera.</p>
+            <p className="text-muted-foreground text-sm text-center py-6">{t('signups.waitlistEmpty')}</p>
           ) : (
             <div className="space-y-4">
               {waitlistedSignups.map((signup) => (
@@ -282,7 +284,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <User className="size-4 text-primary" />
                       <strong>{signup.name}</strong>
-                      <Badge variant="outline">Espera #{signup.waitlist_position ?? '—'}</Badge>
+                      <Badge variant="outline">{t('signups.waitlistPos', { n: signup.waitlist_position ?? '—' })}</Badge>
                       <Badge variant="secondary" className="ml-auto">
                         <Calendar className="size-3 mr-1" />
                         {formatDate(signup.created_at)}
@@ -305,7 +307,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                       className="flex items-center gap-1"
                     >
                       <X className="size-4" />
-                      Quitar de la lista
+                      {t('signups.removeFromList')}
                     </Button>
                   </div>
                 </div>
@@ -318,15 +320,15 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
       <AlertDialog open={rejectConfirm.open} onOpenChange={(open) => !open && setRejectConfirm({ open: false, signupId: null })}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Rechazar inscripción?</AlertDialogTitle>
+            <AlertDialogTitle>{t('signups.rejectTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              ¿Estás seguro de que quieres rechazar esta inscripción? Esta acción no se puede deshacer.
+              {t('signups.rejectText')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t('timingsPage.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={confirmRejectSignup} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Rechazar
+              {t('signups.reject')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -337,10 +339,10 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-green-600 dark:text-green-400">
               <Check className="size-5" />
-              Aprobar Inscripción
+              {t('signups.approveTitle')}
             </DialogTitle>
             <DialogDescription>
-              Confirma el vehículo con el que correrá el participante.
+              {t('signups.approveText')}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleApproveSignup}>
@@ -352,24 +354,24 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
               )}
               {selectedSignup && (
                 <div className="rounded-lg border p-4 space-y-2 bg-muted/50">
-                  <h6 className="font-medium">Información del solicitante:</h6>
-                  <p className="text-sm"><strong>Nombre:</strong> {selectedSignup.name}</p>
-                  <p className="text-sm"><strong>Email:</strong> {selectedSignup.email}</p>
+                  <h6 className="font-medium">{t('signups.applicantInfo')}</h6>
+                  <p className="text-sm"><strong>{t('signups.fields.name')}</strong> {selectedSignup.name}</p>
+                  <p className="text-sm"><strong>{t('signups.fields.email')}</strong> {selectedSignup.email}</p>
                   <p className="text-sm">
-                    <strong>Vehículo propuesto:</strong>{' '}
+                    <strong>{t('signups.fields.proposedVehicle')}</strong>{' '}
                     {formatMemberVehicle(selectedSignup) || selectedSignup.vehicle || '—'}
                     {selectedSignup.vehicle_id && ' (de su colección)'}
                   </p>
                   {selectedSignup.competition_categories && (
                     <p className="text-sm">
-                      <strong>Categoría:</strong> {selectedSignup.competition_categories.name}
+                      <strong>{t('signups.fields.category')}</strong> {selectedSignup.competition_categories.name}
                     </p>
                   )}
                 </div>
               )}
 
               <div className="space-y-2">
-                <Label>Vehículo para la competición</Label>
+                <Label>{t('signups.vehicleForCompetition')}</Label>
                 <div className="flex flex-col gap-2">
                   <label className="flex items-center gap-2 cursor-pointer text-sm">
                     <input
@@ -379,7 +381,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                       onChange={() => setApproveMode('member')}
                       className="rounded-full"
                     />
-                    Usar el propuesto por el miembro
+                    {t('signups.modes.member')}
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer text-sm">
                     <input
@@ -389,7 +391,7 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                       onChange={() => setApproveMode('organizer')}
                       className="rounded-full"
                     />
-                    Asignar uno de mi colección
+                    {t('signups.modes.organizer')}
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer text-sm">
                     <input
@@ -399,20 +401,20 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
                       onChange={() => setApproveMode('custom')}
                       className="rounded-full"
                     />
-                    Escribir modelo personalizado
+                    {t('signups.modes.custom')}
                   </label>
                 </div>
               </div>
 
               {approveMode === 'organizer' && (
                 <div className="space-y-2">
-                  <Label>Vehículo de mi colección</Label>
+                  <Label>{t('signups.myVehicle')}</Label>
                   <Select
                     value={approveForm.vehicle_id}
                     onValueChange={(v) => setApproveForm({ ...approveForm, vehicle_id: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar vehículo de mi colección" />
+                      <SelectValue placeholder={t('signups.myVehiclePlaceholder')} />
                     </SelectTrigger>
                     <SelectContent>
                       {vehicles.map((v) => (
@@ -427,28 +429,28 @@ const CompetitionSignups = ({ competitionId, onSignupApproved }) => {
 
               {approveMode === 'custom' && (
                 <div className="space-y-2">
-                  <Label htmlFor="vehicle-model">Modelo personalizado</Label>
+                  <Label htmlFor="vehicle-model">{t('signups.customModel')}</Label>
                   <Input
                     id="vehicle-model"
                     value={approveForm.vehicle_model}
                     onChange={(e) => setApproveForm({ ...approveForm, vehicle_model: e.target.value })}
-                    placeholder="Ej: Scalextric Ferrari F1..."
+                    placeholder={t('signups.customModelPlaceholder')}
                   />
                 </div>
               )}
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowApproveModal(false)}>Cancelar</Button>
+              <Button type="button" variant="outline" onClick={() => setShowApproveModal(false)}>{t('timingsPage.cancel')}</Button>
               <Button type="submit" disabled={approving}>
                 {approving ? (
                   <>
                     <Spinner className="size-4 mr-2" />
-                    Aprobando...
+                    {t('signups.approving')}
                   </>
                 ) : (
                   <>
                     <Check className="size-4 mr-2" />
-                    Aprobar Participante
+                    {t('signups.approveParticipant')}
                   </>
                 )}
               </Button>

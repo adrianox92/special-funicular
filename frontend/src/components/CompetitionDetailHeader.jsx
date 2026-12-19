@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Link2, Timer } from 'lucide-react';
-import axios from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Tabs } from './ui/tabs';
 import { ResponsiveTabsNav } from './ui/responsive-tabs-nav';
+import CompetitionStatusActions from './competition/CompetitionStatusActions';
 import CompetitionStatusBadge from './CompetitionStatusBadge';
 import { toast } from 'sonner';
 import { buildCompetitionSectionOptions } from '../constants/competitionSections';
@@ -27,16 +27,6 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
   const effectiveStatus = competition?.status || 'published';
   const sectionOptions = buildCompetitionSectionOptions(t);
 
-  const patchStatus = async (status) => {
-    if (!competitionId) return;
-    try {
-      await axios.patch(`/competitions/${competitionId}/status`, { status });
-      toast.success(t('detail.statusUpdated'));
-      onRefresh?.();
-    } catch (err) {
-      toast.error(err.response?.data?.error || t('detail.statusUpdateError'));
-    }
-  };
 
   const handlePublicLink = () => {
     if (!competition?.public_slug) return;
@@ -66,28 +56,11 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
               <h1 className="text-2xl font-bold">{competition.name}</h1>
               <CompetitionStatusBadge status={competition.status} />
               {canUseOrganizerTools && (
-                <>
-                  {effectiveStatus === 'draft' && (
-                    <Button type="button" size="sm" variant="secondary" onClick={() => patchStatus('published')}>
-                      {t('detail.publish')}
-                    </Button>
-                  )}
-                  {effectiveStatus === 'published' && (
-                    <Button type="button" size="sm" variant="outline" onClick={() => patchStatus('draft')}>
-                      {t('detail.unpublish')}
-                    </Button>
-                  )}
-                  {effectiveStatus === 'running' && (
-                    <Button type="button" size="sm" variant="destructive" onClick={() => patchStatus('closed')}>
-                      {t('detail.close')}
-                    </Button>
-                  )}
-                  {effectiveStatus === 'closed' && (
-                    <Button type="button" size="sm" variant="outline" onClick={() => patchStatus('published')}>
-                      {t('detail.reopen')}
-                    </Button>
-                  )}
-                </>
+                <CompetitionStatusActions
+                  competitionId={competitionId}
+                  status={effectiveStatus}
+                  onChanged={() => onRefresh?.()}
+                />
               )}
               {competition.league && (
                 <Link to={`/leagues/${competition.league.id}`}>

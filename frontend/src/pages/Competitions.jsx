@@ -41,6 +41,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import CompetitionStatusBadge from '../components/CompetitionStatusBadge';
+import CompetitionStatusActions from '../components/competition/CompetitionStatusActions';
 import { competitionPublicSignupUrl } from '../utils/clubEventCalendarExport';
 import {
   buildCompetitionCircuitOptions,
@@ -167,15 +168,6 @@ const Competitions = () => {
     }
   };
 
-  const patchCompetitionStatus = async (competitionId, status) => {
-    try {
-      await axios.patch(`/competitions/${competitionId}/status`, { status });
-      toast.success('Estado actualizado');
-      await loadCompetitions();
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'No se pudo cambiar el estado');
-    }
-  };
 
   useEffect(() => {
     loadCompetitions();
@@ -1062,48 +1054,11 @@ const Competitions = () => {
                     <Badge variant="secondary">{t('list.enrolledBadge')}</Badge>
                   )}
                   {(isLicenseAdmin || user?.id === competition.organizer) && (
-                    <>
-                      {(competition.status || 'published') === 'draft' && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => patchCompetitionStatus(competition.id, 'published')}
-                        >
-                          Publicar
-                        </Button>
-                      )}
-                      {(competition.status || 'published') === 'published' && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => patchCompetitionStatus(competition.id, 'draft')}
-                        >
-                          Despublicar
-                        </Button>
-                      )}
-                      {(competition.status || 'published') === 'running' && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => patchCompetitionStatus(competition.id, 'closed')}
-                        >
-                          Cerrar
-                        </Button>
-                      )}
-                      {(competition.status || 'published') === 'closed' && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => patchCompetitionStatus(competition.id, 'published')}
-                        >
-                          Reabrir
-                        </Button>
-                      )}
-                    </>
+                    <CompetitionStatusActions
+                      competitionId={competition.id}
+                      status={competition.status || 'published'}
+                      onChanged={() => loadCompetitions()}
+                    />
                   )}
                 </div>
 
