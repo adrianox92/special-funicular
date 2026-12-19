@@ -28,6 +28,7 @@ import { competitionDetailPath } from '../../utils/competitionRoutes';
 import {
   CircuitField,
   DeadlineField,
+  EventFields,
   FormatFields,
   NameField,
   emptyCompetitionForm,
@@ -283,6 +284,7 @@ export default function CreateCompetitionWizard({ open, onOpenChange }) {
                 </Select>
                 <p className="text-xs text-muted-foreground">{t('form.clubHint')}</p>
               </div>
+              <EventFields form={form} onChange={patch} hasClub={Boolean(form.club_id)} />
             </>
           )}
 

@@ -12,7 +12,9 @@ import {
   MoreVertical,
   Search,
   Trash2,
+  MapPin,
 } from 'lucide-react';
+import { formatCompetitionEventDate } from '../utils/competitionEventInfo';
 import axios from '../lib/axios';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -416,8 +418,17 @@ const Competitions = () => {
                         )}
                         <div className="flex items-center gap-2">
                           <Calendar className="size-4 shrink-0" />
-                          <span>{t('list.created', { date: formatDate(competition.created_at) })}</span>
+                          <span>
+                            {formatCompetitionEventDate(competition, i18n.language) ||
+                              t('list.created', { date: formatDate(competition.created_at) })}
+                          </span>
                         </div>
+                        {competition.location && (
+                          <div className="flex items-center gap-2">
+                            <MapPin className="size-4 shrink-0" />
+                            <span className="truncate">{competition.location}</span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">

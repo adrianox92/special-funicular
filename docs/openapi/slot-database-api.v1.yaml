@@ -1361,6 +1361,19 @@ components:
         external_status:
           type: string
           nullable: true
+        event_date:
+          type: string
+          format: date
+          nullable: true
+          description: Día del evento (AAAA-MM-DD, sin zona horaria). Opcional; ausente si el servidor aún no tiene la migración.
+        start_time:
+          type: string
+          nullable: true
+          description: Hora local de inicio (HH:mm:ss). Opcional.
+        location:
+          type: string
+          nullable: true
+          description: Lugar del evento en texto libre. Opcional.
         participants_count:
           type: integer
       additionalProperties: true

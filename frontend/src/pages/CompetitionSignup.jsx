@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { Trophy, Users, Calendar, Flag, CheckCircle, AlertTriangle, ArrowLeft, FileText, ExternalLink } from 'lucide-react';
+import { Trophy, Users, Calendar, CalendarClock, Flag, CheckCircle, AlertTriangle, ArrowLeft, FileText, ExternalLink, MapPin } from 'lucide-react';
+import { formatCompetitionEventDate } from '../utils/competitionEventInfo';
 import axios from '../lib/axios';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -333,10 +334,23 @@ const CompetitionSignup = () => {
                 )}
               </div>
               <div className="space-y-2 mb-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                  <Calendar className="size-4" />
-                  {t('signupPage.created', { date: formatDate(competition.created_at) })}
-                </div>
+                {competition.event_date ? (
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <CalendarClock className="size-4" />
+                    {t('signupPage.eventDate', { date: formatCompetitionEventDate(competition, i18n.language) })}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                    <Calendar className="size-4" />
+                    {t('signupPage.created', { date: formatDate(competition.created_at) })}
+                  </div>
+                )}
+                {competition.location && (
+                  <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                    <MapPin className="size-4" />
+                    {competition.location}
+                  </div>
+                )}
                 {competition.registration_deadline && (
                   <div
                     className={`flex items-center gap-2 text-sm ${

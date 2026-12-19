@@ -12,6 +12,7 @@ import ConfirmDialog from '../ConfirmDialog';
 import {
   CircuitField,
   DeadlineField,
+  EventFields,
   FormatFields,
   NameField,
   competitionToForm,
@@ -27,6 +28,14 @@ function diffPayload(next, current) {
   const out = {};
   Object.entries(next).forEach(([k, v]) => {
     const cur = current[k] ?? null;
+    if (k === 'start_time') {
+      if ((v || null) !== (cur ? String(cur).slice(0, 5) : null)) out[k] = v;
+      return;
+    }
+    if (k === 'event_date') {
+      if ((v || null) !== (cur ? String(cur).slice(0, 10) : null)) out[k] = v;
+      return;
+    }
     if (k === 'registration_deadline') {
       const a = v ? new Date(v).getTime() : null;
       const b = cur ? new Date(cur).getTime() : null;
@@ -74,7 +83,7 @@ export default function CompetitionSettings({ competition, onSaved }) {
   }, [competition]);
 
   const changes = useMemo(
-    () => diffPayload(formToPayload(form), competition || {}),
+    () => diffPayload(formToPayload(form, { includeEmptyEvent: true }), competition || {}),
     [form, competition],
   );
   const hasChanges = Object.keys(changes).length > 0;
@@ -143,6 +152,7 @@ export default function CompetitionSettings({ competition, onSaved }) {
       <Card>
         <CardContent className="space-y-4 pt-6">
           <NameField form={form} onChange={patch} disabled={!editable} />
+          <EventFields form={form} onChange={patch} disabled={!editable} hasClub={Boolean(competition?.club_id)} />
           <FormatFields form={form} onChange={patch} disabled={!editable} />
           <CircuitField form={form} onChange={patch} circuitOptions={circuitOptions} disabled={!editable} />
           <DeadlineField form={form} onChange={patch} disabled={!editable} />

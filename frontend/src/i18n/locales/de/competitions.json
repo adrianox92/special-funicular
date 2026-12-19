@@ -772,7 +772,8 @@
       "waitlistText": "Alle Plätze belegt. Deine Wartelistenposition: <strong>{{position}}</strong>. Wir schreiben dir, sobald du zur Prüfung nachrückst.",
       "text": "Deine Anmeldung wurde gesendet. Der Veranstalter prüft sie und meldet sich bei Bedarf.",
       "competition": "Wettbewerb:"
-    }
+    },
+    "eventDate": "Datum: {{date}}"
   },
   "refereePanel": {
     "title": "Schiedsrichtermodus",
@@ -902,7 +903,13 @@
       "name": "Gib dem Wettbewerb einen Namen.",
       "slots": "Gib die Anzahl der Plätze an (1 oder mehr).",
       "rounds": "Gib die Anzahl der Runden an (1 oder mehr)."
-    }
+    },
+    "eventDate": "Veranstaltungsdatum (optional)",
+    "startTime": "Uhrzeit",
+    "location": "Ort (optional)",
+    "locationPlaceholder": "Z. B. Clubraum, Hauptstraße 5",
+    "eventHint": "Wird in der Liste und auf den öffentlichen Anmelde- und Statusseiten angezeigt.",
+    "eventHintClub": "Wird in der Liste und auf öffentlichen Seiten angezeigt und dem Clubkalender (inkl. .ics) hinzugefügt."
   },
   "wizard": {
     "title": "Neuer Wettbewerb",
