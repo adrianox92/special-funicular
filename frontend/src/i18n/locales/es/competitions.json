@@ -970,5 +970,19 @@
     "provisionalText_one": "Falta {{count}} tiempo. Puedes exportarla ya; el PDF saldrá marcado como provisional.",
     "provisionalText_other": "Faltan {{count}} tiempos. Puedes exportarla ya; el PDF saldrá marcado como provisional.",
     "closeHint": "Al cerrar, nadie podrá registrar ni cambiar tiempos y la clasificación queda como definitiva."
+  },
+  "duplicate": {
+    "menu": "Duplicar",
+    "title": "Duplicar competición",
+    "description": "Crea un borrador con la misma configuración, categorías, reglas de puntos y circuitos por tramo.",
+    "defaultName": "{{name}} (copia)",
+    "includeParticipants": "Copiar también los pilotos",
+    "includeParticipantsHint": "Útil para series y ligas con la misma parrilla. No se copian tiempos.",
+    "notCopied": "No se copian la fecha, el plazo de inscripción, los tiempos, las inscripciones pendientes ni el PDF de reglamento subido (sí su enlace). Al crearla irás a Ajustes para revisarlos.",
+    "cancel": "Cancelar",
+    "submit": "Duplicar",
+    "saving": "Duplicando…",
+    "done": "Competición duplicada como borrador",
+    "error": "No se pudo duplicar la competición"
   }
 }

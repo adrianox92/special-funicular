@@ -27,6 +27,7 @@ const {
 const { isLicenseAdminUser } = require('../lib/licenseAdminAuth');
 const { resolveCircuitForClubCompetition } = require('../lib/clubCircuits');
 const { parseEventInfo, syncClubCalendarEvent } = require('../lib/competitionEventInfo');
+const { duplicateCompetition, defaultCopyName } = require('../lib/competitionDuplicate');
 const {
   getNextStartOrder,
   findStartOrderConflict,
@@ -1034,6 +1035,37 @@ router.get('/:id/settings-unlocks', param('id').isUUID(), handleValidationErrors
     res.status(500).json({ error: error.message });
   }
 });
+
+/**
+ * Duplicar una competición (configuración, categorías, reglas y tramos; pilotos opcional).
+ * Body: { name?: string, include_participants?: boolean }
+ */
+router.post(
+  '/:id/duplicate',
+  param('id').isUUID(),
+  body('name').optional({ values: 'falsy' }).isString().trim().isLength({ max: 200 }),
+  body('include_participants').optional().isBoolean(),
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const access = await requireManageCompetition(supabase, req.user, req.params.id, '*');
+      if (!access.ok) return access.respond(res);
+      const source = access.competition;
+
+      const name = (req.body.name && String(req.body.name).trim()) || defaultCopyName(source.name);
+      const result = await duplicateCompetition(supabase, source, {
+        name,
+        organizer: req.user.id,
+        publicSlug: generateSlug(name),
+        includeParticipants: Boolean(req.body.include_participants),
+      });
+      res.status(201).json(result);
+    } catch (error) {
+      console.error('Error en POST /competitions/:id/duplicate:', error);
+      res.status(500).json({ error: error.message });
+    }
+  },
+);
 
 router.get('/:id/round-stages', param('id').isUUID(), handleValidationErrors, async (req, res) => {
   try {
