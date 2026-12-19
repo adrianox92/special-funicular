@@ -48,7 +48,7 @@ describe('competitionLifecycle — auto running', () => {
 
     expect(result.promoted).toBe(true);
     expect(from).toHaveBeenCalledWith('competitions');
-    expect(update).toHaveBeenCalledWith({ status: STATUS.RUNNING });
+    expect(update).toHaveBeenCalledWith({ status: STATUS.RUNNING, external_status: 'RUNNING' });
     expect(eqId).toHaveBeenCalledWith('id', 'comp-1');
     expect(eqStatus).toHaveBeenCalledWith('status', STATUS.PUBLISHED);
   });
@@ -86,5 +86,37 @@ describe('competitionLifecycle — transiciones y desbloqueo', () => {
     expect(resolveMetadataEdit('running', 'corto').error).toMatch(/mínimo 10/);
     const ok = resolveMetadataEdit('running', '  Carril 3 averiado en la ronda 2  ');
     expect(ok).toEqual({ error: null, forced: true, reason: 'Carril 3 averiado en la ronda 2' });
+  });
+});
+
+describe('competitionLifecycle — un solo estado web/apps', () => {
+  const {
+    externalStatusFromStatus,
+    statusFromExternalStatus,
+    withExternalStatus,
+  } = require('../../lib/competitionLifecycle');
+
+  it('traduce el estado web al de las apps', () => {
+    expect(externalStatusFromStatus('draft')).toBe('DRAFT');
+    expect(externalStatusFromStatus('published')).toBe('DRAFT');
+    expect(externalStatusFromStatus('running')).toBe('RUNNING');
+    expect(externalStatusFromStatus('closed')).toBe('FINISHED');
+  });
+
+  it('lo que marca la app avanza el estado web, nunca lo retrocede', () => {
+    expect(statusFromExternalStatus('published', 'RUNNING')).toBe('running');
+    expect(statusFromExternalStatus('draft', 'RUNNING')).toBe('running');
+    expect(statusFromExternalStatus('running', 'RUNNING')).toBeNull();
+    expect(statusFromExternalStatus('running', 'FINISHED')).toBe('closed');
+    expect(statusFromExternalStatus('published', 'FINISHED')).toBe('closed');
+    expect(statusFromExternalStatus('closed', 'FINISHED')).toBeNull();
+    expect(statusFromExternalStatus('running', 'DRAFT')).toBeNull();
+    expect(statusFromExternalStatus('closed', 'RUNNING')).toBeNull();
+  });
+
+  it('rellena external_status solo si falta', () => {
+    expect(withExternalStatus({ status: 'running' }).external_status).toBe('RUNNING');
+    expect(withExternalStatus({ status: 'closed', external_status: 'RUNNING' }).external_status).toBe('RUNNING');
+    expect(withExternalStatus(null)).toBeNull();
   });
 });

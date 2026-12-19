@@ -43,6 +43,7 @@ const {
   signupForbiddenReason,
   registrationDeadlineForbiddenReason,
   validateManualStatusTransition,
+  externalStatusFromStatus,
 } = require('../lib/competitionLifecycle');
 const { sendWaitlistPromotionEmail } = require('../lib/waitlistMailer');
 const { generateRefereeAccessToken, buildRefereeUrl } = require('../lib/refereeLink');
@@ -1298,7 +1299,7 @@ router.patch(
 
       const { data, error } = await supabase
         .from('competitions')
-        .update({ status: nextStatus })
+        .update({ status: nextStatus, external_status: externalStatusFromStatus(nextStatus) })
         .eq('id', id)
         .select()
         .single();
