@@ -117,7 +117,10 @@ const CompetitionDetail = () => {
               onChanged={refresh}
             />
           )}
-          <CompetitionParticipants onCompetitionChange={refresh} />
+          <CompetitionParticipants
+            onCompetitionChange={refresh}
+            hideSummary={canManage && (status === 'draft' || status === 'published')}
+          />
         </>
       )}
       {section === 'race' && <CompetitionTimings key="race" mode="race" />}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   Link2,
+  Lock,
   MoreVertical,
   Settings,
   Smartphone,
@@ -53,6 +54,14 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
   const secondary = useStatusAction({
     competitionId,
     actionKey: SECONDARY_ACTION[effectiveStatus],
+    onChanged: () => onRefresh?.(),
+  });
+
+  // "Cerrar" es destructivo: en móvil va dentro del menú en lugar de un botón a todo el ancho.
+  const primaryIsClose = effectiveStatus === 'running';
+  const closeAction = useStatusAction({
+    competitionId,
+    actionKey: canUseOrganizerTools && primaryIsClose ? 'close' : null,
     onChanged: () => onRefresh?.(),
   });
 
@@ -171,6 +180,18 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
                     <Settings className="size-4" />
                     {t('settings.title')}
                   </DropdownMenuItem>
+                  {closeAction.action && (
+                    <>
+                      <DropdownMenuSeparator className="sm:hidden" />
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive sm:hidden"
+                        onSelect={closeAction.openDialog}
+                      >
+                        <Lock className="size-4" />
+                        {t('detail.close')}
+                      </DropdownMenuItem>
+                    </>
+                  )}
                   {secondary.action && (
                     <>
                       <DropdownMenuSeparator />
@@ -187,7 +208,7 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
         </div>
       </div>
 
-      {showPrimary && !isSettings && (
+      {showPrimary && !isSettings && !primaryIsClose && (
         <CompetitionStatusActions
           competitionId={competitionId}
           status={effectiveStatus}
@@ -210,6 +231,7 @@ const CompetitionDetailHeader = ({ competition, competitionId, section, onSectio
       )}
 
       {secondary.dialog}
+      {closeAction.dialog}
 
       {competition.league?.id ? (
         <LeagueTimingSyncDialog
