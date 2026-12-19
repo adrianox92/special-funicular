@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Wand2, Copy, X, Search, Trophy, Settings, Plus, Pencil, Trash2 } from 'lucide-react';
 import axios from '../lib/axios';
 import { Button } from './ui/button';
@@ -48,7 +48,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState({ open: false, templateId: null });
 
-  const loadTemplates = async () => {
+  const loadTemplates = useCallback(async () => {
     try {
       setLoading(true);
       const response = await axios.get('/competition-rules/templates');
@@ -60,7 +60,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     if (show) {
@@ -68,7 +68,7 @@ const TemplatesDrawer = ({ show, onHide, competitionId, leagueId, categories = [
       setCategoryId('');
       setSearchTerm('');
     }
-  }, [show]);
+  }, [show, loadTemplates]);
 
   const getRuleTypeDescription = (type) => {
     switch (type) {
