@@ -352,6 +352,55 @@ export function diffSetupSnapshots(prevSnap, currSnap) {
   return diffs;
 }
 
+/**
+ * Resumen legible de un cambio de reglaje: solo lo que se añadió, quitó o sustituyó.
+ * Las piezas que solo cambian de categoría (p. ej. llanta ↔ neumático mal clasificados)
+ * se separan en `moved` porque físicamente no son un cambio.
+ *
+ * @returns {{ items: Array<{ kind: 'replaced'|'added'|'removed'; component_type: string; from?: object; to?: object }>;
+ *             moved: Array<{ from_type: string; to_type: string; item: object }> }}
+ */
+export function summarizeSetupChange(prevSnap, currSnap) {
+  const removed = [];
+  const added = [];
+  diffSetupSnapshots(prevSnap, currSnap).forEach((d) => {
+    const before = d.before.map((c) => ({ c, key: componentKey(c) }));
+    const after = d.after.map((c) => ({ c, key: componentKey(c) }));
+    const remaining = [...after];
+    before.forEach((b) => {
+      const idx = remaining.findIndex((a) => a.key === b.key);
+      if (idx >= 0) remaining.splice(idx, 1);
+      else removed.push({ type: d.component_type, ...b });
+    });
+    remaining.forEach((a) => added.push({ type: d.component_type, ...a }));
+  });
+
+  const moved = [];
+  for (let i = removed.length - 1; i >= 0; i--) {
+    const r = removed[i];
+    const idx = added.findIndex((a) => a.key === r.key && a.type !== r.type);
+    if (idx >= 0) {
+      moved.push({ from_type: r.type, to_type: added[idx].type, item: r.c });
+      added.splice(idx, 1);
+      removed.splice(i, 1);
+    }
+  }
+  moved.reverse();
+
+  const items = [];
+  const types = [...new Set([...removed.map((r) => r.type), ...added.map((a) => a.type)])].sort();
+  types.forEach((type) => {
+    const rs = removed.filter((r) => r.type === type).sort((a, b) => a.key.localeCompare(b.key));
+    const as = added.filter((a) => a.type === type).sort((a, b) => a.key.localeCompare(b.key));
+    const n = Math.min(rs.length, as.length);
+    for (let i = 0; i < n; i++) items.push({ kind: 'replaced', component_type: type, from: rs[i].c, to: as[i].c });
+    rs.slice(n).forEach((r) => items.push({ kind: 'removed', component_type: type, from: r.c }));
+    as.slice(n).forEach((a) => items.push({ kind: 'added', component_type: type, to: a.c }));
+  });
+
+  return { items, moved };
+}
+
 const bestLapSeconds = (t) => {
   const v = t?.best_lap_timestamp ?? timeToSeconds(t?.best_lap_time);
   return v != null && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null;
@@ -435,6 +484,7 @@ export function computeLaneChangeImpact(timings = [], opts = {}) {
         changes.push({
           date: curr.firstDate,
           diffs: diffSetupSnapshots(prev.snapshot, curr.snapshot),
+          summary: summarizeSetupChange(prev.snapshot, curr.snapshot),
           beforeSec: prev.bestSec,
           afterSec: curr.bestSec,
           deltaSec: delta,
@@ -465,4 +515,42 @@ export function computeLaneChangeImpact(timings = [], opts = {}) {
       if (c !== 0) return c;
       return String(a.lane).localeCompare(String(b.lane), undefined, { numeric: true });
     });
+}
+
+/**
+ * Reagrupa el resultado de computeLaneChangeImpact por circuito y, dentro de cada circuito,
+ * por cambio de reglaje (misma fecha y mismo cambio), con el resultado de cada carril.
+ */
+export function groupLaneImpactByCircuit(lanes = []) {
+  const circuits = new Map();
+  (lanes || []).forEach((lane) => {
+    if (!lane.changes?.length) return;
+    const cKey = lane.circuitId || lane.circuitLabel;
+    if (!circuits.has(cKey)) {
+      circuits.set(cKey, { key: cKey, circuitLabel: lane.circuitLabel, events: new Map(), lanes: [] });
+    }
+    const circuit = circuits.get(cKey);
+    circuit.lanes.push({ lane: lane.lane, bestSec: lane.bestSec, sessionCount: lane.sessionCount });
+    lane.changes.forEach((change) => {
+      const sig = `${change.date}::${JSON.stringify(change.summary?.items ?? change.diffs)}`;
+      if (!circuit.events.has(sig)) {
+        circuit.events.set(sig, { key: sig, date: change.date, summary: change.summary, diffs: change.diffs, results: [] });
+      }
+      circuit.events.get(sig).results.push({ lane: lane.lane, ...change });
+    });
+  });
+
+  const byLane = (a, b) => String(a.lane).localeCompare(String(b.lane), undefined, { numeric: true });
+  return [...circuits.values()]
+    .map((c) => {
+      const events = [...c.events.values()]
+        .map((e) => ({ ...e, results: e.results.sort(byLane) }))
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+      let best = null;
+      events.forEach((e) => e.results.forEach((r) => {
+        if (r.direction === 'improved' && (!best || r.deltaSec < best.result.deltaSec)) best = { event: e, result: r };
+      }));
+      return { key: c.key, circuitLabel: c.circuitLabel, lanes: c.lanes.sort(byLane), events, best };
+    })
+    .sort((a, b) => String(a.circuitLabel).localeCompare(String(b.circuitLabel)));
 }
