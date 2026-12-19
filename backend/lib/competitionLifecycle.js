@@ -140,7 +140,7 @@ async function promoteCompetitionToRunningOnFirstTiming(
 
   const { data, error } = await supabase
     .from('competitions')
-    .update({ status: STATUS.RUNNING })
+    .update({ status: STATUS.RUNNING, external_status: 'RUNNING' })
     .eq('id', competitionId)
     .eq('status', STATUS.PUBLISHED)
     .select('id')
@@ -184,8 +184,42 @@ function validateManualStatusTransition(fromRaw, toRaw, opts = {}) {
   return `Transición no permitida: ${from} → ${to}`;
 }
 
+/**
+ * Estado que ven las apps (Slot Lap Timer, DS-200 manager) a partir del estado web.
+ * draft/published → DRAFT, running → RUNNING, closed → FINISHED.
+ */
+function externalStatusFromStatus(status) {
+  const s = normalizeStatus({ status });
+  if (s === STATUS.RUNNING) return 'RUNNING';
+  if (s === STATUS.CLOSED) return 'FINISHED';
+  return 'DRAFT';
+}
+
+/**
+ * Estado web al que lleva un external_status enviado por una app, o null si no cambia.
+ * Solo avanza: RUNNING pasa una publicada (o borrador) a en curso; FINISHED cierra.
+ * DRAFT nunca retrocede una competición ya iniciada desde la web.
+ */
+function statusFromExternalStatus(currentStatus, externalStatus) {
+  const cur = normalizeStatus({ status: currentStatus });
+  const ext = String(externalStatus || '').toUpperCase();
+  if (ext === 'RUNNING' && (cur === STATUS.DRAFT || cur === STATUS.PUBLISHED)) return STATUS.RUNNING;
+  if (ext === 'FINISHED' && cur !== STATUS.CLOSED) return STATUS.CLOSED;
+  return null;
+}
+
+/** Rellena external_status a partir de status cuando no lo ha fijado ninguna app. */
+function withExternalStatus(competition) {
+  if (!competition || typeof competition !== 'object') return competition;
+  if (competition.external_status) return competition;
+  return { ...competition, external_status: externalStatusFromStatus(competition.status) };
+}
+
 module.exports = {
   STATUS,
+  externalStatusFromStatus,
+  statusFromExternalStatus,
+  withExternalStatus,
   normalizeStatus,
   timingForbiddenReason,
   participantMutationForbiddenReason,

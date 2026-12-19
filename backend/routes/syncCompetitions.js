@@ -16,6 +16,9 @@ const { resolveClientContext } = require('../lib/clientApp');
 const {
   countCompetitionTimings,
   promoteCompetitionToRunningOnFirstTiming,
+  externalStatusFromStatus,
+  statusFromExternalStatus,
+  withExternalStatus,
 } = require('../lib/competitionLifecycle');
 
 const router = express.Router();
@@ -172,10 +175,10 @@ router.get('/competitions', async (req, res) => {
       if (scopedErr) return res.status(500).json({ error: scopedErr.message });
       const list = (scoped || []).map((c) => {
         const { competition_participants, ...rest } = c;
-        return {
+        return withExternalStatus({
           ...rest,
           participants_count: competition_participants?.[0]?.count || 0,
-        };
+        });
       });
       return res.json({ competitions: list });
     }
@@ -225,7 +228,7 @@ router.get('/competitions', async (req, res) => {
       }
     }
 
-    const list = [...byId.values()].map(({ competition_participants, ...rest }) => rest);
+    const list = [...byId.values()].map(({ competition_participants, ...rest }) => withExternalStatus(rest));
     res.json({ competitions: list });
   } catch (err) {
     console.error('GET /sync/competitions', err);
@@ -286,7 +289,7 @@ router.get('/competitions/:id', param('id').isUUID(), handleValidationErrors, as
     }
 
     res.json({
-      ...competition,
+      ...withExternalStatus(competition),
       participants: participants || [],
       categories: categories || [],
       rules: rules || [],
@@ -431,7 +434,7 @@ router.put(
       const { id } = req.params;
       const { data: current } = await supabaseAdmin
         .from('competitions')
-        .select('updated_at')
+        .select('updated_at, status')
         .eq('id', id)
         .single();
 
@@ -450,7 +453,14 @@ router.put(
       if (req.body.laps_per_round !== undefined) {
         patch.laps_per_round = req.body.laps_per_round != null ? req.body.laps_per_round : null;
       }
-      if (req.body.external_status != null) patch.external_status = req.body.external_status;
+      if (req.body.external_status != null) {
+        patch.external_status = req.body.external_status;
+        // Un solo estado: lo que marca la app (en curso, terminada) se refleja en la web.
+        if (req.body.status == null) {
+          const derived = statusFromExternalStatus(current?.status, req.body.external_status);
+          if (derived) patch.status = derived;
+        }
+      }
       if (['num_lanes', 'heat_mode', 'lane_rotation'].some((k) => Object.prototype.hasOwnProperty.call(req.body, k))) {
         let existingFormat = {};
         if (!Object.prototype.hasOwnProperty.call(req.body, 'heat_mode')) {
@@ -461,7 +471,10 @@ router.put(
         if (heatFormat.error) return res.status(400).json({ error: heatFormat.error });
         Object.assign(patch, heatFormat.fields);
       }
-      if (req.body.status != null) patch.status = req.body.status;
+      if (req.body.status != null) {
+        patch.status = req.body.status;
+        if (req.body.external_status == null) patch.external_status = externalStatusFromStatus(req.body.status);
+      }
       if (req.body.circuit_name !== undefined) {
         patch.circuit_name = req.body.circuit_name ? String(req.body.circuit_name).trim() : null;
       }
@@ -490,7 +503,7 @@ router.put(
 
       const { data, error } = await supabaseAdmin.from('competitions').update(patch).eq('id', id).select().single();
       if (error) return res.status(500).json({ error: error.message });
-      res.json(data);
+      res.json(withExternalStatus(data));
     } catch (err) {
       console.error('PUT /sync/competitions/:id', err);
       res.status(500).json({ error: err.message });
