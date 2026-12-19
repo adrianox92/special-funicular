@@ -477,7 +477,7 @@
     },
     "close": {
       "title": "Close the competition?",
-      "description": "Nobody can record or change timings. The standings become final. You can reopen it if needed.",
+      "description": "Nobody will be able to add or change times. The standings become final and drivers who signed up on the public page are emailed. You can reopen it if needed.",
       "confirm": "Close competition"
     },
     "reopen": {

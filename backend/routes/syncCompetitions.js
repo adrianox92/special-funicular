@@ -4,6 +4,7 @@
  */
 const express = require('express');
 const { parseHeatFormat } = require('../lib/competitionHeatFormat');
+const { notifyResultsPublished } = require('../lib/competitionNotices');
 const { getServiceClient } = require('../lib/supabaseClients');
 const { v4: uuidv4, validate: uuidValidate } = require('uuid');
 const { body, param } = require('express-validator');
@@ -503,6 +504,7 @@ router.put(
 
       const { data, error } = await supabaseAdmin.from('competitions').update(patch).eq('id', id).select().single();
       if (error) return res.status(500).json({ error: error.message });
+      if (patch.status === 'closed' && current?.status !== 'closed') notifyResultsPublished(supabaseAdmin, id);
       res.json(withExternalStatus(data));
     } catch (err) {
       console.error('PUT /sync/competitions/:id', err);

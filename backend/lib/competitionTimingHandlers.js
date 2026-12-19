@@ -73,7 +73,8 @@ async function listCompetitionParticipants(supabase, competitionId) {
     .order('created_at', { ascending: true });
 
   if (error) return { error: { status: 500, message: error.message } };
-  return { data: data || [] };
+  // El email de contacto es solo para avisos; no se envía al árbitro.
+  return { data: (data || []).map(({ contact_email: _omit, ...rest }) => rest) };
 }
 
 /**
