@@ -14,6 +14,7 @@ import {
   DeadlineField,
   EventFields,
   FormatFields,
+  HeatFormatFields,
   NameField,
   competitionToForm,
   formToPayload,
@@ -28,6 +29,10 @@ function diffPayload(next, current) {
   const out = {};
   Object.entries(next).forEach(([k, v]) => {
     const cur = current[k] ?? null;
+    if (k === 'lane_rotation') {
+      if (Boolean(v) !== Boolean(cur)) out[k] = v;
+      return;
+    }
     if (k === 'start_time') {
       if ((v || null) !== (cur ? String(cur).slice(0, 5) : null)) out[k] = v;
       return;
@@ -154,6 +159,12 @@ export default function CompetitionSettings({ competition, onSaved }) {
           <NameField form={form} onChange={patch} disabled={!editable} />
           <EventFields form={form} onChange={patch} disabled={!editable} hasClub={Boolean(competition?.club_id)} />
           <FormatFields form={form} onChange={patch} disabled={!editable} />
+          <HeatFormatFields
+            form={form}
+            onChange={patch}
+            disabled={!editable}
+            circuitLanes={circuitOptions.find((c) => c.id === form.circuit_id)?.num_lanes}
+          />
           <CircuitField form={form} onChange={patch} circuitOptions={circuitOptions} disabled={!editable} />
           <DeadlineField form={form} onChange={patch} disabled={!editable} />
         </CardContent>

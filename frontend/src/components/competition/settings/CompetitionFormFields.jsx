@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Input } from '../../ui/input';
 import { Label } from '../../ui/label';
 import { Switch } from '../../ui/switch';
+import { Button } from '../../ui/button';
 import {
   Select,
   SelectContent,
@@ -34,6 +35,9 @@ export function emptyCompetitionForm() {
     event_date: '',
     start_time: '',
     location: '',
+    num_lanes: '',
+    heat_mode: '',
+    lane_rotation: false,
   };
 }
 
@@ -50,6 +54,9 @@ export function competitionToForm(c) {
     event_date: c?.event_date ? String(c.event_date).slice(0, 10) : '',
     start_time: c?.start_time ? String(c.start_time).slice(0, 5) : '',
     location: c?.location || '',
+    num_lanes: c?.num_lanes != null ? String(c.num_lanes) : '',
+    heat_mode: c?.heat_mode || '',
+    lane_rotation: Boolean(c?.lane_rotation),
   };
 }
 
@@ -60,8 +67,8 @@ export function lapsEnabled(form) {
 
 /**
  * Cuerpo para POST/PUT /competitions a partir del formulario.
- * Fecha, hora y lugar solo se envían si tienen valor, salvo con includeEmptyEvent
- * (Ajustes, para poder borrarlos), así crear sigue funcionando sin la migración.
+ * Fecha, hora, lugar, carriles y formato de mangas solo se envían si tienen valor, salvo con
+ * includeEmptyEvent (Ajustes, para poder borrarlos), así crear sigue funcionando sin la migración.
  */
 export function formToPayload(form, { includeEmptyEvent = false } = {}) {
   const event = {
@@ -69,11 +76,18 @@ export function formToPayload(form, { includeEmptyEvent = false } = {}) {
     start_time: form.event_date && form.start_time ? form.start_time : null,
     location: form.location?.trim() || null,
   };
-  const eventPayload = includeEmptyEvent
-    ? event
-    : Object.fromEntries(Object.entries(event).filter(([, v]) => v != null));
+  const lanes = parseInt(form.num_lanes, 10);
+  const heat = {
+    num_lanes: Number.isFinite(lanes) && lanes > 0 ? lanes : null,
+    heat_mode: form.heat_mode || null,
+    lane_rotation: form.heat_mode === 'SIMULTANEOUS' ? Boolean(form.lane_rotation) : null,
+  };
+  const optional = { ...event, ...heat };
+  const optionalPayload = includeEmptyEvent
+    ? optional
+    : Object.fromEntries(Object.entries(optional).filter(([, v]) => v != null));
   return {
-    ...eventPayload,
+    ...optionalPayload,
     name: form.name.trim(),
     num_slots: parseInt(form.num_slots, 10),
     rounds: parseInt(form.rounds, 10),
@@ -188,6 +202,98 @@ export function FormatFields({ form, onChange, disabled }) {
           disabled={disabled}
         />
       </div>
+    </div>
+  );
+}
+
+/** Rondas por piloto que implica el formato (null si no se puede saber). */
+export function suggestedRoundsPerDriver(form, circuitLanes = null) {
+  const lanes = parseInt(form.num_lanes, 10) || Number(circuitLanes) || null;
+  if (form.heat_mode === 'RALLY') return lanes;
+  if (form.heat_mode === 'SIMULTANEOUS') return form.lane_rotation ? lanes : 1;
+  return null;
+}
+
+export function HeatFormatFields({ form, onChange, disabled, circuitLanes }) {
+  const { t } = useTranslation('competitions');
+  const suggested = suggestedRoundsPerDriver(form, circuitLanes);
+  const rounds = parseInt(form.rounds || '0', 10);
+  return (
+    <div className="space-y-4 rounded-md border p-3">
+      <div className="space-y-1">
+        <p className="text-sm font-medium">{t('form.heatFormat.title')}</p>
+        <p className="text-xs text-muted-foreground">{t('form.heatFormat.hint')}</p>
+      </div>
+      <div className="grid grid-cols-[auto_1fr] gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="cf-lanes">{t('form.heatFormat.lanes')}</Label>
+          <Input
+            id="cf-lanes"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            max="16"
+            className="w-24"
+            placeholder={circuitLanes ? String(circuitLanes) : '4'}
+            value={form.num_lanes}
+            onChange={(e) => onChange({ num_lanes: e.target.value })}
+            disabled={disabled}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="cf-heat-mode">{t('form.heatFormat.mode')}</Label>
+          <Select
+            value={form.heat_mode || 'none'}
+            onValueChange={(v) =>
+              onChange({ heat_mode: v === 'none' ? '' : v, ...(v === 'SIMULTANEOUS' ? {} : { lane_rotation: false }) })
+            }
+            disabled={disabled}
+          >
+            <SelectTrigger id="cf-heat-mode">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">{t('form.heatFormat.modeNone')}</SelectItem>
+              <SelectItem value="SIMULTANEOUS">{t('form.heatFormat.modeSimultaneous')}</SelectItem>
+              <SelectItem value="RALLY">{t('form.heatFormat.modeRally')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      {form.heat_mode && (
+        <p className="text-xs text-muted-foreground">
+          {form.heat_mode === 'RALLY' ? t('form.heatFormat.rallyHelp') : t('form.heatFormat.simultaneousHelp')}
+        </p>
+      )}
+      {form.heat_mode === 'SIMULTANEOUS' && (
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <Label htmlFor="cf-rotation">{t('form.heatFormat.rotation')}</Label>
+            <p className="text-xs text-muted-foreground">{t('form.heatFormat.rotationHint')}</p>
+          </div>
+          <Switch
+            id="cf-rotation"
+            checked={Boolean(form.lane_rotation)}
+            onCheckedChange={(checked) => onChange({ lane_rotation: checked })}
+            disabled={disabled}
+          />
+        </div>
+      )}
+      {suggested && suggested !== rounds && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/60 px-3 py-2">
+          <p className="text-xs">{t('form.heatFormat.suggestedRounds', { count: suggested })}</p>
+          {!disabled && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onChange({ rounds: String(suggested), ...(suggested > 1 ? { laps_per_round: '' } : {}) })}
+            >
+              {t('form.heatFormat.useRounds', { count: suggested })}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -504,7 +504,8 @@ paths:
       description: |
         Required: `name`, `num_slots`, `rounds`. Optional client-generated
         `id` (UUID). Duplicate id → `409`. If `club_id` is set, the user
-        must belong to that club.
+        must belong to that club. Optional heat format: `num_lanes` (1-16),
+        `heat_mode` (`SIMULTANEOUS` | `RALLY`), `lane_rotation`.
       parameters:
         - $ref: '#/components/parameters/XClientApp'
         - $ref: '#/components/parameters/XClientVersion'
@@ -574,7 +575,7 @@ paths:
       summary: Patch competition fields
       description: |
         Partial update. Known writable fields: `name`, `num_slots`,
-        `rounds`, `circuit_id`, `circuit_name`, `external_status`
+        `rounds`, `circuit_id`, `circuit_name`, `num_lanes`, `heat_mode`, `lane_rotation`, `external_status`
         (`DRAFT`|`RUNNING`|`FINISHED`), `status` (`closed` only),
         `laps_per_round`, `updated_at` (optimistic concurrency; stale → `409`).
       parameters:
@@ -1374,6 +1375,21 @@ components:
           type: string
           nullable: true
           description: Lugar del evento en texto libre. Opcional.
+        num_lanes:
+          type: integer
+          minimum: 1
+          maximum: 16
+          nullable: true
+          description: Carriles que se usan. Si es null, usar `circuits.num_lanes`. Opcional (escribible en POST/PUT).
+        heat_mode:
+          type: string
+          enum: [SIMULTANEOUS, RALLY]
+          nullable: true
+          description: SIMULTANEOUS = un piloto por carril a la vez; RALLY = un piloto por manga pasando por cada carril. Opcional (escribible en POST/PUT).
+        lane_rotation:
+          type: boolean
+          nullable: true
+          description: Solo SIMULTANEOUS. Cada piloto corre una ronda por carril. Opcional (escribible en POST/PUT).
         participants_count:
           type: integer
       additionalProperties: true

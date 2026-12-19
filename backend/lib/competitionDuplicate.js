@@ -16,6 +16,9 @@ const COPIED_COMPETITION_FIELDS = [
   'is_multi_stage',
   'regulation_url',
   'location',
+  'num_lanes',
+  'heat_mode',
+  'lane_rotation',
 ];
 
 /** Columnas que nunca se copian de las filas hijas. */

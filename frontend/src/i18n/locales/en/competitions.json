@@ -909,7 +909,24 @@
     "location": "Venue (optional)",
     "locationPlaceholder": "E.g. Club room, 5 High Street",
     "eventHint": "Shown in the list and on the public signup and status pages.",
-    "eventHintClub": "Shown in the list and public pages, and added to the club calendar (and its .ics)."
+    "eventHintClub": "Shown in the list and public pages, and added to the club calendar (and its .ics).",
+    "heatFormat": {
+      "title": "Lanes and heat format (optional)",
+      "hint": "Slot Lap Timer and DS-200 manager use this instead of guessing.",
+      "lanes": "Lanes",
+      "mode": "Format",
+      "modeNone": "Not set",
+      "modeSimultaneous": "All together (one driver per lane)",
+      "modeRally": "Rally (one driver per heat)",
+      "simultaneousHelp": "Each heat runs as many drivers as there are lanes.",
+      "rallyHelp": "Each driver runs alone and goes through every lane: one round per lane.",
+      "rotation": "Lane rotation",
+      "rotationHint": "Each driver races one round in every lane.",
+      "suggestedRounds_one": "With this format each driver races {{count}} round.",
+      "suggestedRounds_other": "With this format each driver races {{count}} rounds.",
+      "useRounds_one": "Use {{count}} round",
+      "useRounds_other": "Use {{count}} rounds"
+    }
   },
   "wizard": {
     "title": "New competition",
