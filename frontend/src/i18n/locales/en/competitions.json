@@ -216,7 +216,55 @@
     "flowStep1": "Create a competition",
     "flowStep2": "Add all participants",
     "flowStep3": "Record timings per round",
-    "roundsCount": "{{count}} rounds"
+    "new": "New competition",
+    "newShort": "New",
+    "loadError": "Could not load competitions",
+    "emptyTitle": "You have no competitions yet",
+    "emptyText": "Create your first one to manage drivers, times and standings.",
+    "roles": {
+      "all": "All ({{count}})",
+      "organizer": "Organising ({{count}})",
+      "participant": "Racing ({{count}})"
+    },
+    "searchPlaceholder": "Search by name or track",
+    "statusFilter": "Filter by status",
+    "filters": {
+      "all": "All",
+      "draft": "Draft",
+      "published": "Published",
+      "running": "In progress",
+      "closed": "Closed"
+    },
+    "noMatches": "No competition matches your search.",
+    "pilots": "{{count}}/{{slots}} drivers",
+    "lapsPerRound": "{{count}} laps/round",
+    "created": "Created {{date}}",
+    "goToRace": "Go to the race",
+    "viewResults": "View results",
+    "deleted": "Competition deleted",
+    "deleteError": "Could not delete the competition",
+    "deleteForbidden": "Only the organiser or an admin can delete it.",
+    "deleteConfirm": {
+      "title": "Delete the competition?",
+      "description": "Participants, times and standings will be deleted. This cannot be undone."
+    },
+    "debug": {
+      "title": "Debug (admin)",
+      "text": "See the list as another organiser (email or UUID). Requires",
+      "label": "Organiser email or UUID",
+      "placeholder": "email@example.com or uuid",
+      "searching": "Searching…",
+      "apply": "Apply",
+      "reset": "Reset",
+      "empty": "Enter an organiser email or UUID",
+      "notFound": "User not found",
+      "invalid": "Invalid format: use email or UUID",
+      "applied": "Showing that organiser’s competitions",
+      "lookupError": "Could not resolve the user",
+      "cleared": "Back to your competitions"
+    },
+    "roundsCount_one": "{{count}} round",
+    "roundsCount_other": "{{count}} rounds"
   },
   "detail": {
     "back": "Back to competitions",
@@ -228,7 +276,8 @@
     "sectionLabel": "Competition section",
     "sections": {
       "setup": "Setup",
-      "timings": "Timings"
+      "race": "Race",
+      "results": "Results"
     },
     "publish": "Publish",
     "unpublish": "Unpublish",
@@ -241,7 +290,17 @@
     "signupLinkCopied": "Signup link copied",
     "signupLinkCopyError": "Could not copy link",
     "leagueBadge": "League: {{name}}",
-    "timingSyncCta": "Update from timing"
+    "timingSyncCta": "Update from timing",
+    "start": "Start race",
+    "menu": {
+      "label": "More actions",
+      "share": "Share",
+      "organize": "Organize",
+      "copySignup": "Copy sign-up link",
+      "copyStatus": "Copy standings link",
+      "statusCopied": "Standings link copied",
+      "openTv": "Open TV mode"
+    }
   },
   "timingsPage": {
     "loading": "Loading…",
@@ -370,7 +429,9 @@
       "hint": "Added to this driver's total time in this round.",
       "save": "Save penalty",
       "saveError": "Could not save the penalty"
-    }
+    },
+    "resultsProvisional": "Provisional standings: some times are still missing.",
+    "completeRaceText": "All times are recorded. Check the standings and exports in Results."
   },
   "referee": {
     "title": "Referee link",
@@ -417,6 +478,11 @@
       "title": "Reopen the competition?",
       "description": "It goes back to published and timings can be recorded again.",
       "confirm": "Reopen"
+    },
+    "start": {
+      "title": "Start the race?",
+      "description": "Sign-ups close and settings are locked so results are not altered. You can record times from the web, referee mode or the apps.",
+      "confirm": "Start race"
     }
   },
   "rules": {
@@ -743,5 +809,134 @@
     "goToParticipants": "Go to participants",
     "invalidLink": "Invalid or disabled link",
     "noConfirmed": "There are no confirmed participants in this competition yet."
+  },
+  "readiness": {
+    "title": "Ready to start",
+    "optional": "optional",
+    "descriptionDraft": "Publish it to open sign-ups. Then you can start the race.",
+    "descriptionReady": "The essentials are in place. Start whenever you like.",
+    "descriptionMissing": "Add at least one participant to start.",
+    "published": {
+      "title": "Published",
+      "todo": "Still a draft: nobody can sign up.",
+      "done": "Sign-ups open"
+    },
+    "participants": {
+      "title": "Participants",
+      "detail": "{{count}} of {{slots}} places"
+    },
+    "categories": {
+      "title": "Categories",
+      "todo": "Needed for public sign-up"
+    },
+    "circuit": {
+      "title": "Track",
+      "todo": "Choose the track in Settings"
+    },
+    "signups": {
+      "title": "Sign-ups to review",
+      "detail": "{{count}} awaiting approval"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back to the competition",
+    "editableHint": "You can change these settings until the race starts. After that they are locked.",
+    "lockedTitle": "Settings locked",
+    "lockedRunning": "The race has started. Places, rounds, track and format cannot change so results are not altered.",
+    "lockedClosed": "The competition is closed. Settings cannot change.",
+    "forceTitle": "Force majeure?",
+    "forceText": "For example, a broken lane or a cancelled round. You must give a reason and it will be recorded.",
+    "unlock": "Unlock settings",
+    "unlockedTitle": "Settings unlocked",
+    "unlockedText": "Reason: {{reason}}. It will be saved with the changes.",
+    "cancelUnlock": "Cancel unlock",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Settings saved",
+    "saveError": "Could not save the settings",
+    "historyTitle": "Force majeure changes",
+    "historyText": "Changes made after the competition started or closed.",
+    "unlockDialog": {
+      "title": "Unlock the settings?",
+      "description": "There are {{count}} recorded times. Changing rounds or places can affect the results.",
+      "reason": "Reason (required)",
+      "placeholder": "E.g. lane 3 broken, racing on 3 lanes from round 3.",
+      "hint": "At least {{min}} characters. Saved with your user and the time.",
+      "confirm": "Unlock"
+    }
+  },
+  "form": {
+    "name": "Name",
+    "namePlaceholder": "E.g. Winter Cup 2026",
+    "slots": "Places",
+    "rounds": "Rounds",
+    "slotsRoundsHint": "Places = maximum drivers. Each driver races once per round.",
+    "laps": "Laps per round",
+    "lapsPlaceholder": "No limit",
+    "lapsHint": "Optional. If set, Slot Lap Timer fixes that number of laps.",
+    "lapsHintRounds": "With several rounds, laps per round are set in Setup › Stages.",
+    "lapsHintMultiStage": "In multi-stage, laps are set per stage in Setup › Stages.",
+    "multiStage": "Multi-stage",
+    "multiStageHint": "Each round on a different track (rally style).",
+    "circuit": "Track",
+    "circuitDefault": "Default track",
+    "circuitPlaceholder": "Choose a track (optional)",
+    "circuitHint": "Optional. Create tracks in Tracks or in your club.",
+    "circuitHintMultiStage": "Each stage’s track is chosen in Setup › Stages.",
+    "lanes_one": "{{count}} lane",
+    "lanes_other": "{{count}} lanes",
+    "none": "None",
+    "deadline": "Sign-up deadline (optional)",
+    "deadlineHint": "After that, public sign-ups are closed. You can still add drivers manually.",
+    "club": "Club (optional)",
+    "noClub": "No club",
+    "clubHint": "Club members will be able to see the competition.",
+    "errors": {
+      "name": "Give the competition a name.",
+      "slots": "Enter how many places there are (1 or more).",
+      "rounds": "Enter how many rounds there are (1 or more)."
+    }
+  },
+  "wizard": {
+    "title": "New competition",
+    "stepOf": "Step {{step}} of {{total}} · {{name}}",
+    "progress": "Steps",
+    "steps": {
+      "basics": {
+        "title": "Details",
+        "description": "Name and club"
+      },
+      "format": {
+        "title": "Format",
+        "description": "Race format"
+      },
+      "signup": {
+        "title": "Sign-up",
+        "description": "Track, deadline and category"
+      },
+      "pilots": {
+        "title": "Drivers",
+        "description": "Add drivers now (optional)"
+      }
+    },
+    "defaultCategory": "General",
+    "category": "First category",
+    "categoryHint": "Created so public sign-up works. You can add more later.",
+    "pilotsHint": "You can skip this step and add drivers later.",
+    "favorites": "Your favourite drivers",
+    "noFavorites": "You have no favourites yet.",
+    "createFavorite": "Create a favourite",
+    "vehicleDefault": "Their default car",
+    "vehicleOther": "Another car (type it)",
+    "favoritesSkipped_one": "{{count}} favourite could not be added",
+    "favoritesSkipped_other": "{{count}} favourites could not be added",
+    "saveDraft": "Save draft",
+    "next": "Next",
+    "create": "Create competition",
+    "creating": "Creating…",
+    "created": "Competition created as a draft",
+    "createError": "Could not create the competition",
+    "setupError": "The competition was created, but the category or drivers could not be added"
   }
 }

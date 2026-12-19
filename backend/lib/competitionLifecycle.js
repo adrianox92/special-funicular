@@ -37,6 +37,30 @@ function metadataEditForbiddenReason(status) {
   return null;
 }
 
+/** Longitud mínima del motivo para desbloquear ajustes por fuerza mayor. */
+const FORCE_UNLOCK_REASON_MIN = 10;
+const FORCE_UNLOCK_REASON_MAX = 500;
+
+/**
+ * Decide si se puede editar la configuración y si hace falta registrar un desbloqueo.
+ * Con la competición iniciada o cerrada solo se permite con un motivo (fuerza mayor).
+ * @returns {{ error: string|null, forced: boolean, reason: string|null }}
+ */
+function resolveMetadataEdit(status, forceUnlockReason) {
+  const block = metadataEditForbiddenReason(status);
+  if (!block) return { error: null, forced: false, reason: null };
+  const reason = typeof forceUnlockReason === 'string' ? forceUnlockReason.trim() : '';
+  if (!reason) return { error: block, forced: false, reason: null };
+  if (reason.length < FORCE_UNLOCK_REASON_MIN) {
+    return {
+      error: `Indica el motivo del desbloqueo (mínimo ${FORCE_UNLOCK_REASON_MIN} caracteres).`,
+      forced: false,
+      reason: null,
+    };
+  }
+  return { error: null, forced: true, reason: reason.slice(0, FORCE_UNLOCK_REASON_MAX) };
+}
+
 function signupForbiddenReason(status) {
   const s = normalizeStatus({ status });
   if (s !== STATUS.PUBLISHED) {
@@ -146,6 +170,13 @@ function validateManualStatusTransition(fromRaw, toRaw, opts = {}) {
     return null;
   }
 
+  if (from === STATUS.PUBLISHED && to === STATUS.RUNNING) {
+    if (participantsCount < 1) {
+      return 'No se puede empezar la carrera sin participantes.';
+    }
+    return null;
+  }
+
   if (from === STATUS.RUNNING && to === STATUS.CLOSED) return null;
 
   if (from === STATUS.CLOSED && to === STATUS.PUBLISHED) return null;
@@ -159,6 +190,8 @@ module.exports = {
   timingForbiddenReason,
   participantMutationForbiddenReason,
   metadataEditForbiddenReason,
+  resolveMetadataEdit,
+  FORCE_UNLOCK_REASON_MIN,
   signupForbiddenReason,
   registrationDeadlineExpired,
   registrationDeadlineForbiddenReason,

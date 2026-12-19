@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { Users, Trash2, Pencil, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, ArrowUp, ArrowDown, Calendar, Flag } from 'lucide-react';
@@ -7,7 +7,6 @@ import CompetitionSignups from '../components/CompetitionSignups';
 import CompetitionCategories from '../components/CompetitionCategories';
 import CompetitionRulesPanel from '../components/CompetitionRulesPanel';
 import CompetitionRoundStages from './CompetitionRoundStages';
-import LiveEventHubLinks from '../components/LiveEventHubLinks';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
@@ -29,8 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
-import { Tabs, TabsContent } from '../components/ui/tabs';
-import { ResponsiveTabsNav } from '../components/ui/responsive-tabs-nav';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import {
   Table,
   TableBody,
@@ -98,7 +96,7 @@ function getCompetitionProgressStatus(competition, participantsCount, timingsCou
   return { label: status, variant: 'outline' };
 }
 
-const CompetitionParticipants = ({ onCompetitionChange }) => {
+const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) => {
   const { id: competitionId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
@@ -278,6 +276,10 @@ const CompetitionParticipants = ({ onCompetitionChange }) => {
     [setSearchParams],
   );
 
+  const loadedOnceRef = useRef(false);
+  const onCompetitionChangeRef = useRef(onCompetitionChange);
+  onCompetitionChangeRef.current = onCompetitionChange;
+
   const loadCompetition = useCallback(async () => {
     try {
       setLoading(true);
@@ -286,6 +288,9 @@ const CompetitionParticipants = ({ onCompetitionChange }) => {
       setParticipants(response.data.participants || []);
       setStartOrderDraft({});
       setError(null);
+      // Tras un cambio (no en la primera carga) avisa al detalle para refrescar la lista de comprobación.
+      if (loadedOnceRef.current) onCompetitionChangeRef.current?.();
+      loadedOnceRef.current = true;
     } catch (err) {
       console.error('Error al cargar competición:', err);
       setError(t('detail.loadError'));
@@ -970,7 +975,8 @@ const CompetitionParticipants = ({ onCompetitionChange }) => {
       </AlertDialog>
 
 
-      {/* Info card */}
+      {/* Resumen (se oculta cuando el detalle ya muestra "Lista para empezar") */}
+      {!hideSummary && (
       <Card>
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -1080,21 +1086,19 @@ const CompetitionParticipants = ({ onCompetitionChange }) => {
           </div>
         </CardContent>
       </Card>
-
-      {canUseOrganizerTools && competition.public_slug && (
-        <LiveEventHubLinks publicSlug={competition.public_slug} />
       )}
 
-      {/* Tabs */}
+      {/* Tabs: en móvil, fila desplazable en lugar de un desplegable */}
       <Tabs value={activeTab} onValueChange={onTabChange}>
-        <ResponsiveTabsNav
-          value={activeTab}
-          onValueChange={onTabChange}
-          options={participantTabOptions}
-          listClassName="sm:grid-cols-2 lg:grid-cols-5"
-          triggerClassName="flex items-center gap-2"
-          mobileLabel={t('detail.sectionLabel')}
-        />
+        <div className="-mx-1 overflow-x-auto px-1 pb-1">
+          <TabsList className="inline-flex w-max min-w-full justify-start gap-1">
+            {participantTabOptions.map((opt) => (
+              <TabsTrigger key={opt.value} value={opt.value} className="flex shrink-0 items-center gap-2">
+                {opt.trigger || opt.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         <TabsContent value="participants" className="mt-4">
           {!canUseOrganizerTools && (

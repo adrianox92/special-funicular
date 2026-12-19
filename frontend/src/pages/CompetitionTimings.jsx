@@ -7,8 +7,7 @@ import axios from '../lib/axios';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
-import { Tabs, TabsContent } from '../components/ui/tabs';
-import { ResponsiveTabsNav } from '../components/ui/responsive-tabs-nav';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { TooltipProvider } from '../components/ui/tooltip';
 import { Spinner } from '../components/ui/spinner';
 import ConfirmDialog from '../components/competition/ConfirmDialog';
@@ -25,16 +24,17 @@ import ExportButtons from '../components/competition/timings/ExportButtons';
 import ProgressCard from '../components/competition/timings/ProgressCard';
 
 /**
- * Sección "Tiempos" del detalle de competición (siempre embebida en CompetitionDetail).
+ * Secciones "Carrera" (mode="race") y "Resultados" (mode="results") del detalle de competición.
  */
-const CompetitionTimings = () => {
+const CompetitionTimings = ({ mode = 'race' }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation('competitions');
   const data = useCompetitionTimingsData(id);
   const { competition, participants, loading, error, canUseOrganizerTools, isComplete, isClosed, reload } = data;
 
-  const [activeTab, setActiveTab] = useState('aggregated');
+  const isResults = mode === 'results';
+  const [activeTab, setActiveTab] = useState('rounds');
   const [formTarget, setFormTarget] = useState(null);
   const [penaltyTiming, setPenaltyTiming] = useState(null);
   const [deleteTiming, setDeleteTiming] = useState(null);
@@ -42,7 +42,6 @@ const CompetitionTimings = () => {
   const tabOptions = [
     { value: 'rounds', label: t('timingsPage.tabs.rounds') },
     { value: 'participants', label: t('timingsPage.tabs.participants') },
-    { value: 'aggregated', label: t('timingsPage.tabs.aggregated') },
   ];
 
   const markNp = async (participantId, roundNumber) => {
@@ -124,71 +123,87 @@ const CompetitionTimings = () => {
           </Alert>
         )}
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-          {isComplete && <ExportButtons competition={competition} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" />}
-          {canUseOrganizerTools && (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate(`/competitions/${id}/referee`)}
-                disabled={participants.length === 0}
-              >
-                <Smartphone className="size-4" />
-                {t('timingsPage.refereeMode')}
-              </Button>
-              <Button onClick={() => setFormTarget({})} disabled={!canRegister}>
-                <Plus className="size-4" />
-                {isComplete ? t('timingsPage.completedButton') : t('timingsPage.registerTiming')}
-                {canRegister && (
-                  <Badge variant="secondary" className="ml-1">
-                    {t('timingsPage.participantsCount', { count: participants.length })}
-                  </Badge>
-                )}
-              </Button>
-            </>
-          )}
-        </div>
-
-        {canUseOrganizerTools && <RefereeLinkCard competitionId={id} />}
-        {canUseOrganizerTools && competition?.public_slug && <LiveEventHubLinks publicSlug={competition.public_slug} />}
-
-        <ProgressCard progress={data.progress} />
-
-        {isComplete && (
-          <Alert className="border-green-200 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">
-            <Trophy className="size-5" />
-            <AlertTitle>{t('timingsPage.completeTitle')}</AlertTitle>
-            <AlertDescription>{t('timingsPage.completeText')}</AlertDescription>
-          </Alert>
-        )}
-
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <ResponsiveTabsNav
-            value={activeTab}
-            onValueChange={setActiveTab}
-            options={tabOptions}
-            listClassName="sm:grid-cols-3"
-            mobileLabel={t('detail.sectionLabel')}
-          />
-          <TabsContent value="rounds" className="mt-4">
-            <RoundsView
-              data={data}
-              canEdit={canUseOrganizerTools}
-              onRegister={(preset) => setFormTarget({ preset })}
-              onMarkNp={markNp}
-              onEdit={(timing) => setFormTarget({ timing })}
-              onPenalty={setPenaltyTiming}
-              onDelete={setDeleteTiming}
-            />
-          </TabsContent>
-          <TabsContent value="participants" className="mt-4">
-            <ParticipantsView data={data} />
-          </TabsContent>
-          <TabsContent value="aggregated" className="mt-4">
+        {isResults ? (
+          <>
+            {isComplete ? (
+              <Alert className="border-green-200 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">
+                <Trophy className="size-5" />
+                <AlertTitle>{t('timingsPage.completeTitle')}</AlertTitle>
+                <AlertDescription>{t('timingsPage.completeText')}</AlertDescription>
+              </Alert>
+            ) : (
+              <Alert>
+                <AlertDescription>{t('timingsPage.resultsProvisional')}</AlertDescription>
+              </Alert>
+            )}
+            {isComplete && (
+              <ExportButtons competition={competition} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end" />
+            )}
             <ClassificationView data={data} />
-          </TabsContent>
-        </Tabs>
+          </>
+        ) : (
+          <>
+            {canUseOrganizerTools && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate(`/competitions/${id}/referee`)}
+                  disabled={participants.length === 0}
+                >
+                  <Smartphone className="size-4" />
+                  {t('timingsPage.refereeMode')}
+                </Button>
+                <Button onClick={() => setFormTarget({})} disabled={!canRegister}>
+                  <Plus className="size-4" />
+                  {isComplete ? t('timingsPage.completedButton') : t('timingsPage.registerTiming')}
+                  {canRegister && (
+                    <Badge variant="secondary" className="ml-1">
+                      {t('timingsPage.participantsCount', { count: participants.length })}
+                    </Badge>
+                  )}
+                </Button>
+              </div>
+            )}
+
+            <ProgressCard progress={data.progress} />
+
+            {isComplete && (
+              <Alert className="border-green-200 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">
+                <Trophy className="size-5" />
+                <AlertTitle>{t('timingsPage.completeTitle')}</AlertTitle>
+                <AlertDescription>{t('timingsPage.completeRaceText')}</AlertDescription>
+              </Alert>
+            )}
+
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full max-w-sm grid-cols-2">
+                {tabOptions.map((opt) => (
+                  <TabsTrigger key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              <TabsContent value="rounds" className="mt-4">
+                <RoundsView
+                  data={data}
+                  canEdit={canUseOrganizerTools}
+                  onRegister={(preset) => setFormTarget({ preset })}
+                  onMarkNp={markNp}
+                  onEdit={(timing) => setFormTarget({ timing })}
+                  onPenalty={setPenaltyTiming}
+                  onDelete={setDeleteTiming}
+                />
+              </TabsContent>
+              <TabsContent value="participants" className="mt-4">
+                <ParticipantsView data={data} />
+              </TabsContent>
+            </Tabs>
+
+            {canUseOrganizerTools && <RefereeLinkCard competitionId={id} />}
+            {canUseOrganizerTools && competition?.public_slug && <LiveEventHubLinks publicSlug={competition.public_slug} />}
+          </>
+        )}
       </div>
 
       <TimingFormDialog

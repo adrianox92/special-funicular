@@ -216,7 +216,55 @@
     "flowStep1": "Crea una competición",
     "flowStep2": "Añade todos los participantes",
     "flowStep3": "Registra los tiempos por ronda",
-    "roundsCount": "{{count}} rondas"
+    "new": "Nueva competición",
+    "newShort": "Nueva",
+    "loadError": "No se pudieron cargar las competiciones",
+    "emptyTitle": "Aún no tienes competiciones",
+    "emptyText": "Crea la primera para gestionar pilotos, tiempos y clasificación.",
+    "roles": {
+      "all": "Todas ({{count}})",
+      "organizer": "Organizo ({{count}})",
+      "participant": "Participo ({{count}})"
+    },
+    "searchPlaceholder": "Buscar por nombre o circuito",
+    "statusFilter": "Filtrar por estado",
+    "filters": {
+      "all": "Todas",
+      "draft": "Borrador",
+      "published": "Publicada",
+      "running": "En curso",
+      "closed": "Cerrada"
+    },
+    "noMatches": "Ninguna competición coincide con la búsqueda.",
+    "pilots": "{{count}}/{{slots}} pilotos",
+    "lapsPerRound": "{{count}} vueltas/ronda",
+    "created": "Creada el {{date}}",
+    "goToRace": "Ir a la carrera",
+    "viewResults": "Ver resultados",
+    "deleted": "Competición eliminada",
+    "deleteError": "No se pudo eliminar la competición",
+    "deleteForbidden": "Solo el organizador o un administrador puede eliminarla.",
+    "deleteConfirm": {
+      "title": "¿Eliminar la competición?",
+      "description": "Se borran participantes, tiempos y clasificación. No se puede deshacer."
+    },
+    "debug": {
+      "title": "Depuración (admin)",
+      "text": "Ver la lista como si fueras otro organizador (email o UUID). Requiere",
+      "label": "Email o UUID del organizador",
+      "placeholder": "correo@ejemplo.com o uuid",
+      "searching": "Buscando…",
+      "apply": "Aplicar",
+      "reset": "Restablecer",
+      "empty": "Introduce un email o UUID de organizador",
+      "notFound": "Usuario no encontrado",
+      "invalid": "Formato inválido: usa email o UUID",
+      "applied": "Mostrando competiciones de ese organizador",
+      "lookupError": "No se pudo resolver el usuario",
+      "cleared": "Vista restablecida a tus competiciones"
+    },
+    "roundsCount_one": "{{count}} ronda",
+    "roundsCount_other": "{{count}} rondas"
   },
   "detail": {
     "back": "Volver a competiciones",
@@ -227,8 +275,9 @@
     "subtitleParticipant": "Tus tiempos y tu resultado en esta prueba",
     "sectionLabel": "Sección de la competición",
     "sections": {
-      "setup": "Gestión",
-      "timings": "Tiempos"
+      "setup": "Preparación",
+      "race": "Carrera",
+      "results": "Resultados"
     },
     "publish": "Publicar",
     "unpublish": "Despublicar",
@@ -241,7 +290,17 @@
     "signupLinkCopied": "Enlace de inscripción copiado",
     "signupLinkCopyError": "No se pudo copiar el enlace",
     "leagueBadge": "Liga: {{name}}",
-    "timingSyncCta": "Actualizar desde timing"
+    "timingSyncCta": "Actualizar desde timing",
+    "start": "Empezar carrera",
+    "menu": {
+      "label": "Más acciones",
+      "share": "Compartir",
+      "organize": "Organizar",
+      "copySignup": "Copiar enlace de inscripción",
+      "copyStatus": "Copiar enlace de clasificación",
+      "statusCopied": "Enlace de clasificación copiado",
+      "openTv": "Abrir modo TV"
+    }
   },
   "timingsPage": {
     "loading": "Cargando…",
@@ -370,7 +429,9 @@
       "hint": "Se suman al tiempo total de este piloto en esta ronda.",
       "save": "Guardar penalización",
       "saveError": "Error al guardar la penalización"
-    }
+    },
+    "resultsProvisional": "Clasificación provisional: aún faltan tiempos por registrar.",
+    "completeRaceText": "Todos los tiempos están registrados. Revisa la clasificación y las exportaciones en Resultados."
   },
   "referee": {
     "title": "Enlace para árbitro",
@@ -417,6 +478,11 @@
       "title": "¿Reabrir la competición?",
       "description": "Vuelve a estar publicada y se podrán registrar tiempos de nuevo.",
       "confirm": "Reabrir"
+    },
+    "start": {
+      "title": "¿Empezar la carrera?",
+      "description": "Se cierran las inscripciones y los ajustes quedan bloqueados para no alterar los resultados. Podrás registrar tiempos desde la web, el modo árbitro o las apps.",
+      "confirm": "Empezar carrera"
     }
   },
   "rules": {
@@ -743,5 +809,134 @@
     "goToParticipants": "Ir a participantes",
     "invalidLink": "Enlace no válido o desactivado",
     "noConfirmed": "Aún no hay participantes confirmados en esta competición."
+  },
+  "readiness": {
+    "title": "Lista para empezar",
+    "optional": "opcional",
+    "descriptionDraft": "Publícala para abrir las inscripciones. Después podrás empezar la carrera.",
+    "descriptionReady": "Lo obligatorio ya está. Puedes empezar cuando quieras.",
+    "descriptionMissing": "Añade al menos un participante para poder empezar.",
+    "published": {
+      "title": "Publicada",
+      "todo": "Aún es un borrador: nadie puede inscribirse.",
+      "done": "Inscripciones abiertas"
+    },
+    "participants": {
+      "title": "Participantes",
+      "detail": "{{count}} de {{slots}} plazas"
+    },
+    "categories": {
+      "title": "Categorías",
+      "todo": "Necesarias para la inscripción pública"
+    },
+    "circuit": {
+      "title": "Circuito",
+      "todo": "Elige la pista en Ajustes"
+    },
+    "signups": {
+      "title": "Inscripciones por revisar",
+      "detail": "{{count}} pendientes de aprobar"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "back": "Volver a la competición",
+    "editableHint": "Puedes cambiar estos ajustes hasta que empiece la carrera. Después quedarán bloqueados.",
+    "lockedTitle": "Ajustes bloqueados",
+    "lockedRunning": "La carrera ya ha empezado. Plazas, rondas, circuito y formato no se pueden cambiar para no alterar los resultados.",
+    "lockedClosed": "La competición está cerrada. Los ajustes no se pueden cambiar.",
+    "forceTitle": "¿Causa de fuerza mayor?",
+    "forceText": "Por ejemplo, un carril averiado o una ronda anulada. Tendrás que indicar el motivo y quedará registrado.",
+    "unlock": "Desbloquear ajustes",
+    "unlockedTitle": "Ajustes desbloqueados",
+    "unlockedText": "Motivo: {{reason}}. Se guardará junto con los cambios.",
+    "cancelUnlock": "Cancelar desbloqueo",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Ajustes guardados",
+    "saveError": "No se pudieron guardar los ajustes",
+    "historyTitle": "Cambios por fuerza mayor",
+    "historyText": "Cambios hechos con la competición ya iniciada o cerrada.",
+    "unlockDialog": {
+      "title": "¿Desbloquear los ajustes?",
+      "description": "Hay {{count}} tiempos registrados. Cambiar rondas o plazas puede afectar a los resultados.",
+      "reason": "Motivo (obligatorio)",
+      "placeholder": "Ej.: carril 3 averiado, se corre a 3 carriles desde la ronda 3.",
+      "hint": "Mínimo {{min}} caracteres. Se guarda con tu usuario y la hora.",
+      "confirm": "Desbloquear"
+    }
+  },
+  "form": {
+    "name": "Nombre",
+    "namePlaceholder": "Ej.: Copa de Invierno 2026",
+    "slots": "Plazas",
+    "rounds": "Rondas",
+    "slotsRoundsHint": "Plazas = máximo de pilotos. Cada piloto corre una vez por ronda.",
+    "laps": "Vueltas por ronda",
+    "lapsPlaceholder": "Sin límite",
+    "lapsHint": "Opcional. Si lo indicas, Slot Lap Timer fija ese número de vueltas.",
+    "lapsHintRounds": "Con varias rondas, las vueltas de cada ronda se configuran en Preparación › Tramos.",
+    "lapsHintMultiStage": "En multi-tramo, las vueltas se configuran por tramo en Preparación › Tramos.",
+    "multiStage": "Multi-tramo",
+    "multiStageHint": "Cada ronda en un circuito distinto (tipo rally).",
+    "circuit": "Circuito",
+    "circuitDefault": "Circuito por defecto",
+    "circuitPlaceholder": "Elige un circuito (opcional)",
+    "circuitHint": "Opcional. Crea circuitos en Circuitos o en tu club.",
+    "circuitHintMultiStage": "El circuito de cada tramo se elige en Preparación › Tramos.",
+    "lanes_one": "{{count}} carril",
+    "lanes_other": "{{count}} carriles",
+    "none": "Ninguno",
+    "deadline": "Fin de inscripción (opcional)",
+    "deadlineHint": "Después no se aceptan inscripciones públicas. Podrás seguir añadiendo pilotos a mano.",
+    "club": "Club (opcional)",
+    "noClub": "Sin club",
+    "clubHint": "Los miembros del club podrán ver la competición.",
+    "errors": {
+      "name": "Ponle un nombre a la competición.",
+      "slots": "Indica cuántas plazas hay (1 o más).",
+      "rounds": "Indica cuántas rondas hay (1 o más)."
+    }
+  },
+  "wizard": {
+    "title": "Nueva competición",
+    "stepOf": "Paso {{step}} de {{total}} · {{name}}",
+    "progress": "Pasos",
+    "steps": {
+      "basics": {
+        "title": "Datos",
+        "description": "Nombre y club"
+      },
+      "format": {
+        "title": "Formato",
+        "description": "Formato de la carrera"
+      },
+      "signup": {
+        "title": "Inscripción",
+        "description": "Circuito, plazo y categoría"
+      },
+      "pilots": {
+        "title": "Pilotos",
+        "description": "Añade pilotos ahora (opcional)"
+      }
+    },
+    "defaultCategory": "General",
+    "category": "Categoría inicial",
+    "categoryHint": "Se crea para que la inscripción pública funcione. Puedes añadir más después.",
+    "pilotsHint": "Puedes saltarte este paso y añadir pilotos más tarde.",
+    "favorites": "Tus pilotos favoritos",
+    "noFavorites": "Aún no tienes favoritos.",
+    "createFavorite": "Crear un favorito",
+    "vehicleDefault": "Su coche por defecto",
+    "vehicleOther": "Otro coche (escribir)",
+    "favoritesSkipped_one": "{{count}} favorito no se pudo añadir",
+    "favoritesSkipped_other": "{{count}} favoritos no se pudieron añadir",
+    "saveDraft": "Guardar borrador",
+    "next": "Siguiente",
+    "create": "Crear competición",
+    "creating": "Creando…",
+    "created": "Competición creada como borrador",
+    "createError": "No se pudo crear la competición",
+    "setupError": "La competición se creó, pero no se pudieron añadir la categoría o los pilotos"
   }
 }

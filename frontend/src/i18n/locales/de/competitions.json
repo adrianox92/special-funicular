@@ -216,7 +216,55 @@
     "flowStep1": "Einen Wettkampf erstellen",
     "flowStep2": "Alle Teilnehmer hinzufügen",
     "flowStep3": "Zeiten pro Runde erfassen",
-    "roundsCount": "{{count}} Runden"
+    "new": "Neuer Wettbewerb",
+    "newShort": "Neu",
+    "loadError": "Wettbewerbe konnten nicht geladen werden",
+    "emptyTitle": "Du hast noch keine Wettbewerbe",
+    "emptyText": "Erstelle den ersten, um Fahrer, Zeiten und Wertung zu verwalten.",
+    "roles": {
+      "all": "Alle ({{count}})",
+      "organizer": "Organisiere ({{count}})",
+      "participant": "Nehme teil ({{count}})"
+    },
+    "searchPlaceholder": "Nach Name oder Strecke suchen",
+    "statusFilter": "Nach Status filtern",
+    "filters": {
+      "all": "Alle",
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "running": "Läuft",
+      "closed": "Geschlossen"
+    },
+    "noMatches": "Kein Wettbewerb entspricht der Suche.",
+    "pilots": "{{count}}/{{slots}} Fahrer",
+    "lapsPerRound": "{{count}} Runden/Lauf",
+    "created": "Erstellt am {{date}}",
+    "goToRace": "Zum Rennen",
+    "viewResults": "Ergebnisse ansehen",
+    "deleted": "Wettbewerb gelöscht",
+    "deleteError": "Wettbewerb konnte nicht gelöscht werden",
+    "deleteForbidden": "Nur der Organisator oder ein Admin kann ihn löschen.",
+    "deleteConfirm": {
+      "title": "Wettbewerb löschen?",
+      "description": "Teilnehmer, Zeiten und Wertung werden gelöscht. Das kann nicht rückgängig gemacht werden."
+    },
+    "debug": {
+      "title": "Debug (Admin)",
+      "text": "Liste als anderer Organisator ansehen (E-Mail oder UUID). Erfordert",
+      "label": "E-Mail oder UUID des Organisators",
+      "placeholder": "mail@beispiel.de oder UUID",
+      "searching": "Suche…",
+      "apply": "Anwenden",
+      "reset": "Zurücksetzen",
+      "empty": "Gib eine E-Mail oder UUID ein",
+      "notFound": "Benutzer nicht gefunden",
+      "invalid": "Ungültiges Format: E-Mail oder UUID verwenden",
+      "applied": "Wettbewerbe dieses Organisators werden angezeigt",
+      "lookupError": "Benutzer konnte nicht ermittelt werden",
+      "cleared": "Zurück zu deinen Wettbewerben"
+    },
+    "roundsCount_one": "{{count}} Runde",
+    "roundsCount_other": "{{count}} Runden"
   },
   "detail": {
     "back": "Zurück zu Wettkämpfen",
@@ -227,8 +275,9 @@
     "subtitleParticipant": "Deine Zeiten und dein Ergebnis in diesem Lauf",
     "sectionLabel": "Wettkampf-Bereich",
     "sections": {
-      "setup": "Verwaltung",
-      "timings": "Zeiten"
+      "setup": "Vorbereitung",
+      "race": "Rennen",
+      "results": "Ergebnisse"
     },
     "publish": "Veröffentlichen",
     "unpublish": "Zurückziehen",
@@ -241,7 +290,17 @@
     "signupLinkCopied": "Anmeldelink kopiert",
     "signupLinkCopyError": "Link konnte nicht kopiert werden",
     "leagueBadge": "Liga: {{name}}",
-    "timingSyncCta": "Aus Timing aktualisieren"
+    "timingSyncCta": "Aus Timing aktualisieren",
+    "start": "Rennen starten",
+    "menu": {
+      "label": "Weitere Aktionen",
+      "share": "Teilen",
+      "organize": "Organisieren",
+      "copySignup": "Anmeldelink kopieren",
+      "copyStatus": "Link zur Wertung kopieren",
+      "statusCopied": "Link zur Wertung kopiert",
+      "openTv": "TV-Modus öffnen"
+    }
   },
   "timingsPage": {
     "loading": "Wird geladen…",
@@ -370,7 +429,9 @@
       "hint": "Wird zur Gesamtzeit des Fahrers in dieser Runde addiert.",
       "save": "Strafe speichern",
       "saveError": "Strafe konnte nicht gespeichert werden"
-    }
+    },
+    "resultsProvisional": "Vorläufige Wertung: Es fehlen noch Zeiten.",
+    "completeRaceText": "Alle Zeiten sind erfasst. Wertung und Exporte findest du unter Ergebnisse."
   },
   "referee": {
     "title": "Schiedsrichter-Link",
@@ -417,6 +478,11 @@
       "title": "Wettbewerb wieder öffnen?",
       "description": "Er ist wieder veröffentlicht und Zeiten können erneut erfasst werden.",
       "confirm": "Wieder öffnen"
+    },
+    "start": {
+      "title": "Rennen starten?",
+      "description": "Anmeldungen werden geschlossen und die Einstellungen gesperrt, damit die Ergebnisse unverändert bleiben. Zeiten kannst du im Web, im Schiedsrichtermodus oder in den Apps erfassen.",
+      "confirm": "Rennen starten"
     }
   },
   "rules": {
@@ -743,5 +809,134 @@
     "goToParticipants": "Zu den Teilnehmern",
     "invalidLink": "Ungültiger oder deaktivierter Link",
     "noConfirmed": "In diesem Wettbewerb gibt es noch keine bestätigten Teilnehmer."
+  },
+  "readiness": {
+    "title": "Startbereit",
+    "optional": "optional",
+    "descriptionDraft": "Veröffentliche ihn, um die Anmeldung zu öffnen. Danach kannst du das Rennen starten.",
+    "descriptionReady": "Das Nötigste ist erledigt. Du kannst jederzeit starten.",
+    "descriptionMissing": "Füge mindestens einen Teilnehmer hinzu, um zu starten.",
+    "published": {
+      "title": "Veröffentlicht",
+      "todo": "Noch ein Entwurf: Niemand kann sich anmelden.",
+      "done": "Anmeldung offen"
+    },
+    "participants": {
+      "title": "Teilnehmer",
+      "detail": "{{count}} von {{slots}} Plätzen"
+    },
+    "categories": {
+      "title": "Kategorien",
+      "todo": "Für die öffentliche Anmeldung nötig"
+    },
+    "circuit": {
+      "title": "Strecke",
+      "todo": "Wähle die Strecke in den Einstellungen"
+    },
+    "signups": {
+      "title": "Zu prüfende Anmeldungen",
+      "detail": "{{count}} warten auf Freigabe"
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "back": "Zurück zum Wettbewerb",
+    "editableHint": "Du kannst diese Einstellungen bis zum Rennstart ändern. Danach sind sie gesperrt.",
+    "lockedTitle": "Einstellungen gesperrt",
+    "lockedRunning": "Das Rennen hat begonnen. Plätze, Runden, Strecke und Format können nicht mehr geändert werden, damit die Ergebnisse unverändert bleiben.",
+    "lockedClosed": "Der Wettbewerb ist geschlossen. Die Einstellungen können nicht geändert werden.",
+    "forceTitle": "Höhere Gewalt?",
+    "forceText": "Zum Beispiel eine defekte Spur oder eine annullierte Runde. Du musst einen Grund angeben, der gespeichert wird.",
+    "unlock": "Einstellungen entsperren",
+    "unlockedTitle": "Einstellungen entsperrt",
+    "unlockedText": "Grund: {{reason}}. Er wird mit den Änderungen gespeichert.",
+    "cancelUnlock": "Entsperren abbrechen",
+    "save": "Änderungen speichern",
+    "saving": "Speichern…",
+    "saved": "Einstellungen gespeichert",
+    "saveError": "Einstellungen konnten nicht gespeichert werden",
+    "historyTitle": "Änderungen wegen höherer Gewalt",
+    "historyText": "Änderungen nach Beginn oder Abschluss des Wettbewerbs.",
+    "unlockDialog": {
+      "title": "Einstellungen entsperren?",
+      "description": "Es gibt {{count}} erfasste Zeiten. Änderungen an Runden oder Plätzen können die Ergebnisse beeinflussen.",
+      "reason": "Grund (Pflicht)",
+      "placeholder": "Z. B.: Spur 3 defekt, ab Runde 3 wird auf 3 Spuren gefahren.",
+      "hint": "Mindestens {{min}} Zeichen. Wird mit deinem Benutzer und der Uhrzeit gespeichert.",
+      "confirm": "Entsperren"
+    }
+  },
+  "form": {
+    "name": "Name",
+    "namePlaceholder": "Z. B. Wintercup 2026",
+    "slots": "Plätze",
+    "rounds": "Runden",
+    "slotsRoundsHint": "Plätze = maximale Fahrerzahl. Jeder Fahrer fährt einmal pro Runde.",
+    "laps": "Runden pro Lauf",
+    "lapsPlaceholder": "Ohne Limit",
+    "lapsHint": "Optional. Wenn gesetzt, legt Slot Lap Timer diese Rundenzahl fest.",
+    "lapsHintRounds": "Bei mehreren Runden werden die Runden pro Lauf unter Vorbereitung › Etappen eingestellt.",
+    "lapsHintMultiStage": "Bei mehreren Etappen werden die Runden pro Etappe unter Vorbereitung › Etappen eingestellt.",
+    "multiStage": "Mehrere Etappen",
+    "multiStageHint": "Jede Runde auf einer anderen Strecke (Rallye-Stil).",
+    "circuit": "Strecke",
+    "circuitDefault": "Standardstrecke",
+    "circuitPlaceholder": "Strecke wählen (optional)",
+    "circuitHint": "Optional. Strecken legst du unter Strecken oder in deinem Club an.",
+    "circuitHintMultiStage": "Die Strecke jeder Etappe wählst du unter Vorbereitung › Etappen.",
+    "lanes_one": "{{count}} Spur",
+    "lanes_other": "{{count}} Spuren",
+    "none": "Keine",
+    "deadline": "Anmeldeschluss (optional)",
+    "deadlineHint": "Danach sind öffentliche Anmeldungen geschlossen. Du kannst weiterhin Fahrer manuell hinzufügen.",
+    "club": "Club (optional)",
+    "noClub": "Kein Club",
+    "clubHint": "Clubmitglieder können den Wettbewerb sehen.",
+    "errors": {
+      "name": "Gib dem Wettbewerb einen Namen.",
+      "slots": "Gib die Anzahl der Plätze an (1 oder mehr).",
+      "rounds": "Gib die Anzahl der Runden an (1 oder mehr)."
+    }
+  },
+  "wizard": {
+    "title": "Neuer Wettbewerb",
+    "stepOf": "Schritt {{step}} von {{total}} · {{name}}",
+    "progress": "Schritte",
+    "steps": {
+      "basics": {
+        "title": "Daten",
+        "description": "Name und Club"
+      },
+      "format": {
+        "title": "Format",
+        "description": "Rennformat"
+      },
+      "signup": {
+        "title": "Anmeldung",
+        "description": "Strecke, Frist und Kategorie"
+      },
+      "pilots": {
+        "title": "Fahrer",
+        "description": "Jetzt Fahrer hinzufügen (optional)"
+      }
+    },
+    "defaultCategory": "Allgemein",
+    "category": "Erste Kategorie",
+    "categoryHint": "Wird angelegt, damit die öffentliche Anmeldung funktioniert. Weitere kannst du später hinzufügen.",
+    "pilotsHint": "Du kannst diesen Schritt überspringen und Fahrer später hinzufügen.",
+    "favorites": "Deine Lieblingsfahrer",
+    "noFavorites": "Du hast noch keine Favoriten.",
+    "createFavorite": "Favoriten anlegen",
+    "vehicleDefault": "Sein Standardauto",
+    "vehicleOther": "Anderes Auto (eingeben)",
+    "favoritesSkipped_one": "{{count}} Favorit konnte nicht hinzugefügt werden",
+    "favoritesSkipped_other": "{{count}} Favoriten konnten nicht hinzugefügt werden",
+    "saveDraft": "Entwurf speichern",
+    "next": "Weiter",
+    "create": "Wettbewerb erstellen",
+    "creating": "Wird erstellt…",
+    "created": "Wettbewerb als Entwurf erstellt",
+    "createError": "Wettbewerb konnte nicht erstellt werden",
+    "setupError": "Der Wettbewerb wurde erstellt, aber Kategorie oder Fahrer konnten nicht hinzugefügt werden"
   }
 }

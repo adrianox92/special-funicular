@@ -9,8 +9,13 @@ export function competitionDetailPath(id, { section = 'setup', tab } = {}) {
   return `/competitions/${id}${qs ? `?${qs}` : ''}`;
 }
 
-export const COMPETITION_SECTIONS = new Set(['setup', 'timings']);
+/** Secciones del detalle: Preparación, Carrera, Resultados y Ajustes. */
+export const COMPETITION_SECTIONS = new Set(['setup', 'race', 'results', 'settings']);
+
+/** Alias antiguos (enlaces ya compartidos). */
+const SECTION_ALIASES = { timings: 'race' };
 
 export function resolveCompetitionSection(value) {
-  return COMPETITION_SECTIONS.has(value) ? value : 'setup';
+  const v = SECTION_ALIASES[value] || value;
+  return COMPETITION_SECTIONS.has(v) ? v : 'setup';
 }

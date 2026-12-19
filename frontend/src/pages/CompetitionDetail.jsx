@@ -8,6 +8,10 @@ import { Alert, AlertDescription } from '../components/ui/alert';
 import CompetitionDetailHeader from '../components/CompetitionDetailHeader';
 import CompetitionParticipants from './CompetitionParticipants';
 import CompetitionTimings from './CompetitionTimings';
+import ReadinessChecklist from '../components/competition/ReadinessChecklist';
+import CompetitionSettings from '../components/competition/settings/CompetitionSettings';
+import { useAuth } from '../context/AuthContext';
+import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import { resolveCompetitionSection } from '../utils/competitionRoutes';
 
 const CompetitionDetail = () => {
@@ -15,43 +19,61 @@ const CompetitionDetail = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t } = useTranslation('competitions');
+  const { user } = useAuth();
 
   const [competition, setCompetition] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const canManage = Boolean(
+    (user?.id && competition?.organizer === user.id) || isLicenseAdminUser(user),
+  );
+  const status = competition?.status || 'published';
   const sectionParam = searchParams.get('section');
-  const section = sectionParam
-    ? resolveCompetitionSection(sectionParam)
-    : competition?.viewer_role === 'participant'
-      ? 'timings'
-      : 'setup';
+  const defaultSection =
+    competition?.viewer_role === 'participant'
+      ? 'results'
+      : status === 'running'
+        ? 'race'
+        : status === 'closed'
+          ? 'results'
+          : 'setup';
+  let section = sectionParam ? resolveCompetitionSection(sectionParam) : defaultSection;
+  if (section === 'settings' && !canManage) section = 'setup';
 
-  const loadCompetition = useCallback(async () => {
+  /** Primera carga con spinner; las siguientes en segundo plano para no desmontar la pantalla. */
+  const loadCompetition = useCallback(async ({ silent = false } = {}) => {
     if (!competitionId) return;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
       const { data } = await axios.get(`/competitions/${competitionId}`);
       setCompetition(data);
     } catch (err) {
       console.error(err);
       setError(err.response?.data?.error || t('detail.loadError'));
-      setCompetition(null);
+      if (!silent) setCompetition(null);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [competitionId, t]);
+
+  const refresh = useCallback(() => loadCompetition({ silent: true }), [loadCompetition]);
 
   useEffect(() => {
     loadCompetition();
   }, [loadCompetition]);
 
-  const onSectionChange = (value) => {
-    const tab = searchParams.get('tab');
+  const onSectionChange = (value, tabOverride) => {
+    const tab = tabOverride ?? searchParams.get('tab');
     const next = { section: value };
     if (value === 'setup' && tab) next.tab = tab;
-    setSearchParams(next, { replace: true });
+    setSearchParams(next, { replace: !tabOverride });
+  };
+
+  const onReadinessNavigate = (target) => {
+    if (target?.section) onSectionChange(target.section);
+    else if (target?.tab) onSectionChange('setup', target.tab);
   };
 
   if (loading) {
@@ -82,14 +104,28 @@ const CompetitionDetail = () => {
         competitionId={competitionId}
         section={section}
         onSectionChange={onSectionChange}
-        onRefresh={loadCompetition}
+        onRefresh={refresh}
       />
 
-      {section === 'setup' ? (
-        <CompetitionParticipants embedded onCompetitionChange={loadCompetition} />
-      ) : (
-        <CompetitionTimings embedded />
+      {section === 'setup' && (
+        <>
+          {canManage && (status === 'draft' || status === 'published') && (
+            <ReadinessChecklist
+              competition={competition}
+              competitionId={competitionId}
+              onNavigate={onReadinessNavigate}
+              onChanged={refresh}
+            />
+          )}
+          <CompetitionParticipants
+            onCompetitionChange={refresh}
+            hideSummary={canManage && (status === 'draft' || status === 'published')}
+          />
+        </>
       )}
+      {section === 'race' && <CompetitionTimings key="race" mode="race" />}
+      {section === 'results' && <CompetitionTimings key="results" mode="results" />}
+      {section === 'settings' && <CompetitionSettings competition={competition} onSaved={refresh} />}
     </div>
   );
 };
