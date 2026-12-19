@@ -909,7 +909,24 @@
     "location": "Luogo (facoltativo)",
     "locationPlaceholder": "Es.: Sede del club, Via Roma 5",
     "eventHint": "Viene mostrata nell'elenco e nelle pagine pubbliche di iscrizione e stato.",
-    "eventHintClub": "Viene mostrata nell'elenco e nelle pagine pubbliche e aggiunta al calendario del club (e al suo .ics)."
+    "eventHintClub": "Viene mostrata nell'elenco e nelle pagine pubbliche e aggiunta al calendario del club (e al suo .ics).",
+    "heatFormat": {
+      "title": "Corsie e formato delle manche (facoltativo)",
+      "hint": "Slot Lap Timer e DS-200 manager usano questi dati invece di dedurli.",
+      "lanes": "Corsie",
+      "mode": "Formato",
+      "modeNone": "Non definito",
+      "modeSimultaneous": "Tutti insieme (un pilota per corsia)",
+      "modeRally": "Rally (un pilota per manche)",
+      "simultaneousHelp": "In ogni manche corrono tanti piloti quante sono le corsie.",
+      "rallyHelp": "Ogni pilota corre da solo e passa da tutte le corsie: un turno per corsia.",
+      "rotation": "Rotazione delle corsie",
+      "rotationHint": "Ogni pilota corre un turno in ogni corsia.",
+      "suggestedRounds_one": "Con questo formato ogni pilota corre {{count}} turno.",
+      "suggestedRounds_other": "Con questo formato ogni pilota corre {{count}} turni.",
+      "useRounds_one": "Usa {{count}} turno",
+      "useRounds_other": "Usa {{count}} turni"
+    }
   },
   "wizard": {
     "title": "Nuova competizione",

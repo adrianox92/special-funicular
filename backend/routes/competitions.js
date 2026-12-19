@@ -28,6 +28,7 @@ const { isLicenseAdminUser } = require('../lib/licenseAdminAuth');
 const { resolveCircuitForClubCompetition } = require('../lib/clubCircuits');
 const { parseEventInfo, syncClubCalendarEvent } = require('../lib/competitionEventInfo');
 const { duplicateCompetition, defaultCopyName } = require('../lib/competitionDuplicate');
+const { parseHeatFormat } = require('../lib/competitionHeatFormat');
 const {
   getNextStartOrder,
   findStartOrderConflict,
@@ -435,6 +436,10 @@ router.post('/', competitionCreateValidators, handleValidationErrors, async (req
     if (eventInfo.error) {
       return res.status(400).json({ error: eventInfo.error });
     }
+    const heatFormat = parseHeatFormat(req.body);
+    if (heatFormat.error) {
+      return res.status(400).json({ error: heatFormat.error });
+    }
 
     const insertData = {
       name: name.trim(),
@@ -450,6 +455,7 @@ router.post('/', competitionCreateValidators, handleValidationErrors, async (req
       is_multi_stage: Boolean(is_multi_stage),
       laps_per_round: laps_per_round != null ? laps_per_round : null,
       ...eventInfo.fields,
+      ...heatFormat.fields,
     };
 
     const { data, error } = await supabase
@@ -955,6 +961,19 @@ router.put('/:id', async (req, res) => {
         return res.status(400).json({ error: eventInfo.error });
       }
       Object.assign(updateData, eventInfo.fields);
+    }
+
+    if (['num_lanes', 'heat_mode', 'lane_rotation'].some((k) => Object.prototype.hasOwnProperty.call(req.body, k))) {
+      let existingFormat = {};
+      if (!Object.prototype.hasOwnProperty.call(req.body, 'heat_mode')) {
+        const { data } = await supabase.from('competitions').select('heat_mode').eq('id', id).maybeSingle();
+        existingFormat = data || {};
+      }
+      const heatFormat = parseHeatFormat(req.body, existingFormat);
+      if (heatFormat.error) {
+        return res.status(400).json({ error: heatFormat.error });
+      }
+      Object.assign(updateData, heatFormat.fields);
     }
 
     if (editCheck.forced) {

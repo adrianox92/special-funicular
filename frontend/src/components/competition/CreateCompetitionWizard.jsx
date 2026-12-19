@@ -30,6 +30,7 @@ import {
   DeadlineField,
   EventFields,
   FormatFields,
+  HeatFormatFields,
   NameField,
   emptyCompetitionForm,
   formToPayload,
@@ -288,7 +289,16 @@ export default function CreateCompetitionWizard({ open, onOpenChange }) {
             </>
           )}
 
-          {stepKey === 'format' && <FormatFields form={form} onChange={patch} />}
+          {stepKey === 'format' && (
+            <>
+              <FormatFields form={form} onChange={patch} />
+              <HeatFormatFields
+                form={form}
+                onChange={patch}
+                circuitLanes={circuitOptions.find((c) => c.id === form.circuit_id)?.num_lanes}
+              />
+            </>
+          )}
 
           {stepKey === 'signup' && (
             <>

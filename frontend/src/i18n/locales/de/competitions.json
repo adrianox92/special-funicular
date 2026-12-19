@@ -909,7 +909,24 @@
     "location": "Ort (optional)",
     "locationPlaceholder": "Z. B. Clubraum, Hauptstraße 5",
     "eventHint": "Wird in der Liste und auf den öffentlichen Anmelde- und Statusseiten angezeigt.",
-    "eventHintClub": "Wird in der Liste und auf öffentlichen Seiten angezeigt und dem Clubkalender (inkl. .ics) hinzugefügt."
+    "eventHintClub": "Wird in der Liste und auf öffentlichen Seiten angezeigt und dem Clubkalender (inkl. .ics) hinzugefügt.",
+    "heatFormat": {
+      "title": "Spuren und Laufformat (optional)",
+      "hint": "Slot Lap Timer und DS-200 manager verwenden diese Angaben, statt sie zu erraten.",
+      "lanes": "Spuren",
+      "mode": "Format",
+      "modeNone": "Nicht festgelegt",
+      "modeSimultaneous": "Alle zusammen (ein Fahrer pro Spur)",
+      "modeRally": "Rallye (ein Fahrer pro Lauf)",
+      "simultaneousHelp": "In jedem Lauf fahren so viele Fahrer wie Spuren.",
+      "rallyHelp": "Jeder Fahrer fährt allein und durch jede Spur: eine Runde pro Spur.",
+      "rotation": "Spurrotation",
+      "rotationHint": "Jeder Fahrer fährt eine Runde auf jeder Spur.",
+      "suggestedRounds_one": "Mit diesem Format fährt jeder Fahrer {{count}} Runde.",
+      "suggestedRounds_other": "Mit diesem Format fährt jeder Fahrer {{count}} Runden.",
+      "useRounds_one": "{{count}} Runde verwenden",
+      "useRounds_other": "{{count}} Runden verwenden"
+    }
   },
   "wizard": {
     "title": "Neuer Wettbewerb",

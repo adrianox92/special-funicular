@@ -3,6 +3,7 @@
  * Rutas bajo /api/sync/competitions (montadas desde sync.js tras apiKeyAuth).
  */
 const express = require('express');
+const { parseHeatFormat } = require('../lib/competitionHeatFormat');
 const { getServiceClient } = require('../lib/supabaseClients');
 const { v4: uuidv4, validate: uuidValidate } = require('uuid');
 const { body, param } = require('express-validator');
@@ -370,6 +371,9 @@ router.post(
         if (circuit) circuitNameToStore = circuit.name;
       }
 
+      const heatFormat = parseHeatFormat(req.body);
+      if (heatFormat.error) return res.status(400).json({ error: heatFormat.error });
+
       const rowId = clientId && uuidValidate(clientId) ? clientId : uuidv4();
       const public_slug = generateSlug(name.trim());
 
@@ -384,6 +388,7 @@ router.post(
         circuit_id: circuitId || null,
         club_id: clubId || null,
         laps_per_round: lapsPerRound != null ? lapsPerRound : null,
+        ...heatFormat.fields,
       };
 
       const { data, error } = await supabaseAdmin.from('competitions').insert([insertData]).select().single();
@@ -446,6 +451,16 @@ router.put(
         patch.laps_per_round = req.body.laps_per_round != null ? req.body.laps_per_round : null;
       }
       if (req.body.external_status != null) patch.external_status = req.body.external_status;
+      if (['num_lanes', 'heat_mode', 'lane_rotation'].some((k) => Object.prototype.hasOwnProperty.call(req.body, k))) {
+        let existingFormat = {};
+        if (!Object.prototype.hasOwnProperty.call(req.body, 'heat_mode')) {
+          const { data: fmt } = await supabaseAdmin.from('competitions').select('heat_mode').eq('id', id).maybeSingle();
+          existingFormat = fmt || {};
+        }
+        const heatFormat = parseHeatFormat(req.body, existingFormat);
+        if (heatFormat.error) return res.status(400).json({ error: heatFormat.error });
+        Object.assign(patch, heatFormat.fields);
+      }
       if (req.body.status != null) patch.status = req.body.status;
       if (req.body.circuit_name !== undefined) {
         patch.circuit_name = req.body.circuit_name ? String(req.body.circuit_name).trim() : null;

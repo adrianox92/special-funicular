@@ -909,7 +909,24 @@
     "location": "Lugar (opcional)",
     "locationPlaceholder": "Ej.: Local del club, Calle Mayor 5",
     "eventHint": "Se muestra en la lista y en las páginas públicas de inscripción y estado.",
-    "eventHintClub": "Se muestra en la lista, en las páginas públicas y se añade al calendario del club (y a su .ics)."
+    "eventHintClub": "Se muestra en la lista, en las páginas públicas y se añade al calendario del club (y a su .ics).",
+    "heatFormat": {
+      "title": "Carriles y formato de mangas (opcional)",
+      "hint": "Slot Lap Timer y DS-200 manager usan estos datos en vez de deducirlos.",
+      "lanes": "Carriles",
+      "mode": "Formato",
+      "modeNone": "Sin definir",
+      "modeSimultaneous": "Todos a la vez (un piloto por carril)",
+      "modeRally": "Rally (un piloto por manga)",
+      "simultaneousHelp": "En cada manga corren a la vez tantos pilotos como carriles.",
+      "rallyHelp": "Cada piloto corre solo y pasa por todos los carriles: una ronda por carril.",
+      "rotation": "Rotación de carriles",
+      "rotationHint": "Cada piloto corre una ronda en cada carril.",
+      "suggestedRounds_one": "Con este formato cada piloto corre {{count}} ronda.",
+      "suggestedRounds_other": "Con este formato cada piloto corre {{count}} rondas.",
+      "useRounds_one": "Usar {{count}} ronda",
+      "useRounds_other": "Usar {{count}} rondas"
+    }
   },
   "wizard": {
     "title": "Nueva competición",
