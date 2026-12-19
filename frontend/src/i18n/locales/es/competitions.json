@@ -118,7 +118,10 @@
       "category": "Categoría",
       "vehicle": "Vehículo",
       "points": "Puntos",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "pointsShort": "{{count}} pts",
+      "moveUp": "Subir en el orden de salida",
+      "moveDown": "Bajar en el orden de salida"
     },
     "externalVehicle": "Externo",
     "noCategory": "Sin categoría",
@@ -938,5 +941,24 @@
     "created": "Competición creada como borrador",
     "createError": "No se pudo crear la competición",
     "setupError": "La competición se creó, pero no se pudieron añadir la categoría o los pilotos"
+  },
+  "race": {
+    "roundOf": "Ronda {{round}} de {{total}}",
+    "timesCount": "{{done}}/{{total}} tiempos",
+    "nextOnTrack": "Siguiente en pista",
+    "registerFor": "Tiempo de {{name}}",
+    "allDone": "Todos los tiempos están registrados.",
+    "tabGrid": "Rejilla",
+    "gridTitle": "Ronda × piloto",
+    "gridHint": "Pulsa un hueco para registrar ese tiempo, o una casilla verde para editarlo.",
+    "gridLegend": "Verde: tiempo registrado. NP: no participa. Vacío: pendiente.",
+    "roundShort": "R{{n}}",
+    "cellDone": "{{name}}, ronda {{round}}: {{time}}",
+    "cellNp": "{{name}}, ronda {{round}}: no participa",
+    "cellPending": "{{name}}, ronda {{round}}: pendiente",
+    "provisionalTitle": "Clasificación provisional",
+    "provisionalText_one": "Falta {{count}} tiempo. Puedes exportarla ya; el PDF saldrá marcado como provisional.",
+    "provisionalText_other": "Faltan {{count}} tiempos. Puedes exportarla ya; el PDF saldrá marcado como provisional.",
+    "closeHint": "Al cerrar, nadie podrá registrar ni cambiar tiempos y la clasificación queda como definitiva."
   }
 }

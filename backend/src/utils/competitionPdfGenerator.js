@@ -117,12 +117,16 @@ async function generateCompetitionPDF(competition, _participants, timings, opts 
       doc.fillColor(COLORS.text);
 
       drawSectionTitle(doc, 'Datos generales');
-      drawInfoTable(doc, [
+      const infoRows = [
         ['Competición', competition.name],
         ['Circuito', competition.circuit_name || 'No especificado'],
         ['Rondas', String(competition.rounds)],
         ['Participantes', String(sortedParticipants.length)],
-      ]);
+      ];
+      if (opts.provisional) {
+        infoRows.push(['Estado', 'CLASIFICACIÓN PROVISIONAL: faltan tiempos por registrar']);
+      }
+      drawInfoTable(doc, infoRows);
 
       doc.moveDown(0.5);
 

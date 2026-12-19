@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { Users, Trash2, Pencil, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, ArrowUp, ArrowDown, Calendar, Flag } from 'lucide-react';
+import { Users, Trash2, Pencil, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, ArrowUp, ArrowDown, Calendar, Flag, MoreVertical } from 'lucide-react';
 import axios from '../lib/axios';
 import CompetitionSignups from '../components/CompetitionSignups';
 import CompetitionCategories from '../components/CompetitionCategories';
@@ -29,6 +29,12 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../components/ui/dropdown-menu';
 import {
   Table,
   TableBody,
@@ -1259,7 +1265,76 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
               </CardContent>
             </Card>
           ) : (
-            <div className="rounded-md border overflow-x-auto">
+            <>
+            {/* Móvil: lista compacta; el orden se cambia con las flechas */}
+            <Card className="sm:hidden">
+              <CardContent className="divide-y p-0">
+                {sortedParticipants.map((participant, idx) => {
+                  const info = getVehicleInfo(participant);
+                  return (
+                    <div key={participant.id} className="flex items-center gap-2 p-3">
+                      <span className="w-6 shrink-0 text-center text-xs tabular-nums text-muted-foreground">
+                        {participant.start_order ?? idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{participant.driver_name}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {info ? `${info.manufacturer} ${info.model}` : '-'} · {getCategoryName(participant.category_id)}
+                          {competition?.rules?.length > 0 ? ` · ${t('manage.table.pointsShort', { count: participant.points || 0 })}` : ''}
+                        </p>
+                      </div>
+                      {canUseOrganizerTools && (
+                        <>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-8 shrink-0"
+                            aria-label={t('manage.table.moveUp')}
+                            disabled={idx === 0 || startOrderSavingId != null}
+                            onClick={() => moveParticipantOrder(participant.id, 'up')}
+                          >
+                            <ArrowUp className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-8 shrink-0"
+                            aria-label={t('manage.table.moveDown')}
+                            disabled={idx === sortedParticipants.length - 1 || startOrderSavingId != null}
+                            onClick={() => moveParticipantOrder(participant.id, 'down')}
+                          >
+                            <ArrowDown className="size-4" />
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t('manage.table.actions')}>
+                                <MoreVertical className="size-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onSelect={() => openEditModal(participant)}>
+                                <Pencil className="size-4" />
+                                {tCommon('actions.edit')}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onSelect={() => handleDeleteParticipant(participant.id)}
+                              >
+                                <Trash2 className="size-4" />
+                                {tCommon('actions.delete')}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+            <div className="hidden rounded-md border overflow-x-auto sm:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -1362,6 +1437,7 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
                 </TableBody>
               </Table>
             </div>
+            </>
           )}
         </TabsContent>
 

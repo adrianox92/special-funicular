@@ -21,12 +21,14 @@ import TimingFormDialog from '../components/competition/timings/TimingFormDialog
 import PenaltyDialog from '../components/competition/timings/PenaltyDialog';
 import RefereeLinkCard from '../components/competition/timings/RefereeLinkCard';
 import ExportButtons from '../components/competition/timings/ExportButtons';
-import ProgressCard from '../components/competition/timings/ProgressCard';
+import NextPilotCard from '../components/competition/timings/NextPilotCard';
+import RoundGrid from '../components/competition/timings/RoundGrid';
+import CompetitionStatusActions from '../components/competition/CompetitionStatusActions';
 
 /**
  * Secciones "Carrera" (mode="race") y "Resultados" (mode="results") del detalle de competición.
  */
-const CompetitionTimings = ({ mode = 'race' }) => {
+const CompetitionTimings = ({ mode = 'race', onStatusChange }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation('competitions');
@@ -34,12 +36,13 @@ const CompetitionTimings = ({ mode = 'race' }) => {
   const { competition, participants, loading, error, canUseOrganizerTools, isComplete, isClosed, reload } = data;
 
   const isResults = mode === 'results';
-  const [activeTab, setActiveTab] = useState('rounds');
+  const [activeTab, setActiveTab] = useState('grid');
   const [formTarget, setFormTarget] = useState(null);
   const [penaltyTiming, setPenaltyTiming] = useState(null);
   const [deleteTiming, setDeleteTiming] = useState(null);
 
   const tabOptions = [
+    { value: 'grid', label: t('race.tabGrid') },
     { value: 'rounds', label: t('timingsPage.tabs.rounds') },
     { value: 'participants', label: t('timingsPage.tabs.participants') },
   ];
@@ -133,13 +136,35 @@ const CompetitionTimings = ({ mode = 'race' }) => {
               </Alert>
             ) : (
               <Alert>
-                <AlertDescription>{t('timingsPage.resultsProvisional')}</AlertDescription>
+                <AlertTriangle className="size-4" />
+                <AlertTitle>{t('race.provisionalTitle')}</AlertTitle>
+                <AlertDescription>
+                  {t('race.provisionalText', { count: Math.max(0, data.totalRequired - data.timings.length) })}
+                </AlertDescription>
               </Alert>
             )}
-            {isComplete && (
-              <ExportButtons competition={competition} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end" />
-            )}
             <ClassificationView data={data} />
+            <ExportButtons
+              competition={competition}
+              complete={isComplete}
+              className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end"
+            />
+            {canUseOrganizerTools && competition?.status === 'running' && (
+              <div className="space-y-2 border-t pt-4">
+                <CompetitionStatusActions
+                  competitionId={id}
+                  status="running"
+                  actionKey="close"
+                  size="default"
+                  className="w-full sm:w-auto"
+                  onChanged={() => {
+                    reload({ silent: true });
+                    onStatusChange?.();
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">{t('race.closeHint')}</p>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -166,7 +191,12 @@ const CompetitionTimings = ({ mode = 'race' }) => {
               </div>
             )}
 
-            <ProgressCard progress={data.progress} />
+            <NextPilotCard
+              data={data}
+              canEdit={canUseOrganizerTools && !isComplete}
+              onRegister={(preset) => setFormTarget({ preset })}
+              onMarkNp={markNp}
+            />
 
             {isComplete && (
               <Alert className="border-green-200 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">
@@ -177,13 +207,21 @@ const CompetitionTimings = ({ mode = 'race' }) => {
             )}
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="grid w-full max-w-sm grid-cols-2">
+              <TabsList className="grid w-full max-w-md grid-cols-3">
                 {tabOptions.map((opt) => (
                   <TabsTrigger key={opt.value} value={opt.value}>
                     {opt.label}
                   </TabsTrigger>
                 ))}
               </TabsList>
+              <TabsContent value="grid" className="mt-4">
+                <RoundGrid
+                  data={data}
+                  canEdit={canUseOrganizerTools}
+                  onRegister={(preset) => setFormTarget({ preset })}
+                  onEdit={(timing) => setFormTarget({ timing })}
+                />
+              </TabsContent>
               <TabsContent value="rounds" className="mt-4">
                 <RoundsView
                   data={data}
