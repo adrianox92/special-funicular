@@ -18,6 +18,7 @@ const {
 } = require('../lib/catalogAliases');
 const { rewritePublicCatalogResponse } = require('../lib/publicCatalogImageUrls');
 const { fetchCatalogCompleteHighlights } = require('../lib/catalogHighlights');
+const { fetchCatalogStats } = require('../lib/catalogStats');
 const { createTtlCache } = require('../lib/ttlCache');
 
 const FACETS_TTL_MS = 10 * 60 * 1000;
@@ -151,6 +152,20 @@ router.get('/highlights', async (req, res) => {
   try {
     const items = await fetchCatalogCompleteHighlights(supabase);
     res.json(rewritePublicCatalogResponse({ items }));
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/**
+ * GET /stats — totales del catálogo (referencias y con imagen), redondeados
+ * hacia abajo a la centena. Para los contadores del homepage.
+ */
+router.get('/stats', async (req, res) => {
+  try {
+    const stats = await fetchCatalogStats(supabase);
+    res.set('Cache-Control', 'public, max-age=600');
+    res.json(stats);
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

@@ -9,6 +9,7 @@ import {
   toOgLocale,
   getOgLocaleAlternates,
 } from '../i18n/localeUtils';
+import { catalogStatsI18nVars } from './catalogStats';
 
 export const LANDING_PAGE_TITLE = 'Slot Database | Catálogo de slot con más de 9.600 referencias';
 
@@ -49,11 +50,13 @@ function setHreflangAlternates(origin, path = '/') {
 
 /**
  * @param {string} [localeOverride]
+ * @param {{ references?: number, images?: number }} [catalogStats] totales del catálogo
  */
-export function applyLandingPageSeo(localeOverride) {
+export function applyLandingPageSeo(localeOverride, catalogStats) {
   const locale = localeOverride || i18n.language || DEFAULT_LOCALE;
-  const title = i18n.t('seo.title', { ns: 'landing', lng: locale });
-  const description = i18n.t('seo.description', { ns: 'landing', lng: locale });
+  const countVars = catalogStatsI18nVars(catalogStats, locale);
+  const title = i18n.t('seo.title', { ns: 'landing', lng: locale, ...countVars });
+  const description = i18n.t('seo.description', { ns: 'landing', lng: locale, ...countVars });
   const keywords = i18n.t('seo.keywords', { ns: 'landing', lng: locale });
   const origin =
     (typeof process !== 'undefined' && process.env.REACT_APP_SITE_URL) ||
