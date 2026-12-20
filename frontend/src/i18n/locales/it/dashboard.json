@@ -97,39 +97,13 @@
   "avgPerVehicle": "Media per veicolo",
   "pctOfTotal": "{{pct}}% del totale",
   "na": "N/A",
-  "actionBlocks": {
-    "loadError": "Non è stato possibile caricare le azioni suggerite. Prova a ricaricare la pagina.",
-    "title": "In sospeso e avvisi",
-    "desc": "Collegamenti rapidi a ciò che di solito richiede la tua attenzione. Il blocco del circuito abituale considera «nessuna sessione recente» se sono più di <1>{{days}} giorni</1> che non ci giri (regolalo in <2>Impostazioni</2>).",
-    "settingsLink": "Impostazioni",
-    "nextCompetition": "Prossima competizione",
-    "goToCompetitions": "Vai alle competizioni",
-    "timesRemaining": "{{count}} tempo da registrare · {{pct}}%",
-    "timesRemaining_other": "{{count}} tempi da registrare · {{pct}}%",
-    "inProgress": "In corso",
-    "noPendingCompetitions": "Non ci sono competizioni con tempi in sospeso (con partecipanti).",
-    "openTimings": "Tempi aperti",
-    "viewAll": "Vedi tutte",
-    "missingTimes": "Ne mancano {{remaining}} di {{total}} · {{pct}}%",
-    "allTimingsComplete": "Tutte le competizioni con partecipanti hanno i tempi completi.",
-    "registerTimings": "Registra tempi",
-    "usualCircuit": "Circuito abituale",
-    "viewTimings": "Vedi tempi",
-    "addTimingsHint": "Aggiungi sessioni in Tempi per rilevare automaticamente il circuito che usi di più.",
-    "staleAtCircuit": "Su <1>{{name}}</1> sono più di {{days}} giorni senza sessione:",
-    "daysAgo": "({{days}} giorni fa)",
-    "allRecentAtCircuit": "Su <1>{{name}}</1> tutte le auto che ci hanno già girato hanno una sessione recente (ultimi {{days}} giorni).",
-    "lowStock": "Inventario critico basso",
-    "openInventory": "Apri inventario",
-    "noLowStock": "Non ci sono ricambi critici sotto il minimo (motore, guida, pignoni, gomme…).",
-    "vehicleFallback": "Veicolo"
-  },
   "charts": {
     "common": {
       "vehiclesTooltip": "{{value}} veicoli ({{percentage}}%)",
       "modified": "Modificati",
       "stock": "Di serie",
-      "total": "Totale"
+      "total": "Totale",
+      "vehicles": "Veicoli"
     },
     "brand": {
       "title": "Distribuzione per marca",
@@ -142,10 +116,8 @@
     "byType": {
       "title": "Veicoli per tipo",
       "axisType": "Tipo di veicolo",
-      "axisCount": "Numero di veicoli"
-    },
-    "modificationPie": {
-      "title": "Proporzione modificati vs di serie"
+      "axisCount": "Numero di veicoli",
+      "empty": "Ancora nessun veicolo con tipo."
     },
     "performanceByType": {
       "title": "Prestazioni per tipo",
@@ -153,13 +125,16 @@
       "avgTime": "Tempo medio: {{time}}",
       "vehiclesAnalyzed": "Veicoli analizzati: {{count}}",
       "bestTimes": "Migliori tempi:",
-      "axisAvgTime": "Tempo medio"
+      "axisAvgTime": "Tempo medio",
+      "desc": "Media del giro migliore di ogni auto, per tipo."
     },
     "investmentTimeline": {
       "title": "Evoluzione della collezione",
       "empty": "Non ci sono dati sufficienti per mostrare l'evoluzione della collezione",
       "totalValue": "Valore totale: {{value}}",
-      "vehiclesInQuarter": "Veicoli in questo trimestre:"
+      "vehiclesInQuarter": "Veicoli in questo trimestre:",
+      "seriesLabel": "Valore",
+      "desc": "Valore cumulato di acquisti e modifiche per trimestre."
     }
   },
   "tables": {
@@ -276,5 +251,75 @@
     "zeroBody": "Quando vuoi, una manche breve basta per iniziare. Circuito, auto e il miglior tempo.",
     "emptyHint": "Questo mese non ci sono ancora sessioni. Una manche breve mantiene l'abitudine.",
     "cta": "Nuova sessione"
+  },
+  "loading": "Caricamento dashboard…",
+  "track": "Pista",
+  "addVehicle": "Aggiungi veicolo",
+  "lastSessionShort_one": "ultima sessione {{count}} giorno fa",
+  "lastSessionShort_other": "ultima sessione {{count}} giorni fa",
+  "lastSessionTodayShort": "ultima sessione oggi",
+  "today": {
+    "title": "Per oggi",
+    "desc": "Solo ciò che richiede la tua attenzione, dal più urgente.",
+    "count_one": "{{count}} in sospeso",
+    "count_other": "{{count}} in sospeso",
+    "competitionMeta": "Mancano {{remaining}} tempi su {{total}} · {{pct}}%",
+    "competitionMetaShort_one": "Manca {{count}} tempo",
+    "competitionMetaShort_other": "Mancano {{count}} tempi",
+    "registerTimings": "Registra tempi",
+    "open": "Apri",
+    "inventory": "Inventario",
+    "lowStockGroup_one": "{{count}} ricambio con scorta bassa",
+    "lowStockGroup_other": "{{count}} ricambi con scorta bassa",
+    "lowStockMeta": "Ne restano {{quantity}} (minimo {{min}})",
+    "staleCircuit_one": "{{count}} auto non usata su {{circuit}}",
+    "staleCircuit_other": "{{count}} auto non usate su {{circuit}}",
+    "vehicleDaysAgo": "{{name}} ({{days}} giorni)",
+    "maintenanceStale_one": "{{count}} auto senza revisione recente",
+    "maintenanceStale_other": "{{count}} auto senza revisione recente",
+    "namesAndMore": "{{names}} e altre {{count}}",
+    "allClear": "Tutto in ordine: niente in sospeso.",
+    "partialEmpty": "Niente in sospeso in ciò che è stato caricato.",
+    "loadError": "Alcuni avvisi non sono stati caricati. Prova ad aggiornare.",
+    "hiddenMore_one": "E altro {{count}} in competizioni e garage.",
+    "hiddenMore_other": "E altri {{count}} in competizioni e garage.",
+    "thresholdHint": "Segnaliamo le auto non usate da {{days}} giorni.",
+    "adjustAlerts": "Regola avvisi",
+    "kind": {
+      "competition": "Competizione",
+      "maintenanceDue": "Manutenzione",
+      "lowStock": "Inventario",
+      "staleCircuit": "Pista",
+      "maintenanceStale": "Garage"
+    }
+  },
+  "activity": {
+    "title": "La tua attività",
+    "sessionsIn": "sessioni a {{month}}",
+    "vsMonth": "vs {{month}}",
+    "weekStreak_one": "settimana di fila",
+    "weekStreak_other": "settimane di fila",
+    "bestLap": "Giro migliore",
+    "bestLapAt": "Giro migliore su {{circuit}}"
+  },
+  "kpi": {
+    "title": "La tua collezione in cifre",
+    "vehicles": "Veicoli",
+    "openGarage": "Vai al garage",
+    "modified": "modificati",
+    "digital": "digitali",
+    "museo": "museo",
+    "taller": "officina",
+    "allStock": "Tutti di serie, non classificati.",
+    "invested": "Investito",
+    "revaluation": "Rivalutazione media",
+    "topRevaluation": "Maggiore: {{name}} ({{value}})",
+    "revaluationHint": "Aggiungi i prezzi attuali per vedere la rivalutazione.",
+    "competitions": "Competizioni",
+    "activeCount_one": "{{count}} attiva",
+    "activeCount_other": "{{count}} attive",
+    "openCompetitions": "Vai alle competizioni",
+    "competitionsHint": "In corso o con tempi da registrare.",
+    "noCompetitions": "Nessuna in corso."
   }
 }

@@ -53,13 +53,14 @@ function perfDebug(label, startedAt) {
 }
 
 /**
- * Carga métricas, gráficos, acciones del dashboard y resumen de mantenimiento.
+ * Carga métricas, gráficos, acciones del dashboard, resumen de mantenimiento y objetivos de entrenamiento.
  */
 export function useDashboardData() {
   const [metrics, setMetrics] = useState(defaultMetrics);
   const [chartsData, setChartsData] = useState(defaultCharts);
   const [actionItems, setActionItems] = useState(null);
   const [maintenanceSummary, setMaintenanceSummary] = useState(null);
+  const [trainingGoals, setTrainingGoals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -82,7 +83,7 @@ export function useDashboardData() {
 
     try {
       const tBatch = typeof performance !== 'undefined' ? performance.now() : 0;
-      const [metricsResponse, chartsResponse, actionResult, maintResult] = await Promise.all([
+      const [metricsResponse, chartsResponse, actionResult, maintResult, goalsResult] = await Promise.all([
         api.get('/dashboard/metrics'),
         api.get('/dashboard/charts'),
         api.get('/dashboard/action-items').then(
@@ -101,9 +102,16 @@ export function useDashboardData() {
             return { ok: false, data: null };
           },
         ),
+        // Opcional: si falla, el dashboard simplemente no muestra objetivos.
+        Promise.resolve()
+          .then(() => api.get('/dashboard/training-goals-summary'))
+          .then(
+            (r) => r?.data?.goals || [],
+            () => [],
+          ),
       ]);
 
-      perfDebug('parallel fetch (metrics+charts+action-items+maintenance)', tBatch);
+      perfDebug('parallel fetch (metrics+charts+action-items+maintenance+goals)', tBatch);
 
       setMetrics({ ...defaultMetrics, ...metricsResponse.data });
       setChartsData({ ...defaultCharts, ...chartsResponse.data });
@@ -115,6 +123,8 @@ export function useDashboardData() {
         setActionItems(null);
         setActionItemsError(true);
       }
+
+      setTrainingGoals(Array.isArray(goalsResult) ? goalsResult : []);
 
       if (maintResult.ok) {
         setMaintenanceSummary(maintResult.data);
@@ -149,6 +159,7 @@ export function useDashboardData() {
     actionItemsError,
     maintenanceSummary,
     maintenanceError,
+    trainingGoals,
     loading,
     isRefreshing,
     error,

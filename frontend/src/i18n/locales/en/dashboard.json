@@ -97,39 +97,13 @@
   "avgPerVehicle": "Average per vehicle",
   "pctOfTotal": "{{pct}}% of total",
   "na": "N/A",
-  "actionBlocks": {
-    "loadError": "Could not load suggested actions. Try reloading the page.",
-    "title": "Pending items & alerts",
-    "desc": "Quick links to what usually needs your attention. The usual-circuit block considers «no recent session» when you have not run there for more than <1>{{days}} days</1> (adjust in <2>Settings</2>).",
-    "settingsLink": "Settings",
-    "nextCompetition": "Next competition",
-    "goToCompetitions": "Go to competitions",
-    "timesRemaining": "{{count}} timing to register · {{pct}}%",
-    "timesRemaining_other": "{{count}} timings to register · {{pct}}%",
-    "inProgress": "In progress",
-    "noPendingCompetitions": "No competitions with pending timings (with participants).",
-    "openTimings": "Open timings",
-    "viewAll": "View all",
-    "missingTimes": "{{remaining}} of {{total}} missing · {{pct}}%",
-    "allTimingsComplete": "All competitions with participants have complete timings.",
-    "registerTimings": "Register timings",
-    "usualCircuit": "Usual circuit",
-    "viewTimings": "View timings",
-    "addTimingsHint": "Add sessions in Timings to automatically detect the circuit you use most.",
-    "staleAtCircuit": "At <1>{{name}}</1>, these have not had a session for more than {{days}} days:",
-    "daysAgo": "({{days}} days ago)",
-    "allRecentAtCircuit": "At <1>{{name}}</1>, all cars that have run there have a recent session (last {{days}} days).",
-    "lowStock": "Critical low stock",
-    "openInventory": "Open inventory",
-    "noLowStock": "No critical spare parts below minimum (motor, guide, gears, tires…).",
-    "vehicleFallback": "Vehicle"
-  },
   "charts": {
     "common": {
       "vehiclesTooltip": "{{value}} vehicles ({{percentage}}%)",
       "modified": "Modified",
       "stock": "Stock",
-      "total": "Total"
+      "total": "Total",
+      "vehicles": "Vehicles"
     },
     "brand": {
       "title": "Distribution by Brand",
@@ -142,10 +116,8 @@
     "byType": {
       "title": "Vehicles by Type",
       "axisType": "Vehicle Type",
-      "axisCount": "Number of Vehicles"
-    },
-    "modificationPie": {
-      "title": "Modified vs Stock Ratio"
+      "axisCount": "Number of Vehicles",
+      "empty": "No vehicles with a type yet."
     },
     "performanceByType": {
       "title": "Performance by Type",
@@ -153,13 +125,16 @@
       "avgTime": "Average time: {{time}}",
       "vehiclesAnalyzed": "Vehicles analyzed: {{count}}",
       "bestTimes": "Best times:",
-      "axisAvgTime": "Average time"
+      "axisAvgTime": "Average time",
+      "desc": "Average of each car’s best lap, by type."
     },
     "investmentTimeline": {
       "title": "Collection Evolution",
       "empty": "Not enough data to show collection evolution",
       "totalValue": "Total value: {{value}}",
-      "vehiclesInQuarter": "Vehicles in this quarter:"
+      "vehiclesInQuarter": "Vehicles in this quarter:",
+      "seriesLabel": "Value",
+      "desc": "Cumulative value of purchases and modifications per quarter."
     }
   },
   "tables": {
@@ -276,5 +251,75 @@
     "zeroBody": "Whenever you like, a short run is enough to get started. Circuit, car and a best lap.",
     "emptyHint": "No sessions this month yet. A short run keeps the habit going.",
     "cta": "New session"
+  },
+  "loading": "Loading dashboard…",
+  "track": "Track",
+  "addVehicle": "Add vehicle",
+  "lastSessionShort_one": "last session {{count}} day ago",
+  "lastSessionShort_other": "last session {{count}} days ago",
+  "lastSessionTodayShort": "last session today",
+  "today": {
+    "title": "For today",
+    "desc": "Only what needs something from you, most urgent first.",
+    "count_one": "{{count}} to do",
+    "count_other": "{{count}} to do",
+    "competitionMeta": "{{remaining}} of {{total}} times missing · {{pct}}%",
+    "competitionMetaShort_one": "{{count}} time missing",
+    "competitionMetaShort_other": "{{count}} times missing",
+    "registerTimings": "Record times",
+    "open": "Open",
+    "inventory": "Inventory",
+    "lowStockGroup_one": "{{count}} part low on stock",
+    "lowStockGroup_other": "{{count}} parts low on stock",
+    "lowStockMeta": "{{quantity}} left (minimum {{min}})",
+    "staleCircuit_one": "{{count}} car not run at {{circuit}}",
+    "staleCircuit_other": "{{count}} cars not run at {{circuit}}",
+    "vehicleDaysAgo": "{{name}} ({{days}} days)",
+    "maintenanceStale_one": "{{count}} car without a recent service",
+    "maintenanceStale_other": "{{count}} cars without a recent service",
+    "namesAndMore": "{{names}} and {{count}} more",
+    "allClear": "All caught up: nothing pending.",
+    "partialEmpty": "Nothing pending in what could be loaded.",
+    "loadError": "Some alerts could not be loaded. Try refreshing.",
+    "hiddenMore_one": "And {{count}} more in competitions and garage.",
+    "hiddenMore_other": "And {{count}} more in competitions and garage.",
+    "thresholdHint": "We flag cars not run for {{days}} days.",
+    "adjustAlerts": "Adjust alerts",
+    "kind": {
+      "competition": "Competition",
+      "maintenanceDue": "Maintenance",
+      "lowStock": "Inventory",
+      "staleCircuit": "Track",
+      "maintenanceStale": "Garage"
+    }
+  },
+  "activity": {
+    "title": "Your activity",
+    "sessionsIn": "sessions in {{month}}",
+    "vsMonth": "vs {{month}}",
+    "weekStreak_one": "week in a row",
+    "weekStreak_other": "weeks in a row",
+    "bestLap": "Best lap",
+    "bestLapAt": "Best lap at {{circuit}}"
+  },
+  "kpi": {
+    "title": "Your collection in numbers",
+    "vehicles": "Vehicles",
+    "openGarage": "View garage",
+    "modified": "modified",
+    "digital": "digital",
+    "museo": "museum",
+    "taller": "workshop",
+    "allStock": "All stock, unclassified.",
+    "invested": "Invested",
+    "revaluation": "Average revaluation",
+    "topRevaluation": "Top: {{name}} ({{value}})",
+    "revaluationHint": "Add current prices to see revaluation.",
+    "competitions": "Competitions",
+    "activeCount_one": "{{count}} active",
+    "activeCount_other": "{{count}} active",
+    "openCompetitions": "View competitions",
+    "competitionsHint": "Running or with times to record.",
+    "noCompetitions": "None running."
   }
 }
