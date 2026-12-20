@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '../ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import {
   Table,
@@ -108,8 +108,8 @@ const TopCostTable = ({ data }) => {
   const maxIncrement = data.length ? Math.max(...data.map(item => Math.abs(item.incrementPercentage)), 1) : 1;
 
   return (
-    <Card className="h-full">
-      <CardHeader><h5 className="font-semibold">{t('tables.topCost.title')}</h5></CardHeader>
+    <Card className="h-full shadow-sm">
+      <CardHeader className="pb-2"><CardTitle className="text-base">{t('tables.topCost.title')}</CardTitle></CardHeader>
       <CardContent>
         <TooltipProvider delayDuration={300}>
         <div className="rounded-md border overflow-x-auto">

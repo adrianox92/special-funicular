@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '../ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import {
   Table,
@@ -106,8 +106,8 @@ const TopComponentsTable = ({ data }) => {
   };
 
   return (
-    <Card className="h-full">
-      <CardHeader><h5 className="font-semibold">{t('tables.topComponents.title')}</h5></CardHeader>
+    <Card className="h-full shadow-sm">
+      <CardHeader className="pb-2"><CardTitle className="text-base">{t('tables.topComponents.title')}</CardTitle></CardHeader>
       <CardContent>
         <TooltipProvider delayDuration={300}>
         <div className="rounded-md border overflow-x-auto">
