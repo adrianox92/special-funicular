@@ -1,9 +1,9 @@
 {
   "hero": {
     "title": "Der vollständigste Slot-Katalog — und deine Garage auf derselben Plattform",
-    "subtitle": "Über 9.600 Referenzen und 7.000 Bilder. Sammlung, Zeitmessung, Ligen und Clubs.",
+    "subtitle": "Über {{refs}} Referenzen und {{images}} Bilder. Sammlung, Zeitmessung, Ligen und Clubs.",
     "tagline": "Der vollständigste Slot-Katalog am Markt",
-    "lead": "Über 9.600 Slotcar-Referenzen und 7.000 Bilder in 1:32, 1:43 und 1:24, mit technischen Daten und Bewertungen. Mit demselben Konto verwaltest du deine Sammlung, misst Runden, fährst in Ligen und Clubs und synchronisierst mit Slot Database Lap Timer.",
+    "lead": "Über {{refs}} Slotcar-Referenzen und {{images}} Bilder in 1:32, 1:43 und 1:24, mit technischen Daten und Bewertungen. Mit demselben Konto verwaltest du deine Sammlung, misst Runden, fährst in Ligen und Clubs und synchronisierst mit Slot Database Lap Timer.",
     "ctaLogin": "Anmelden",
     "ctaRegister": "Kostenloses Konto",
     "ctaRegisterShort": "Konto erstellen",
@@ -18,12 +18,12 @@
   },
   "themeToggle": "Design wechseln",
   "highlights": {
-    "refs": "9.600+ Referenzen",
-    "images": "7.000+ Bilder",
+    "refs": "{{refs}}+ Referenzen",
+    "images": "{{images}}+ Bilder",
     "scales": "Maßstäbe 1:32, 1:43 und 1:24"
   },
   "cards": {
-    "catalog": { "title": "Katalog", "blurb": "Über 9.600 Referenzen und 7.000 Bilder, ohne Konto offen." },
+    "catalog": { "title": "Katalog", "blurb": "Über {{refs}} Referenzen und {{images}} Bilder, ohne Konto offen." },
     "collection": { "title": "Sammlung", "blurb": "Ein Katalogmodell in die Garage übernehmen und das Datenblatt ergänzen." },
     "timings": { "title": "Zeiten", "blurb": "Millisekunden-Runden im Web oder mit Slot Database Lap Timer." },
     "competitions": { "title": "Ligen und Clubs", "blurb": "Events, Saison und öffentliches Fahrerprofil." }
@@ -32,7 +32,7 @@
     "aria": "Säulen der Plattform",
     "catalog": {
       "title": "Referenzkatalog",
-      "text": "Über 9.600 Datenblätter und 7.000 Bilder. Der vollständigste Slot-Katalog am Markt."
+      "text": "Über {{refs}} Datenblätter und {{images}} Bilder. Der vollständigste Slot-Katalog am Markt."
     },
     "precision": {
       "title": "Millisekunden-Genauigkeit",
@@ -54,8 +54,8 @@
     "cta": "Katalog öffnen",
     "previewAria": "Karussell vollständiger Modelle, eines je Marke",
     "stats": {
-      "refs": { "value": "9.600+", "label": "katalogisierte Referenzen" },
-      "images": { "value": "7.000+", "label": "Modellbilder" },
+      "refs": { "value": "{{refs}}+", "label": "katalogisierte Referenzen" },
+      "images": { "value": "{{images}}+", "label": "Modellbilder" },
       "specs": { "value": "1:32 · 1:43 · 1:24", "label": "mehrere Maßstäbe im selben Katalog" },
       "open": { "value": "Kostenlos", "label": "ohne Konto lesbar; mit Konto bewerten und vorschlagen" }
     },
@@ -144,8 +144,8 @@
     "catalog": "Katalog ansehen"
   },
   "seo": {
-    "title": "Slot Database | Slot-Katalog mit über 9.600 Referenzen",
-    "description": "Der vollständigste Slot-Referenzkatalog am Markt: über 9.600 Modelle und 7.000 Bilder in 1:32, 1:43 und 1:24. Sammlung, Zeitmessung, Ligen, Clubs und Slot Database Lap Timer.",
+    "title": "Slot Database | Slot-Katalog mit über {{refs}} Referenzen",
+    "description": "Der vollständigste Slot-Referenzkatalog am Markt: über {{refs}} Modelle und {{images}} Bilder in 1:32, 1:43 und 1:24. Sammlung, Zeitmessung, Ligen, Clubs und Slot Database Lap Timer.",
     "keywords": "slot, scalextric, ninco, avant slot, Slot-Katalog, 1:32, 1:43, 1:24, Slot-Datenbank, Scalextric Sammlung, Slotcar, Referenzkatalog"
   }
 }

@@ -1,9 +1,9 @@
 {
   "hero": {
     "title": "Il catalogo di slot più completo, e il tuo garage sulla stessa piattaforma",
-    "subtitle": "Oltre 9.600 riferimenti e 7.000 immagini. Collezione, cronometraggio, leghe e club.",
+    "subtitle": "Oltre {{refs}} riferimenti e {{images}} immagini. Collezione, cronometraggio, leghe e club.",
     "tagline": "Il catalogo di slot più completo del mercato",
-    "lead": "Oltre 9.600 riferimenti e 7.000 immagini di auto slot in 1:32, 1:43 e 1:24, con scheda tecnica e valutazioni. Con lo stesso account gestisci la tua collezione, cronometri, gareggi in leghe e club e sincronizzi con Slot Database Lap Timer.",
+    "lead": "Oltre {{refs}} riferimenti e {{images}} immagini di auto slot in 1:32, 1:43 e 1:24, con scheda tecnica e valutazioni. Con lo stesso account gestisci la tua collezione, cronometri, gareggi in leghe e club e sincronizzi con Slot Database Lap Timer.",
     "ctaLogin": "Accedi",
     "ctaRegister": "Crea un account gratis",
     "ctaRegisterShort": "Crea un account",
@@ -18,12 +18,12 @@
   },
   "themeToggle": "Cambia tema",
   "highlights": {
-    "refs": "9.600+ riferimenti",
-    "images": "7.000+ immagini",
+    "refs": "{{refs}}+ riferimenti",
+    "images": "{{images}}+ immagini",
     "scales": "Scale 1:32, 1:43 e 1:24"
   },
   "cards": {
-    "catalog": { "title": "Catalogo", "blurb": "Oltre 9.600 riferimenti e 7.000 immagini, aperti senza account." },
+    "catalog": { "title": "Catalogo", "blurb": "Oltre {{refs}} riferimenti e {{images}} immagini, aperti senza account." },
     "collection": { "title": "Collezione", "blurb": "Passa un modello dal catalogo al tuo garage e completa la scheda." },
     "timings": { "title": "Tempi", "blurb": "Giri al millisecondo sul web o con Slot Database Lap Timer." },
     "competitions": { "title": "Leghe e club", "blurb": "Competizioni, stagione e profilo pubblico del pilota." }
@@ -32,7 +32,7 @@
     "aria": "Pilastri della piattaforma",
     "catalog": {
       "title": "Catalogo dei riferimenti",
-      "text": "Oltre 9.600 schede e 7.000 immagini. Il catalogo di slot più completo del mercato."
+      "text": "Oltre {{refs}} schede e {{images}} immagini. Il catalogo di slot più completo del mercato."
     },
     "precision": {
       "title": "Precisione al ms",
@@ -54,8 +54,8 @@
     "cta": "Apri il catalogo",
     "previewAria": "Carosello di modelli completi, uno per ogni marca",
     "stats": {
-      "refs": { "value": "9.600+", "label": "riferimenti catalogati" },
-      "images": { "value": "7.000+", "label": "immagini dei modelli" },
+      "refs": { "value": "{{refs}}+", "label": "riferimenti catalogati" },
+      "images": { "value": "{{images}}+", "label": "immagini dei modelli" },
       "specs": { "value": "1:32 · 1:43 · 1:24", "label": "più scale nello stesso catalogo" },
       "open": { "value": "Gratis", "label": "si consulta senza account; con account, valuti e proponi" }
     },
@@ -144,8 +144,8 @@
     "catalog": "Vedi il catalogo"
   },
   "seo": {
-    "title": "Slot Database | Catalogo di slot con oltre 9.600 riferimenti",
-    "description": "Il catalogo di riferimenti slot più completo del mercato: oltre 9.600 modelli e 7.000 immagini in 1:32, 1:43 e 1:24. Collezione, cronometraggio, leghe, club e Slot Database Lap Timer.",
+    "title": "Slot Database | Catalogo di slot con oltre {{refs}} riferimenti",
+    "description": "Il catalogo di riferimenti slot più completo del mercato: oltre {{refs}} modelli e {{images}} immagini in 1:32, 1:43 e 1:24. Collezione, cronometraggio, leghe, club e Slot Database Lap Timer.",
     "keywords": "slot, scalextric, ninco, avant slot, catalogo riferimenti slot, 1:32, 1:43, 1:24, database slot, collezione scalextric, auto slot, slot car"
   }
 }

@@ -41,6 +41,11 @@ import { catalogSlugify } from '../utils/catalogSlug';
 import CatalogListingImage from '../components/CatalogListingImage';
 import { loadLandingCatalogHighlights } from '../utils/catalogHighlights';
 import {
+  FALLBACK_CATALOG_STATS,
+  catalogStatsI18nVars,
+  loadCatalogStats,
+} from '../utils/catalogStats';
+import {
   Carousel,
   CarouselContent,
   CarouselItem,
@@ -130,6 +135,8 @@ const LandingPage = () => {
   const { locale } = useLocale();
   const { theme, toggleTheme } = useTheme();
   const [catalogPreview, setCatalogPreview] = useState(null);
+  const [catalogStats, setCatalogStats] = useState(FALLBACK_CATALOG_STATS);
+  const countVars = catalogStatsI18nVars(catalogStats, locale);
 
   const headerLogoSrc = `${process.env.PUBLIC_URL || ''}/${
     theme === 'dark' ? 'logo-header.png' : 'logo-header-dark.png'
@@ -142,8 +149,8 @@ const LandingPage = () => {
   const catalogHref = localizePath(locale, '/catalogo');
 
   const heroHighlights = [
-    { id: 'refs', label: t('highlights.refs') },
-    { id: 'images', label: t('highlights.images') },
+    { id: 'refs', label: t('highlights.refs', countVars) },
+    { id: 'images', label: t('highlights.images', countVars) },
     { id: 'scales', label: t('highlights.scales') },
   ];
 
@@ -152,7 +159,7 @@ const LandingPage = () => {
       id: 'catalog',
       icon: Library,
       title: t('cards.catalog.title'),
-      blurb: t('cards.catalog.blurb'),
+      blurb: t('cards.catalog.blurb', countVars),
       href: catalogHref,
       className: 'border-primary/40 bg-primary/5',
     },
@@ -185,12 +192,12 @@ const LandingPage = () => {
   const keyStats = STAT_DEFS.map((s) => ({
     ...s,
     title: t(`stats.${s.id}.title`),
-    text: t(`stats.${s.id}.text`),
+    text: t(`stats.${s.id}.text`, countVars),
   }));
 
   const showcaseStats = SHOWCASE_STAT_DEFS.map((id) => ({
     id,
-    value: t(`showcase.stats.${id}.value`),
+    value: t(`showcase.stats.${id}.value`, countVars),
     label: t(`showcase.stats.${id}.label`),
   }));
 
@@ -211,8 +218,20 @@ const LandingPage = () => {
 
   useEffect(() => {
     if (!ready) return;
-    applyLandingPageSeo(locale);
-  }, [locale, ready]);
+    applyLandingPageSeo(locale, catalogStats);
+  }, [locale, ready, catalogStats]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalogStats()
+      .then((stats) => {
+        if (!cancelled) setCatalogStats(stats);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -303,7 +322,7 @@ const LandingPage = () => {
               </span>
             </h1>
             <p className="mt-5 text-lg text-muted-foreground">
-              {t('hero.lead')}
+              {t('hero.lead', countVars)}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
               <Button asChild size="lg">
