@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TimingsList from '../../components/TimingsList';
 import api from '../../lib/axios';
@@ -18,11 +18,6 @@ jest.mock('../../lib/axios', () => ({
 jest.mock('sonner', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
 jest.mock('../../components/LapTimerTrainingLink', () => ({
-  __esModule: true,
-  default: () => null,
-}));
-
-jest.mock('../../components/SessionTimeline', () => ({
   __esModule: true,
   default: () => null,
 }));
@@ -123,5 +118,27 @@ describe('TimingsList — deep-link de filtros', () => {
     expect(screen.getAllByText('Pista salón').length).toBeGreaterThan(0);
     expect(screen.queryByText('Porsche GT')).not.toBeInTheDocument();
     expect(screen.queryByText('Club')).not.toBeInTheDocument();
+  });
+});
+
+describe('TimingsList — vistas por circuito y recientes', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('agrupa por coche/carril/vueltas con posición por circuito y marca récords en recientes', async () => {
+    const older = { ...timingOnCircuit, id: 't-0', best_lap_time: '00:11.500', timing_date: '2026-09-10T18:00:00Z' };
+    const otherLaps = { ...timingOnCircuit, id: 't-3', laps: 20, best_lap_time: '00:11.400', timing_date: '2026-09-12T18:00:00Z' };
+    mockListData([timingOnCircuit, older, otherLaps, timingOtherCircuit]);
+    renderTimings('/timings');
+
+    // Dos filas del mismo coche en Pista salón (10 y 20 vueltas) y una en Club.
+    await waitFor(() => expect(screen.getAllByText('Scalextric Ferrari F1').length).toBeGreaterThanOrEqual(2));
+    expect(screen.getAllByText('11.324').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('+0.076').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Comparar|Compare/ }).length).toBe(1);
+
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /Sesiones recientes|Recent sessions/ }));
+    await waitFor(() => expect(screen.getAllByText(/Récord personal|Personal best/).length).toBeGreaterThan(0));
   });
 });
