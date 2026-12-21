@@ -22,6 +22,12 @@
         "linkLabel": "Go to Vehicles"
       },
       {
+        "title": "Log each car's modifications",
+        "body": "On the car page, «Specifications» stores the stock setup and «Modifications» what you have changed (motor, pinion, tyres, guide…). Every lap time you record keeps the setup of that moment, so you can see which change made you faster.",
+        "linkTo": "/vehicles",
+        "linkLabel": "Go to garage"
+      },
+      {
         "title": "Record session lap times",
         "body": "The fastest way is «New session» (Home or menu): pick track, car, and the minimum times. You can also do it from the Times list or each car's «Lap Times Table» tab, and import CSV or JSON with «Import sessions».",
         "linkTo": "/session",
@@ -38,6 +44,12 @@
         "body": "Create an event, manage participants and times. There are public URLs for registration and follow-up. In the menu, «Competitions» opens a submenu: «My competitions» and «Favorite drivers» (a list of regular drivers to add without relying only on the public link).",
         "linkTo": "/competitions",
         "linkLabel": "Go to Competitions"
+      },
+      {
+        "title": "Optional: time with the apps",
+        "body": "Slot Lap Timer (mobile) and DS-200 Manager (desktop) send lap times straight to your account. Just paste your API key, which you will find in Profile.",
+        "linkTo": "/profile",
+        "linkLabel": "Go to Profile"
       },
       {
         "title": "Set up alerts and account",

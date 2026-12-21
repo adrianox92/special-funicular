@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Circle, X } from 'lucide-react';
+import { Check, Circle, PlayCircle, X } from 'lucide-react';
 import { useOnboardingStatus } from '../hooks/useOnboardingStatus';
 import { Button } from './ui/button';
+import { Progress } from './ui/progress';
 import { cn } from '../lib/utils';
 
 const OnboardingChecklistBanner = () => {
@@ -17,6 +18,7 @@ const OnboardingChecklistBanner = () => {
     firstIncompleteStep,
     primaryStep,
     needsFirstTiming,
+    openWelcome,
   } = useOnboardingStatus();
   const [dismissing, setDismissing] = useState(false);
 
@@ -59,6 +61,11 @@ const OnboardingChecklistBanner = () => {
               {t('progress', { done: completedCount, total: steps.length })}
             </span>
           </div>
+          <Progress
+            value={steps.length ? (completedCount / steps.length) * 100 : 0}
+            className="h-1.5 max-w-xs"
+            aria-label={t('progress', { done: completedCount, total: steps.length })}
+          />
           {needsFirstTiming ? (
             <p className="text-sm text-muted-foreground">{t('timingHint')}</p>
           ) : null}
@@ -87,6 +94,17 @@ const OnboardingChecklistBanner = () => {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 self-end sm:self-start">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={openWelcome}
+            data-testid="onboarding-open-welcome"
+          >
+            <PlayCircle className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">{t('openWelcome')}</span>
+            <span className="sr-only sm:hidden">{t('openWelcome')}</span>
+          </Button>
           {ctaStep && (
             <Button asChild size="sm" data-testid="onboarding-cta">
               <Link to={ctaStep.path}>

@@ -80,6 +80,8 @@ import { useTranslation } from 'react-i18next';
 import { stripLocalePrefix } from './i18n/localeUtils';
 import LocalePrefixRedirect from './components/LocalePrefixRedirect';
 import OnboardingChecklistBanner from './components/OnboardingChecklistBanner';
+import OnboardingWelcomeDialog from './components/onboarding/OnboardingWelcomeDialog';
+import { OnboardingProvider } from './hooks/useOnboardingStatus';
 import MarketingConsentSync from './components/MarketingConsentSync';
 import MarketingUnsubscribe from './pages/MarketingUnsubscribe';
 import DeleteAccount from './pages/DeleteAccount';
@@ -93,10 +95,13 @@ const PageLayout = ({ children }) => (
 
 const AuthedShell = ({ children }) => (
   <CommandPaletteProvider>
-    <Navbar />
-    <PageLayout>{children}</PageLayout>
-    <Footer />
-    <GlobalCommandPalette />
+    <OnboardingProvider>
+      <Navbar />
+      <PageLayout>{children}</PageLayout>
+      <Footer />
+      <GlobalCommandPalette />
+      <OnboardingWelcomeDialog />
+    </OnboardingProvider>
   </CommandPaletteProvider>
 );
 

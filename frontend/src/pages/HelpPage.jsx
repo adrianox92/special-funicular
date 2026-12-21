@@ -11,10 +11,13 @@ import {
   Settings,
   BookOpen,
   ListChecks,
+  PlayCircle,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Separator } from '../components/ui/separator';
 import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
+import { useOnboardingStatus } from '../context/OnboardingContext';
 import { useTranslation } from 'react-i18next';
 import HelpAssistant from '../components/HelpAssistant';
 import { useAuth } from '../context/AuthContext';
@@ -53,6 +56,7 @@ const HelpPage = () => {
   const { t, i18n } = useTranslation('help');
   const isAdmin = isLicenseAdminUser(user);
   const locale = i18n.language;
+  const { openWelcome } = useOnboardingStatus();
   const primerosPasos = getPrimerosPasos(locale);
   const helpTableOfContents = getHelpTableOfContents(isAdmin, locale);
   const sections = visibleHelpSections(isAdmin, locale);
@@ -67,6 +71,10 @@ const HelpPage = () => {
       <p className="text-muted-foreground text-sm">
         {t('page.lead')}
       </p>
+      <Button type="button" variant="outline" size="sm" onClick={openWelcome} data-testid="help-open-welcome">
+        <PlayCircle className="size-4" aria-hidden />
+        {t('onboarding:openWelcomeLong')}
+      </Button>
     </div>
 
     <HelpAssistant />

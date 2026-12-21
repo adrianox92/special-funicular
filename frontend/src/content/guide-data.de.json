@@ -22,6 +22,12 @@
         "linkLabel": "Zu Fahrzeuge"
       },
       {
+        "title": "Umbauten jedes Autos erfassen",
+        "body": "Auf der Fahrzeugseite speichert «Spezifikationen» den Serienzustand und «Modifikationen» das, was du geändert hast (Motor, Ritzel, Reifen, Leitkiel…). Jede erfasste Zeit merkt sich das Setup dieses Moments, damit du siehst, welche Änderung dich schneller gemacht hat.",
+        "linkTo": "/vehicles",
+        "linkLabel": "Zur Garage"
+      },
+      {
         "title": "Sitzungszeiten erfassen",
         "body": "Am schnellsten geht es mit «Neue Sitzung» (Start oder Menü): Strecke, Auto und die Mindestzeiten wählen. Du kannst es auch über die Zeiten-Liste oder den Tab «Rundenzeiten-Tabelle» jedes Autos machen und CSV oder JSON mit «Sitzungen importieren» importieren.",
         "linkTo": "/session",
@@ -38,6 +44,12 @@
         "body": "Lege ein Event an, verwalte Teilnehmer und Zeiten. Es gibt öffentliche URLs für Anmeldung und Verfolgung. Im Menü öffnet «Wettkämpfe» ein Untermenü: «Meine Wettkämpfe» und «Lieblingsfahrer» (Liste stammhafter Fahrer zum Anlegen, ohne nur auf den öffentlichen Link angewiesen zu sein).",
         "linkTo": "/competitions",
         "linkLabel": "Zu Wettkämpfe"
+      },
+      {
+        "title": "Optional: mit den Apps Zeiten nehmen",
+        "body": "Slot Lap Timer (Handy) und DS-200 Manager (Desktop) senden Zeiten direkt an dein Konto. Du musst nur deinen API-Schlüssel einfügen, den du im Profil findest.",
+        "linkTo": "/profile",
+        "linkLabel": "Zum Profil"
       },
       {
         "title": "Warnungen und Konto einrichten",

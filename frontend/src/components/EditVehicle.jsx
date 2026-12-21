@@ -20,6 +20,7 @@ import VehicleSpecReturnDialog from './edit-vehicle/VehicleSpecReturnDialog';
 import VehicleSpecsTab from './edit-vehicle/VehicleSpecsTab';
 import VehicleTimingsTab from './edit-vehicle/VehicleTimingsTab';
 import InventoryPickerDialog from './edit-vehicle/InventoryPickerDialog';
+import OnboardingTip from './onboarding/OnboardingTip';
 
 function EditVehicleShell() {
   const { t } = useTranslation('vehicles');
@@ -53,6 +54,9 @@ function EditVehicleShell() {
     }
     if (q.get('tab') === 'car-specs' || location.hash === '#car-specs') {
       setActiveTab('technical');
+    }
+    if (q.get('tab') === 'modifications' || location.hash === '#modifications') {
+      setActiveTab('modifications');
     }
   }, [location.search, location.hash]);
 
@@ -115,6 +119,7 @@ function EditVehicleShell() {
           </TabsContent>
 
           <TabsContent value="modifications">
+            <OnboardingTip id="modifications" className="mb-4" />
             <VehicleSpecsTab isModificationTab={true} />
           </TabsContent>
 

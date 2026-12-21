@@ -5,10 +5,101 @@
   "progress": "{{done}}/{{total}} completed",
   "steps": {
     "vehicle": "Add your first vehicle",
+    "modification": "Log a modification",
     "circuit": "Create your first circuit",
     "timing": "Log your first lap time"
   },
   "cta": "Continue",
   "ctaTiming": "New session",
-  "dismiss": "Hide checklist"
+  "dismiss": "Hide checklist",
+  "openWelcome": "Watch intro",
+  "openWelcomeLong": "Watch the guided intro",
+  "welcome": {
+    "stepOf": "Step {{current}} of {{total}}",
+    "start": "Start",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Not now",
+    "finish": "I'll explore on my own",
+    "whereLabel": "You'll find it in:",
+    "where": {
+      "garage": "Garage",
+      "vehicleSheet": "Car page › Modifications",
+      "circuits": "Circuits",
+      "newSession": "Lap times › New session",
+      "profile": "Profile › Integration API key"
+    },
+    "concepts": {
+      "garage": "Your garage",
+      "modifications": "Modifications",
+      "sessions": "Lap times",
+      "apps": "Timing apps"
+    },
+    "slides": {
+      "welcome": {
+        "title": "Welcome to Slot Database",
+        "body": "Your slot collection, setups, lap times and races in one place. In one minute we'll show you the basics so you get the most out of it from day one."
+      },
+      "garage": {
+        "title": "Your garage",
+        "body": "Every car has its own page: brand, reference, photos, price and condition. Look up the reference in the catalog (or scan the barcode) and the details fill in on their own.",
+        "tip": "Already have your collection in a spreadsheet? Import it from Garage with «Import» and check the preview before saving."
+      },
+      "modifications": {
+        "title": "Specifications and modifications",
+        "body": "«Specifications» holds the car as it comes from the box. When you swap a part (motor, pinion, tyres, guide…), log it under «Modifications».",
+        "tip": "Every lap time stores the setup the car had at that moment, so you can compare and see which change made you faster."
+      },
+      "sessions": {
+        "title": "Circuits and sessions",
+        "body": "Add your track with its lanes and length. Then, in «New session», pick the circuit and the car and enter your best lap, the laps run and the lane.",
+        "tip": "No circuit yet? You can create it from the session itself. After a few sessions you'll see your progress and records per track."
+      },
+      "apps": {
+        "title": "Time with the apps",
+        "body": "Slot Lap Timer (mobile, times with the camera) and DS-200 Manager (desktop, connected to your DS-200) send lap times to your account so you don't have to type them.",
+        "tip": "All you need is your API key: copy it from Profile and paste it in the app. Times arrive with the car, circuit and lane."
+      },
+      "goal": {
+        "title": "Where do you want to start?",
+        "body": "Pick what interests you most right now and we'll take you there. The remaining steps stay in the «First steps» checklist."
+      }
+    },
+    "goals": {
+      "collection": {
+        "title": "Catalog my collection",
+        "body": "Add your first car with catalog data."
+      },
+      "timing": {
+        "title": "Record my lap times",
+        "body": "Pick a circuit and a car and log your first session."
+      },
+      "competitions": {
+        "title": "Run races",
+        "body": "Create a competition with public sign-up, heats and results."
+      }
+    },
+    "reopenHint": "You can watch this intro again any time from Help."
+  },
+  "tips": {
+    "dismiss": "Close tip",
+    "garage": {
+      "title": "Your garage",
+      "body": "This is your collection. When adding a car, look up its reference in the catalog to fill in the page automatically, or use «Import» if you already have it in a spreadsheet or CSV."
+    },
+    "modifications": {
+      "title": "Log what you change",
+      "body": "Record here every part you change from the stock version. Lap times you record afterwards keep this setup, and you can compare them in the analysis tab."
+    },
+    "circuits": {
+      "title": "Your track, lane by lane",
+      "body": "Set the number of lanes and their length: lap times are then compared per lane and speeds are calculated. Your club's circuits are on the club page."
+    },
+    "session": {
+      "title": "Your first session",
+      "body": "Pick a circuit, then a car, and enter best lap, laps and lane. If you time with Slot Lap Timer or DS-200 Manager, lap times arrive on their own.",
+      "linkTo": "/profile",
+      "linkLabel": "See my API key"
+    }
+  }
 }

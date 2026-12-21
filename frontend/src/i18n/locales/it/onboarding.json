@@ -5,10 +5,101 @@
   "progress": "{{done}}/{{total}} completati",
   "steps": {
     "vehicle": "Aggiungi il tuo primo veicolo",
+    "modification": "Registra una modifica",
     "circuit": "Crea il tuo primo circuito",
     "timing": "Registra il tuo primo tempo"
   },
   "cta": "Continua",
   "ctaTiming": "Nuova sessione",
-  "dismiss": "Nascondi checklist"
+  "dismiss": "Nascondi checklist",
+  "openWelcome": "Guarda l'introduzione",
+  "openWelcomeLong": "Guarda l'introduzione guidata",
+  "welcome": {
+    "stepOf": "Passo {{current}} di {{total}}",
+    "start": "Inizia",
+    "next": "Avanti",
+    "back": "Indietro",
+    "skip": "Non ora",
+    "finish": "Esploro da solo",
+    "whereLabel": "Lo trovi in:",
+    "where": {
+      "garage": "Garage",
+      "vehicleSheet": "Scheda auto › Modifiche",
+      "circuits": "Circuiti",
+      "newSession": "Tempi › Nuova sessione",
+      "profile": "Profilo › API Key di integrazione"
+    },
+    "concepts": {
+      "garage": "Il tuo garage",
+      "modifications": "Modifiche",
+      "sessions": "Tempi",
+      "apps": "App di cronometraggio"
+    },
+    "slides": {
+      "welcome": {
+        "title": "Benvenuto in Slot Database",
+        "body": "La tua collezione slot, i tuoi assetti, i tuoi tempi e le tue gare in un unico posto. In un minuto ti spieghiamo le basi per sfruttarlo dal primo giorno."
+      },
+      "garage": {
+        "title": "Il tuo garage",
+        "body": "Ogni auto ha la sua scheda: marca, riferimento, foto, prezzo e stato. Cerca il riferimento nel catalogo (o scansiona il codice a barre) e i dati si compilano da soli.",
+        "tip": "Hai già la collezione in un foglio di calcolo? Importala dal Garage con «Importa» e controlla l'anteprima prima di salvare."
+      },
+      "modifications": {
+        "title": "Specifiche e modifiche",
+        "body": "In «Specifiche» c'è l'auto così come esce dalla scatola. Quando cambi un pezzo (motore, pignone, gomme, guida…), registralo in «Modifiche».",
+        "tip": "Ogni tempo salva l'assetto che aveva l'auto in quel momento. Così puoi confrontare e vedere quale modifica ti ha reso più veloce."
+      },
+      "sessions": {
+        "title": "Circuiti e sessioni",
+        "body": "Aggiungi la tua pista con corsie e lunghezza. Poi, in «Nuova sessione», scegli circuito e auto e inserisci il miglior giro, i giri fatti e la corsia.",
+        "tip": "Non hai ancora un circuito? Puoi crearlo dalla sessione stessa. Dopo qualche sessione vedrai i tuoi progressi e record per pista."
+      },
+      "apps": {
+        "title": "Cronometra con le app",
+        "body": "Slot Lap Timer (mobile, cronometra con la fotocamera) e DS-200 Manager (desktop, collegato al tuo DS-200) inviano i tempi al tuo account senza doverli scrivere a mano.",
+        "tip": "Ti serve solo la tua API key: copiala dal Profilo e incollala nell'app. I tempi arrivano con auto, circuito e corsia."
+      },
+      "goal": {
+        "title": "Da dove vuoi iniziare?",
+        "body": "Scegli ciò che ti interessa di più ora e ti portiamo lì. Gli altri passi restano nella checklist «Primi passi»."
+      }
+    },
+    "goals": {
+      "collection": {
+        "title": "Catalogare la mia collezione",
+        "body": "Aggiungi la tua prima auto con i dati del catalogo."
+      },
+      "timing": {
+        "title": "Registrare i miei tempi",
+        "body": "Scegli circuito e auto e registra la tua prima sessione."
+      },
+      "competitions": {
+        "title": "Organizzare gare",
+        "body": "Crea una competizione con iscrizione pubblica, manche e risultati."
+      }
+    },
+    "reopenHint": "Puoi rivedere questa introduzione quando vuoi da Aiuto."
+  },
+  "tips": {
+    "dismiss": "Chiudi suggerimento",
+    "garage": {
+      "title": "Il tuo garage",
+      "body": "Qui c'è la tua collezione. Quando aggiungi un'auto, cerca il riferimento nel catalogo per compilare la scheda in automatico, oppure usa «Importa» se l'hai già in un foglio di calcolo o CSV."
+    },
+    "modifications": {
+      "title": "Registra cosa cambi",
+      "body": "Registra qui ogni pezzo che cambi rispetto alla versione di serie. I tempi registrati dopo salveranno questo assetto e potrai confrontarli nella scheda di analisi."
+    },
+    "circuits": {
+      "title": "La tua pista, corsia per corsia",
+      "body": "Indica il numero di corsie e la loro lunghezza: così i tempi si confrontano per corsia e si calcolano le velocità. I circuiti del tuo club sono nella scheda del club."
+    },
+    "session": {
+      "title": "La tua prima sessione",
+      "body": "Scegli il circuito, poi l'auto, e inserisci miglior giro, giri e corsia. Se cronometri con Slot Lap Timer o DS-200 Manager, i tempi arrivano da soli.",
+      "linkTo": "/profile",
+      "linkLabel": "Vedi la mia API key"
+    }
+  }
 }
