@@ -37,6 +37,7 @@ import CompetitionPresentation from './pages/CompetitionPresentation';
 import AppTimingRedirect from './pages/AppTimingRedirect';
 import Profile from './pages/Profile';
 import PublicProfileSettings from './pages/PublicProfileSettings';
+import SmartRaceSessions from './pages/SmartRaceSessions';
 import PublicPilotProfile from './pages/PublicPilotProfile';
 import SettingsPage from './pages/SettingsPage';
 import DebugDataPathPage from './pages/DebugDataPathPage';
@@ -362,6 +363,17 @@ const AppContent = () => {
             <PrivateRoute>
               <AuthedShell>
                 <PublicProfileSettings />
+              </AuthedShell>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/integrations/smartrace"
+          element={
+            <PrivateRoute>
+              <AuthedShell>
+                <SmartRaceSessions />
               </AuthedShell>
             </PrivateRoute>
           }

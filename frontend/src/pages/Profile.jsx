@@ -23,6 +23,7 @@ import { Badge } from '../components/ui/badge';
 import { Key, Copy, RefreshCw, Eye, EyeOff, User, KeyRound, Globe, Trash2, BookOpen, ExternalLink, Link2, Settings2 } from 'lucide-react';
 import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import MarketingConsentCard from '../components/MarketingConsentCard';
+import SmartRaceIntegrationCard from '../components/integrations/SmartRaceIntegrationCard';
 import { PARTNER_SWAGGER_PRODUCTION_URL } from '../utils/partnerApiUrls';
 import { toIntlLocale } from '../i18n/localeUtils';
 
@@ -680,6 +681,8 @@ const Profile = () => {
           )}
         </CardContent>
       </Card>
+
+      <SmartRaceIntegrationCard />
 
       <Card>
         <CardHeader>

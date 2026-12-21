@@ -175,6 +175,35 @@ function createSyncApiKeyLimiter(overrides = {}) {
 
 const syncApiKeyLimiter = createSyncApiKeyLimiter();
 
+/**
+ * SmartRace Data Interface (`/api/sync/smartrace/:token`): por token de la URL.
+ * Una carrera de 6 coches genera ~1 evento/s; 600/min deja margen. Usa el mismo SYNC_RATE_LIMIT_MAX.
+ */
+function smartraceRateLimitKey(req) {
+  const token = String(req.path || '').split('/').filter(Boolean)[0];
+  if (token) {
+    try {
+      return `smartrace:${hashApiKey(token)}`;
+    } catch {
+      // fall through to IP
+    }
+  }
+  return `smartrace-ip:${ipKeyGenerator(req.ip)}`;
+}
+
+const smartraceIngestLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: () => {
+    const configured = getSyncRateLimitMax();
+    return configured === 0 ? 10_000_000 : configured;
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => smartraceRateLimitKey(req),
+  skip: () => getSyncRateLimitMax() === 0,
+  message: { ok: false, error: 'Demasiadas solicitudes. Inténtalo más tarde.' },
+});
+
 /** MCP de lectura: 60 req/min por token (o por IP si aún no hay Bearer). */
 function mcpRateLimitKey(req) {
   const header = req.headers.authorization || '';
@@ -221,6 +250,8 @@ module.exports = {
   catalogContributionsLimiter,
   barcodeLookupLimiter,
   syncApiKeyLimiter,
+  smartraceIngestLimiter,
+  smartraceRateLimitKey,
   createSyncApiKeyLimiter,
   getSyncRateLimitMax,
   syncRateLimitKey,

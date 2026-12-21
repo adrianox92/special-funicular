@@ -53,9 +53,12 @@ const {
   authSoftLimiter,
   contactLimiter,
   syncApiKeyLimiter,
+  smartraceIngestLimiter,
   mcpReadLimiter,
   mcpOauthLimiter,
 } = require('./middleware/rateLimits');
+const { getServiceClient } = require('./lib/supabaseClients');
+const { closeStaleSessionsForAllUsers } = require('./lib/smartraceIngest');
 
 const { createRouteTracker, createMemoryReporter } = require('./lib/memoryMonitor');
 const memoryRouteTracker = createRouteTracker();
@@ -285,6 +288,7 @@ const authRoute = require('./routes/auth');
 const competitionRulesRoute = require('./routes/competition-rules');
 const apiKeysRoute = require('./routes/api-keys');
 const syncRoute = require('./routes/sync');
+const { ingestRouter: smartraceIngestRoute, accountRouter: smartraceAccountRoute } = require('./routes/smartrace');
 const circuitsRoute = require('./routes/circuits');
 const maintenanceRoute = require('./routes/maintenance');
 const searchRoute = require('./routes/search');
@@ -313,7 +317,10 @@ app.use('/api/vehicles', vehiclesRoute);
 app.use('/api/timings', timingsRoute);
 app.use('/api/dashboard', dashboardRoute);
 app.use('/api/onboarding', onboardingRoute);
+// SmartRace Data Interface: token en la ruta (sin X-API-Key). Debe ir antes de /api/sync.
+app.use('/api/sync/smartrace', smartraceIngestLimiter, smartraceIngestRoute);
 app.use('/api/sync', syncApiKeyLimiter, syncRoute);
+app.use('/api/integrations/smartrace', smartraceAccountRoute);
 app.use('/api/auth', authSoftLimiter, authRoute);
 // Webhook RevenueCat: montado ANTES de /api/license + apiKeyAuth.
 // Si RC apunta a /api/license/webhook (ruta habitual por error), no exige X-API-Key.
@@ -407,6 +414,14 @@ if (require.main === module) {
       console.log('[MEM]', JSON.stringify(reportMemory(p.activeHandles, p.uptime)));
     }, 5 * 60 * 1000);
   }
+
+  // SmartRace: cierra sesiones sin event.end tras el tiempo de inactividad.
+  const smartraceSweep = setInterval(() => {
+    const sb = getServiceClient();
+    if (!sb) return;
+    closeStaleSessionsForAllUsers(sb).catch((e) => console.warn('[smartrace] barrido falló:', e.message));
+  }, 5 * 60 * 1000);
+  if (smartraceSweep.unref) smartraceSweep.unref();
 }
 
 module.exports = app;
