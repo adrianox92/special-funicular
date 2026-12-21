@@ -89,7 +89,18 @@
     "logoRemoved": "Logo entfernt",
     "logoError": "Logo konnte nicht aktualisiert werden",
     "logoTooBig": "Das Logo darf höchstens 5 MB groß sein",
-    "logoAlt": "Vereinslogo"
+    "logoAlt": "Vereinslogo",
+    "joinPolicyLabel": "Wie man dem Verein beitritt",
+    "joinPolicy": {
+      "invite": "Nur mit Einladung",
+      "open": "Frei",
+      "approval": "Mit Admin-Freigabe"
+    },
+    "joinPolicyHint": {
+      "invite": "Der Button «Beitreten» auf der öffentlichen Seite erklärt, dass eine Einladung nötig ist.",
+      "open": "Jeder registrierte Nutzer tritt direkt über die öffentliche Seite bei.",
+      "approval": "Nutzer senden eine Anfrage, ein Admin nimmt sie unter Mitglieder an oder lehnt sie ab."
+    }
   },
   "circuitsPanel": {
     "loadError": "Strecken konnten nicht geladen werden",
@@ -233,6 +244,49 @@
     "noUpcoming": "Es gibt keine kommenden öffentlichen Termine.",
     "joinTitle": "{{name}} beitreten",
     "joinBody": "Für die Mitgliedschaft brauchst du einen Einladungslink eines Admins oder eine E-Mail-Einladung. Wenn du ein Mitglied kennst, bitte es um Zugang.",
-    "close": "Schließen"
+    "close": "Schließen",
+    "share": "Teilen",
+    "linkCopied": "Link kopiert",
+    "shareError": "Teilen nicht möglich",
+    "viewCompetition": "Ansehen / Anmelden",
+    "recentResults": "Letzte Ergebnisse",
+    "fullStandings": "Vollständige Wertung",
+    "driversCount_one": "{{count}} Fahrer",
+    "driversCount_other": "{{count}} Fahrer",
+    "about": "Über den Verein",
+    "readMore": "Mehr lesen",
+    "readLess": "Weniger",
+    "pinned": "Angeheftet",
+    "stats": {
+      "members": "Mitglieder",
+      "competitions": "Wettbewerbe",
+      "circuits": "Strecken",
+      "upcoming": "Nächste Termine"
+    },
+    "goToClub": "Zum Verein",
+    "loginToJoin": "Anmelden zum Beitreten",
+    "requestJoin": "Beitritt anfragen",
+    "requestPending": "Anfrage gesendet",
+    "cancelRequest": "Anfrage zurückziehen",
+    "requestRejected": "Anfrage abgelehnt",
+    "requestTitle": "Beitritt zu {{name}} anfragen",
+    "requestBody": "Ein Vereinsadmin prüft deine Anfrage. Nach der Annahme erscheint der Verein in deiner Vereinsliste.",
+    "requestMessage": "Nachricht an den Verein (optional)",
+    "requestMessagePlaceholder": "Z. B.: Ich fahre donnerstags auf eurer Bahn und möchte bei der GT-Liga mitmachen",
+    "sendRequest": "Anfrage senden",
+    "requestSent": "Anfrage an den Verein gesendet",
+    "requestCancelled": "Anfrage zurückgezogen",
+    "joined": "Du bist jetzt Mitglied von {{name}}!",
+    "joinError": "Anfrage konnte nicht abgeschlossen werden"
+  },
+  "joinRequests": {
+    "title": "Beitrittsanfragen",
+    "description": "Nutzer, die über die öffentliche Seite beitreten möchten.",
+    "requestedOn": "Angefragt am {{date}}",
+    "approve": "Annehmen",
+    "reject": "Ablehnen",
+    "approved": "Anfrage angenommen: jetzt Mitglied",
+    "rejected": "Anfrage abgelehnt",
+    "error": "Anfrage konnte nicht aktualisiert werden"
   }
 }

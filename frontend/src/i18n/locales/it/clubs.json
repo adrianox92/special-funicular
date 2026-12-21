@@ -89,7 +89,18 @@
     "logoRemoved": "Logo rimosso",
     "logoError": "Impossibile aggiornare il logo",
     "logoTooBig": "Il logo non può superare 5 MB",
-    "logoAlt": "Logo del club"
+    "logoAlt": "Logo del club",
+    "joinPolicyLabel": "Come si entra nel club",
+    "joinPolicy": {
+      "invite": "Solo su invito",
+      "open": "Libero",
+      "approval": "Con approvazione di un amministratore"
+    },
+    "joinPolicyHint": {
+      "invite": "Il pulsante «Unisciti» della pagina pubblica spiega che serve un invito.",
+      "open": "Qualsiasi utente registrato entra subito dalla pagina pubblica.",
+      "approval": "Gli utenti inviano una richiesta e un amministratore la accetta o rifiuta in Membri."
+    }
   },
   "circuitsPanel": {
     "loadError": "Non è stato possibile caricare i circuiti",
@@ -233,6 +244,49 @@
     "noUpcoming": "Non ci sono eventi pubblici in programma.",
     "joinTitle": "Unisciti a {{name}}",
     "joinBody": "Per far parte del club ti serve un link di invito dell'amministratore oppure un invito via email. Se conosci un membro, contattalo per ottenere l'accesso.",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "share": "Condividi",
+    "linkCopied": "Link copiato",
+    "shareError": "Impossibile condividere",
+    "viewCompetition": "Vedi / Iscriviti",
+    "recentResults": "Risultati recenti",
+    "fullStandings": "Classifica completa",
+    "driversCount_one": "{{count}} pilota",
+    "driversCount_other": "{{count}} piloti",
+    "about": "Il club",
+    "readMore": "Leggi di più",
+    "readLess": "Mostra meno",
+    "pinned": "In evidenza",
+    "stats": {
+      "members": "Membri",
+      "competitions": "Competizioni",
+      "circuits": "Circuiti",
+      "upcoming": "Prossimi eventi"
+    },
+    "goToClub": "Vai al club",
+    "loginToJoin": "Accedi per unirti",
+    "requestJoin": "Chiedi di unirti",
+    "requestPending": "Richiesta inviata",
+    "cancelRequest": "Ritira richiesta",
+    "requestRejected": "Richiesta rifiutata",
+    "requestTitle": "Chiedi di unirti a {{name}}",
+    "requestBody": "Un amministratore del club esaminerà la tua richiesta. Una volta accettata, il club apparirà tra i tuoi club.",
+    "requestMessage": "Messaggio per il club (facoltativo)",
+    "requestMessagePlaceholder": "Es.: corro il giovedì sulla vostra pista e vorrei iscrivermi alla lega GT",
+    "sendRequest": "Invia richiesta",
+    "requestSent": "Richiesta inviata al club",
+    "requestCancelled": "Richiesta ritirata",
+    "joined": "Ora sei membro di {{name}}!",
+    "joinError": "Impossibile completare la richiesta"
+  },
+  "joinRequests": {
+    "title": "Richieste di adesione",
+    "description": "Utenti che hanno chiesto di entrare dalla pagina pubblica del club.",
+    "requestedOn": "Richiesta il {{date}}",
+    "approve": "Accetta",
+    "reject": "Rifiuta",
+    "approved": "Richiesta accettata: ora è membro",
+    "rejected": "Richiesta rifiutata",
+    "error": "Impossibile aggiornare la richiesta"
   }
 }

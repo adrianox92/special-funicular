@@ -89,7 +89,18 @@
     "logoRemoved": "Logo removed",
     "logoError": "Could not update the logo",
     "logoTooBig": "The logo cannot exceed 5 MB",
-    "logoAlt": "Club logo"
+    "logoAlt": "Club logo",
+    "joinPolicyLabel": "How people join the club",
+    "joinPolicy": {
+      "invite": "Invitation only",
+      "open": "Open",
+      "approval": "Admin approval"
+    },
+    "joinPolicyHint": {
+      "invite": "The public page's «Join» button explains that an invitation is needed.",
+      "open": "Any registered user joins instantly from the public page.",
+      "approval": "Users send a request and an admin accepts or declines it under Members."
+    }
   },
   "circuitsPanel": {
     "loadError": "Could not load circuits",
@@ -233,6 +244,49 @@
     "noUpcoming": "There are no upcoming public events.",
     "joinTitle": "Join {{name}}",
     "joinBody": "To join the club you need an invite link from an administrator or an email invitation. If you know a member, ask them for access.",
-    "close": "Close"
+    "close": "Close",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "shareError": "Could not share",
+    "viewCompetition": "View / Sign up",
+    "recentResults": "Recent results",
+    "fullStandings": "Full standings",
+    "driversCount_one": "{{count}} driver",
+    "driversCount_other": "{{count}} drivers",
+    "about": "About the club",
+    "readMore": "Read more",
+    "readLess": "Read less",
+    "pinned": "Pinned",
+    "stats": {
+      "members": "Members",
+      "competitions": "Competitions",
+      "circuits": "Circuits",
+      "upcoming": "Upcoming events"
+    },
+    "goToClub": "Go to club",
+    "loginToJoin": "Sign in to join",
+    "requestJoin": "Request to join",
+    "requestPending": "Request sent",
+    "cancelRequest": "Withdraw request",
+    "requestRejected": "Request declined",
+    "requestTitle": "Request to join {{name}}",
+    "requestBody": "A club admin will review your request. Once accepted, the club will show up in your clubs.",
+    "requestMessage": "Message for the club (optional)",
+    "requestMessagePlaceholder": "E.g. I race on Thursdays at your track and would like to join the GT league",
+    "sendRequest": "Send request",
+    "requestSent": "Request sent to the club",
+    "requestCancelled": "Request withdrawn",
+    "joined": "You are now a member of {{name}}!",
+    "joinError": "Could not complete the request"
+  },
+  "joinRequests": {
+    "title": "Join requests",
+    "description": "Users who asked to join from the club's public page.",
+    "requestedOn": "Requested on {{date}}",
+    "approve": "Accept",
+    "reject": "Decline",
+    "approved": "Request accepted: now a member",
+    "rejected": "Request declined",
+    "error": "Could not update the request"
   }
 }

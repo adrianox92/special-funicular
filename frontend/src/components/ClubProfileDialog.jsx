@@ -15,10 +15,13 @@ import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { toast } from 'sonner';
 import ClubLogoField from './ClubLogoField';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+
+const JOIN_POLICIES = ['invite', 'open', 'approval'];
 
 const ClubProfileDialog = ({ open, onOpenChange, clubId, club, onSaved }) => {
   const { t } = useTranslation('clubs');
-  const [form, setForm] = useState({ description: '', city: '', website_url: '' });
+  const [form, setForm] = useState({ description: '', city: '', website_url: '', join_policy: 'invite' });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -27,6 +30,7 @@ const ClubProfileDialog = ({ open, onOpenChange, clubId, club, onSaved }) => {
       description: club.description || '',
       city: club.city || '',
       website_url: club.website_url || '',
+      join_policy: club.join_policy || 'invite',
     });
   }, [open, club]);
 
@@ -34,11 +38,14 @@ const ClubProfileDialog = ({ open, onOpenChange, clubId, club, onSaved }) => {
     if (!clubId) return;
     try {
       setSaving(true);
-      await axios.patch(`/clubs/${clubId}`, {
+      const body = {
         description: form.description.trim() || null,
         city: form.city.trim() || null,
         website_url: form.website_url.trim() || null,
-      });
+      };
+      // Solo se envía si cambia: así la ficha se puede guardar aunque falte la migración.
+      if (form.join_policy !== (club?.join_policy || 'invite')) body.join_policy = form.join_policy;
+      await axios.patch(`/clubs/${clubId}`, body);
       toast.success(t('detail.profileSaved'));
       onOpenChange(false);
       onSaved?.();
@@ -58,6 +65,22 @@ const ClubProfileDialog = ({ open, onOpenChange, clubId, club, onSaved }) => {
         </DialogHeader>
         <div className="space-y-4 py-2">
           <ClubLogoField clubId={clubId} logoUrl={club?.logo_url || null} onChanged={() => onSaved?.()} />
+          <div className="space-y-2">
+            <Label htmlFor="club-join-policy">{t('detail.joinPolicyLabel')}</Label>
+            <Select value={form.join_policy} onValueChange={(v) => setForm((f) => ({ ...f, join_policy: v }))}>
+              <SelectTrigger id="club-join-policy">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {JOIN_POLICIES.map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {t(`detail.joinPolicy.${p}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">{t(`detail.joinPolicyHint.${form.join_policy}`)}</p>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="club-desc">{t('detail.profileDescriptionLabel')}</Label>
             <Textarea

@@ -89,7 +89,18 @@
     "logoRemoved": "Logo eliminado",
     "logoError": "No se pudo actualizar el logo",
     "logoTooBig": "El logo no puede superar 5 MB",
-    "logoAlt": "Logo del club"
+    "logoAlt": "Logo del club",
+    "joinPolicyLabel": "Cómo se entra en el club",
+    "joinPolicy": {
+      "invite": "Solo por invitación",
+      "open": "Libre",
+      "approval": "Con aprobación de un administrador"
+    },
+    "joinPolicyHint": {
+      "invite": "El botón «Unirme» de la ficha pública explica que hace falta una invitación.",
+      "open": "Cualquier usuario registrado entra al momento desde la ficha pública.",
+      "approval": "Los usuarios envían una solicitud y un administrador la acepta o rechaza en Miembros."
+    }
   },
   "circuitsPanel": {
     "loadError": "No se pudieron cargar los circuitos",
@@ -233,6 +244,49 @@
     "noUpcoming": "No hay eventos públicos próximos.",
     "joinTitle": "Unirme a {{name}}",
     "joinBody": "Para formar parte del club necesitas un enlace de invitación del administrador o que te envíen una invitación por correo. Si conoces a algún miembro, contacta con ellos para obtener acceso.",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "share": "Compartir",
+    "linkCopied": "Enlace copiado",
+    "shareError": "No se pudo compartir",
+    "viewCompetition": "Ver / Inscribirme",
+    "recentResults": "Resultados recientes",
+    "fullStandings": "Clasificación completa",
+    "driversCount_one": "{{count}} piloto",
+    "driversCount_other": "{{count}} pilotos",
+    "about": "Sobre el club",
+    "readMore": "Leer más",
+    "readLess": "Leer menos",
+    "pinned": "Fijado",
+    "stats": {
+      "members": "Miembros",
+      "competitions": "Competiciones",
+      "circuits": "Circuitos",
+      "upcoming": "Próximos eventos"
+    },
+    "goToClub": "Ir al club",
+    "loginToJoin": "Inicia sesión para unirte",
+    "requestJoin": "Solicitar unirme",
+    "requestPending": "Solicitud enviada",
+    "cancelRequest": "Retirar solicitud",
+    "requestRejected": "Solicitud rechazada",
+    "requestTitle": "Solicitar unirte a {{name}}",
+    "requestBody": "Un administrador del club revisará tu solicitud. Cuando la acepte, el club aparecerá en tu lista de clubes.",
+    "requestMessage": "Mensaje para el club (opcional)",
+    "requestMessagePlaceholder": "Ej: corro los jueves en vuestra pista y me gustaría apuntarme a la liga GT",
+    "sendRequest": "Enviar solicitud",
+    "requestSent": "Solicitud enviada al club",
+    "requestCancelled": "Solicitud retirada",
+    "joined": "¡Ya eres miembro de {{name}}!",
+    "joinError": "No se pudo completar la solicitud"
+  },
+  "joinRequests": {
+    "title": "Solicitudes para unirse",
+    "description": "Usuarios que han pedido entrar desde la ficha pública del club.",
+    "requestedOn": "Solicitado el {{date}}",
+    "approve": "Aceptar",
+    "reject": "Rechazar",
+    "approved": "Solicitud aceptada: ya es miembro",
+    "rejected": "Solicitud rechazada",
+    "error": "No se pudo actualizar la solicitud"
   }
 }
