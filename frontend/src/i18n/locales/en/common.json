@@ -57,7 +57,8 @@
     "web": "Web",
     "lap_timer": "Mobile app",
     "slot_race_manager": "Slot Race Manager",
-    "import": "Import"
+    "import": "Import",
+    "smartrace": "SmartRace"
   },
   "setupIntelligence": {
     "insightsTitle": "Setup insights",

@@ -47,6 +47,9 @@ describe('Profile API key docs links', () => {
           data: { consented: false, given_at: null, withdrawn_at: null, source: null },
         });
       }
+      if (url === '/integrations/smartrace') {
+        return Promise.resolve({ data: { connected: false, pending_sessions: 0, open_session: null } });
+      }
       if (url === '/oauth/connections') {
         return Promise.resolve({ data: { connections: [] } });
       }

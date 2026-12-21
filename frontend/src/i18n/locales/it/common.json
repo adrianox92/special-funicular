@@ -57,7 +57,8 @@
     "web": "Web",
     "lap_timer": "App mobile",
     "slot_race_manager": "Slot Race Manager",
-    "import": "Importazione"
+    "import": "Importazione",
+    "smartrace": "SmartRace"
   },
   "setupIntelligence": {
     "insightsTitle": "Insight di assetto",

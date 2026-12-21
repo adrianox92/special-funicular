@@ -24,4 +24,5 @@ export const LABELS = {
   lap_timer: 'App móvil',
   slot_race_manager: 'Slot Race Manager',
   import: 'Importación',
+  smartrace: 'SmartRace',
 };

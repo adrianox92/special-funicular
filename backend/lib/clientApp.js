@@ -1,6 +1,6 @@
 'use strict';
 
-const VALID_RECORDED_FROM = new Set(['web', 'lap_timer', 'slot_race_manager', 'import']);
+const VALID_RECORDED_FROM = new Set(['web', 'lap_timer', 'slot_race_manager', 'import', 'smartrace']);
 
 const CLIENT_APP_MAP = {
   'lap-timer': 'lap_timer',
