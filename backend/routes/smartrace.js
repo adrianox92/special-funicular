@@ -58,6 +58,24 @@ function sendError(res, error, fallback) {
   return res.status(500).json({ error: fallback });
 }
 
+/**
+ * Una línea por petición de SmartRace (sin el token completo) para diagnosticar desde los logs de Render.
+ * Desactivable con SMARTRACE_LOG=off.
+ */
+function logIngest(req, status, extra = {}) {
+  if (String(process.env.SMARTRACE_LOG || '').toLowerCase() === 'off') return;
+  const token = String(req.params.token || '');
+  console.log('[smartrace:ingest]', JSON.stringify({
+    method: req.method,
+    status,
+    token: token ? `${token.slice(0, 8)}…` : null,
+    origin: req.headers.origin || null,
+    ct: req.headers['content-type'] || null,
+    ua: String(req.headers['user-agent'] || '').slice(0, 80) || null,
+    ...extra,
+  }));
+}
+
 /** Procesa en segundo plano sin bloquear la respuesta a SmartRace. */
 function scheduleProcessing(sb, userId) {
   setImmediate(() => {
@@ -94,7 +112,11 @@ ingestRouter.get('/:token', async (req, res) => {
     const sb = db();
     const { error, row } = await resolveIntegrationToken(sb, req.params.token, SOURCE);
     if (error) return sendError(res, error, 'Error al validar el token');
-    if (!row) return res.status(404).json({ ok: false, error: 'Token no válido o revocado' });
+    if (!row) {
+      logIngest(req, 404, { reason: 'token' });
+      return res.status(404).json({ ok: false, error: 'Token no válido o revocado' });
+    }
+    logIngest(req, 200);
     return res.json({ ok: true, source: SOURCE, message: 'Conexión con Slot Database lista. Configura esta URL en SmartRace → Data Interface.' });
   } catch (e) {
     return sendError(res, e, 'Error al validar el token');
@@ -106,11 +128,20 @@ ingestRouter.post('/:token', async (req, res) => {
     const sb = db();
     const { error, row } = await resolveIntegrationToken(sb, req.params.token, SOURCE);
     if (error) return sendError(res, error, 'Error al validar el token');
-    if (!row) return res.status(404).json({ ok: false, error: 'Token no válido o revocado' });
+    if (!row) {
+      logIngest(req, 404, { reason: 'token' });
+      return res.status(404).json({ ok: false, error: 'Token no válido o revocado' });
+    }
 
     const parsed = parseBody(req.body);
-    if (parsed === undefined) return res.status(400).json({ ok: false, error: 'JSON no válido' });
-    if (parsed === null) return res.status(400).json({ ok: false, error: 'Cuerpo vacío' });
+    if (parsed === undefined) {
+      logIngest(req, 400, { reason: 'json', sample: String(req.body).slice(0, 200) });
+      return res.status(400).json({ ok: false, error: 'JSON no válido' });
+    }
+    if (parsed === null) {
+      logIngest(req, 400, { reason: 'empty' });
+      return res.status(400).json({ ok: false, error: 'Cuerpo vacío' });
+    }
 
     const list = Array.isArray(parsed) ? parsed.slice(0, MAX_EVENTS_PER_REQUEST) : [parsed];
     let stored = 0;
@@ -128,11 +159,13 @@ ingestRouter.post('/:token', async (req, res) => {
       else stored += 1;
     }
     if (stored === 0 && duplicates === 0) {
+      logIngest(req, 400, { reason: 'event_type', sample: JSON.stringify(parsed).slice(0, 200) });
       return res.status(400).json({ ok: false, error: 'Evento no válido: falta event_type' });
     }
 
     touchIntegrationToken(sb, row).catch(() => {});
     if (stored > 0) scheduleProcessing(sb, row.user_id);
+    logIngest(req, 200, { types: list.map((e) => e && e.event_type).slice(0, 5), stored, duplicates, rejected });
     return res.status(200).json({ ok: true, stored, duplicates, rejected });
   } catch (e) {
     return sendError(res, e, 'Error al recibir el evento');
