@@ -167,6 +167,22 @@ function logCorsBlocked(req) {
 }
 
 app.use((req, res, next) => {
+  // CORS termina el preflight sin llamar al callback. Registrar el resultado antes de delegar.
+  if (
+    req.method === 'OPTIONS' &&
+    (req.path === '/api/sync/smartrace' || req.path.startsWith('/api/sync/smartrace/')) &&
+    String(process.env.SMARTRACE_LOG || '').toLowerCase() !== 'off'
+  ) {
+    res.once('finish', () => {
+      console.log('[smartrace:ingest]', JSON.stringify({
+        method: 'OPTIONS',
+        status: res.statusCode,
+        origin: req.headers.origin || null,
+        acrh: req.headers['access-control-request-headers'] || null,
+      }));
+    });
+  }
+
   const corsMiddleware = cors(pickCorsOptions(req.path));
   corsMiddleware(req, res, (err) => {
     if (err) {
@@ -177,9 +193,6 @@ app.use((req, res, next) => {
       return next(err);
     }
     if (req.method === 'OPTIONS') {
-      if (req.path.startsWith('/api/sync/smartrace')) {
-        console.log('[smartrace:ingest]', JSON.stringify({ method: 'OPTIONS', status: 204, origin: req.headers.origin || null, acrh: req.headers['access-control-request-headers'] || null }));
-      }
       return res.sendStatus(204);
     }
     return next();
