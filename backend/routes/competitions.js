@@ -26,7 +26,8 @@ const {
 } = require('../lib/competitionParticipation');
 const { isLicenseAdminUser } = require('../lib/licenseAdminAuth');
 const { resolveCircuitForClubCompetition } = require('../lib/clubCircuits');
-const { parseEventInfo, syncClubCalendarEvent } = require('../lib/competitionEventInfo');
+const { parseEventInfo, syncClubCalendarEvent, loadEventInfo } = require('../lib/competitionEventInfo');
+const { buildCompetitionSocialSummary } = require('../lib/competitionSocialSummary');
 const { duplicateCompetition, defaultCopyName } = require('../lib/competitionDuplicate');
 const { parseHeatFormat } = require('../lib/competitionHeatFormat');
 const {
@@ -2423,6 +2424,42 @@ router.delete('/:id/timings/:timingId', async (req, res) => {
 });
 
 // ==================== EXPORTACIÓN DE DATOS ====================
+
+// Datos para la imagen «Para redes» (el navegador dibuja historia 9:16 y publicación 4:5)
+router.get('/:id/export/social-data', async (req, res) => {
+  try {
+    const { id: competitionId } = req.params;
+
+    const access = await requireViewCompetition(supabase, req.user, competitionId, 'id');
+    if (!access.ok) return access.respond(res);
+
+    const loaded = await loadCompetitionExportById(supabase, competitionId);
+    if (loaded.error) {
+      console.error('export social-data load:', loaded.error);
+      return res.status(500).json({ error: loaded.error.message || 'Error al cargar datos' });
+    }
+    const { competition, payload } = loaded;
+
+    const need = payload.participants.length * payload.competition.rounds;
+    if (!(need > 0 && payload.timings.length >= need)) {
+      return res.status(400).json({
+        error: 'La competición no está finalizada; no hay resultados completos para exportar.',
+      });
+    }
+
+    let clubName = null;
+    if (competition.club_id) {
+      const { data: clubRow } = await supabase.from('clubs').select('name').eq('id', competition.club_id).maybeSingle();
+      clubName = clubRow?.name || null;
+    }
+    const eventInfo = await loadEventInfo(supabase, competition.id);
+
+    res.json(buildCompetitionSocialSummary({ competition, payload, clubName, eventInfo }));
+  } catch (error) {
+    console.error('Error en GET /competitions/:id/export/social-data:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // Exportar datos de competición — PDF compacto para redes (podio + barras)
 router.get('/:id/export/social', async (req, res) => {

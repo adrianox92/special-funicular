@@ -461,8 +461,30 @@
       "xlsx": "Excel",
       "social": "Für Social Media"
     },
-    "socialDone": "Social-Media-PDF heruntergeladen",
-    "error": "Export fehlgeschlagen ({{format}})"
+    "socialDone": "Social-Media-Bild heruntergeladen",
+    "error": "Export fehlgeschlagen ({{format}})",
+    "social": {
+      "title": "Bild für soziale Medien",
+      "description": "Format wählen, Vorschau prüfen und herunterladen oder teilen.",
+      "story": "Story",
+      "post": "Beitrag",
+      "storyHint": "Hochformat 9:16 ({{width}}×{{height}}) für Instagram-, Facebook- oder WhatsApp-Storys.",
+      "postHint": "Hochformat 4:5 ({{width}}×{{height}}) für Feed-Beiträge.",
+      "download": "Bild herunterladen",
+      "share": "Teilen",
+      "previewAlt": "Vorschau des Social-Media-Bilds",
+      "results": "Ergebnisse",
+      "fastestLap": "Schnellste Runde",
+      "pointsShort": "Pkt.",
+      "tagline": "Garage · Rundenzeiten · Wettbewerbe",
+      "rounds_one": "{{count}} Runde",
+      "rounds_other": "{{count}} Runden",
+      "drivers_one": "{{count}} Fahrer",
+      "drivers_other": "{{count}} Fahrer",
+      "loadError": "Ergebnisse konnten nicht geladen werden",
+      "renderError": "Bild konnte nicht erstellt werden",
+      "shareError": "Bild konnte nicht geteilt werden"
+    }
   },
   "statusActions": {
     "publish": {

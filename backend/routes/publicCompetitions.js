@@ -1,5 +1,6 @@
 const express = require('express');
 const { loadEventInfo } = require('../lib/competitionEventInfo');
+const { buildCompetitionSocialSummary } = require('../lib/competitionSocialSummary');
 const { notifyWaitlisted } = require('../lib/competitionNotices');
 const router = express.Router();
 const { getServiceClient, getServiceOrAnonClient } = require('../lib/supabaseClients');
@@ -366,6 +367,36 @@ router.get('/:slug/export/xlsx', async (req, res) => {
     res.send(buf);
   } catch (error) {
     console.error('GET /public-signup/:slug/export/xlsx:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/:slug/export/social-data', async (req, res) => {
+  try {
+    const { slug } = req.params;
+    const loaded = await loadCompetitionExportByPublicSlug(supabase, slug);
+    if (loaded.error) {
+      return sendPublicExportError(res, loaded.error);
+    }
+    const { competition, payload } = loaded;
+    if (rejectDraftPublic(competition, res)) return;
+    if (!competitionExportCompleted(payload)) {
+      return res.status(400).json({
+        error: 'La competición no está finalizada; no hay resultados completos para exportar.',
+      });
+    }
+
+    let clubName = null;
+    const svc = getServiceClient();
+    if (competition.club_id && svc) {
+      const { data: clubRow } = await svc.from('clubs').select('name').eq('id', competition.club_id).maybeSingle();
+      clubName = clubRow?.name || null;
+    }
+    const eventInfo = await loadEventInfo(supabase, competition.id);
+
+    res.json(buildCompetitionSocialSummary({ competition, payload, clubName, eventInfo }));
+  } catch (error) {
+    console.error('GET /public-signup/:slug/export/social-data:', error);
     res.status(500).json({ error: error.message });
   }
 });

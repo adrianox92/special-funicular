@@ -461,8 +461,30 @@
       "xlsx": "Excel",
       "social": "Per i social"
     },
-    "socialDone": "PDF per i social scaricato",
-    "error": "Esportazione non riuscita ({{format}})"
+    "socialDone": "Immagine per i social scaricata",
+    "error": "Esportazione non riuscita ({{format}})",
+    "social": {
+      "title": "Immagine per i social",
+      "description": "Scegli il formato, controlla l'anteprima e scaricala o condividila.",
+      "story": "Storia",
+      "post": "Post",
+      "storyHint": "Verticale 9:16 ({{width}}×{{height}}) per le storie di Instagram, Facebook o WhatsApp.",
+      "postHint": "Verticale 4:5 ({{width}}×{{height}}) per i post del feed.",
+      "download": "Scarica immagine",
+      "share": "Condividi",
+      "previewAlt": "Anteprima dell'immagine per i social",
+      "results": "Risultati",
+      "fastestLap": "Giro più veloce",
+      "pointsShort": "pt",
+      "tagline": "Garage · Tempi · Competizioni",
+      "rounds_one": "{{count}} manche",
+      "rounds_other": "{{count}} manche",
+      "drivers_one": "{{count}} pilota",
+      "drivers_other": "{{count}} piloti",
+      "loadError": "Impossibile caricare i risultati",
+      "renderError": "Impossibile creare l'immagine",
+      "shareError": "Impossibile condividere l'immagine"
+    }
   },
   "statusActions": {
     "publish": {
