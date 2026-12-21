@@ -176,7 +176,12 @@ app.use((req, res, next) => {
       }
       return next(err);
     }
-    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    if (req.method === 'OPTIONS') {
+      if (req.path.startsWith('/api/sync/smartrace')) {
+        console.log('[smartrace:ingest]', JSON.stringify({ method: 'OPTIONS', status: 204, origin: req.headers.origin || null, acrh: req.headers['access-control-request-headers'] || null }));
+      }
+      return res.sendStatus(204);
+    }
     return next();
   });
 });
