@@ -117,7 +117,13 @@ const ClubMembers = () => {
           </Button>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              {canManage ? <Users className="size-7" /> : <Building2 className="size-7" />}
+              {club.logo_url ? (
+                <img src={club.logo_url} alt="" className="size-9 rounded-md border bg-white object-contain p-0.5" />
+              ) : canManage ? (
+                <Users className="size-7" />
+              ) : (
+                <Building2 className="size-7" />
+              )}
               {club.name}
             </h1>
             <p className="text-muted-foreground">

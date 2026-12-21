@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { formatCompetitionEventDate } from '../utils/competitionEventInfo';
 import axios from '../lib/axios';
+import SocialShareDialog from '../components/competition/SocialShareDialog';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
@@ -83,6 +84,7 @@ const CompetitionStatus = () => {
   const [participantDetailsOpen, setParticipantDetailsOpen] = useState(false);
   const [activeClassificationTab, setActiveClassificationTab] = useState('general');
   const [activeTab, setActiveTab] = useState('summary');
+  const [socialOpen, setSocialOpen] = useState(false);
 
   const statusTabOptions = useMemo(
     () => [
@@ -224,24 +226,6 @@ const CompetitionStatus = () => {
     } catch (err) {
       console.error(err);
       await toastBlobError(err, t('export.error', { format: 'Excel' }));
-    }
-  };
-
-  const handleExportSocial = async () => {
-    try {
-      const response = await axios.get(`/public-signup/${slug}/export/social`, { responseType: 'blob' });
-      const name =
-        competitionData?.competition?.name?.replace(/[^a-zA-Z0-9]/g, '_') ||
-        slug ||
-        'competicion';
-      triggerBlobDownload(
-        response.data,
-        `competicion_${name}_social_${new Date().toISOString().split('T')[0]}.pdf`
-      );
-      toast.success(t('export.socialDone'));
-    } catch (err) {
-      console.error(err);
-      await toastBlobError(err, t('export.error', { format: t('export.formats.social') }));
     }
   };
 
@@ -719,7 +703,7 @@ const CompetitionStatus = () => {
                       <Table2 className="size-4 mr-1" />
                       Excel
                     </Button>
-                    <Button variant="outline" size="sm" onClick={handleExportSocial}>
+                    <Button variant="outline" size="sm" onClick={() => setSocialOpen(true)}>
                       <Share2 className="size-4 mr-1" />
                       {t('export.formats.social')}
                     </Button>
@@ -994,6 +978,13 @@ const CompetitionStatus = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {isCompleted && (
+        <SocialShareDialog
+          open={socialOpen}
+          onOpenChange={setSocialOpen}
+          dataUrl={`/public-signup/${slug}/export/social-data`}
+        />
+      )}
     </div>
   );
 };

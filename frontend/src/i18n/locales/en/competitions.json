@@ -461,8 +461,30 @@
       "xlsx": "Excel",
       "social": "For social media"
     },
-    "socialDone": "Social media PDF downloaded",
-    "error": "Export failed ({{format}})"
+    "socialDone": "Social media image downloaded",
+    "error": "Export failed ({{format}})",
+    "social": {
+      "title": "Social media image",
+      "description": "Pick a format, check the preview and download or share it.",
+      "story": "Story",
+      "post": "Post",
+      "storyHint": "Vertical 9:16 ({{width}}×{{height}}) for Instagram, Facebook or WhatsApp stories.",
+      "postHint": "Vertical 4:5 ({{width}}×{{height}}) for feed posts.",
+      "download": "Download image",
+      "share": "Share",
+      "previewAlt": "Social media image preview",
+      "results": "Results",
+      "fastestLap": "Fastest lap",
+      "pointsShort": "pts",
+      "tagline": "Garage · Lap times · Competitions",
+      "rounds_one": "{{count}} round",
+      "rounds_other": "{{count}} rounds",
+      "drivers_one": "{{count}} driver",
+      "drivers_other": "{{count}} drivers",
+      "loadError": "Could not load the results",
+      "renderError": "Could not create the image",
+      "shareError": "Could not share the image"
+    }
   },
   "statusActions": {
     "publish": {

@@ -1,7 +1,7 @@
 /**
  * Proxy same-origin de imágenes públicas de Supabase Storage y del bucket privado de R2 (`/api/img/r2/...`).
  * Cachea en el edge (Vercel CDN) con s-maxage largo e immutable.
- * Solo permite hosts de nuestro proyecto y buckets catalog-images / vehicle-images.
+ * Solo permite hosts de nuestro proyecto y buckets catalog-images / vehicle-images / club-images.
  */
 const {
   resolveStorageImageRequest,

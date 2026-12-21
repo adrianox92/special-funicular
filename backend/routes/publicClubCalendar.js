@@ -8,6 +8,9 @@ const { buildClubEventsIcs } = require('../lib/clubIcs');
 const { buildClubCircuitLeaderboard } = require('../lib/clubCircuitLeaderboard');
 const { handleValidationErrors } = require('../middleware/validateRequest');
 const { loadPublicClubLeagues } = require('../lib/leagueSeasonCalendar');
+const { optionalAuthMiddleware } = require('../middleware/auth');
+const { loadPublicClubRow, loadClubStats, loadRecentResults } = require('../lib/clubPublicProfile');
+const { normalizeJoinPolicy, viewerMembership } = require('../lib/clubJoin');
 
 const router = express.Router();
 const supabaseAdmin = getServiceClient();
@@ -22,6 +25,7 @@ function getFrontendBase() {
 
 router.get(
   '/by-slug/:slug/profile',
+  optionalAuthMiddleware,
   param('slug').trim().notEmpty(),
   handleValidationErrors,
   async (req, res) => {
@@ -30,11 +34,7 @@ router.get(
         return res.status(503).json({ error: 'Servicio no configurado' });
       }
       const slug = String(req.params.slug || '').trim();
-      const { data: club, error: cErr } = await supabaseAdmin
-        .from('clubs')
-        .select('id, name, slug, description, city, website_url, leaderboard_public')
-        .eq('slug', slug)
-        .maybeSingle();
+      const { data: club, error: cErr } = await loadPublicClubRow(supabaseAdmin, slug);
       if (cErr || !club) {
         return res.status(404).json({ error: 'Club no encontrado' });
       }
@@ -80,17 +80,34 @@ router.get(
         publicCircuits = circuits || [];
       }
 
-      const leagues = await loadPublicClubLeagues(supabaseAdmin, club.id);
+      const { count: upcomingCount } = await supabaseAdmin
+        .from('club_events')
+        .select('*', { count: 'exact', head: true })
+        .eq('club_id', club.id)
+        .gte('event_date', todayStr);
+
+      const [leagues, stats, recentResults, viewer] = await Promise.all([
+        loadPublicClubLeagues(supabaseAdmin, club.id),
+        loadClubStats(supabaseAdmin, club, upcomingCount ?? (events || []).length),
+        loadRecentResults(supabaseAdmin, club.id),
+        viewerMembership(supabaseAdmin, club.id, req.user?.id || null),
+      ]);
 
       res.json({
         club: {
+          id: club.id,
           name: club.name,
           slug: club.slug,
           description: club.description,
           city: club.city,
           website_url: club.website_url,
+          logo_url: club.logo_url || null,
+          join_policy: normalizeJoinPolicy(club.join_policy),
           leaderboard_public: Boolean(club.leaderboard_public),
         },
+        viewer,
+        stats,
+        recent_results: recentResults,
         upcoming_events: events || [],
         board_items: boardItems || [],
         circuits: publicCircuits,

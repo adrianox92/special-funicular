@@ -44,6 +44,7 @@ import { Label } from './ui/label';
 import { toast } from 'sonner';
 import ClubGuestMemberTimings from './ClubGuestMemberTimings';
 import ClubSyncApiKeyCard from './ClubSyncApiKeyCard';
+import ClubJoinRequestsCard from './ClubJoinRequestsCard';
 
 const ClubMembersPanel = ({
   clubId,
@@ -203,6 +204,7 @@ const ClubMembersPanel = ({
 
   return (
     <div className="space-y-4">
+      {clubId ? <ClubJoinRequestsCard clubId={clubId} onDecided={onRefresh} /> : null}
       {clubId ? <ClubSyncApiKeyCard clubId={clubId} /> : null}
       <Card>
         <CardHeader className="pb-2">

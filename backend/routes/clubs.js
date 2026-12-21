@@ -25,6 +25,14 @@ const {
   enrichGuestMembersWithLinkedEmails,
 } = require('../lib/clubGuestMembers');
 const { getClubApiKeyMeta, rotateClubApiKey, isMissingTable: isMissingClubKeyTable } = require('../lib/clubApiKeys');
+const { LOGO_MAX_BYTES, LOGO_MIME_TYPES, uploadClubLogo, removeClubLogo } = require('../lib/clubLogo');
+const {
+  JOIN_POLICIES,
+  joinOrRequest,
+  cancelRequest,
+  listPendingRequests,
+  decideRequest,
+} = require('../lib/clubJoin');
 
 const router = express.Router();
 
@@ -69,6 +77,15 @@ const clubBoardPdfUpload = multer({
   fileFilter: (_req, file, cb) => {
     if (file.mimetype === 'application/pdf') cb(null, true);
     else cb(new Error('Solo se permiten archivos PDF'));
+  },
+});
+
+const clubLogoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: LOGO_MAX_BYTES },
+  fileFilter: (_req, file, cb) => {
+    if (LOGO_MIME_TYPES.includes(file.mimetype)) cb(null, true);
+    else cb(new Error('Formato no admitido: usa PNG, JPG, WebP o SVG'));
   },
 });
 
@@ -1238,9 +1255,164 @@ router.patch(
   },
 );
 
+/** Sube o reemplaza el logo del club (multipart, campo `logo`). Solo administradores. */
+router.post(
+  '/:id/logo',
+  param('id').isUUID(),
+  handleValidationErrors,
+  (req, res, next) => {
+    clubLogoUpload.single('logo')(req, res, (err) => {
+      if (!err) return next();
+      const tooBig = err.code === 'LIMIT_FILE_SIZE';
+      return res.status(400).json({ error: tooBig ? 'El logo no puede superar 5 MB' : err.message });
+    });
+  },
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const admin = await userIsClubAdmin(req.user.id, id);
+      if (!admin) return res.status(403).json({ error: 'Sin permiso' });
+      if (!req.file) return res.status(400).json({ error: 'Falta el archivo del logo' });
+
+      const { data: current, error: curErr } = await supabaseAdmin
+        .from('clubs')
+        .select('logo_url')
+        .eq('id', id)
+        .maybeSingle();
+      if (curErr) return res.status(500).json({ error: curErr.message });
+
+      let logoUrl;
+      try {
+        logoUrl = await uploadClubLogo(supabaseAdmin, id, req.file);
+      } catch (e) {
+        return res.status(e.status || 500).json({ error: e.message });
+      }
+
+      const { data: club, error } = await supabaseAdmin
+        .from('clubs')
+        .update({ logo_url: logoUrl })
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error) {
+        await removeClubLogo(supabaseAdmin, logoUrl);
+        return res.status(500).json({ error: error.message });
+      }
+
+      if (current?.logo_url && current.logo_url !== logoUrl) {
+        const { error: remErr } = await removeClubLogo(supabaseAdmin, current.logo_url);
+        if (remErr) console.warn('[clubs] no se pudo borrar el logo anterior:', remErr.message);
+      }
+      res.json(stripSensitiveClubRow(club));
+    } catch (e) {
+      console.error('POST /clubs/:id/logo', e);
+      res.status(500).json({ error: e.message });
+    }
+  },
+);
+
+/** Quita el logo del club. Solo administradores. */
+router.delete('/:id/logo', param('id').isUUID(), handleValidationErrors, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const admin = await userIsClubAdmin(req.user.id, id);
+    if (!admin) return res.status(403).json({ error: 'Sin permiso' });
+
+    const { data: current, error: curErr } = await supabaseAdmin
+      .from('clubs')
+      .select('logo_url')
+      .eq('id', id)
+      .maybeSingle();
+    if (curErr) return res.status(500).json({ error: curErr.message });
+
+    const { data: club, error } = await supabaseAdmin
+      .from('clubs')
+      .update({ logo_url: null })
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) return res.status(500).json({ error: error.message });
+
+    if (current?.logo_url) {
+      const { error: remErr } = await removeClubLogo(supabaseAdmin, current.logo_url);
+      if (remErr) console.warn('[clubs] no se pudo borrar el logo:', remErr.message);
+    }
+    res.json(stripSensitiveClubRow(club));
+  } catch (e) {
+    console.error('DELETE /clubs/:id/logo', e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// ==================== ACCESO DESDE LA FICHA PÚBLICA ====================
+
+/** Entrar en el club (política «open») o solicitarlo (política «approval»). */
+router.post(
+  '/:id/join-requests',
+  param('id').isUUID(),
+  body('message').optional({ nullable: true }).isString().isLength({ max: 500 }),
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const { data: club } = await supabaseAdmin.from('clubs').select('id').eq('id', req.params.id).maybeSingle();
+      if (!club) return res.status(404).json({ error: 'Club no encontrado' });
+      const out = await joinOrRequest(supabaseAdmin, club.id, req.user.id, req.body?.message);
+      res.status(out.status === 'joined' || out.status === 'pending' ? 201 : 200).json(out);
+    } catch (e) {
+      if (e.status && e.status < 500) return res.status(e.status).json({ error: e.message });
+      console.error('POST /clubs/:id/join-requests', e);
+      res.status(500).json({ error: e.message });
+    }
+  },
+);
+
+/** Retirar la solicitud propia pendiente. */
+router.delete('/:id/join-requests/mine', param('id').isUUID(), handleValidationErrors, async (req, res) => {
+  try {
+    await cancelRequest(supabaseAdmin, req.params.id, req.user.id);
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('DELETE /clubs/:id/join-requests/mine', e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/** Solicitudes pendientes (administradores). */
+router.get('/:id/join-requests', param('id').isUUID(), handleValidationErrors, async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!(await userIsClubAdmin(req.user.id, id))) return res.status(403).json({ error: 'Sin permiso' });
+    res.json({ requests: await listPendingRequests(supabaseAdmin, id) });
+  } catch (e) {
+    console.error('GET /clubs/:id/join-requests', e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/** Aceptar o rechazar una solicitud (administradores). */
+router.post(
+  '/:id/join-requests/:requestId/:decision',
+  param('id').isUUID(),
+  param('requestId').isUUID(),
+  param('decision').isIn(['approve', 'reject']),
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const { id, requestId, decision } = req.params;
+      if (!(await userIsClubAdmin(req.user.id, id))) return res.status(403).json({ error: 'Sin permiso' });
+      res.json(await decideRequest(supabaseAdmin, id, requestId, req.user.id, decision));
+    } catch (e) {
+      if (e.status && e.status < 500) return res.status(e.status).json({ error: e.message });
+      console.error('POST /clubs/:id/join-requests/:requestId/:decision', e);
+      res.status(500).json({ error: e.message });
+    }
+  },
+);
+
 router.patch(
   '/:id',
   param('id').isUUID(),
+  body('join_policy').optional().isIn(JOIN_POLICIES),
   body('description').optional({ nullable: true }).isLength({ max: 10000 }),
   body('city').optional({ nullable: true }).isLength({ max: 200 }),
   body('website_url').optional({ nullable: true }).isLength({ max: 500 }),
@@ -1282,6 +1454,9 @@ router.patch(
       }
       if (Object.prototype.hasOwnProperty.call(req.body, 'leaderboard_public')) {
         patch.leaderboard_public = Boolean(req.body.leaderboard_public);
+      }
+      if (Object.prototype.hasOwnProperty.call(req.body, 'join_policy')) {
+        patch.join_policy = req.body.join_policy;
       }
 
       if (Object.keys(patch).length === 0) {

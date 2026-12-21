@@ -461,8 +461,30 @@
       "xlsx": "Excel",
       "social": "Para redes"
     },
-    "socialDone": "PDF para redes descargado",
-    "error": "Error al exportar ({{format}})"
+    "socialDone": "Imagen para redes descargada",
+    "error": "Error al exportar ({{format}})",
+    "social": {
+      "title": "Imagen para redes",
+      "description": "Elige el formato, revisa la vista previa y descárgala o compártela.",
+      "story": "Historia",
+      "post": "Publicación",
+      "storyHint": "Vertical 9:16 ({{width}}×{{height}}), para historias de Instagram, Facebook o WhatsApp.",
+      "postHint": "Vertical 4:5 ({{width}}×{{height}}), para publicaciones del feed.",
+      "download": "Descargar imagen",
+      "share": "Compartir",
+      "previewAlt": "Vista previa de la imagen para redes",
+      "results": "Resultados",
+      "fastestLap": "Vuelta rápida",
+      "pointsShort": "pts",
+      "tagline": "Garaje · Tiempos · Competiciones",
+      "rounds_one": "{{count}} ronda",
+      "rounds_other": "{{count}} rondas",
+      "drivers_one": "{{count}} piloto",
+      "drivers_other": "{{count}} pilotos",
+      "loadError": "No se pudieron cargar los resultados",
+      "renderError": "No se pudo generar la imagen",
+      "shareError": "No se pudo compartir la imagen"
+    }
   },
   "statusActions": {
     "publish": {
