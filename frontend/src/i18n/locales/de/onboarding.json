@@ -5,10 +5,101 @@
   "progress": "{{done}}/{{total}} erledigt",
   "steps": {
     "vehicle": "Erstes Fahrzeug hinzufügen",
+    "modification": "Eine Modifikation erfassen",
     "circuit": "Erste Strecke anlegen",
     "timing": "Erste Zeit erfassen"
   },
   "cta": "Weiter",
   "ctaTiming": "Neue Session",
-  "dismiss": "Checkliste ausblenden"
+  "dismiss": "Checkliste ausblenden",
+  "openWelcome": "Einführung ansehen",
+  "openWelcomeLong": "Geführte Einführung ansehen",
+  "welcome": {
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "start": "Los geht's",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Nicht jetzt",
+    "finish": "Ich schaue mich selbst um",
+    "whereLabel": "Du findest es unter:",
+    "where": {
+      "garage": "Garage",
+      "vehicleSheet": "Fahrzeugseite › Modifikationen",
+      "circuits": "Strecken",
+      "newSession": "Zeiten › Neue Session",
+      "profile": "Profil › Integrations-API-Schlüssel"
+    },
+    "concepts": {
+      "garage": "Deine Garage",
+      "modifications": "Modifikationen",
+      "sessions": "Zeiten",
+      "apps": "Zeitnahme-Apps"
+    },
+    "slides": {
+      "welcome": {
+        "title": "Willkommen bei Slot Database",
+        "body": "Deine Slot-Sammlung, Setups, Zeiten und Rennen an einem Ort. In einer Minute zeigen wir dir die Grundlagen, damit du vom ersten Tag an alles nutzen kannst."
+      },
+      "garage": {
+        "title": "Deine Garage",
+        "body": "Jedes Auto hat seine eigene Seite: Marke, Referenz, Fotos, Preis und Zustand. Suche die Referenz im Katalog (oder scanne den Barcode), dann werden die Daten automatisch ausgefüllt.",
+        "tip": "Hast du deine Sammlung schon in einer Tabelle? Importiere sie in der Garage über «Importieren» und prüfe die Vorschau vor dem Speichern."
+      },
+      "modifications": {
+        "title": "Spezifikationen und Modifikationen",
+        "body": "«Spezifikationen» zeigt das Auto im Serienzustand. Wenn du ein Teil tauschst (Motor, Ritzel, Reifen, Leitkiel…), trage es unter «Modifikationen» ein.",
+        "tip": "Jede Zeit speichert das Setup, das das Auto in diesem Moment hatte. So kannst du vergleichen und sehen, welche Änderung dich schneller gemacht hat."
+      },
+      "sessions": {
+        "title": "Strecken und Sessions",
+        "body": "Lege deine Strecke mit Spuren und Länge an. Dann wählst du unter «Neue Session» Strecke und Auto und trägst beste Runde, gefahrene Runden und Spur ein.",
+        "tip": "Noch keine Strecke? Du kannst sie direkt in der Session anlegen. Nach ein paar Sessions siehst du deinen Fortschritt und deine Rekorde pro Strecke."
+      },
+      "apps": {
+        "title": "Zeitnahme mit den Apps",
+        "body": "Slot Lap Timer (Handy, misst mit der Kamera) und DS-200 Manager (Desktop, mit deinem DS-200 verbunden) senden die Zeiten an dein Konto, ohne dass du sie abtippen musst.",
+        "tip": "Du brauchst nur deinen API-Schlüssel: kopiere ihn im Profil und füge ihn in der App ein. Die Zeiten kommen mit Auto, Strecke und Spur an."
+      },
+      "goal": {
+        "title": "Womit möchtest du anfangen?",
+        "body": "Wähle, was dich gerade am meisten interessiert, und wir bringen dich direkt hin. Die übrigen Schritte bleiben in der Checkliste «Erste Schritte»."
+      }
+    },
+    "goals": {
+      "collection": {
+        "title": "Meine Sammlung erfassen",
+        "body": "Füge dein erstes Auto mit Katalogdaten hinzu."
+      },
+      "timing": {
+        "title": "Meine Zeiten erfassen",
+        "body": "Wähle Strecke und Auto und trage deine erste Session ein."
+      },
+      "competitions": {
+        "title": "Rennen organisieren",
+        "body": "Erstelle einen Wettkampf mit öffentlicher Anmeldung, Läufen und Ergebnissen."
+      }
+    },
+    "reopenHint": "Du kannst diese Einführung jederzeit in der Hilfe erneut ansehen."
+  },
+  "tips": {
+    "dismiss": "Tipp schließen",
+    "garage": {
+      "title": "Deine Garage",
+      "body": "Hier ist deine Sammlung. Suche beim Hinzufügen eines Autos die Referenz im Katalog, damit die Seite automatisch ausgefüllt wird, oder nutze «Importieren», wenn du sie schon in einer Tabelle oder CSV hast."
+    },
+    "modifications": {
+      "title": "Erfasse, was du änderst",
+      "body": "Trage hier jedes Teil ein, das du gegenüber der Serienversion tauschst. Danach erfasste Zeiten speichern dieses Setup und du kannst sie im Analyse-Tab vergleichen."
+    },
+    "circuits": {
+      "title": "Deine Strecke, Spur für Spur",
+      "body": "Gib Anzahl und Länge der Spuren an: So werden Zeiten pro Spur verglichen und Geschwindigkeiten berechnet. Die Strecken deines Clubs findest du auf der Clubseite."
+    },
+    "session": {
+      "title": "Deine erste Session",
+      "body": "Wähle eine Strecke, dann ein Auto, und trage beste Runde, Runden und Spur ein. Wenn du mit Slot Lap Timer oder DS-200 Manager misst, kommen die Zeiten von selbst.",
+      "linkTo": "/profile",
+      "linkLabel": "Meinen API-Schlüssel ansehen"
+    }
+  }
 }

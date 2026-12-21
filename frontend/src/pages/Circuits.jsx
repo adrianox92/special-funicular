@@ -28,6 +28,7 @@ import {
   AlertDialogTitle,
 } from '../components/ui/alert-dialog';
 import { Textarea } from '../components/ui/textarea';
+import OnboardingTip from '../components/onboarding/OnboardingTip';
 
 const Circuits = () => {
   const [circuits, setCircuits] = useState([]);
@@ -293,6 +294,7 @@ const Circuits = () => {
           </DialogContent>
         </Dialog>
       </div>
+      <OnboardingTip id="circuits" />
 
       {error && (
         <Alert variant="destructive">

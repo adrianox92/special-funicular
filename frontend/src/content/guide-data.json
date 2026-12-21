@@ -22,6 +22,12 @@
         "linkLabel": "Ir a Vehículos"
       },
       {
+        "title": "Apunta las modificaciones de cada coche",
+        "body": "En la ficha del coche, «Especificaciones» guarda cómo viene de serie y «Modificaciones» lo que le has cambiado (motor, piñón, neumáticos, guía…). Cada tiempo que registres guarda el reglaje del momento, así podrás ver qué cambio te hizo más rápido.",
+        "linkTo": "/vehicles",
+        "linkLabel": "Ir al garaje"
+      },
+      {
         "title": "Registra tiempos de sesión",
         "body": "La forma más rápida es «Nueva sesión» (Inicio o menú): eliges circuito, coche y los tiempos mínimos. También puedes hacerlo desde el listado de Tiempos o la pestaña «Tabla de Tiempos» de cada coche, e importar CSV o JSON con «Importar sesiones».",
         "linkTo": "/session",
@@ -38,6 +44,12 @@
         "body": "Crea un evento, gestiona participantes y tiempos. Hay URLs públicas para inscripción y seguimiento. En el menú, «Competiciones» abre un submenú: «Mis competiciones» y «Pilotos favoritos» (lista de pilotos habituales para dar de alta sin depender solo del enlace público).",
         "linkTo": "/competitions",
         "linkLabel": "Ir a Competiciones"
+      },
+      {
+        "title": "Opcional: cronometra con las apps",
+        "body": "Slot Lap Timer (móvil) y DS-200 Manager (escritorio) envían los tiempos directamente a tu cuenta. Solo tienes que pegar tu clave API, que encontrarás en Perfil.",
+        "linkTo": "/profile",
+        "linkLabel": "Ir a Perfil"
       },
       {
         "title": "Configura alertas y cuenta",

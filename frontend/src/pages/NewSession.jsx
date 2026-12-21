@@ -37,6 +37,7 @@ import {
 } from '../utils/sessionCaptureValidation';
 import { cachedStorageImageUrl } from '../utils/cachedStorageImageUrl';
 import { CATALOG_PLACEHOLDER_PATH } from '../constants/catalogPlaceholder';
+import OnboardingTip from '../components/onboarding/OnboardingTip';
 
 const VEHICLES_PAGE_LIMIT = 10000;
 const STEPS = ['circuit', 'vehicle', 'capture', 'summary'];
@@ -601,6 +602,7 @@ const NewSession = () => {
           </Button>
         ) : null}
       </div>
+      {step === STEPS[0] ? <OnboardingTip id="session" /> : null}
 
       <ol className="flex gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground" aria-label={t('title')}>
         {STEPS.map((id, idx) => (

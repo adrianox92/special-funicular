@@ -22,6 +22,7 @@ import {
 import VehicleImportDialog from '../components/VehicleImportDialog';
 import { ManufacturerFilterInput } from '../components/ManufacturerFilterInput';
 import { appendVehicleFilterQueryParams, hasActiveVehicleFilters } from '../utils/vehicleListQuery';
+import OnboardingTip from '../components/onboarding/OnboardingTip';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 const FILTERS_STORAGE_KEY = 'vehicleListFilters';
@@ -493,6 +494,7 @@ const VehicleList = () => {
           </Button>
         </div>
       </div>
+      <OnboardingTip id="garage" />
 
       {/* Filtros y ordenación */}
       <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
