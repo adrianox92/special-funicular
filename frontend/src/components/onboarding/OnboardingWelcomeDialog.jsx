@@ -173,8 +173,8 @@ const OnboardingWelcomeDialog = () => {
               <span
                 key={s.id}
                 className={cn(
-                  'h-1.5 rounded-full transition-all',
-                  i === index ? 'w-5 bg-primary' : 'w-1.5 bg-muted-foreground/30',
+                  'block h-1.5 rounded-full transition-all',
+                  i === index ? 'w-5 bg-primary' : 'w-1.5 bg-border',
                 )}
               />
             ))}
