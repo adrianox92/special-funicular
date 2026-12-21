@@ -10,7 +10,7 @@
  * `<origen del sitio>/api/img/r2/<bucket>/<path>` y el proxy lee R2 con credenciales.
  */
 
-const ALLOWED_BUCKETS = Object.freeze(['catalog-images', 'vehicle-images']);
+const ALLOWED_BUCKETS = Object.freeze(['catalog-images', 'vehicle-images', 'club-images']);
 const STORAGE_PUBLIC_PREFIX = '/storage/v1/object/public/';
 const PROXY_PREFIX = '/api/img/';
 const R2_PROXY_SEGMENT = 'r2';

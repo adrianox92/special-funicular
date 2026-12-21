@@ -54,15 +54,19 @@ export default function SocialShareDialog({ open, onOpenChange, dataUrl }) {
   const [busy, setBusy] = useState(false);
   const blobRef = useRef(null);
   const logoRef = useRef(null);
+  const clubLogoRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
     let cancelled = false;
     setError(null);
     Promise.all([axios.get(dataUrl), logoRef.current ? logoRef.current : loadSocialLogo()])
-      .then(([res, logo]) => {
+      .then(async ([res, logo]) => {
+        // El logo del club llega como data URL: se dibuja en el canvas sin problemas de CORS.
+        const clubLogo = res.data?.club_logo ? await loadSocialLogo(res.data.club_logo) : null;
         if (cancelled) return;
         logoRef.current = logo;
+        clubLogoRef.current = clubLogo;
         setData(res.data);
       })
       .catch((err) => {
@@ -83,6 +87,7 @@ export default function SocialShareDialog({ open, onOpenChange, dataUrl }) {
     drawCompetitionSocialImage(canvas, data, {
       format,
       logo: logoRef.current,
+      clubLogo: clubLogoRef.current,
       labels: {
         results: t('export.social.results'),
         fastestLap: t('export.social.fastestLap'),

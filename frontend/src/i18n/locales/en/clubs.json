@@ -79,7 +79,17 @@
       "calendar": "Calendar",
       "circuits": "Circuits",
       "leagues": "Leagues"
-    }
+    },
+    "logoLabel": "Club logo",
+    "logoUpload": "Upload logo",
+    "logoChange": "Change logo",
+    "logoRemove": "Remove",
+    "logoHint": "PNG, JPG, WebP or SVG (max 5 MB). Square with a transparent background works best. Shown on the social media image of the club's competitions.",
+    "logoSaved": "Logo updated",
+    "logoRemoved": "Logo removed",
+    "logoError": "Could not update the logo",
+    "logoTooBig": "The logo cannot exceed 5 MB",
+    "logoAlt": "Club logo"
   },
   "circuitsPanel": {
     "loadError": "Could not load circuits",

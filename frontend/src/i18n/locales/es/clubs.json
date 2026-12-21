@@ -79,7 +79,17 @@
       "calendar": "Calendario",
       "circuits": "Circuitos",
       "leagues": "Ligas"
-    }
+    },
+    "logoLabel": "Logo del club",
+    "logoUpload": "Subir logo",
+    "logoChange": "Cambiar logo",
+    "logoRemove": "Quitar",
+    "logoHint": "PNG, JPG, WebP o SVG (máx. 5 MB). Mejor cuadrado y con fondo transparente. Sale en la imagen «Para redes» de las competiciones del club.",
+    "logoSaved": "Logo actualizado",
+    "logoRemoved": "Logo eliminado",
+    "logoError": "No se pudo actualizar el logo",
+    "logoTooBig": "El logo no puede superar 5 MB",
+    "logoAlt": "Logo del club"
   },
   "circuitsPanel": {
     "loadError": "No se pudieron cargar los circuitos",

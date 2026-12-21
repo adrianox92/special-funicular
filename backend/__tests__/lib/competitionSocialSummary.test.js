@@ -23,10 +23,12 @@ describe('buildCompetitionSocialSummary', () => {
       competition,
       payload: { sortedParticipants: sorted, rules: [] },
       clubName: 'Club Slot',
+      clubLogo: 'data:image/webp;base64,AQID',
       eventInfo: { event_date: '2026-12-14', location: 'Santander' },
     });
     expect(out.competition).toMatchObject({ name: 'GP Navidad', rounds: 4, event_date: '2026-12-14', location: 'Santander' });
     expect(out.club_name).toBe('Club Slot');
+    expect(out.club_logo).toBe('data:image/webp;base64,AQID');
     expect(out.has_points).toBe(false);
     expect(out.participant_count).toBe(3);
     expect(out.fastest_lap).toMatchObject({ driver_name: 'Piloto 2', time: '0:07.100' });

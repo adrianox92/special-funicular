@@ -14,6 +14,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { toast } from 'sonner';
+import ClubLogoField from './ClubLogoField';
 
 const ClubProfileDialog = ({ open, onOpenChange, clubId, club, onSaved }) => {
   const { t } = useTranslation('clubs');
@@ -56,6 +57,7 @@ const ClubProfileDialog = ({ open, onOpenChange, clubId, club, onSaved }) => {
           <DialogDescription>{t('detail.profileDescription')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
+          <ClubLogoField clubId={clubId} logoUrl={club?.logo_url || null} onChanged={() => onSaved?.()} />
           <div className="space-y-2">
             <Label htmlFor="club-desc">{t('detail.profileDescriptionLabel')}</Label>
             <Textarea

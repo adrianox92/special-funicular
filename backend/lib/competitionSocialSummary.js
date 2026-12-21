@@ -18,9 +18,10 @@ function vehicleLabel(value) {
  * @param {object} params.competition — fila de competitions
  * @param {object} params.payload — de buildExportPayload
  * @param {string|null} [params.clubName]
+ * @param {string|null} [params.clubLogo] — logo del club como data URL (o null)
  * @param {{ event_date?: string|null, start_time?: string|null, location?: string|null }} [params.eventInfo]
  */
-function buildCompetitionSocialSummary({ competition, payload, clubName = null, eventInfo = {} }) {
+function buildCompetitionSocialSummary({ competition, payload, clubName = null, clubLogo = null, eventInfo = {} }) {
   const sorted = payload.sortedParticipants || [];
   const rules = payload.rules || [];
   const hasPoints = rules.length > 0 || sorted.some((p) => (Number(p.points) || 0) > 0);
@@ -69,6 +70,7 @@ function buildCompetitionSocialSummary({ competition, payload, clubName = null, 
       created_at: competition.created_at || null,
     },
     club_name: clubName,
+    club_logo: clubLogo || null,
     has_points: hasPoints,
     participant_count: sorted.length,
     fastest_lap: fastestLap,

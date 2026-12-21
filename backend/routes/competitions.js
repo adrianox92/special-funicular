@@ -28,6 +28,7 @@ const { isLicenseAdminUser } = require('../lib/licenseAdminAuth');
 const { resolveCircuitForClubCompetition } = require('../lib/clubCircuits');
 const { parseEventInfo, syncClubCalendarEvent, loadEventInfo } = require('../lib/competitionEventInfo');
 const { buildCompetitionSocialSummary } = require('../lib/competitionSocialSummary');
+const { loadClubBranding, clubLogoDataUrl } = require('../lib/clubLogo');
 const { duplicateCompetition, defaultCopyName } = require('../lib/competitionDuplicate');
 const { parseHeatFormat } = require('../lib/competitionHeatFormat');
 const {
@@ -2447,14 +2448,13 @@ router.get('/:id/export/social-data', async (req, res) => {
       });
     }
 
-    let clubName = null;
-    if (competition.club_id) {
-      const { data: clubRow } = await supabase.from('clubs').select('name').eq('id', competition.club_id).maybeSingle();
-      clubName = clubRow?.name || null;
-    }
-    const eventInfo = await loadEventInfo(supabase, competition.id);
+    const club = await loadClubBranding(supabase, competition.club_id);
+    const [eventInfo, clubLogo] = await Promise.all([
+      loadEventInfo(supabase, competition.id),
+      clubLogoDataUrl(club.logo_url),
+    ]);
 
-    res.json(buildCompetitionSocialSummary({ competition, payload, clubName, eventInfo }));
+    res.json(buildCompetitionSocialSummary({ competition, payload, clubName: club.name, clubLogo, eventInfo }));
   } catch (error) {
     console.error('Error en GET /competitions/:id/export/social-data:', error);
     res.status(500).json({ error: error.message });

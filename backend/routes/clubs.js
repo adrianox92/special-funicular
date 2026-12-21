@@ -25,6 +25,7 @@ const {
   enrichGuestMembersWithLinkedEmails,
 } = require('../lib/clubGuestMembers');
 const { getClubApiKeyMeta, rotateClubApiKey, isMissingTable: isMissingClubKeyTable } = require('../lib/clubApiKeys');
+const { LOGO_MAX_BYTES, LOGO_MIME_TYPES, uploadClubLogo, removeClubLogo } = require('../lib/clubLogo');
 
 const router = express.Router();
 
@@ -69,6 +70,15 @@ const clubBoardPdfUpload = multer({
   fileFilter: (_req, file, cb) => {
     if (file.mimetype === 'application/pdf') cb(null, true);
     else cb(new Error('Solo se permiten archivos PDF'));
+  },
+});
+
+const clubLogoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: LOGO_MAX_BYTES },
+  fileFilter: (_req, file, cb) => {
+    if (LOGO_MIME_TYPES.includes(file.mimetype)) cb(null, true);
+    else cb(new Error('Formato no admitido: usa PNG, JPG, WebP o SVG'));
   },
 });
 
@@ -1237,6 +1247,95 @@ router.patch(
     }
   },
 );
+
+/** Sube o reemplaza el logo del club (multipart, campo `logo`). Solo administradores. */
+router.post(
+  '/:id/logo',
+  param('id').isUUID(),
+  handleValidationErrors,
+  (req, res, next) => {
+    clubLogoUpload.single('logo')(req, res, (err) => {
+      if (!err) return next();
+      const tooBig = err.code === 'LIMIT_FILE_SIZE';
+      return res.status(400).json({ error: tooBig ? 'El logo no puede superar 5 MB' : err.message });
+    });
+  },
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const admin = await userIsClubAdmin(req.user.id, id);
+      if (!admin) return res.status(403).json({ error: 'Sin permiso' });
+      if (!req.file) return res.status(400).json({ error: 'Falta el archivo del logo' });
+
+      const { data: current, error: curErr } = await supabaseAdmin
+        .from('clubs')
+        .select('logo_url')
+        .eq('id', id)
+        .maybeSingle();
+      if (curErr) return res.status(500).json({ error: curErr.message });
+
+      let logoUrl;
+      try {
+        logoUrl = await uploadClubLogo(supabaseAdmin, id, req.file);
+      } catch (e) {
+        return res.status(e.status || 500).json({ error: e.message });
+      }
+
+      const { data: club, error } = await supabaseAdmin
+        .from('clubs')
+        .update({ logo_url: logoUrl })
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error) {
+        await removeClubLogo(supabaseAdmin, logoUrl);
+        return res.status(500).json({ error: error.message });
+      }
+
+      if (current?.logo_url && current.logo_url !== logoUrl) {
+        const { error: remErr } = await removeClubLogo(supabaseAdmin, current.logo_url);
+        if (remErr) console.warn('[clubs] no se pudo borrar el logo anterior:', remErr.message);
+      }
+      res.json(stripSensitiveClubRow(club));
+    } catch (e) {
+      console.error('POST /clubs/:id/logo', e);
+      res.status(500).json({ error: e.message });
+    }
+  },
+);
+
+/** Quita el logo del club. Solo administradores. */
+router.delete('/:id/logo', param('id').isUUID(), handleValidationErrors, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const admin = await userIsClubAdmin(req.user.id, id);
+    if (!admin) return res.status(403).json({ error: 'Sin permiso' });
+
+    const { data: current, error: curErr } = await supabaseAdmin
+      .from('clubs')
+      .select('logo_url')
+      .eq('id', id)
+      .maybeSingle();
+    if (curErr) return res.status(500).json({ error: curErr.message });
+
+    const { data: club, error } = await supabaseAdmin
+      .from('clubs')
+      .update({ logo_url: null })
+      .eq('id', id)
+      .select('*')
+      .single();
+    if (error) return res.status(500).json({ error: error.message });
+
+    if (current?.logo_url) {
+      const { error: remErr } = await removeClubLogo(supabaseAdmin, current.logo_url);
+      if (remErr) console.warn('[clubs] no se pudo borrar el logo:', remErr.message);
+    }
+    res.json(stripSensitiveClubRow(club));
+  } catch (e) {
+    console.error('DELETE /clubs/:id/logo', e);
+    res.status(500).json({ error: e.message });
+  }
+});
 
 router.patch(
   '/:id',

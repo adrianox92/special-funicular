@@ -245,8 +245,50 @@ async function removePrefix(supabase, bucket, prefix, env = process.env) {
   }
 }
 
+/**
+ * Lee un objeto de R2 (bytes + tipo). Devuelve null si R2 no está configurado o el objeto no existe.
+ * @param {string} bucket bucket lógico
+ * @param {string} objectPath
+ * @returns {Promise<{ buffer: Buffer, contentType: string }|null>}
+ */
+async function getR2Object(bucket, objectPath, env = process.env) {
+  if (!r2ClientOverride && !r2Config(env)) return null;
+  const { GetObjectCommand } = require('@aws-sdk/client-s3');
+  try {
+    const out = await r2Send(
+      new GetObjectCommand({ Bucket: r2Config(env)?.bucket, Key: r2ObjectKey(bucket, objectPath) }),
+      env,
+    );
+    if (!out || !out.Body) return null;
+    const bytes = await out.Body.transformToByteArray();
+    return { buffer: Buffer.from(bytes), contentType: out.ContentType || 'application/octet-stream' };
+  } catch (e) {
+    if (e && (e.name === 'NoSuchKey' || e.$metadata?.httpStatusCode === 404)) return null;
+    throw e;
+  }
+}
+
+/**
+ * `<bucket>/<ruta>` de una URL del proxy R2 (`…/api/img/r2/<bucket>/<ruta>`).
+ * @param {string} publicUrl
+ * @returns {{ bucket: string, objectPath: string }|null}
+ */
+function r2LocationFromPublicUrl(publicUrl) {
+  if (!isR2PublicUrl(publicUrl)) return null;
+  const pathname = new URL(publicUrl, 'https://placeholder.invalid').pathname;
+  const segments = pathname
+    .slice(R2_PROXY_PATH_PREFIX.length)
+    .split('/')
+    .filter(Boolean)
+    .map((seg) => decodeURIComponent(seg));
+  if (segments.length < 2 || segments.some((seg) => seg === '..' || seg === '.')) return null;
+  return { bucket: segments[0], objectPath: segments.slice(1).join('/') };
+}
+
 module.exports = {
   PROVIDER_R2,
+  getR2Object,
+  r2LocationFromPublicUrl,
   PROVIDER_SUPABASE,
   uploadProvider,
   r2Config,

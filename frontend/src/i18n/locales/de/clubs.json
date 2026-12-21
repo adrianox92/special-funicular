@@ -79,7 +79,17 @@
       "calendar": "Kalender",
       "circuits": "Strecken",
       "leagues": "Ligen"
-    }
+    },
+    "logoLabel": "Vereinslogo",
+    "logoUpload": "Logo hochladen",
+    "logoChange": "Logo ändern",
+    "logoRemove": "Entfernen",
+    "logoHint": "PNG, JPG, WebP oder SVG (max. 5 MB). Am besten quadratisch mit transparentem Hintergrund. Erscheint im Social-Media-Bild der Vereinswettbewerbe.",
+    "logoSaved": "Logo aktualisiert",
+    "logoRemoved": "Logo entfernt",
+    "logoError": "Logo konnte nicht aktualisiert werden",
+    "logoTooBig": "Das Logo darf höchstens 5 MB groß sein",
+    "logoAlt": "Vereinslogo"
   },
   "circuitsPanel": {
     "loadError": "Strecken konnten nicht geladen werden",

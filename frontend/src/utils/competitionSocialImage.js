@@ -460,6 +460,28 @@ function drawRows(ctx, rows, data, labels, { W, M, y, rowH, isStory }) {
   ctx.textBaseline = 'alphabetic';
 }
 
+/** Logo del club arriba a la derecha, sobre una placa blanca para que se lea con cualquier logo. */
+function drawClubLogo(ctx, img, { W, M, isStory }) {
+  if (!img || !img.width || !img.height) return;
+  const box = isStory ? 156 : 116;
+  const pad = isStory ? 16 : 12;
+  const x = W - M - box;
+  const y = isStory ? 64 : 44;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, x, y, box, box, isStory ? 28 : 22);
+  ctx.fill();
+  ctx.restore();
+  const inner = box - pad * 2;
+  const scale = Math.min(inner / img.width, inner / img.height);
+  const w = img.width * scale;
+  const h = img.height * scale;
+  ctx.drawImage(img, x + (box - w) / 2, y + (box - h) / 2, w, h);
+}
+
 function drawFooter(ctx, data, labels, { W, H, M, isStory }) {
   const y = H - (isStory ? 92 : 62);
   ctx.fillStyle = C.red;
@@ -492,8 +514,9 @@ function drawFooter(ctx, data, labels, { W, H, M, isStory }) {
  * @param {object} options.labels — textos traducidos: results, fastestLap, pointsShort, tagline,
  *   date, roundsText, driversText
  * @param {HTMLImageElement|null} [options.logo]
+ * @param {HTMLImageElement|null} [options.clubLogo] — logo del club (arriba a la derecha)
  */
-export function drawCompetitionSocialImage(canvas, data, { format = 'story', labels, logo = null }) {
+export function drawCompetitionSocialImage(canvas, data, { format = 'story', labels, logo = null, clubLogo = null }) {
   const { width: W, height: H } = SOCIAL_FORMATS[format] || SOCIAL_FORMATS.story;
   const isStory = format === 'story';
   canvas.width = W;
@@ -502,6 +525,7 @@ export function drawCompetitionSocialImage(canvas, data, { format = 'story', lab
   const M = isStory ? 72 : 60;
 
   drawBackground(ctx, W, H);
+  drawClubLogo(ctx, clubLogo, { W, M, isStory });
   const headerBottom = drawHeader(ctx, data, labels, logo, { W, M, isStory });
 
   const footerTop = H - (isStory ? 150 : 104);
@@ -535,7 +559,7 @@ export function drawCompetitionSocialImage(canvas, data, { format = 'story', lab
   return canvas;
 }
 
-/** Carga el logo de la cabecera (versión para fondo oscuro). Nunca rechaza. */
+/** Carga una imagen (por defecto el logo de la cabecera, versión para fondo oscuro). Nunca rechaza. */
 export function loadSocialLogo(src = '/logo-hero-dark.png') {
   return new Promise((resolve) => {
     const img = new Image();
