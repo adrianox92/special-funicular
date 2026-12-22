@@ -242,7 +242,7 @@
     "neverUsed": "Noch keine Ereignisse empfangen.",
     "guideTitle": "So richtest du es in SmartRace ein",
     "guide1": "Öffne in SmartRace Einstellungen → Datenschnittstelle und aktiviere sie.",
-    "guide2": "Füge die URL oben in das URL-Feld ein.",
+    "guide2": "Füge die URL oben genau so, beginnend mit https://www., in das URL-Feld ein.",
     "guide3": "Aktiviere die Ereignisse Lap, Event und Miscellaneous.",
     "guide4": "Fahre wie immer. Danach erscheint die Session hier und verknüpfte Autos werden automatisch gespeichert.",
     "openSession": "Laufende Session auf {{track}}: {{laps}} Runden empfangen.",
@@ -291,10 +291,18 @@
       "savedIn": "Gespeichert bei {{vehicle}}",
       "ignored": "Nicht meins",
       "notMine": "Nicht meins",
-      "otherVehicle": "Anderes Auto…",
       "searchVehicle": "In deiner Garage suchen…",
       "noVehicles": "Keine Treffer",
-      "linkHint": "Tippe auf ein Auto aus deiner Garage, um die Session zu speichern. Gehört es einem anderen Fahrer, markiere es als „Nicht meins“."
+      "linkHint": "Wähle das Auto aus deiner Garage und tippe auf Speichern. Die Zuordnung wird für künftige Sessions gemerkt. Gehört es einem anderen Fahrer, markiere es als „Nicht meins“.",
+      "save": "Speichern",
+      "chooseVehicle": "Wähle ein Auto aus deiner Garage",
+      "suggested": "Vorschläge",
+      "garage": "Deine Garage",
+      "showLaps": "Runden anzeigen",
+      "hideLaps": "Runden ausblenden",
+      "bestLabel": "Beste",
+      "carsCount_one": "{{count}} Auto",
+      "carsCount_other": "{{count}} Autos"
     }
   }
 }

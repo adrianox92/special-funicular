@@ -8,6 +8,10 @@ con `recorded_from = 'smartrace'`.
 
 1. Perfil → bloque **SmartRace** → **Conectar SmartRace**. Se genera una URL privada:
    `https://www.slotdatabase.es/api/sync/smartrace/<token>`.
+   Tiene que ir con `https://www.` delante. `slotdatabase.es` sin `www` responde con una redirección 307
+   y SmartRace no sigue redirecciones en sus POST, así que no llega nada. Tampoco funciona sin `https://`.
+   Probado el 22/12/2026 con SmartRace en Android 13: envía los POST desde la app nativa
+   (User-Agent `Dalvik/...`, sin cabecera Origin ni preflight).
 2. En SmartRace: Ajustes → Data Interface → activar, pegar la URL y activar los eventos **Lap**, **Event** y **Miscellaneous**.
 3. Correr como siempre. Al acabar la sesión aparece en `/integrations/smartrace`.
 4. Emparejar cada coche de SmartRace con uno del garaje (sugerencias por marca y modelo). El vínculo se recuerda:
