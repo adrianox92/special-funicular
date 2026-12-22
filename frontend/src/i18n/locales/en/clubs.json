@@ -142,6 +142,7 @@
     "addGuestMember": "Add member without account",
     "addGuestDescription": "Create a local profile for someone in the club who does not have an account yet.",
     "guestMember": "Guest member",
+    "unnamedPilot": "Unnamed driver",
     "guestBadge": "No account",
     "linkedBadge": "Linked",
     "name": "Name",

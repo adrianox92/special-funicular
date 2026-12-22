@@ -316,3 +316,65 @@ describe('buildClubCircuitLeaderboard — competition_timings', () => {
     expect(result.entries[0].best_lap_seconds).toBe(5.01);
   });
 });
+
+describe('buildClubCircuitLeaderboard — nombre del piloto', () => {
+  const lap = (userId, seconds) => ({
+    id: `vt-${userId}`,
+    best_lap_time: `00:${seconds}`,
+    best_lap_timestamp: seconds,
+    timing_date: '2026-09-23',
+    lane: '1',
+    laps: 10,
+    consistency_score: null,
+    vehicles: { id: `v-${userId}`, user_id: userId, model: 'Coche', type: 'GT' },
+  });
+
+  function setup({ profiles = [], guests = [], authUsers = {} }) {
+    const users = ['u1', 'u2'];
+    const supabase = createSupabaseMock({
+      vehicle_timings: async () => ({ data: [lap('u1', 10.794), lap('u2', 11.88)], error: null }),
+      club_members: async () => ({ data: users.map((user_id) => ({ user_id })), error: null }),
+      clubs: async () => ({ data: [{ owner_user_id: 'u1' }], error: null }),
+      club_guest_members: async (state) => ({
+        data: guests.filter((g) => (state.inValues.linked_user_id || []).includes(g.linked_user_id)),
+        error: null,
+      }),
+      pilot_public_profiles: async () => ({ data: profiles, error: null }),
+    });
+    const getUserById = jest.fn(async (id) => ({ data: { user: authUsers[id] || { id } }, error: null }));
+    supabase.auth = { admin: { getUserById } };
+    return { supabase, getUserById };
+  }
+
+  const run = async (supabase) =>
+    (await buildClubCircuitLeaderboard(supabase, { clubId: 'c', circuitId: 'x' })).entries.map(
+      (e) => e.display_name,
+    );
+  const adrian = { user_id: 'u1', display_name: 'Adrian', slug: 'adrian', enabled: true };
+
+  it('sin nombre en la ficha pública usa el de la cuenta', async () => {
+    const { supabase, getUserById } = setup({
+      profiles: [adrian, { user_id: 'u2', display_name: '  ', slug: null, enabled: false }],
+      authUsers: { u2: { user_metadata: { full_name: 'Juan Carlos' } } },
+    });
+    expect(await run(supabase)).toEqual(['Adrian', 'Juan Carlos']);
+    expect(getUserById).toHaveBeenCalledTimes(1);
+  });
+
+  it('prefiere el nombre del invitado vinculado en el club', async () => {
+    const { supabase, getUserById } = setup({
+      profiles: [adrian],
+      guests: [{ name: 'J. Carlos', linked_user_id: 'u2' }],
+    });
+    expect(await run(supabase)).toEqual(['Adrian', 'J. Carlos']);
+    expect(getUserById).not.toHaveBeenCalled();
+  });
+
+  it('no expone el email si la cuenta no tiene nombre', async () => {
+    const { supabase } = setup({
+      profiles: [adrian],
+      authUsers: { u2: { email: 'privado@example.com', user_metadata: {} } },
+    });
+    expect(await run(supabase)).toEqual(['Adrian', null]);
+  });
+});

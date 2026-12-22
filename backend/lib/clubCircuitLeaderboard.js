@@ -1,5 +1,49 @@
 const { timeToSeconds } = require('./positionTracker');
 const { bestLapSecondsFromTimingRow } = require('./personalBest');
+const { displayNameFromAuthUser } = require('./clubMembers');
+
+function cleanName(value) {
+  const name = value == null ? '' : String(value).trim();
+  return name || null;
+}
+
+/**
+ * Nombre de los pilotos con cuenta que no lo han puesto en su ficha pública:
+ * primero el de su ficha de invitado vinculada en este club y, si no, el de su cuenta.
+ * Nunca usa el email ni el driver_name de competición (el coche puede llevarlo otra persona).
+ * @returns {Promise<Map<string, string>>}
+ */
+async function loadFallbackNames(supabase, clubId, userIds) {
+  const names = new Map();
+  if (userIds.length === 0) return names;
+
+  const { data: guests, error } = await supabase
+    .from('club_guest_members')
+    .select('name, linked_user_id')
+    .eq('club_id', clubId)
+    .in('linked_user_id', userIds);
+  if (error) console.error('loadFallbackNames club_guest_members', error);
+  for (const g of guests || []) {
+    const name = cleanName(g.name);
+    if (name && g.linked_user_id) names.set(g.linked_user_id, name);
+  }
+
+  await Promise.all(
+    userIds
+      .filter((id) => !names.has(id))
+      .map(async (id) => {
+        try {
+          const { data, error: authErr } = await supabase.auth.admin.getUserById(id);
+          if (authErr) throw authErr;
+          const name = displayNameFromAuthUser(data?.user);
+          if (name) names.set(id, name);
+        } catch (e) {
+          console.error('loadFallbackNames getUserById', id, e);
+        }
+      }),
+  );
+  return names;
+}
 
 function parsePeriodFilter(period) {
   const p = period ? String(period).trim().toLowerCase() : '';
@@ -323,6 +367,12 @@ async function buildClubCircuitLeaderboard(supabase, { clubId, circuitId, lane, 
     }
   }
 
+  const fallbackNames = await loadFallbackNames(
+    supabase,
+    clubId,
+    userIds.filter((id) => !cleanName(profileByUser.get(id)?.display_name)),
+  );
+
   const combined = [
     ...[...bestByUser.values()].map((entry) => {
       const profile = profileByUser.get(entry.user_id);
@@ -330,7 +380,7 @@ async function buildClubCircuitLeaderboard(supabase, { clubId, circuitId, lane, 
         user_id: entry.user_id,
         guest_member_id: null,
         is_guest: false,
-        display_name: profile?.display_name || null,
+        display_name: cleanName(profile?.display_name) || fallbackNames.get(entry.user_id) || null,
         pilot_slug: profile?.enabled ? profile.slug : null,
         best_lap_time: entry.best_lap_time,
         best_lap_seconds: entry.lapSeconds,

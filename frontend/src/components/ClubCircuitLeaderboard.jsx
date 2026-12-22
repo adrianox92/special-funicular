@@ -168,10 +168,10 @@ const ClubCircuitLeaderboard = ({ clubId, circuitId, circuits = [], publicSlug }
                         </>
                       ) : row.pilot_slug ? (
                         <Link to={`/pilot/${row.pilot_slug}`} className="hover:underline">
-                          {row.display_name || 'Piloto'}
+                          {row.display_name || t('guestMembers.unnamedPilot')}
                         </Link>
                       ) : (
-                        row.display_name || `Piloto ${String(row.user_id).slice(0, 8)}…`
+                        row.display_name || t('guestMembers.unnamedPilot')
                       )}
                     </span>
                   </TableCell>
