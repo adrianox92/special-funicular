@@ -105,7 +105,7 @@ Recomprueba las ofertas scrapeadas y busca referencias nuevas. La ficha solo ens
 Hay dos formas de leer una tienda:
 
 - **Con listado** (WooCommerce, Shopify, Slotmania, Cocheslot, HTYC, Cric Crac y Evotec): se lee entera cada día. En Cric Crac se pide solo lo que está en stock. En Cric Crac y Evotec, una oferta que falta en el listado se comprueba en su ficha antes de retirarla.
-- **Sin listado** (Ministry of Hobby, Slot Car Union, Joaquimoslot y Aloyshop): se revisan al menos 40 ofertas guardadas por tienda, primero las que están en stock, y se buscan hasta 80 referencias que ya están en stock en otra tienda. Las recién aparecidas van delante y el resto avanza por turnos cada día. Estas tiendas se leen a la vez, con un tope de 5 minutos cada una.
+- **Sin listado** (Ministry of Hobby, Slot Car Union, Joaquimoslot y Aloyshop): se revisan al menos 40 ofertas guardadas por tienda, primero las que están en stock (todas en un máximo de 3 días, si da tiempo), y se buscan hasta 80 referencias que ya están en stock en otra tienda. Las recién aparecidas van delante y el resto avanza por turnos cada día. Estas tiendas se leen a la vez, con un tope de 5 minutos cada una.
 
 Si el precio baja, la ficha muestra el anterior tachado y el nuevo al lado.
 

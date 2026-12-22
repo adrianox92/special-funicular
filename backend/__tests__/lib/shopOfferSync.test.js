@@ -844,7 +844,11 @@ describe('tiendas sin listado', () => {
     ];
     expect(pickRechecks(offers, 4).map((row) => row.id)).toEqual(['s2', 's3', 's1', 'o2']);
     const many = Array.from({ length: 600 }, (_, i) => offer(`s${i}`, true, 20));
-    expect(pickRechecks(many, 40)).toHaveLength(100);
+    expect(pickRechecks(many, 40)).toHaveLength(200);
+    const soldOut = Array.from({ length: 50 }, (_, i) => offer(`o${i}`, false, 20));
+    const mixed = pickRechecks([...many, ...soldOut], 40);
+    expect(mixed.filter((row) => row.in_stock)).toHaveLength(200);
+    expect(mixed.filter((row) => !row.in_stock)).toHaveLength(10);
   });
 
   function searchIo(overrides = {}) {

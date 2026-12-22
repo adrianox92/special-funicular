@@ -5,8 +5,8 @@ const { POSTGREST_IN_FILTER_CHUNK, chunkArray } = require('./postgrestInFilter')
 const STOCK_FRESH_MS = 8 * 24 * 60 * 60 * 1000;
 /** Mínimo de ofertas guardadas que se revisan por tienda. Sube si hay muchas en stock. */
 const RECHECK_PER_SHOP = 40;
-/** Con 8 días de vigencia, revisar todo el stock cada 6 deja margen para un día fallido. */
-const RECHECK_CYCLE_DAYS = 6;
+/** Días en los que se revisa todo el stock de una tienda sin listado. */
+const RECHECK_CYCLE_DAYS = 3;
 /** Parte de las revisiones reservada a las agotadas, para ver si han vuelto. */
 const RESTOCK_SHARE = 0.25;
 const DISCOVER_PER_SHOP = 80;
@@ -353,10 +353,9 @@ function byOldestAttempt(left, right) {
 function pickRechecks(offers, limit = RECHECK_PER_SHOP) {
   const stocked = offers.filter((offer) => offer.in_stock !== false).sort(byOldestAttempt);
   const soldOut = offers.filter((offer) => offer.in_stock === false).sort(byOldestAttempt);
-  const total = Math.max(limit, Math.ceil(stocked.length / RECHECK_CYCLE_DAYS));
   const reserved = Math.min(soldOut.length, Math.floor(limit * RESTOCK_SHARE));
-  const live = stocked.slice(0, total - reserved);
-  return [...live, ...soldOut.slice(0, total - live.length)];
+  const live = stocked.slice(0, Math.max(limit - reserved, Math.ceil(stocked.length / RECHECK_CYCLE_DAYS)));
+  return [...live, ...soldOut.slice(0, Math.max(reserved, limit - live.length))];
 }
 
 /**
