@@ -242,7 +242,7 @@
     "neverUsed": "Aún no ha llegado ningún evento.",
     "guideTitle": "Cómo configurarlo en SmartRace",
     "guide1": "En SmartRace, abre Ajustes → Data Interface y activa la interfaz.",
-    "guide2": "Pega la URL de arriba en el campo URL.",
+    "guide2": "Pega la URL de arriba tal cual, empezando por https://www., en el campo URL.",
     "guide3": "Activa los eventos Lap, Event y Miscellaneous.",
     "guide4": "Corre como siempre. Al terminar, la sesión aparece aquí y los coches vinculados se guardan solos.",
     "openSession": "Sesión en curso en {{track}}: {{laps}} vueltas recibidas.",
@@ -291,10 +291,18 @@
       "savedIn": "Guardado en {{vehicle}}",
       "ignored": "No es mío",
       "notMine": "No es mío",
-      "otherVehicle": "Otro coche…",
       "searchVehicle": "Buscar en tu garaje…",
       "noVehicles": "Sin coincidencias",
-      "linkHint": "Toca un coche de tu garaje para guardar la tanda. Si es de otro piloto, márcalo como «No es mío»."
+      "linkHint": "Elige el coche de tu garaje y pulsa Guardar. El vínculo se recuerda para las próximas tandas. Si es de otro piloto, márcalo como «No es mío».",
+      "save": "Guardar",
+      "chooseVehicle": "Elige un coche de tu garaje",
+      "suggested": "Sugeridos",
+      "garage": "Tu garaje",
+      "showLaps": "Ver vueltas",
+      "hideLaps": "Ocultar vueltas",
+      "bestLabel": "Mejor",
+      "carsCount_one": "{{count}} coche",
+      "carsCount_other": "{{count}} coches"
     }
   }
 }

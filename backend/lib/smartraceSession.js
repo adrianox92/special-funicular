@@ -345,6 +345,8 @@ function normalizeWords(s) {
  * @param {number} [limit]
  * @returns {Array<{ vehicle_id: string, score: number }>}
  */
+const SUGGESTION_RELATIVE_FLOOR = 0.6;
+
 function suggestVehiclesForCar(car, vehicles, limit = 3) {
   const target = normalizeWords(car && car.external_name);
   if (!target.length) return [];
@@ -365,7 +367,12 @@ function suggestVehiclesForCar(car, vehicles, limit = 3) {
     const score = hits / Math.max(words.length, target.length) + manuHit;
     scored.push({ vehicle_id: v.id, score: Math.round(score * 1000) / 1000 });
   }
-  return scored.sort((a, b) => b.score - a.score).slice(0, limit);
+  scored.sort((a, b) => b.score - a.score);
+  if (!scored.length) return [];
+  // Solo sugerencias cercanas a la mejor: evita proponer coches que solo
+  // comparten palabras genéricas ("GT3", "Motorsport") con el de SmartRace.
+  const floor = scored[0].score * SUGGESTION_RELATIVE_FLOOR;
+  return scored.filter((s) => s.score >= floor).slice(0, limit);
 }
 
 module.exports = {

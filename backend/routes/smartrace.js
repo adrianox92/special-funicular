@@ -69,6 +69,8 @@ function logIngest(req, status, extra = {}) {
     method: req.method,
     status,
     token: token ? `${token.slice(0, 8)}…` : null,
+    // Dominio por el que entró (www.slotdatabase.es vía Vercel o onrender.com directo).
+    host: String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim() || null,
     origin: req.headers.origin || null,
     ct: req.headers['content-type'] || null,
     ua: String(req.headers['user-agent'] || '').slice(0, 80) || null,
@@ -272,7 +274,7 @@ accountRouter.get('/sessions', async (req, res) => {
     if (ids.length) {
       const { data, error: carsErr } = await sb
         .from('smartrace_session_cars')
-        .select('id, session_id, controller_id, external_car_id, external_name, driver_name, laps, best_lap_ms, total_ms, vehicle_id, vehicle_timing_id, status, error')
+        .select('id, session_id, controller_id, external_car_id, external_name, driver_name, laps, best_lap_ms, total_ms, lap_times, vehicle_id, vehicle_timing_id, status, error')
         .in('session_id', ids);
       if (carsErr) return sendError(res, carsErr, 'Error al listar sesiones');
       cars = data || [];

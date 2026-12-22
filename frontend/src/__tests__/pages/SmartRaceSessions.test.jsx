@@ -19,7 +19,7 @@ const SESSION = {
   status: 'pending',
   started_at: '2026-12-20T18:00:00Z',
   cars: [
-    { id: 'c-1', session_id: 's-1', external_name: 'Porsche 911 RSR', driver_name: 'Adri', laps: 12, best_lap_ms: 8012, status: 'pending', suggestions: ['v-1'] },
+    { id: 'c-1', session_id: 's-1', external_name: 'Porsche 911 RSR', driver_name: 'Adri', laps: 12, best_lap_ms: 8012, status: 'pending', suggestions: ['v-1'], lap_times: [{ lap: 1, ms: 8300 }, { lap: 2, ms: 8012 }] },
     { id: 'c-2', session_id: 's-1', external_name: 'Ferrari 488', driver_name: 'Invitado', laps: 11, best_lap_ms: 8400, status: 'imported', vehicle_id: 'v-1' },
   ],
 };
@@ -46,7 +46,9 @@ describe('SmartRaceSessions', () => {
     expect(screen.getByText('Porsche 911 RSR')).toBeInTheDocument();
     expect(screen.getByText(/Guardado en Porsche 911 GT3 RSR/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Porsche 911 GT3 RSR' }));
+    // La mejor sugerencia viene preseleccionada: basta con pulsar «Guardar».
+    expect(screen.getByRole('combobox', { name: 'Elige un coche de tu garaje' })).toHaveTextContent('Porsche 911 GT3 RSR');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/integrations/smartrace/cars/c-1/link', { vehicle_id: 'v-1' }),
     );
@@ -60,5 +62,16 @@ describe('SmartRaceSessions', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: /No es mío/ }, { timeout: 4000 }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/integrations/smartrace/cars/c-1/ignore'));
+  });
+
+  test('muestra las vueltas al desplegarlas', async () => {
+    render(
+      <MemoryRouter>
+        <SmartRaceSessions />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Ver vueltas/ }, { timeout: 4000 }));
+    expect(screen.getByText('8.300 s')).toBeInTheDocument();
+    expect(screen.getAllByText('8.012 s').length).toBeGreaterThan(1);
   });
 });

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, ChevronsUpDown, Flag, RefreshCw, Search, Square, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronsUpDown, Flag, RefreshCw, Square, Trash2, X } from 'lucide-react';
 import api from '../lib/axios';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -15,44 +15,78 @@ import { cn } from '../lib/utils';
 import { toIntlLocale } from '../i18n/localeUtils';
 import { formatDateTime, formatLapMs, sessionTypeKey, vehicleLabel } from '../components/integrations/smartraceUi';
 
-function VehiclePicker({ vehicles, onPick, disabled }) {
+function VehiclePicker({ vehicles, suggestions, value, onChange, disabled }) {
   const { t } = useTranslation('profile');
   const [open, setOpen] = useState(false);
+  const selected = value ? vehicles.find((v) => v.id === value) : null;
+  const suggestedIds = new Set(suggestions.map((v) => v.id));
+  const rest = vehicles.filter((v) => !suggestedIds.has(v.id));
+
+  const renderItem = (v) => (
+    <CommandItem
+      key={v.id}
+      value={`${vehicleLabel(v)} ${v.reference || ''} ${v.id}`}
+      onSelect={() => {
+        setOpen(false);
+        onChange(v.id);
+      }}
+    >
+      <Check className={cn('size-4 shrink-0', value === v.id ? 'opacity-100' : 'opacity-0')} aria-hidden />
+      <span className="truncate">{vehicleLabel(v)}</span>
+      {v.reference && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{v.reference}</span>}
+    </CommandItem>
+  );
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" size="sm" role="combobox" aria-expanded={open} disabled={disabled} className="justify-between font-normal">
-          <span className="flex items-center gap-2">
-            <Search className="size-4 opacity-60" aria-hidden />
-            {t('smartrace.sessions.otherVehicle')}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          role="combobox"
+          aria-expanded={open}
+          aria-label={t('smartrace.sessions.chooseVehicle')}
+          disabled={disabled}
+          className="w-full min-w-0 justify-between overflow-hidden font-normal sm:w-72"
+        >
+          <span className={cn('min-w-0 truncate', !selected && 'text-muted-foreground')}>
+            {selected ? vehicleLabel(selected) : t('smartrace.sessions.chooseVehicle')}
           </span>
-          <ChevronsUpDown className="ml-2 size-4 opacity-50" aria-hidden />
+          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-0" align="start">
+      <PopoverContent className="w-[var(--radix-popover-trigger-width)] min-w-72 p-0" align="end">
         <Command>
           <CommandInput placeholder={t('smartrace.sessions.searchVehicle')} />
           <CommandList>
             <CommandEmpty>{t('smartrace.sessions.noVehicles')}</CommandEmpty>
-            <CommandGroup>
-              {vehicles.map((v) => (
-                <CommandItem
-                  key={v.id}
-                  value={`${vehicleLabel(v)} ${v.reference || ''} ${v.id}`}
-                  onSelect={() => {
-                    setOpen(false);
-                    onPick(v.id);
-                  }}
-                >
-                  {vehicleLabel(v)}
-                  {v.reference && <span className="ml-auto text-xs text-muted-foreground">{v.reference}</span>}
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {suggestions.length > 0 && (
+              <CommandGroup heading={t('smartrace.sessions.suggested')}>{suggestions.map(renderItem)}</CommandGroup>
+            )}
+            {rest.length > 0 && <CommandGroup heading={t('smartrace.sessions.garage')}>{rest.map(renderItem)}</CommandGroup>}
           </CommandList>
         </Command>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function LapChips({ laps, bestMs }) {
+  return (
+    <ol className="mt-2 flex flex-wrap gap-1.5">
+      {laps.map((l) => {
+        const best = bestMs != null && Number(l.ms) === Number(bestMs);
+        return (
+          <li key={l.lap}>
+            <Badge variant={best ? 'default' : 'outline'} className="font-mono font-normal tabular-nums">
+              <span className="mr-1 opacity-60">{l.lap}</span>
+              {formatLapMs(l.ms)}
+            </Badge>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -61,22 +95,45 @@ function CarRow({ car, vehiclesById, vehicles, busy, onLink, onIgnore }) {
   const linkedVehicle = car.vehicle_id ? vehiclesById.get(car.vehicle_id) : null;
   const suggestions = (car.suggestions || []).map((id) => vehiclesById.get(id)).filter(Boolean);
   const open = car.status === 'pending' || car.status === 'error';
+  const [selected, setSelected] = useState(suggestions[0]?.id || null);
+  const [showLaps, setShowLaps] = useState(false);
+  const laps = Array.isArray(car.lap_times) ? car.lap_times.filter((l) => l && Number(l.ms) > 0) : [];
+  const name = car.external_name || t('smartrace.sessions.unnamedCar');
 
   return (
-    <li className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between">
+    <li className="grid grid-cols-1 gap-3 py-4 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
       <div className="min-w-0">
-        <p className="font-medium truncate">{car.external_name || t('smartrace.sessions.unnamedCar')}</p>
-        <p className="text-sm text-muted-foreground">
-          {[car.driver_name, t('smartrace.sessions.laps', { count: car.laps }), t('smartrace.sessions.best', { time: formatLapMs(car.best_lap_ms) })]
-            .filter(Boolean)
-            .join(' · ')}
+        <p className="font-medium leading-snug break-words" title={name}>
+          {name}
         </p>
-        {car.status === 'error' && car.error && <p className="text-sm text-destructive mt-1">{car.error}</p>}
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          {car.driver_name && <span>{car.driver_name}</span>}
+          <span>{t('smartrace.sessions.laps', { count: car.laps || 0 })}</span>
+          <span>
+            {t('smartrace.sessions.bestLabel')}{' '}
+            <span className="font-mono tabular-nums text-foreground">{formatLapMs(car.best_lap_ms)}</span>
+          </span>
+          {laps.length > 0 && (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-sm"
+              aria-expanded={showLaps}
+              onClick={() => setShowLaps((v) => !v)}
+            >
+              {showLaps ? t('smartrace.sessions.hideLaps') : t('smartrace.sessions.showLaps')}
+              <ChevronDown className={cn('ml-1 size-3.5 transition-transform', showLaps && 'rotate-180')} aria-hidden />
+            </Button>
+          )}
+        </div>
+        {showLaps && <LapChips laps={laps} bestMs={car.best_lap_ms} />}
+        {car.status === 'error' && car.error && <p className="mt-1 text-sm text-destructive">{car.error}</p>}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-2 md:justify-end">
         {car.status === 'imported' && (
-          <Badge variant="secondary" className="gap-1">
+          <Badge variant="secondary" className="gap-1 font-normal">
             <Check className="size-3" aria-hidden />
             {linkedVehicle ? t('smartrace.sessions.savedIn', { vehicle: vehicleLabel(linkedVehicle) }) : t('smartrace.sessions.saved')}
           </Badge>
@@ -84,12 +141,13 @@ function CarRow({ car, vehiclesById, vehicles, busy, onLink, onIgnore }) {
         {car.status === 'ignored' && <Badge variant="outline">{t('smartrace.sessions.ignored')}</Badge>}
         {open && (
           <>
-            {suggestions.map((v) => (
-              <Button key={v.id} size="sm" onClick={() => onLink(car, v.id)} disabled={busy}>
-                {vehicleLabel(v)}
-              </Button>
-            ))}
-            <VehiclePicker vehicles={vehicles} onPick={(id) => onLink(car, id)} disabled={busy} />
+            <div className="w-full min-w-0 sm:w-auto">
+              <VehiclePicker vehicles={vehicles} suggestions={suggestions} value={selected} onChange={setSelected} disabled={busy} />
+            </div>
+            <Button size="sm" onClick={() => onLink(car, selected)} disabled={busy || !selected}>
+              <Check className="size-4 mr-1" aria-hidden />
+              {t('smartrace.sessions.save')}
+            </Button>
             <Button size="sm" variant="ghost" onClick={() => onIgnore(car)} disabled={busy}>
               <X className="size-4 mr-1" aria-hidden />
               {t('smartrace.sessions.notMine')}
@@ -245,19 +303,30 @@ export default function SmartRaceSessions() {
             const canDiscard = s.status === 'pending';
             return (
               <Card key={s.id}>
-                <CardHeader className="pb-2">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <CardTitle className="text-lg">{s.track_name || t('smartrace.unknownTrack')}</CardTitle>
-                      <CardDescription>
-                        {[t(`smartrace.types.${sessionTypeKey(s.type)}`), formatDateTime(s.started_at, locale)].filter(Boolean).join(' · ')}
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <CardTitle className="text-lg">{s.track_name || t('smartrace.unknownTrack')}</CardTitle>
+                        <Badge variant="outline" className="font-normal">{t(`smartrace.types.${sessionTypeKey(s.type)}`)}</Badge>
+                        {(filter === 'all' || s.status !== 'pending') && (
+                          <Badge variant={STATUS_VARIANT[s.status] || 'outline'}>{t(`smartrace.status.${s.status}`)}</Badge>
+                        )}
+                      </div>
+                      <CardDescription className="mt-1">
+                        {[
+                          formatDateTime(s.started_at, locale),
+                          t('smartrace.sessions.carsCount', { count: s.cars.length }),
+                          t('smartrace.sessions.laps', { count: s.lap_count || s.cars.reduce((n, c) => n + (c.laps || 0), 0) }),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </CardDescription>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1">
                       {busy && <Spinner className="size-4" />}
-                      <Badge variant={STATUS_VARIANT[s.status] || 'outline'}>{t(`smartrace.status.${s.status}`)}</Badge>
                       {canDiscard && (
-                        <Button size="sm" variant="ghost" onClick={() => discard(s)} disabled={busy} aria-label={t('smartrace.sessions.discard')}>
+                        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => discard(s)} disabled={busy} aria-label={t('smartrace.sessions.discard')}>
                           <Trash2 className="size-4" aria-hidden />
                           <span className="ml-1 hidden sm:inline">{t('smartrace.sessions.discard')}</span>
                         </Button>
@@ -279,9 +348,6 @@ export default function SmartRaceSessions() {
                       />
                     ))}
                   </ul>
-                  {s.status === 'pending' && (
-                    <p className="mt-2 text-xs text-muted-foreground">{t('smartrace.sessions.linkHint')}</p>
-                  )}
                 </CardContent>
               </Card>
             );

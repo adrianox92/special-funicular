@@ -242,7 +242,7 @@
     "neverUsed": "No events received yet.",
     "guideTitle": "How to set it up in SmartRace",
     "guide1": "In SmartRace, open Settings → Data Interface and turn the interface on.",
-    "guide2": "Paste the URL above into the URL field.",
+    "guide2": "Paste the URL above exactly as shown, starting with https://www., into the URL field.",
     "guide3": "Enable the Lap, Event and Miscellaneous events.",
     "guide4": "Race as usual. When you finish, the session appears here and linked cars are saved automatically.",
     "openSession": "Session in progress at {{track}}: {{laps}} laps received.",
@@ -291,10 +291,18 @@
       "savedIn": "Saved to {{vehicle}}",
       "ignored": "Not mine",
       "notMine": "Not mine",
-      "otherVehicle": "Other car…",
       "searchVehicle": "Search your garage…",
       "noVehicles": "No matches",
-      "linkHint": "Tap a car from your garage to save the session. If it belongs to another driver, mark it as “Not mine”."
+      "linkHint": "Pick the car from your garage and press Save. The link is remembered for future sessions. If it belongs to another driver, mark it as “Not mine”.",
+      "save": "Save",
+      "chooseVehicle": "Choose a car from your garage",
+      "suggested": "Suggested",
+      "garage": "Your garage",
+      "showLaps": "Show laps",
+      "hideLaps": "Hide laps",
+      "bestLabel": "Best",
+      "carsCount_one": "{{count}} car",
+      "carsCount_other": "{{count}} cars"
     }
   }
 }

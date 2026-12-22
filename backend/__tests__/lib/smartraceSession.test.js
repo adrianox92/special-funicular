@@ -200,6 +200,16 @@ describe('suggestVehiclesForCar', () => {
     expect(s.map((x) => x.vehicle_id)).not.toContain('b');
   });
 
+  it('descarta coincidencias débiles frente a la mejor', () => {
+    const cars = [
+      { id: 'aston', manufacturer: 'Carrera', model: 'Aston Martin Vantage GT3 "Optimum Motorsport, No.96"' },
+      { id: 'mcl1', manufacturer: 'Carrera', model: 'McLaren 720S GT3 "Dörr Motorsport, No.85" DTM 2024' },
+      { id: 'mcl2', manufacturer: 'Carrera', model: 'McLaren 720S GT3 "Dörr Motorsport, No.85" DTM 2024' },
+    ];
+    const s = suggestVehiclesForCar({ external_name: 'Aston Martin Vantage GT3 "Optimum Motorsport, No.96"' }, cars);
+    expect(s.map((x) => x.vehicle_id)).toEqual(['aston']);
+  });
+
   it('sin nombre no sugiere nada', () => {
     expect(suggestVehiclesForCar({ external_name: null }, garage)).toEqual([]);
   });
