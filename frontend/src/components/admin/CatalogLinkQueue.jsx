@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Car, Check, Link2, RefreshCw, Search } from 'lucide-react';
+import { ArrowRight, Check, Link2, RefreshCw, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../../lib/axios';
 import { cn } from '../../lib/utils';
-import CatalogListingImage from '../CatalogListingImage';
 import { Alert, AlertDescription } from '../ui/alert';
 import {
   AlertDialog,
@@ -126,21 +125,12 @@ function Reasons({ reasons = [] }) {
 
 function CatalogItemSummary({ item, children }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3">
-      <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted">
-        {item.image_url ? (
-          <CatalogListingImage imageUrl={item.image_url} sizes="56px" className="size-full object-cover" />
-        ) : (
-          <Car className="size-5 text-muted-foreground" aria-hidden />
-        )}
-      </div>
-      <div className="min-w-0 space-y-0.5 text-left">
-        <p className="font-mono text-sm font-medium">{item.reference || 'Sin referencia'}</p>
-        <p className="break-words text-sm">
-          {[item.manufacturer, item.model_name].filter(Boolean).join(' · ')}
-        </p>
-        {children}
-      </div>
+    <div className="min-w-0 flex-1 space-y-0.5 text-left">
+      <p className="font-mono text-sm font-medium">{item.reference || 'Sin referencia'}</p>
+      <p className="break-words text-sm">
+        {[item.manufacturer, item.model_name].filter(Boolean).join(' · ')}
+      </p>
+      {children}
     </div>
   );
 }

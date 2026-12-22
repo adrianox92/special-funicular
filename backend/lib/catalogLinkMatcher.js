@@ -356,7 +356,6 @@ function toCandidate({ entry, score, reasons }) {
     reference: text(item.reference),
     manufacturer: item.manufacturer ?? null,
     model_name: item.model_name ?? null,
-    image_url: item.image_url ?? null,
     score,
     reasons,
   };

@@ -19,7 +19,7 @@ const ID_CHUNK = 100;
 const CONFIDENCES = ['high', 'review', 'none'];
 
 const CATALOG_SELECT =
-  'id, reference, ean, manufacturer_id, manufacturer, model_name, dorsal, car_make, car_model, image_url';
+  'id, reference, ean, manufacturer_id, manufacturer, model_name, dorsal, car_make, car_model';
 
 let cache = null;
 let pending = null;

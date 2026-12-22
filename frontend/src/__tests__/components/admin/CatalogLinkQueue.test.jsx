@@ -9,8 +9,6 @@ jest.mock('../../../lib/axios', () => ({
   default: { get: jest.fn(), post: jest.fn() },
 }));
 
-jest.mock('../../../components/CatalogListingImage', () => ({ __esModule: true, default: () => null }));
-
 jest.mock('../../../components/ui/switch', () => ({
   Switch: ({ id, checked, onCheckedChange }) => (
     <input id={id} type="checkbox" checked={checked} onChange={(e) => onCheckedChange(e.target.checked)} />
