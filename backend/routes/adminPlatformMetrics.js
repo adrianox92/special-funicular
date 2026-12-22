@@ -9,6 +9,7 @@ const {
   parseRefsGapQuery,
   buildMissingCatalogRpcParams,
 } = require('../lib/adminVehicleRefsQuery');
+const { listQueue, searchCatalog, linkVehicles } = require('../lib/catalogLinkQueue');
 
 const router = express.Router();
 
@@ -381,6 +382,98 @@ router.get('/mcp-catalog-usage', async (req, res) => {
   } catch (err) {
     console.error('mcp-catalog-usage:', err);
     res.status(err.statusCode || 500).json({ error: err.message || 'Error al leer el uso del catálogo' });
+  }
+});
+
+/** Cliente service-role si quien llama es administrador; si no, ya ha respondido con el error. */
+function requireAdminClient(req, res) {
+  if (!assertLicenseAdmin(req, res)) return null;
+  const admin = getServiceClient();
+  if (!admin) {
+    res.status(503).json({
+      error: 'Servicio no disponible: falta SUPABASE_SERVICE_ROLE_KEY en el servidor.',
+    });
+  }
+  return admin || null;
+}
+
+function parseIntInRange(raw, fallback, min, max) {
+  const n = Number.parseInt(String(raw ?? ''), 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+}
+
+/**
+ * GET /catalog-link-queue?confidence=high|review|none&missing_reference=&q=&limit=&offset=&refresh=
+ * Vehículos sin ficha de catálogo, agrupados, con las fichas propuestas y su confianza.
+ */
+router.get('/catalog-link-queue', async (req, res) => {
+  try {
+    const admin = requireAdminClient(req, res);
+    if (!admin) return;
+    res.json(
+      await listQueue(admin, {
+        confidence: String(req.query.confidence ?? ''),
+        missingReference: req.query.missing_reference === 'true',
+        q: String(req.query.q ?? '').slice(0, 100),
+        limit: parseIntInRange(req.query.limit, 25, 1, 100),
+        offset: parseIntInRange(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER),
+        refresh: req.query.refresh === 'true',
+      }),
+    );
+  } catch (err) {
+    console.error('catalog-link-queue:', err);
+    res.status(500).json({ error: err?.message || 'Error interno' });
+  }
+});
+
+/** GET /catalog-link-queue/search?q= — búsqueda manual de una ficha. */
+router.get('/catalog-link-queue/search', async (req, res) => {
+  try {
+    const admin = requireAdminClient(req, res);
+    if (!admin) return;
+    res.json({ items: await searchCatalog(admin, String(req.query.q ?? '').slice(0, 100)) });
+  } catch (err) {
+    console.error('catalog-link-queue search:', err);
+    res.status(500).json({ error: err?.message || 'Error interno' });
+  }
+});
+
+/** POST /catalog-link-queue/link — body: { links: [{ vehicle_ids, catalog_item_id }] } */
+router.post('/catalog-link-queue/link', async (req, res) => {
+  try {
+    const admin = requireAdminClient(req, res);
+    if (!admin) return;
+    const links = Array.isArray(req.body?.links) ? req.body.links : [];
+    const valid = links.every(
+      (l) =>
+        isUuid(l?.catalog_item_id) &&
+        Array.isArray(l.vehicle_ids) &&
+        l.vehicle_ids.length > 0 &&
+        l.vehicle_ids.every(isUuid),
+    );
+    if (links.length === 0 || links.length > 100 || !valid) {
+      return res.status(400).json({
+        error: 'links debe tener entre 1 y 100 elementos con vehicle_ids y catalog_item_id válidos.',
+      });
+    }
+
+    let updatedCount = 0;
+    const errors = [];
+    for (const link of links) {
+      try {
+        updatedCount += await linkVehicles(admin, link.vehicle_ids, link.catalog_item_id);
+      } catch (err) {
+        console.error('catalog-link-queue link:', err);
+        errors.push({ catalog_item_id: link.catalog_item_id, error: err.message, status: err.statusCode });
+      }
+    }
+    if (errors.length === links.length) {
+      return res.status(errors[0].status || 500).json({ error: errors[0].error });
+    }
+    res.json({ updated_count: updatedCount, failed_count: errors.length });
+  } catch (err) {
+    console.error('catalog-link-queue link:', err);
+    res.status(500).json({ error: err?.message || 'Error interno' });
   }
 });
 

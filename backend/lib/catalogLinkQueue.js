@@ -1,0 +1,192 @@
+'use strict';
+
+const { normalizeIdentityText } = require('./catalogCarIdentity');
+const { CATALOG_TECH_SPEC_COLUMNS, CATALOG_TECH_SPEC_SELECT, fillEmptyTechSpecsFromCatalog } = require('./catalogTechSpecs');
+const {
+  buildCatalogIndex,
+  compact,
+  groupVehicles,
+  matchVehicle,
+  searchCatalogIndex,
+} = require('./catalogLinkMatcher');
+
+const PAGE_SIZE = 1000;
+const CACHE_MS = 5 * 60 * 1000;
+/** Cada cuántos grupos se cede el hilo para no bloquear otras peticiones. */
+const YIELD_EVERY = 100;
+/** Los ids viajan en la URL de PostgREST; en lotes para no pasarse de longitud. */
+const ID_CHUNK = 100;
+const CONFIDENCES = ['high', 'review', 'none'];
+
+const CATALOG_SELECT =
+  'id, reference, ean, manufacturer_id, manufacturer, model_name, dorsal, car_make, car_model, image_url';
+
+let cache = null;
+let pending = null;
+
+async function fetchAll(buildQuery) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await buildQuery()
+      .order('id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw new Error(error.message || 'Error al leer de la base de datos');
+    rows.push(...(data || []));
+    if ((data || []).length < PAGE_SIZE) return rows;
+  }
+}
+
+async function buildQueue(admin) {
+  const [items, aliases, brands, vehicles] = await Promise.all([
+    fetchAll(() => admin.from('slot_catalog_items_with_ratings').select(CATALOG_SELECT)),
+    fetchAll(() => admin.from('slot_catalog_item_aliases').select('id, catalog_item_id, alias_reference, ean')),
+    fetchAll(() => admin.from('slot_catalog_brands').select('id, reference_prefix')),
+    fetchAll(() =>
+      admin
+        .from('vehicles')
+        .select('id, user_id, manufacturer, model, reference, dorsal')
+        .is('catalog_item_id', null),
+    ),
+  ]);
+
+  const index = buildCatalogIndex({ items, aliases, brands });
+  const groups = groupVehicles(vehicles);
+  for (let i = 0; i < groups.length; i += 1) {
+    if (i > 0 && i % YIELD_EVERY === 0) await new Promise((resolve) => { setImmediate(resolve); });
+    const group = groups[i];
+    Object.assign(group, matchVehicle(index, group));
+    const words = [group.reference, group.manufacturer, group.model, ...group.other_models].join(' ');
+    group.haystack = `${normalizeIdentityText(words)} ${compact(group.reference)}`;
+  }
+  groups.sort(
+    (a, b) =>
+      CONFIDENCES.indexOf(a.confidence) - CONFIDENCES.indexOf(b.confidence) ||
+      b.vehicle_ids.length - a.vehicle_ids.length ||
+      (b.candidates[0]?.score || 0) - (a.candidates[0]?.score || 0) ||
+      a.key.localeCompare(b.key),
+  );
+  return { index, groups, createdAt: Date.now() };
+}
+
+async function getQueue(admin, { refresh = false } = {}) {
+  if (!refresh && cache && Date.now() - cache.createdAt < CACHE_MS) return cache;
+  if (!pending) {
+    pending = buildQueue(admin)
+      .then((result) => {
+        cache = result;
+        return result;
+      })
+      .finally(() => {
+        pending = null;
+      });
+  }
+  return pending;
+}
+
+function publicGroup(group) {
+  const { haystack, vehicle_ids: vehicleIds, ...rest } = group;
+  return { ...rest, vehicle_ids: vehicleIds, vehicle_count: vehicleIds.length };
+}
+
+async function listQueue(admin, { confidence, missingReference, q, limit, offset, refresh }) {
+  const { groups } = await getQueue(admin, { refresh });
+  const words = normalizeIdentityText(q).split(' ').filter(Boolean);
+  const searched = groups.filter(
+    (g) => (!missingReference || g.missing_reference) && words.every((w) => g.haystack.includes(w)),
+  );
+  const counts = { all: searched.length, high: 0, review: 0, none: 0 };
+  for (const g of searched) counts[g.confidence] += 1;
+  const selected = CONFIDENCES.includes(confidence)
+    ? searched.filter((g) => g.confidence === confidence)
+    : searched;
+  return {
+    counts,
+    vehicles_pending: groups.reduce((acc, g) => acc + g.vehicle_ids.length, 0),
+    total: selected.length,
+    limit,
+    offset,
+    rows: selected.slice(offset, offset + limit).map(publicGroup),
+  };
+}
+
+async function searchCatalog(admin, query) {
+  const { index } = await getQueue(admin);
+  return searchCatalogIndex(index, query);
+}
+
+/** Quita de la cola en memoria lo recién enlazado, sin recalcular todo. */
+function forgetVehicles(ids) {
+  if (!cache) return;
+  const gone = new Set(ids);
+  for (const group of cache.groups) {
+    if (group.vehicle_ids.some((id) => gone.has(id))) {
+      group.vehicle_ids = group.vehicle_ids.filter((id) => !gone.has(id));
+    }
+  }
+  cache.groups = cache.groups.filter((g) => g.vehicle_ids.length > 0);
+}
+
+/** Solo las columnas técnicas vacías del vehículo que la ficha puede rellenar. */
+function specPatch(vehicle, catalogRow) {
+  const current = Object.fromEntries(CATALOG_TECH_SPEC_COLUMNS.map((c) => [c, vehicle[c] ?? null]));
+  const filled = fillEmptyTechSpecsFromCatalog(current, catalogRow);
+  return Object.fromEntries(
+    CATALOG_TECH_SPEC_COLUMNS.filter((c) => (filled[c] ?? null) !== current[c]).map((c) => [c, filled[c]]),
+  );
+}
+
+/**
+ * Enlaza vehículos a una ficha y rellena sus datos técnicos vacíos.
+ * Nunca pisa un vehículo que ya tenga ficha.
+ * @returns {Promise<number>} vehículos enlazados
+ */
+async function linkVehicles(admin, vehicleIds, catalogItemId) {
+  const { data: item, error: itemError } = await admin
+    .from('slot_catalog_items')
+    .select(`id, ${CATALOG_TECH_SPEC_SELECT}`)
+    .eq('id', catalogItemId)
+    .maybeSingle();
+  if (itemError) throw new Error(itemError.message);
+  if (!item) {
+    const err = new Error('Ficha de catálogo no encontrada.');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  let updated = 0;
+  for (let i = 0; i < vehicleIds.length; i += ID_CHUNK) {
+    const { data: vehicles, error } = await admin
+      .from('vehicles')
+      .select(`id, ${CATALOG_TECH_SPEC_SELECT}`)
+      .in('id', vehicleIds.slice(i, i + ID_CHUNK))
+      .is('catalog_item_id', null);
+    if (error) throw new Error(error.message);
+
+    const batches = new Map();
+    for (const vehicle of vehicles || []) {
+      const patch = specPatch(vehicle, item);
+      const key = JSON.stringify(patch);
+      if (!batches.has(key)) batches.set(key, { patch, ids: [] });
+      batches.get(key).ids.push(vehicle.id);
+    }
+    for (const { patch, ids } of batches.values()) {
+      const { data: done, error: updateError } = await admin
+        .from('vehicles')
+        .update({ ...patch, catalog_item_id: item.id, updated_at: new Date().toISOString() })
+        .in('id', ids)
+        .is('catalog_item_id', null)
+        .select('id');
+      if (updateError) throw new Error(updateError.message);
+      updated += (done || []).length;
+    }
+  }
+  forgetVehicles(vehicleIds);
+  return updated;
+}
+
+function resetQueueCache() {
+  cache = null;
+  pending = null;
+}
+
+module.exports = { listQueue, searchCatalog, linkVehicles, resetQueueCache };
