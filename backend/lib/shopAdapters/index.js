@@ -18,6 +18,8 @@ const adapters = new Map();
  * @property {string} key
  * @property {(ctx: { reference: string, ean: string|null, brand: string|null }) => Promise<ShopProductHit|null>} findByReference
  * @property {(productUrl: string) => Promise<ShopProductHit|null>} checkProduct
+ * @property {() => Promise<Object[]>} [listProducts] Listado con precio y stock.
+ * @property {() => Promise<Object[]>} [listReferences] Listado sin stock fiable: solo sku y URL.
  */
 
 function registerAdapter(adapter) {

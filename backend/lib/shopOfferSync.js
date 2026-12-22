@@ -3,9 +3,24 @@ const { normalizeCode, isSpareProduct } = require('./shopAdapters/productParse')
 const { POSTGREST_IN_FILTER_CHUNK, chunkArray } = require('./postgrestInFilter');
 
 const STOCK_FRESH_MS = 8 * 24 * 60 * 60 * 1000;
-const RECHECK_LIMIT = 40;
-const DISCOVER_PER_SHOP = 20;
-const FANOUT_CALLS = 24;
+/** Mínimo de ofertas guardadas que se revisan por tienda. Sube si hay muchas en stock. */
+const RECHECK_PER_SHOP = 40;
+/** Días en los que se revisa todo el stock de una tienda sin listado. */
+const RECHECK_CYCLE_DAYS = 3;
+/** Parte de las revisiones reservada a las agotadas, para ver si han vuelto. */
+const RESTOCK_SHARE = 0.25;
+const DISCOVER_PER_SHOP = 80;
+/** Referencias sin stock conocido en ninguna tienda. Pocas: casi nunca aciertan. */
+const BLIND_PER_SHOP = 10;
+const RECENT_OFFER_MS = 2 * 24 * 60 * 60 * 1000;
+const SHOP_BUDGET_MS = 5 * 60 * 1000;
+const MAX_CONSECUTIVE_ERRORS = 5;
+/** Ofertas ausentes de un listado que se abren para confirmar. Las demás esperan al día siguiente. */
+const CONFIRM_MISSING_LIMIT = 40;
+/** Agotadas que se vuelven a abrir al final si sobra tiempo, en tiendas con listReferences. */
+const EXTRA_RESTOCK_CHECKS = 60;
+const INDEXED_DISCOVER_LIMIT = 200;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function isPublicOffer(offer, shop, now = new Date()) {
   if (!offer || !offer.in_stock) return false;
@@ -155,6 +170,24 @@ function catalogItemForSku(byCode, sku) {
   return byCode.get(`RCSW${Number(sideways[1])}`) || null;
 }
 
+function eanCode(value) {
+  const digits = String(value || '').replace(/\D/g, '').replace(/^0+/, '');
+  return digits.length >= 11 ? digits : '';
+}
+
+function indexEans(items) {
+  const byEan = new Map();
+  for (const item of items || []) {
+    const key = eanCode(item.ean);
+    if (key && !byEan.has(key)) byEan.set(key, item);
+  }
+  return byEan;
+}
+
+function catalogItemForHit(byCode, byEan, hit) {
+  return catalogItemForSku(byCode, hit.sku) || byEan.get(eanCode(hit.gtin)) || null;
+}
+
 function offerFieldsChanged(existing, patch) {
   if (!existing) return true;
   if (Boolean(existing.in_stock) !== Boolean(patch.in_stock)) return true;
@@ -206,7 +239,7 @@ async function flushOfferWrites(io, { inserts, updates, touchIds, nowIso, notify
   }
 }
 
-async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summary, onInStock }) {
+async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summary, pauseMs, sleep }) {
   let products;
   try {
     products = await adapter.listProducts();
@@ -236,6 +269,7 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
   }
 
   const byCode = indexCatalog(catalogRows);
+  const byEan = indexEans(catalogRows);
   const offerByItem = new Map();
   for (const offer of offers) {
     if (offer?.catalog_item_id) offerByItem.set(offer.catalog_item_id, offer);
@@ -249,7 +283,7 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
 
   for (const hit of products) {
     if (isSpareProduct(hit)) continue;
-    const item = catalogItemForSku(byCode, hit.sku);
+    const item = catalogItemForHit(byCode, byEan, hit);
     if (!item || seen.has(item.id) || !normalizeProductUrl(hit.productUrl)) continue;
     seen.add(item.id);
     const existing = offerByItem.get(item.id) || null;
@@ -286,15 +320,16 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
         }));
       }
     }
-    if (patch.in_stock) {
-      summary.discovered += 1;
-      if (onInStock) onInStock(item);
-    } else summary.out_of_stock += 1;
+    if (patch.in_stock) summary.discovered += 1;
+    else summary.out_of_stock += 1;
   }
 
+  const toConfirm = [];
   for (const offer of offers) {
     if (seen.has(offer.catalog_item_id)) continue;
-    if (offer.in_stock !== false) {
+    if (offer.in_stock !== false && adapter.confirmMissing) {
+      toConfirm.push(offer);
+    } else if (offer.in_stock !== false) {
       updates.push({
         id: offer.id,
         patch: {
@@ -317,22 +352,230 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
   } catch {
     summary.errors += 1;
   }
+
+  let failures = 0;
+  for (const offer of toConfirm.sort(byOldestAttempt).slice(0, CONFIRM_MISSING_LIMIT)) {
+    if (failures >= MAX_CONSECUTIVE_ERRORS) break;
+    const ok = await recheckOffer({ offer, shop, adapter, io, nowIso, summary });
+    failures = ok ? 0 : failures + 1;
+    const wait = Math.max(pauseMs, adapter.crawlDelayMs || 0);
+    if (wait > 0) await sleep(wait);
+  }
+}
+
+function byOldestAttempt(left, right) {
+  const a = left.last_attempt_at ? new Date(left.last_attempt_at).getTime() : 0;
+  const b = right.last_attempt_at ? new Date(right.last_attempt_at).getTime() : 0;
+  return a - b;
 }
 
 /**
- * Lote del cron. 40 rechecks, primero las que están en stock, y 20 búsquedas nuevas por tienda.
- * Una tienda con listProducts refresca su listado entero y no entra en ese cupo.
- * Cada referencia encontrada en stock se busca también en las demás tiendas, con un tope de peticiones.
+ * Ofertas guardadas que toca revisar en una tienda sin listado: primero las que están
+ * en stock (son las que ve el usuario) y una parte reservada para las agotadas.
+ */
+function pickRechecks(offers, limit = RECHECK_PER_SHOP) {
+  const stocked = offers.filter((offer) => offer.in_stock !== false).sort(byOldestAttempt);
+  const soldOut = offers.filter((offer) => offer.in_stock === false).sort(byOldestAttempt);
+  const reserved = Math.min(soldOut.length, Math.floor(limit * RESTOCK_SHARE));
+  const live = stocked.slice(0, Math.max(limit - reserved, Math.ceil(stocked.length / RECHECK_CYCLE_DAYS)));
+  return [...live, ...soldOut.slice(0, Math.max(reserved, limit - live.length))];
+}
+
+/**
+ * Referencias que se buscan hoy en una tienda, sin las que ya tienen oferta en ella:
+ * 1. las que acaban de aparecer en stock en otra tienda (hasta la mitad del cupo),
+ * 2. el resto de las que están en stock en otra tienda, por turnos desde el cursor,
+ * 3. unas pocas sin stock conocido, que cambian cada día.
+ * Solo el segundo grupo mueve el cursor.
+ */
+function pickDiscoveries({
+  catalog, knownIds, stockedIds, recentIds, cursor, now, limit, blind,
+}) {
+  const pending = catalog.filter((item) => item.reference && !knownIds.has(item.id));
+  const stocked = pending.filter((item) => stockedIds.has(item.id));
+  const unseen = pending.filter((item) => !stockedIds.has(item.id));
+  const recent = stocked.filter((item) => recentIds.has(item.id)).slice(0, Math.ceil(limit / 2));
+  const taken = new Set(recent.map((item) => item.id));
+  const rest = stocked.filter((item) => !taken.has(item.id));
+  const next = cursor ? rest.findIndex((item) => item.id > cursor) : 0;
+  const start = Math.max(0, next);
+  const blindCount = Math.min(blind, unseen.length, limit);
+  const turn = [...rest.slice(start), ...rest.slice(0, start)]
+    .slice(0, Math.max(0, limit - recent.length - blindCount));
+  const fill = Math.min(unseen.length, limit - recent.length - turn.length);
+  const offset = unseen.length ? (Math.floor(now.getTime() / DAY_MS) * fill) % unseen.length : 0;
+  const unknown = [...unseen.slice(offset), ...unseen.slice(0, offset)].slice(0, fill);
+  return [
+    ...recent.map((item) => ({ item, movesCursor: false })),
+    ...turn.map((item) => ({ item, movesCursor: true })),
+    ...unknown.map((item) => ({ item, movesCursor: false })),
+  ];
+}
+
+async function recheckOffer({ offer, shop, adapter, io, nowIso, summary }) {
+  try {
+    const hit = await adapter.checkProduct(offer.product_url);
+    const patch = hit
+      ? offerPatchFromHit(hit, shop, nowIso, offer.product_url, offer)
+      : { in_stock: false, ...touchPatchFromNow(nowIso) };
+    if (hit && !patch.product_url) throw new Error('URL de producto inválida');
+    await io.updateOffer(offer.id, patch);
+    if (patch.in_stock) summary.checked += 1;
+    else {
+      summary.out_of_stock += 1;
+      if (offer.in_stock !== false) {
+        pushCatalogEvent(summary.withdrawn, shop, offer, { product_url: offer.product_url });
+      }
+    }
+    return true;
+  } catch (err) {
+    summary.errors += 1;
+    try {
+      await io.updateOffer(offer.id, {
+        last_attempt_at: nowIso,
+        last_check_error: String(err.message || err).slice(0, 500),
+        updated_at: nowIso,
+      });
+    } catch {
+      /* el siguiente lote lo reintenta */
+    }
+    return false;
+  }
+}
+
+async function discoverOffer({ item, productUrl, shop, adapter, io, nowIso, newShortCode, summary }) {
+  try {
+    const hit = productUrl
+      ? await adapter.checkProduct(productUrl)
+      : await adapter.findByReference({
+        reference: item.reference,
+        ean: item.ean ?? null,
+        brand: item.manufacturer ?? null,
+      });
+    if (hit && normalizeProductUrl(hit.productUrl)) {
+      const patch = offerPatchFromHit(hit, shop, nowIso, hit.productUrl, null);
+      await io.insertOffer({
+        shop_id: shop.id,
+        catalog_item_id: item.id,
+        ...patch,
+        short_code: newShortCode(),
+      });
+      pushCatalogEvent(summary.created, shop, item, {
+        product_url: patch.product_url,
+        in_stock: Boolean(patch.in_stock),
+      });
+      if (patch.in_stock) summary.discovered += 1;
+      else summary.out_of_stock += 1;
+    }
+    return true;
+  } catch {
+    summary.errors += 1;
+    return false;
+  }
+}
+
+/** Coches del catálogo que la tienda lista y aún no tienen oferta en ella, con su URL. */
+async function pickListed({ adapter, catalog, knownIds }) {
+  const byCode = indexCatalog(catalog);
+  const byEan = indexEans(catalog);
+  const taken = new Set(knownIds);
+  const queue = [];
+  for (const hit of await adapter.listReferences()) {
+    if (isSpareProduct(hit)) continue;
+    const item = catalogItemForHit(byCode, byEan, hit);
+    if (!item || taken.has(item.id)) continue;
+    taken.add(item.id);
+    queue.push({ item, productUrl: hit.productUrl, movesCursor: false });
+  }
+  return queue.slice(0, INDEXED_DISCOVER_LIMIT);
+}
+
+/** Tienda sin listado: revisa lo guardado y busca referencias nuevas hasta agotar su tiempo. */
+async function syncSearchShop({
+  shop, adapter, io, now, nowIso, stockedIds, recentIds, recheckPerShop, discoverPerShop,
+  blindPerShop, shopBudgetMs, clock, pauseMs, sleep, newShortCode, summary,
+}) {
+  const deadline = clock() + shopBudgetMs;
+  const [offers, catalog] = await Promise.all([
+    io.listShopOffers(shop.id),
+    io.listCatalogReferences(),
+  ]);
+  let failures = 0;
+  const canContinue = () => failures < MAX_CONSECUTIVE_ERRORS && clock() < deadline;
+  const settle = async (ok) => {
+    failures = ok ? 0 : failures + 1;
+    if (pauseMs > 0) await sleep(pauseMs);
+  };
+
+  const rechecks = pickRechecks(offers, recheckPerShop);
+  for (const offer of rechecks) {
+    if (!canContinue()) break;
+    await settle(await recheckOffer({ offer, shop, adapter, io, nowIso, summary }));
+  }
+
+  const knownIds = new Set(offers.map((offer) => offer.catalog_item_id));
+  let queue = null;
+  if (typeof adapter.listReferences === 'function') {
+    try {
+      queue = await pickListed({ adapter, catalog, knownIds });
+    } catch {
+      // Sin el índice se sigue por búsqueda, como en las demás.
+      summary.errors += 1;
+    }
+  }
+  const indexed = Boolean(queue);
+  if (!queue) {
+    queue = pickDiscoveries({
+      catalog,
+      knownIds,
+      stockedIds,
+      recentIds,
+      cursor: shop.discover_after_id || null,
+      now,
+      limit: discoverPerShop,
+      blind: blindPerShop,
+    });
+  }
+  let cursor = null;
+  for (const { item, productUrl, movesCursor } of queue) {
+    if (!canContinue()) break;
+    const ok = await discoverOffer({
+      item, productUrl, shop, adapter, io, nowIso, newShortCode, summary,
+    });
+    if (ok && movesCursor) cursor = item.id;
+    await settle(ok);
+  }
+  if (cursor) await io.setDiscoverCursor(shop.id, cursor);
+  if (!indexed) return;
+
+  const done = new Set(rechecks.map((offer) => offer.id));
+  const soldOut = offers
+    .filter((offer) => offer.in_stock === false && !done.has(offer.id))
+    .sort(byOldestAttempt)
+    .slice(0, EXTRA_RESTOCK_CHECKS);
+  for (const offer of soldOut) {
+    if (!canContinue()) break;
+    await settle(await recheckOffer({ offer, shop, adapter, io, nowIso, summary }));
+  }
+}
+
+/**
+ * Lote del cron. Primero las tiendas con listProducts, que se refrescan enteras y de una
+ * en una por memoria (salvo las que piden pausas largas, que van en paralelo). Después las demás, a la vez entre ellas (cada una es otra web) y con
+ * un tope de tiempo por tienda: revisan sus ofertas y buscan las referencias que ya
+ * sabemos en stock en otra tienda.
  * Un fallo de red no pone in_stock en true ni mueve last_checked_at.
- * Si el listado WooCommerce falla a medias, no se marcan como agotadas las ofertas que faltan.
+ * Si un listado falla a medias, no se marcan como agotadas las ofertas que faltan.
  */
 async function runShopOfferBatch({
   io,
   getAdapter,
   now = new Date(),
-  recheckLimit = RECHECK_LIMIT,
+  recheckPerShop = RECHECK_PER_SHOP,
   discoverPerShop = DISCOVER_PER_SHOP,
-  fanoutCalls = FANOUT_CALLS,
+  blindPerShop = BLIND_PER_SHOP,
+  shopBudgetMs = SHOP_BUDGET_MS,
+  clock = Date.now,
   pauseMs = 0,
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   newShortCode = defaultShortCode,
@@ -373,166 +616,69 @@ async function runShopOfferBatch({
   const listingShops = [];
   for (const shop of runnable) {
     const adapter = getAdapter(shop.adapter_key);
-    if (adapter && typeof adapter.listProducts === 'function') listingShops.push(shop);
+    if (typeof adapter.listProducts === 'function') listingShops.push(shop);
     else searchShops.push(shop);
-  }
-
-  const stocked = [];
-  const shopById = new Map(searchShops.map((shop) => [shop.id, shop]));
-  let offers = [];
-  if (searchShops.length) {
-    try {
-      offers = await ioCached.listOffersToRecheck([...shopById.keys()], recheckLimit);
-    } catch {
-      summary.errors += 1;
-      offers = [];
-    }
   }
   const nowIso = now.toISOString();
 
-  for (const offer of offers) {
-    const shop = shopById.get(offer.shop_id);
-    const adapter = shop ? getAdapter(shop.adapter_key) : null;
-    if (!shop || !adapter) continue;
-    try {
-      const hit = await adapter.checkProduct(offer.product_url);
-      if (!hit) {
-        await io.updateOffer(offer.id, {
-          in_stock: false,
-          last_checked_at: nowIso,
-          last_attempt_at: nowIso,
-          last_check_error: null,
-          updated_at: nowIso,
-        });
-        summary.out_of_stock += 1;
-        if (offer.in_stock !== false) {
-          pushCatalogEvent(summary.withdrawn, shop, offer, { product_url: offer.product_url });
-        }
-      } else {
-        const patch = offerPatchFromHit(hit, shop, nowIso, offer.product_url, offer);
-        if (!patch.product_url) {
-          throw new Error('URL de producto inválida');
-        }
-        await io.updateOffer(offer.id, patch);
-        if (patch.in_stock) summary.checked += 1;
-        else {
-          summary.out_of_stock += 1;
-          if (offer.in_stock !== false) {
-            pushCatalogEvent(summary.withdrawn, shop, offer, { product_url: offer.product_url });
-          }
-        }
-      }
-    } catch (err) {
-      summary.errors += 1;
-      try {
-        await io.updateOffer(offer.id, {
-          last_attempt_at: nowIso,
-          last_check_error: String(err.message || err).slice(0, 500),
-          updated_at: nowIso,
-        });
-      } catch {
-        /* el siguiente lote lo reintenta */
-      }
-    }
-    if (pauseMs > 0) await sleep(pauseMs);
-  }
-
+  const syncListing = (shop) => syncShopListing({
+    shop,
+    adapter: getAdapter(shop.adapter_key),
+    io: ioCached,
+    nowIso,
+    newShortCode,
+    summary,
+    pauseMs,
+    sleep,
+  });
+  // Una tienda que pide pausas largas pasa casi todo el rato esperando: va aparte.
+  const isSlow = (shop) => (getAdapter(shop.adapter_key).crawlDelayMs || 0) > 0;
+  const slowListings = Promise.all(listingShops.filter(isSlow).map(syncListing));
   for (const shop of listingShops) {
-    await syncShopListing({
-      shop,
-      adapter: getAdapter(shop.adapter_key),
-      io: ioCached,
-      nowIso,
-      newShortCode,
-      summary,
-      onInStock: (item) => stocked.push({ shopId: shop.id, item }),
-    });
+    if (!isSlow(shop)) await syncListing(shop);
+  }
+  if (searchShops.length === 0) {
+    await slowListings;
+    return summary;
   }
 
-  for (const shop of searchShops) {
-    const adapter = getAdapter(shop.adapter_key);
-    const items = await io.listCatalogItems(shop.discover_after_id || null, discoverPerShop);
-    for (const item of items) {
-      try {
-        const hit = await adapter.findByReference({
-          reference: item.reference,
-          ean: item.ean ?? null,
-          brand: item.brand ?? null,
-        });
-        if (hit && normalizeProductUrl(hit.productUrl)) {
-          const existing = await io.findOffer(shop.id, item.id);
-          const patch = offerPatchFromHit(hit, shop, nowIso, hit.productUrl, existing);
-          if (existing) {
-            await io.updateOffer(existing.id, patch);
-            if (existing.in_stock !== false && !patch.in_stock) {
-              pushCatalogEvent(summary.withdrawn, shop, item, { product_url: patch.product_url });
-            }
-          } else {
-            await io.insertOffer({
-              shop_id: shop.id,
-              catalog_item_id: item.id,
-              ...patch,
-              short_code: newShortCode(),
-            });
-            pushCatalogEvent(summary.created, shop, item, {
-              product_url: patch.product_url,
-              in_stock: Boolean(patch.in_stock),
-            });
-          }
-          summary.discovered += 1;
-          if (patch.in_stock) stocked.push({ shopId: shop.id, item });
-        }
-      } catch (err) {
-        summary.errors += 1;
-      }
-      if (pauseMs > 0) await sleep(pauseMs);
+  const stockedIds = new Set();
+  const recentIds = new Set();
+  try {
+    for (const offer of await io.listStockedOffers(publicOfferCutoff(now))) {
+      stockedIds.add(offer.catalog_item_id);
+      const created = new Date(offer.created_at || 0).getTime();
+      if (now.getTime() - created <= RECENT_OFFER_MS) recentIds.add(offer.catalog_item_id);
     }
-    const nextCursor = items.length < discoverPerShop
-      ? null
-      : items[items.length - 1].id;
-    await io.setDiscoverCursor(shop.id, nextCursor);
+  } catch {
+    summary.errors += 1;
   }
 
-  const seenFanout = new Set();
-  let calls = 0;
-  for (const found of stocked) {
-    if (calls >= fanoutCalls) break;
-    for (const shop of searchShops) {
-      if (calls >= fanoutCalls) break;
-      if (shop.id === found.shopId) continue;
-      const key = `${shop.id}:${found.item.id}`;
-      if (seenFanout.has(key)) continue;
-      seenFanout.add(key);
-      try {
-        const existing = await io.findOffer(shop.id, found.item.id);
-        if (existing) continue;
-        calls += 1;
-        const adapter = getAdapter(shop.adapter_key);
-        const hit = await adapter.findByReference({
-          reference: found.item.reference,
-          ean: found.item.ean ?? null,
-          brand: found.item.brand ?? found.item.manufacturer ?? null,
-        });
-        if (hit && normalizeProductUrl(hit.productUrl)) {
-          const patch = offerPatchFromHit(hit, shop, nowIso, hit.productUrl, null);
-          await io.insertOffer({
-            shop_id: shop.id,
-            catalog_item_id: found.item.id,
-            ...patch,
-            short_code: newShortCode(),
-          });
-          pushCatalogEvent(summary.created, shop, found.item, {
-            product_url: patch.product_url,
-            in_stock: Boolean(patch.in_stock),
-          });
-          summary.discovered += 1;
-        }
-      } catch {
-        summary.errors += 1;
-      }
-      if (pauseMs > 0) await sleep(pauseMs);
+  await Promise.all(searchShops.map(async (shop) => {
+    try {
+      await syncSearchShop({
+        shop,
+        adapter: getAdapter(shop.adapter_key),
+        io: ioCached,
+        now,
+        nowIso,
+        stockedIds,
+        recentIds,
+        recheckPerShop,
+        discoverPerShop,
+        blindPerShop,
+        shopBudgetMs,
+        clock,
+        pauseMs,
+        sleep,
+        newShortCode,
+        summary,
+      });
+    } catch {
+      summary.errors += 1;
     }
-  }
+  }));
+  await slowListings;
 
   return summary;
 }
@@ -721,29 +867,24 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
       return data || [];
     },
 
-    async listOffersToRecheck(shopIds, limit) {
-      if (!shopIds.length) return [];
-      const { data, error } = await admin
-        .from('catalog_shop_offers')
-        .select('id, shop_id, catalog_item_id, product_url, price, previous_price, currency, in_stock, slot_catalog_items!inner(discontinued, reference, model_name, manufacturer_id)')
-        .in('shop_id', shopIds)
-        .eq('slot_catalog_items.discontinued', false)
-        .order('in_stock', { ascending: false })
-        .order('last_attempt_at', { ascending: true, nullsFirst: true })
-        .limit(limit);
-      if (error) throw new Error(error.message);
-      const brands = await brandNames((data || []).map((row) => itemOf(row)?.manufacturer_id));
-      return (data || []).map((row) => {
-        const item = itemOf(row);
-        if (!item) return row;
-        return {
-          ...row,
-          slot_catalog_items: {
-            ...item,
-            manufacturer: brands.get(item.manufacturer_id) || null,
-          },
-        };
-      });
+    /** Ofertas visibles ahora mismo, de cualquier tienda activa. */
+    async listStockedOffers(cutoffIso) {
+      const rows = [];
+      const pageSize = 1000;
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await admin
+          .from('catalog_shop_offers')
+          .select('id, catalog_item_id, created_at, catalog_shops!inner(active)')
+          .eq('in_stock', true)
+          .eq('catalog_shops.active', true)
+          .gte('last_checked_at', cutoffIso)
+          .order('id', { ascending: true })
+          .range(from, from + pageSize - 1);
+        if (error) throw new Error(error.message);
+        rows.push(...(data || []));
+        if (!data || data.length < pageSize) break;
+      }
+      return rows;
     },
 
     async updateOffer(id, patch, offerRow) {
@@ -810,35 +951,6 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
       throw new Error(lastError?.message || 'No se pudo generar un código corto');
     },
 
-    async listCatalogItems(afterId, limit) {
-      let query = admin
-        .from('slot_catalog_items')
-        .select('id, reference, ean, manufacturer_id')
-        .eq('discontinued', false)
-        .order('id', { ascending: true })
-        .limit(limit);
-      if (afterId) query = query.gt('id', afterId);
-      const { data, error } = await query;
-      if (error) throw new Error(error.message);
-      const rows = data || [];
-      const brandIds = [...new Set(rows.map((row) => row.manufacturer_id).filter(Boolean))];
-      const brands = new Map();
-      if (brandIds.length > 0) {
-        const { data: brandRows, error: brandError } = await admin
-          .from('slot_catalog_brands')
-          .select('id, name')
-          .in('id', brandIds);
-        if (brandError) throw new Error(brandError.message);
-        for (const brand of brandRows || []) brands.set(brand.id, brand.name);
-      }
-      return rows.map((row) => ({
-        id: row.id,
-        reference: row.reference,
-        ean: row.ean ?? null,
-        brand: brands.get(row.manufacturer_id) || null,
-      }));
-    },
-
     async findCatalogItemByReference(reference) {
       const wanted = String(reference || '').trim();
       if (!wanted) return null;
@@ -876,7 +988,7 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
       for (let from = 0; ; from += pageSize) {
         const { data, error } = await admin
           .from('slot_catalog_items')
-          .select('id, reference, model_name, manufacturer_id')
+          .select('id, reference, ean, model_name, manufacturer_id')
           .eq('discontinued', false)
           .order('id', { ascending: true })
           .range(from, from + pageSize - 1);
@@ -915,7 +1027,7 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
       for (let from = 0; ; from += pageSize) {
         const { data, error } = await admin
           .from('catalog_shop_offers')
-          .select('id, shop_id, catalog_item_id, product_url, price, previous_price, currency, in_stock, short_code, slot_catalog_items!inner(reference, model_name, manufacturer_id, discontinued)')
+          .select('id, shop_id, catalog_item_id, product_url, price, previous_price, currency, in_stock, short_code, last_attempt_at, slot_catalog_items!inner(reference, model_name, manufacturer_id, discontinued)')
           .eq('shop_id', shopId)
           .eq('slot_catalog_items.discontinued', false)
           .order('id', { ascending: true })
@@ -953,9 +1065,10 @@ function createSupabaseShopOfferIo(admin, { createShortCode } = {}) {
 
 module.exports = {
   STOCK_FRESH_MS,
-  RECHECK_LIMIT,
+  RECHECK_PER_SHOP,
   DISCOVER_PER_SHOP,
-  FANOUT_CALLS,
+  pickRechecks,
+  pickDiscoveries,
   isPublicOffer,
   publicOfferCutoff,
   normalizeCurrency,
