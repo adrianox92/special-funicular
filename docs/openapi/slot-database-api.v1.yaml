@@ -934,7 +934,7 @@ components:
         image:
           type: string
           nullable: true
-          description: First vehicle image URL, or null
+          description: URL of the user's own vehicle photo; if there is none, the linked catalog item's photo; otherwise null
     VehicleListResponse:
       type: object
       required: [vehicles, pagination]

@@ -144,6 +144,8 @@ X-API-Key: <tu_api_key>
 }
 ```
 
+`image` es la foto propia del vehículo; si no tiene, la de la ficha de catálogo enlazada; si tampoco hay, `null`.
+
 **Errores:**
 
 - `401` - No se proporcionó API key o es inválida
