@@ -8,7 +8,7 @@
     "dev": "nodemon server.js",
     "test": "jest --testPathPattern=__tests__",
     "test:partner-sync": "jest --testPathPattern=partner-sync",
-    "test:vehicle-create": "jest --testPathPattern='vehicles-create-e2e|vehicle-save-errors|logVehicleSaveError|parseCatalogItemId|vehicles-catalog-item-id' --no-coverage"
+    "test:vehicle-create": "jest --testPathPattern='vehicles-create-e2e|vehicles-creation-source|vehicleCreationSource|vehicle-save-errors|logVehicleSaveError|parseCatalogItemId|vehicles-catalog-item-id' --no-coverage"
   },
   "keywords": [],
   "author": "",

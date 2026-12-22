@@ -2,13 +2,14 @@
  * Campos multipart equivalentes a frontend/src/utils/buildCreateVehicleFormData.js
  * (sin ficha técnica: el backend las acepta vacías). Usado por el e2e de POST /vehicles.
  */
-function createVehicleMultipartFields(vehicle, { catalogItemId, source } = {}) {
+function createVehicleMultipartFields(vehicle, { catalogItemId, source, creationSource } = {}) {
   const skip = new Set([
     'catalog_item_id',
     'dorsal',
     'limited_edition',
     'limited_edition_unit_number',
     'vehicle_save_source',
+    'creation_source',
   ]);
   const fields = [];
   Object.entries(vehicle || {}).forEach(([key, value]) => {
@@ -23,6 +24,7 @@ function createVehicleMultipartFields(vehicle, { catalogItemId, source } = {}) {
   const cid = catalogItemId || vehicle?.catalog_item_id;
   if (cid) fields.push(['catalog_item_id', String(cid)]);
   if (source) fields.push(['vehicle_save_source', source]);
+  if (creationSource) fields.push(['creation_source', String(creationSource)]);
   return fields;
 }
 

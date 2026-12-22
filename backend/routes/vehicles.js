@@ -36,6 +36,7 @@ const { fetchDistinctVehicleManufacturers } = require('../lib/vehicleManufacture
 const vehicleImport = require('../lib/vehicleImport');
 const { resolveCatalogItemIdFromGarageRef } = require('../lib/resolveVehicleCatalogItem');
 const { parseCatalogItemId, loadCatalogItemForVehicleLink } = require('../lib/parseCatalogItemId');
+const { parsePostVehicleCreationSource } = require('../lib/vehicleCreationSource');
 const { logVehicleSaveFailures } = require('../lib/logVehicleSaveError');
 const {
   CATALOG_TECH_SPEC_SELECT,
@@ -206,6 +207,7 @@ async function insertVehicleFromImportValues(supabaseClient, userId, v) {
         scale_factor: !isNaN(scaleFactor) ? scaleFactor : DEFAULT_SCALE_FACTOR,
         commercial_release_year: yearOk ? commercial_release_year_val : null,
         catalog_item_id: catalog_item_id_val,
+        creation_source: 'import',
         ...techSpecsParsed.specs,
         user_id: userId,
       },
@@ -1343,6 +1345,7 @@ router.put('/:id', runVehicleImageUpload, logVehicleSaveFailures('PUT /api/vehic
     delete updateData.created_at;
     delete updateData.updated_at;
     delete updateData.last_timing_created_at;
+    delete updateData.creation_source;
     updateData.updated_at = new Date().toISOString();
 
     if (updateData.limited_edition === false) {
@@ -1469,6 +1472,11 @@ router.post('/', runVehicleImageUpload, logVehicleSaveFailures('POST /api/vehicl
       commercial_release_year,
       commercial_release_date,
     });
+    const parsedCreationSource = parsePostVehicleCreationSource(req.body.creation_source);
+    if (parsedCreationSource.error) {
+      return res.status(400).json({ error: parsedCreationSource.error });
+    }
+
     const parsedCatalog = parseCatalogItemId(catalog_item_id);
     if (parsedCatalog.error) {
       return res.status(400).json({ error: parsedCatalog.error });
@@ -1548,6 +1556,7 @@ router.post('/', runVehicleImageUpload, logVehicleSaveFailures('POST /api/vehicl
           scale_factor: !isNaN(scaleFactor) ? scaleFactor : DEFAULT_SCALE_FACTOR,
           commercial_release_year: commercial_release_year_val,
           catalog_item_id: catalog_item_id_val,
+          creation_source: parsedCreationSource.value,
           ...techSpecsParsed.specs,
           user_id: req.user.id,
         },

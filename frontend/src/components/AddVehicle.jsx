@@ -25,7 +25,11 @@ import BarcodeScanButton from './BarcodeScanButton';
 import CatalogTechSpecsFields from './CatalogTechSpecsFields';
 import VehicleCatalogAssist from './VehicleCatalogSuggestions';
 import { applyCatalogItemToVehicleForm } from '../utils/catalogVehiclePrefill';
-import { buildCreateVehicleFormData, resolveVehicleSaveSource } from '../utils/buildCreateVehicleFormData';
+import {
+  buildCreateVehicleFormData,
+  resolveVehicleCreationSource,
+  resolveVehicleSaveSource,
+} from '../utils/buildCreateVehicleFormData';
 import {
   emptyTechSpecForm,
   replaceTechSpecsFromCatalog,
@@ -173,9 +177,9 @@ const AddVehicle = () => {
     searchCatalog(catalogQuery);
   };
 
-  const applyCatalogItem = (item) => {
+  const applyCatalogItem = (item, linkSource = 'catalog_tab') => {
     setCatalogItemId(item.id);
-    setCatalogLinkSource('catalog_tab');
+    setCatalogLinkSource(linkSource);
     setCatalogThumb(item.image_url || null);
     setVehicle((prev) => ({
       ...prev,
@@ -288,14 +292,21 @@ const AddVehicle = () => {
 
     setSaving(true);
     try {
+      const saveSource = resolveVehicleSaveSource({
+        catalogItemId,
+        entryMode,
+        explicit: catalogLinkSource,
+      });
       const formData = buildCreateVehicleFormData(vehicle, {
         catalogItemId,
         images,
         imageFieldNames: IMAGE_FIELD_NAMES,
-        source: resolveVehicleSaveSource({
+        source: saveSource,
+        creationSource: resolveVehicleCreationSource({
           catalogItemId,
           entryMode,
           explicit: catalogLinkSource,
+          saveSource,
         }),
       });
       await api.post('/vehicles', formData);
@@ -634,7 +645,7 @@ const AddVehicle = () => {
                             {item.manufacturer} {item.model_name}
                           </p>
                         </div>
-                        <Button type="button" size="sm" onClick={() => applyCatalogItem(item)}>
+                        <Button type="button" size="sm" onClick={() => applyCatalogItem(item, 'barcode_scan')}>
                           {t('addPage.scanUseItem')}
                         </Button>
                       </div>

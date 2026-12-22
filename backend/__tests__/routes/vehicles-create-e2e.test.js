@@ -104,6 +104,7 @@ describe('POST /api/vehicles — FormData real (Multer) de los tres flujos de al
     expect(catalogEq).toEqual([['id', ITEM_ID]]);
     expect(inserts[0][0].catalog_item_id).toBe(ITEM_ID);
     expect(inserts[0][0].user_id).toBe(USER_ID);
+    expect(inserts[0][0].creation_source).toBe('manual');
   });
 
   test('a-regresión) Multer recibe catalog_item_id dos veces y aun así guarda el UUID', async () => {
@@ -124,6 +125,7 @@ describe('POST /api/vehicles — FormData real (Multer) de los tres flujos de al
     expect(response.status).toBe(201);
     expect(catalogEq).toEqual([['id', ITEM_ID]]);
     expect(inserts[0][0].catalog_item_id).toBe(ITEM_ID);
+    expect(inserts[0][0].creation_source).toBe('manual');
   });
 
   test('b) pestaña Catálogo / ?catalogItemId=: un solo id en el insert', async () => {
@@ -140,11 +142,13 @@ describe('POST /api/vehicles — FormData real (Multer) de los tres flujos de al
     const response = await postFromFrontend(vehicle, {
       catalogItemId: ITEM_ID,
       source: 'catalog_tab',
+      creationSource: 'catalog',
     });
 
     expect(response.status).toBe(201);
     expect(catalogEq).toEqual([['id', ITEM_ID]]);
     expect(inserts[0][0].catalog_item_id).toBe(ITEM_ID);
+    expect(inserts[0][0].creation_source).toBe('catalog');
   });
 
   test('c) sin catálogo: catalog_item_id null y no se consulta el catálogo', async () => {
@@ -159,5 +163,6 @@ describe('POST /api/vehicles — FormData real (Multer) de los tres flujos de al
     expect(response.status).toBe(201);
     expect(catalogEq).toEqual([]);
     expect(inserts[0][0].catalog_item_id).toBeNull();
+    expect(inserts[0][0].creation_source).toBe('manual');
   });
 });

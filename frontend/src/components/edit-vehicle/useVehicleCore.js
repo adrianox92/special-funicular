@@ -272,9 +272,11 @@ export function useVehicleCore(id) {
       };
 
       const sendEmptyIfNull = new Set(['dorsal', 'limited_edition_unit_number']);
+      const skipPutKeys = new Set(['creation_source', 'vehicle_save_source']);
       const specKeySet = new Set(CATALOG_TECH_SPEC_KEYS);
       Object.entries(processedVehicle).forEach(([key, value]) => {
         if (specKeySet.has(key)) return;
+        if (skipPutKeys.has(key)) return;
         // FormData convierte null en la cadena "null" → Postgres rechaza fechas y tipos
         if (value !== undefined && value !== null && typeof value !== 'object') {
           formData.append(key, value);
