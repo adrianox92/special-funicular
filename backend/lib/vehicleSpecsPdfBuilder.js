@@ -1,5 +1,20 @@
 const { generateVehicleSpecsPDF } = require('../src/utils/pdfGenerator');
-const { pickPreferredVehicleImageUrl } = require('./vehicleImagePick');
+const { resolvePublicVehicleCardImage } = require('./publicVehicleCardImage');
+const {
+  CATALOG_TECH_SPEC_COLUMNS,
+  CATALOG_TECH_SPEC_SELECT,
+  isEmptyTechSpecValue,
+} = require('./catalogTechSpecs');
+
+/** Como en la web: manda la ficha del catálogo y los huecos se rellenan con lo guardado en el coche. */
+function mergeTechSpecs(vehicleRow, catalogItem) {
+  const merged = {};
+  for (const key of CATALOG_TECH_SPEC_COLUMNS) {
+    const fromCatalog = catalogItem?.[key];
+    merged[key] = isEmptyTechSpecValue(fromCatalog, key) ? vehicleRow[key] : fromCatalog;
+  }
+  return merged;
+}
 
 /**
  * Carga el vehículo, imágenes y specs; genera el buffer PDF.
@@ -13,7 +28,9 @@ async function buildVehicleSpecsPdfBuffer(supabase, vehicleId, options = {}) {
 
   let vQuery = supabase
     .from('vehicles')
-    .select('*, catalog_item:slot_catalog_items!catalog_item_id ( limited_edition_total )')
+    .select(
+      `*, catalog_item:slot_catalog_items!catalog_item_id ( limited_edition_total, image_url, ${CATALOG_TECH_SPEC_SELECT} )`,
+    )
     .eq('id', vehicleId);
   if (userId != null) {
     vQuery = vQuery.eq('user_id', userId);
@@ -33,17 +50,20 @@ async function buildVehicleSpecsPdfBuffer(supabase, vehicleId, options = {}) {
     catalogLimitedTotalRaw != null && Number.isFinite(Number(catalogLimitedTotalRaw))
       ? Number(catalogLimitedTotalRaw)
       : null;
-  const { catalog_item: _omitCat, ...vehicleRow } = vehicle;
+  const { catalog_item: catalogItem, ...vehicleRow } = vehicle;
 
-  let imageUrl = null;
   const { data: images, error: imagesError } = await supabase
     .from('vehicle_images')
     .select('image_url, view_type')
     .eq('vehicle_id', vehicleId)
     .order('created_at', { ascending: true });
-  if (!imagesError && images && images.length > 0) {
-    imageUrl = pickPreferredVehicleImageUrl(images);
+  if (imagesError) {
+    console.error('Ficha PDF: error al leer las fotos del coche:', imagesError);
   }
+  const imageUrl = resolvePublicVehicleCardImage({
+    vehicleImages: images || [],
+    catalogImageUrl: catalogItem?.image_url || null,
+  });
 
   const { data: specs, error: specsError } = await supabase
     .from('technical_specs')
@@ -57,7 +77,12 @@ async function buildVehicleSpecsPdfBuffer(supabase, vehicleId, options = {}) {
   const technicalSpecs = (specs || []).filter((spec) => !spec.is_modification);
   const modifications = (specs || []).filter((spec) => spec.is_modification);
   const pdfBuffer = await generateVehicleSpecsPDF(
-    { ...vehicleRow, image: imageUrl, catalog_limited_edition_total: catalogLimitedTotal },
+    {
+      ...vehicleRow,
+      ...mergeTechSpecs(vehicleRow, catalogItem),
+      image: imageUrl,
+      catalog_limited_edition_total: catalogLimitedTotal,
+    },
     technicalSpecs,
     modifications,
   );
