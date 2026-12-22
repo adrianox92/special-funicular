@@ -100,4 +100,45 @@ describe('CatalogLinkQueue', () => {
       { vehicle_ids: ['v3'], catalog_item_id: 'item-2' },
     ]);
   });
+
+  it('crea la ficha que falta con los datos del garaje y enlaza sus vehículos', async () => {
+    const missing = {
+      ...SURE, key: 'g4', reference: '50777', missing_reference: false, model: 'Seat Ibiza', other_models: ['Ibiza Cup'],
+      dorsal: '7', confidence: 'review', candidates: [OTHER],
+      missing_in_catalog: { manufacturer_id: 'brand-1', reasons: ['brand_format', 'several_users'] },
+    };
+    api.get.mockImplementation((url) =>
+      Promise.resolve({
+        data: url === '/public/catalog/brands'
+          ? { brands: [{ id: 'brand-1', name: 'Ninco' }] }
+          : { counts: { all: 1, high: 0, review: 1, none: 0, missing: 1 }, vehicles_pending: 2, total: 1, rows: [missing] },
+      }),
+    );
+    api.post.mockImplementation((url) =>
+      Promise.resolve({ data: url === '/catalog/items' ? { id: 'item-new' } : { updated_count: 2, failed_count: 0 } }),
+    );
+    render(<CatalogLinkQueue />);
+    await userEvent.click(await screen.findByRole('tab', { name: /Faltan en el catálogo/ }));
+    await waitFor(() => expect(listCalls().at(-1)[1].params.confidence).toBe('missing'));
+
+    const item = await row(/50777/);
+    expect(within(item).queryByRole('button', { name: 'Enlazar' })).not.toBeInTheDocument();
+    await waitFor(() => expect(within(item).getByRole('button', { name: 'Crear ficha' })).toBeEnabled());
+    await userEvent.click(within(item).getByRole('button', { name: 'Crear ficha' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ibiza Cup' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Crear y enlazar 2 vehículos' }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith('/admin/catalog-link-queue/link', {
+        links: [{ vehicle_ids: ['v1', 'v2'], catalog_item_id: 'item-new' }],
+      }),
+    );
+    const [url, body] = api.post.mock.calls[0];
+    expect(url).toBe('/catalog/items');
+    expect(Object.fromEntries(body)).toEqual({
+      reference: '50777', manufacturer_id: 'brand-1', model_name: 'Ibiza Cup', dorsal: '7',
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
 });
