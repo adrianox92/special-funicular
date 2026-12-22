@@ -97,7 +97,7 @@ describe('cola de asignación al catálogo', () => {
   test('lista también los vehículos sin referencia, con su propuesta', async () => {
     const { status, body } = await get('/catalog-link-queue');
     expect(status).toBe(200);
-    expect(body.counts).toEqual({ all: 3, high: 2, review: 0, none: 1 });
+    expect(body.counts).toEqual({ all: 3, high: 2, review: 0, none: 1, missing: 0 });
     expect(body.vehicles_pending).toBe(3);
 
     const noRef = await get('/catalog-link-queue?missing_reference=true&confidence=high');
@@ -129,6 +129,22 @@ describe('cola de asignación al catálogo', () => {
     expect((await post('/catalog-link-queue/link', { links: [] })).status).toBe(400);
     expect((await post('/catalog-link-queue/link', { links: [{ vehicle_ids: ['x'], catalog_item_id: ITEM_ID }] })).status).toBe(400);
     expect((await post('/catalog-link-queue/link', { links: [{ vehicle_ids: [V1], catalog_item_id: V3 }] })).status).toBe(404);
+  });
+
+  test('missing: referencias que parecen reales y no están en el catálogo', async () => {
+    tables.vehicles.push(
+      { id: 'n1', user_id: 'u1', manufacturer: 'Ninco', model: 'Seat Ibiza', reference: '50777' },
+      { id: 'n2', user_id: 'u2', manufacturer: 'Ninco', model: 'Seat Ibiza Cup', reference: '50777' },
+      { id: 'n3', user_id: 'u2', manufacturer: 'Ninco', model: 'Seat León', reference: '2014' },
+    );
+    const { body } = await get('/catalog-link-queue?confidence=missing');
+    expect(body.counts.missing).toBe(1);
+    expect(body.rows).toHaveLength(1);
+    expect(body.rows[0]).toMatchObject({
+      reference: '50777',
+      vehicle_ids: ['n1', 'n2'],
+      missing_in_catalog: { manufacturer_id: 'b', reasons: ['several_users'] },
+    });
   });
 
   test('busca fichas a mano', async () => {

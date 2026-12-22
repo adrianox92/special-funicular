@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Link2, RefreshCw, Search } from 'lucide-react';
+import { ArrowRight, Check, Link2, Plus, RefreshCw, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../../lib/axios';
 import { cn } from '../../lib/utils';
@@ -30,6 +30,7 @@ import { Label } from '../ui/label';
 import { Skeleton } from '../ui/skeleton';
 import { Switch } from '../ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
+import CatalogCreateItemDialog from './CatalogCreateItemDialog';
 
 const PAGE_SIZE = 25;
 const SEARCH_MAX = 100;
@@ -40,6 +41,7 @@ const TABS = [
   { value: 'high', label: 'Seguras' },
   { value: 'review', label: 'Por revisar' },
   { value: 'none', label: 'Sin propuesta' },
+  { value: 'missing', label: 'Faltan en el catálogo' },
 ];
 
 const REASON_LABEL = {
@@ -68,6 +70,7 @@ const EMPTY_TEXT = {
   high: 'No hay propuestas seguras pendientes.',
   review: 'No hay propuestas por revisar.',
   none: 'Todos los grupos tienen alguna propuesta.',
+  missing: 'No falta ninguna referencia reconocible.',
 };
 
 /** Deep-link: ?ref= (alias ?q=) y ?manufacturer= (alias ?mfg=) se juntan en el buscador. */
@@ -157,7 +160,32 @@ function GarageSummary({ group }) {
   );
 }
 
-function QueueRow({ group, busy, onLink, onChoose }) {
+const MISSING_REASON_LABEL = {
+  brand_format: 'Mismo formato que otras referencias de la marca',
+  several_users: 'La tienen varios usuarios',
+};
+
+/** La referencia parece real y ninguna ficha la tiene. */
+function MissingSummary({ group }) {
+  const best = group.candidates[0];
+  const reasons = group.missing_in_catalog.reasons.map((r) => MISSING_REASON_LABEL[r]).filter(Boolean);
+  return (
+    <div className="min-w-0 space-y-1">
+      <Badge variant="secondary">Falta en el catálogo</Badge>
+      <p className="text-xs text-muted-foreground">
+        {reasons.length ? sentence(reasons) : 'Parece una referencia, pero la marca no tiene otras con ese formato'}
+      </p>
+      {best && (
+        <p className="break-words text-xs text-muted-foreground">
+          Lo más parecido: <span className="font-mono">{best.reference}</span> {best.model_name}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function QueueRow({ group, busy, onLink, onChoose, onCreate }) {
+  const missing = !!group.missing_in_catalog;
   const best = group.candidates[0];
   const others = group.candidates.length - 1;
   return (
@@ -167,18 +195,26 @@ function QueueRow({ group, busy, onLink, onChoose }) {
     >
       <GarageSummary group={group} />
       <ArrowRight className="hidden size-4 text-muted-foreground md:block" aria-hidden />
-      {best ? (
+      {missing && <MissingSummary group={group} />}
+      {!missing && best && (
         <CatalogItemSummary item={best}>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
             <ConfidenceBadge confidence={group.confidence} />
             <Reasons reasons={best.reasons} />
           </div>
         </CatalogItemSummary>
-      ) : (
+      )}
+      {!missing && !best && (
         <p className="text-sm text-muted-foreground">Ninguna ficha del catálogo se parece.</p>
       )}
       <div className="flex gap-2 md:w-32 md:flex-col">
-        {best && (
+        {missing && (
+          <Button type="button" size="sm" disabled={busy} onClick={() => onCreate(group)}>
+            <Plus className="size-4" aria-hidden />
+            Crear ficha
+          </Button>
+        )}
+        {!missing && best && (
           <Button
             type="button"
             size="sm"
@@ -190,8 +226,8 @@ function QueueRow({ group, busy, onLink, onChoose }) {
             Enlazar
           </Button>
         )}
-        <Button type="button" size="sm" variant={best ? 'ghost' : 'outline'} disabled={busy} onClick={() => onChoose(group)}>
-          {!best ? 'Buscar ficha' : others > 0 ? `Ver ${others} más` : 'Elegir otra'}
+        <Button type="button" size="sm" variant={best || missing ? 'ghost' : 'outline'} disabled={busy} onClick={() => onChoose(group)}>
+          {!best || missing ? 'Buscar ficha' : others > 0 ? `Ver ${others} más` : 'Elegir otra'}
         </Button>
       </div>
     </li>
@@ -337,6 +373,7 @@ export default function CatalogLinkQueue({ onLinked }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [choosing, setChoosing] = useState(null);
+  const [creating, setCreating] = useState(null);
   const [confirmingBulk, setConfirmingBulk] = useState(false);
   const lastRequest = useRef(0);
 
@@ -406,6 +443,7 @@ export default function CatalogLinkQueue({ onLinked }) {
         toast.success(`${linked}.`);
       }
       setChoosing(null);
+      setCreating(null);
       setConfirmingBulk(false);
       onLinked?.();
       await load();
@@ -530,7 +568,7 @@ export default function CatalogLinkQueue({ onLinked }) {
         {rows.length > 0 && (
           <ul className={cn('divide-y rounded-md border', loading && 'opacity-60')} aria-busy={loading}>
             {rows.map((group) => (
-              <QueueRow key={group.key} group={group} busy={busy || loading} onLink={linkOne} onChoose={setChoosing} />
+              <QueueRow key={group.key} group={group} busy={busy || loading} onLink={linkOne} onChoose={setChoosing} onCreate={setCreating} />
             ))}
           </ul>
         )}
@@ -565,6 +603,13 @@ export default function CatalogLinkQueue({ onLinked }) {
       </CardContent>
 
       <ChooseItemDialog group={choosing} busy={busy} onClose={() => setChoosing(null)} onLink={linkOne} />
+
+      <CatalogCreateItemDialog
+        group={creating}
+        busy={busy}
+        onClose={() => setCreating(null)}
+        onCreated={(group, item) => link([{ group, item }])}
+      />
 
       <AlertDialog open={confirmingBulk} onOpenChange={setConfirmingBulk}>
         <AlertDialogContent>

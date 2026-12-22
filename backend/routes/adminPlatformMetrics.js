@@ -4,7 +4,7 @@
 const express = require('express');
 const { getServiceClient } = require('../lib/supabaseClients');
 const { assertLicenseAdmin } = require('../lib/licenseAdminAuth');
-const { fetchTimingRetentionKpi } = require('../lib/timingRetentionKpi');
+const { fetchTimingRetentionKpi, TIMING_RETENTION_GOAL } = require('../lib/timingRetentionKpi');
 const {
   parseRefsGapQuery,
   buildMissingCatalogRpcParams,
@@ -20,6 +20,18 @@ function parseIsoDate(s) {
   const t = Date.parse(s.trim());
   if (Number.isNaN(t)) return null;
   return new Date(t);
+}
+
+/** Intervalo semicerrado [from, to) de la query, o { error }. */
+function parseRange(query) {
+  const from = parseIsoDate(query.from);
+  const to = parseIsoDate(query.to);
+  if (!from || !to) return { error: 'Parámetros from y to requeridos (ISO 8601).' };
+  if (from.getTime() >= to.getTime()) return { error: 'from debe ser anterior a to.' };
+  if (to.getTime() - from.getTime() > MAX_RANGE_MS) {
+    return { error: 'El rango máximo permitido es 366 días.' };
+  }
+  return { p_from: from.toISOString(), p_to: to.toISOString() };
 }
 
 function asMetricArray(value) {
@@ -94,20 +106,9 @@ router.get('/platform-metrics', async (req, res) => {
       });
     }
 
-    const from = parseIsoDate(req.query.from);
-    const to = parseIsoDate(req.query.to);
-    if (!from || !to) {
-      return res.status(400).json({ error: 'Parámetros from y to requeridos (ISO 8601).' });
-    }
-    if (from.getTime() >= to.getTime()) {
-      return res.status(400).json({ error: 'from debe ser anterior a to.' });
-    }
-    if (to.getTime() - from.getTime() > MAX_RANGE_MS) {
-      return res.status(400).json({ error: 'El rango máximo permitido es 366 días.' });
-    }
-
-    const p_from = from.toISOString();
-    const p_to = to.toISOString();
+    const range = parseRange(req.query);
+    if (range.error) return res.status(400).json({ error: range.error });
+    const { p_from, p_to } = range;
 
     const { data, error } = await supabaseAdmin.rpc('admin_platform_metrics', {
       p_from,
@@ -142,6 +143,31 @@ router.get('/platform-metrics', async (req, res) => {
     });
   } catch (err) {
     console.error('adminPlatformMetrics:', err);
+    res.status(500).json({ error: err?.message || 'Error interno' });
+  }
+});
+
+/**
+ * GET /platform-overview?from=&to=
+ * Resumen del periodo comparado con el anterior, ya agregado en la base de datos.
+ * ready: false si falta la migración 20261222180000_admin_platform_overview.sql.
+ */
+router.get('/platform-overview', async (req, res) => {
+  try {
+    const admin = requireAdminClient(req, res);
+    if (!admin) return;
+    const range = parseRange(req.query);
+    if (range.error) return res.status(400).json({ error: range.error });
+
+    const { data, error } = await admin.rpc('admin_platform_overview', range);
+    if (error?.code === 'PGRST202') return res.json({ ready: false });
+    if (error) {
+      console.error('admin_platform_overview:', error);
+      return res.status(500).json({ error: error.message || 'Error al calcular el resumen' });
+    }
+    res.json({ ready: true, ...data, goal: TIMING_RETENTION_GOAL });
+  } catch (err) {
+    console.error('platform-overview:', err);
     res.status(500).json({ error: err?.message || 'Error interno' });
   }
 });
@@ -403,8 +429,9 @@ function parseIntInRange(raw, fallback, min, max) {
 }
 
 /**
- * GET /catalog-link-queue?confidence=high|review|none&missing_reference=&q=&limit=&offset=&refresh=
+ * GET /catalog-link-queue?confidence=high|review|none|missing&missing_reference=&q=&limit=&offset=&refresh=
  * Vehículos sin ficha de catálogo, agrupados, con las fichas propuestas y su confianza.
+ * missing: grupos cuya referencia parece real y no está en el catálogo.
  */
 router.get('/catalog-link-queue', async (req, res) => {
   try {

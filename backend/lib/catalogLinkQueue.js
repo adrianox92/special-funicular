@@ -9,6 +9,7 @@ const {
   matchVehicle,
   searchCatalogIndex,
 } = require('./catalogLinkMatcher');
+const { buildBrandProfiles, detectMissingReference } = require('./catalogMissingRefs');
 
 const PAGE_SIZE = 1000;
 const CACHE_MS = 5 * 60 * 1000;
@@ -40,7 +41,7 @@ async function buildQueue(admin) {
   const [items, aliases, brands, vehicles] = await Promise.all([
     fetchAll(() => admin.from('slot_catalog_items_with_ratings').select(CATALOG_SELECT)),
     fetchAll(() => admin.from('slot_catalog_item_aliases').select('id, catalog_item_id, alias_reference, ean')),
-    fetchAll(() => admin.from('slot_catalog_brands').select('id, reference_prefix')),
+    fetchAll(() => admin.from('slot_catalog_brands').select('id, name, reference_prefix')),
     fetchAll(() =>
       admin
         .from('vehicles')
@@ -50,11 +51,15 @@ async function buildQueue(admin) {
   ]);
 
   const index = buildCatalogIndex({ items, aliases, brands });
+  const profiles = buildBrandProfiles(items, brands);
   const groups = groupVehicles(vehicles);
   for (let i = 0; i < groups.length; i += 1) {
     if (i > 0 && i % YIELD_EVERY === 0) await new Promise((resolve) => { setImmediate(resolve); });
     const group = groups[i];
     Object.assign(group, matchVehicle(index, group));
+    group.missing_in_catalog = detectMissingReference(profiles, group);
+    // Mismo nombre pero otra referencia creíble: puede ser otro coche, no se enlaza en bloque.
+    if (group.missing_in_catalog && group.confidence === 'high') group.confidence = 'review';
     const words = [group.reference, group.manufacturer, group.model, ...group.other_models].join(' ');
     group.haystack = `${normalizeIdentityText(words)} ${compact(group.reference)}`;
   }
@@ -88,17 +93,28 @@ function publicGroup(group) {
   return { ...rest, vehicle_ids: vehicleIds, vehicle_count: vehicleIds.length };
 }
 
+/** Primero las que tiene más gente: son las fichas que más falta hacen. */
+function compareMissing(a, b) {
+  return (
+    b.user_count - a.user_count ||
+    b.missing_in_catalog.reasons.length - a.missing_in_catalog.reasons.length ||
+    b.vehicle_ids.length - a.vehicle_ids.length ||
+    a.key.localeCompare(b.key)
+  );
+}
+
 async function listQueue(admin, { confidence, missingReference, q, limit, offset, refresh }) {
   const { groups } = await getQueue(admin, { refresh });
   const words = normalizeIdentityText(q).split(' ').filter(Boolean);
   const searched = groups.filter(
     (g) => (!missingReference || g.missing_reference) && words.every((w) => g.haystack.includes(w)),
   );
-  const counts = { all: searched.length, high: 0, review: 0, none: 0 };
+  const missing = searched.filter((g) => g.missing_in_catalog).sort(compareMissing);
+  const counts = { all: searched.length, high: 0, review: 0, none: 0, missing: missing.length };
   for (const g of searched) counts[g.confidence] += 1;
-  const selected = CONFIDENCES.includes(confidence)
-    ? searched.filter((g) => g.confidence === confidence)
-    : searched;
+  let selected = searched;
+  if (confidence === 'missing') selected = missing;
+  else if (CONFIDENCES.includes(confidence)) selected = searched.filter((g) => g.confidence === confidence);
   return {
     counts,
     vehicles_pending: groups.reduce((acc, g) => acc + g.vehicle_ids.length, 0),
