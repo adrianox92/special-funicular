@@ -88,7 +88,7 @@ Destinatario por defecto: `adrianpalomera17@gmail.com` (`CATALOG_GAP_REPORT_TO`)
    con header `Authorization: Bearer <CRON_SECRET>`.
 4. Prueba inmediata: el mismo POST con `?force=1` (salta hora y día).
 
-El listado usa el RPC `admin_vehicle_refs_missing_catalog` (`only_unlinked=true`). El dashboard de plataforma (`/admin/dashboard`) muestra la misma tabla.
+El listado usa el RPC `admin_vehicle_refs_missing_catalog` (`only_unlinked=true`). El dashboard de plataforma (`/admin/dashboard`) usa otra lista, `GET /api/admin/catalog-link-queue`: todos los vehículos sin ficha, también los que no tienen referencia, con la ficha propuesta.
 
 ### Stock de tiendas del catálogo (Render Cron, diario)
 
