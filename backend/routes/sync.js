@@ -12,6 +12,9 @@ const {
   resolveBaselineTimings,
   sortTimingsByBestLap,
 } = require('../lib/syncTimingsQuery');
+const { fetchVehicleImagesForVehicleIds } = require('../lib/fetchVehicleImagesForVehicleIds');
+const { fetchCatalogImageUrlsByIds } = require('../lib/fetchCatalogImageUrls');
+const { resolvePublicVehicleCardImage } = require('../lib/publicVehicleCardImage');
 
 const router = express.Router();
 const supabase = getAnonClient();
@@ -86,7 +89,7 @@ router.get('/vehicles', async (req, res) => {
 
     const { data: vehicles, error: vehiclesError } = await db
       .from('vehicles')
-      .select('id, model, manufacturer, type, traction')
+      .select('id, model, manufacturer, type, traction, catalog_item_id')
       .eq('user_id', req.user.id)
       .order('purchase_date', { ascending: false })
       .range(from, to);
@@ -96,26 +99,33 @@ router.get('/vehicles', async (req, res) => {
     }
 
     const vehicleIds = vehicles.map((v) => v.id);
-    let imagesMap = {};
-
-    if (vehicleIds.length > 0) {
-      const { data: images } = await db
-        .from('vehicle_images')
-        .select('vehicle_id, image_url')
-        .in('vehicle_id', vehicleIds);
-
-      if (images) {
-        images.forEach((img) => {
-          if (!imagesMap[img.vehicle_id]) {
-            imagesMap[img.vehicle_id] = img.image_url;
-          }
-        });
-      }
+    const { data: images, error: imagesError } = await fetchVehicleImagesForVehicleIds(db, vehicleIds);
+    if (imagesError) {
+      console.error('GET /api/sync/vehicles images:', imagesError);
     }
 
-    const result = vehicles.map((v) => ({
+    const imagesByVehicle = new Map();
+    for (const img of images || []) {
+      if (!imagesByVehicle.has(img.vehicle_id)) imagesByVehicle.set(img.vehicle_id, []);
+      imagesByVehicle.get(img.vehicle_id).push(img);
+    }
+
+    const { map: catalogImageById, error: catalogImageError } = await fetchCatalogImageUrlsByIds(
+      db,
+      vehicles.map((v) => v.catalog_item_id),
+    );
+    if (catalogImageError) {
+      console.error('GET /api/sync/vehicles catalog images:', catalogImageError);
+    }
+
+    // Misma foto que el garaje web: la propia y, si no hay, la del catálogo enlazado.
+    // catalog_item_id no se expone: no forma parte del contrato de la API.
+    const result = vehicles.map(({ catalog_item_id: catalogItemId, ...v }) => ({
       ...v,
-      image: imagesMap[v.id] || null,
+      image: resolvePublicVehicleCardImage({
+        vehicleImages: imagesByVehicle.get(v.id) || [],
+        catalogImageUrl: catalogImageById.get(catalogItemId) || null,
+      }),
     }));
 
     res.json({
