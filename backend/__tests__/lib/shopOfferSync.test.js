@@ -1,5 +1,5 @@
 const { createShortCode, ALPHABET } = require('../../lib/shortCode');
-const { isPublicOffer, nextOfferPrices, indexCatalog, runShopOfferBatch, runShopOfferLookup, offerFieldsChanged } = require('../../lib/shopOfferSync');
+const { isPublicOffer, nextOfferPrices, indexCatalog, runShopOfferBatch, pickRechecks, pickDiscoveries, runShopOfferLookup, offerFieldsChanged } = require('../../lib/shopOfferSync');
 const { resolveGoTarget } = require('../../lib/goTarget');
 const { validateShopInput, validateManualOffer, validateOfferPatch } = require('../../lib/shopInput');
 const { registerAdapter, clearAdapters, getAdapter } = require('../../lib/shopAdapters');
@@ -224,7 +224,8 @@ describe('runShopOfferBatch', () => {
           discover_after_id: null,
         },
       ]),
-      listOffersToRecheck: async () => ([
+      listStockedOffers: async () => [],
+      listShopOffers: async () => ([
         {
           id: 'off-ok',
           shop_id: 'shop-1',
@@ -252,11 +253,10 @@ describe('runShopOfferBatch', () => {
         },
       ]),
       updateOffer: async (id, patch) => { updates.push({ id, patch }); },
-      listCatalogItems: async () => ([
-        { id: 'item-1', reference: 'C4034', ean: null, brand: 'Scalextric' },
-        { id: 'item-2', reference: 'MISS', ean: null, brand: 'Scalextric' },
+      listCatalogReferences: async () => ([
+        { id: 'item-1', reference: 'C4034', ean: null, manufacturer: 'Scalextric' },
+        { id: 'item-2', reference: 'MISS', ean: null, manufacturer: 'Scalextric' },
       ]),
-      findOffer: async () => null,
       insertOffer: async (row) => { inserts.push(row); },
       setDiscoverCursor: async (shopId, cursor) => { cursors.push({ shopId, cursor }); },
     };
@@ -291,9 +291,8 @@ describe('runShopOfferBatch', () => {
       short_code: 'Ab3kX9p',
       product_url: 'https://shop.example/p/C4034',
     });
-    expect(cursors).toEqual([
-      { shopId: 'shop-1', cursor: null },
-    ]);
+    // Ninguna estaba en stock en otra tienda: el turno no avanza.
+    expect(cursors).toEqual([]);
     expect(summary.skipped).toEqual([{
       name: 'Slot Norte',
       adapter_key: 'desconocido',
@@ -383,12 +382,6 @@ describe('runShopOfferBatch listing', () => {
         active: true,
         discover_after_id: null,
       }]),
-      listOffersToRecheck: async () => {
-        throw new Error('el listado no recomprueba ficha a ficha');
-      },
-      listCatalogItems: async () => {
-        throw new Error('el listado no descubre de 20 en 20');
-      },
       listCatalogReferences: async () => ([
         { id: 'item-1', reference: 'C4034' },
         { id: 'item-2', reference: 'OLD1' },
@@ -448,7 +441,6 @@ describe('runShopOfferBatch listing', () => {
         currency: 'EUR',
         active: true,
       }]),
-      listOffersToRecheck: async () => [],
       listShopOffers: async () => {
         throw new Error('no debe marcar ausencias');
       },
@@ -487,7 +479,6 @@ describe('runShopOfferBatch listing', () => {
         currency: 'EUR',
         active: true,
       }]),
-      listOffersToRecheck: async () => [],
       listCatalogReferences: async () => ([{
         id: 'item-1',
         reference: 'C4034',
@@ -505,7 +496,6 @@ describe('runShopOfferBatch listing', () => {
       updateOffer: async (id, patch) => { updates.push({ id, patch }); },
       insertOffer: async () => { throw new Error('no inserta otra'); },
       setDiscoverCursor: async () => {},
-      listCatalogItems: async () => [],
     };
 
     const summary = await runShopOfferBatch({ io, getAdapter, pauseMs: 0 });
@@ -558,7 +548,6 @@ describe('runShopOfferBatch listing', () => {
         currency: 'EUR',
         active: true,
       }]),
-      listOffersToRecheck: async () => [],
       listCatalogReferences: async () => ([{
         id: 'item-1',
         reference: 'RS0060',
@@ -577,7 +566,6 @@ describe('runShopOfferBatch listing', () => {
       updateOffer: async (id, patch) => { updates.push({ id, patch }); },
       insertOffer: async (row) => { inserts.push(row); },
       setDiscoverCursor: async () => { throw new Error('no mueve el cursor'); },
-      listCatalogItems: async () => [],
     };
 
     const summary = await runShopOfferBatch({
@@ -639,10 +627,9 @@ describe('runShopOfferBatch listing', () => {
         { id: 'a', name: 'A', adapter_key: 'list-a', currency: 'EUR', active: true },
         { id: 'b', name: 'B', adapter_key: 'search-b', currency: 'EUR', active: true },
       ]),
-      listOffersToRecheck: async () => [],
       listCatalogReferences: async () => [{ id: 'item-1', reference: 'E2055', manufacturer: 'Fly' }],
+      listStockedOffers: async () => [{ catalog_item_id: 'item-1', created_at: null }],
       listShopOffers: async () => [],
-      listCatalogItems: async () => [],
       findOffer: async () => null,
       insertOffer: async (row) => { inserts.push(row); },
       updateOffer: async () => {},
@@ -652,7 +639,6 @@ describe('runShopOfferBatch listing', () => {
     const summary = await runShopOfferBatch({
       io,
       getAdapter,
-      fanoutCalls: 5,
       pauseMs: 0,
       newShortCode: () => 'Ab3kX9p',
     });
@@ -698,11 +684,11 @@ describe('runShopOfferBatch listing', () => {
         { id: 'a', name: 'A', adapter_key: 'list-a', currency: 'EUR', active: true },
         { id: 'b', name: 'B', adapter_key: 'search-b', currency: 'EUR', active: true },
       ]),
-      listOffersToRecheck: async () => [],
       listCatalogReferences: async () => [{ id: 'item-1', reference: 'E2055' }],
-      listShopOffers: async () => [],
-      listCatalogItems: async () => [],
-      findOffer: async (shopId) => (shopId === 'b' ? { id: 'off-b' } : null),
+      listStockedOffers: async () => [{ catalog_item_id: 'item-1', created_at: null }],
+      listShopOffers: async (shopId) => (shopId === 'b'
+        ? [{ id: 'off-b', shop_id: 'b', catalog_item_id: 'item-1', product_url: 'https://b.example/e2055', in_stock: true }]
+        : []),
       insertOffer: async () => {},
       updateOffer: async () => {},
       setDiscoverCursor: async () => {},
@@ -737,7 +723,6 @@ describe('runShopOfferBatch listing', () => {
         currency: 'EUR',
         active: true,
       }]),
-      listOffersToRecheck: async () => [],
       listCatalogReferences: async () => [{ id: 'item-1', reference: 'C4034' }],
       listShopOffers: async () => ([{
         id: 'off-1',
@@ -754,7 +739,6 @@ describe('runShopOfferBatch listing', () => {
       updateOffer: async () => { throw new Error('no update suelto'); },
       insertOffer: async () => { throw new Error('no insert suelto'); },
       setDiscoverCursor: async () => {},
-      listCatalogItems: async () => [],
     };
 
     await runShopOfferBatch({ io, getAdapter, pauseMs: 0 });
@@ -801,18 +785,147 @@ describe('runShopOfferBatch listing', () => {
         { id: 'a', adapter_key: 'woo-a', currency: 'EUR', active: true },
         { id: 'b', adapter_key: 'woo-b', currency: 'EUR', active: true },
       ]),
-      listOffersToRecheck: async () => [],
       listCatalogReferences,
       listShopOffers: async () => [],
       findOffer: async () => null,
       insertOffer: async () => {},
       updateOffer: async () => {},
       setDiscoverCursor: async () => {},
-      listCatalogItems: async () => [],
     };
 
     await runShopOfferBatch({ io, getAdapter, pauseMs: 0, newShortCode: () => 'Ab3kX9p' });
     expect(listCatalogReferences).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('tiendas sin listado', () => {
+  const now = new Date('2026-12-22T06:00:00.000Z');
+  const catalog = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, reference: `REF${id}` }));
+  const ids = (queue) => queue.map((row) => row.item.id);
+
+  test('busca lo que está en stock en otra tienda, por turnos, y salta lo que ya tiene', () => {
+    const base = {
+      catalog,
+      knownIds: new Set(['b']),
+      stockedIds: new Set(['a', 'b', 'c', 'e']),
+      recentIds: new Set(),
+      now,
+      limit: 2,
+      blind: 0,
+    };
+    expect(ids(pickDiscoveries({ ...base, cursor: null }))).toEqual(['a', 'c']);
+    expect(ids(pickDiscoveries({ ...base, cursor: 'c' }))).toEqual(['e', 'a']);
+  });
+
+  test('lo recién aparecido va primero y no mueve el turno', () => {
+    const queue = pickDiscoveries({
+      catalog,
+      knownIds: new Set(),
+      stockedIds: new Set(['a', 'c', 'e']),
+      recentIds: new Set(['e']),
+      cursor: null,
+      now,
+      limit: 3,
+      blind: 1,
+    });
+    expect(queue.slice(0, 2)).toEqual([
+      { item: catalog[4], movesCursor: false },
+      { item: catalog[0], movesCursor: true },
+    ]);
+    expect(['b', 'd', 'f']).toContain(queue[2].item.id);
+    expect(queue).toHaveLength(3);
+  });
+
+  test('revisa primero las que están en stock y reserva sitio para las agotadas', () => {
+    const offer = (id, in_stock, day) => ({ id, in_stock, last_attempt_at: `2026-12-${day}T06:00:00Z` });
+    const offers = [
+      offer('s1', true, 20), offer('s2', true, 18), offer('s3', true, 19), offer('s4', true, 21),
+      offer('o1', false, 15), offer('o2', false, 10),
+    ];
+    expect(pickRechecks(offers, 4).map((row) => row.id)).toEqual(['s2', 's3', 's1', 'o2']);
+    const many = Array.from({ length: 600 }, (_, i) => offer(`s${i}`, true, 20));
+    expect(pickRechecks(many, 40)).toHaveLength(100);
+  });
+
+  function searchIo(overrides = {}) {
+    return {
+      listActiveShops: async () => [{ id: 'b', name: 'B', adapter_key: 'search-b', active: true }],
+      listStockedOffers: async () => catalog.map((item) => ({ catalog_item_id: item.id })),
+      listCatalogReferences: async () => catalog,
+      listShopOffers: async () => [],
+      insertOffer: async () => {},
+      updateOffer: async () => {},
+      setDiscoverCursor: async () => {},
+      ...overrides,
+    };
+  }
+
+  test('corta al agotar el tiempo y el turno sigue donde se quedó', async () => {
+    clearAdapters();
+    let ms = 0;
+    const cursors = [];
+    registerAdapter({
+      key: 'search-b',
+      findByReference: async () => { ms += 1000; return null; },
+      checkProduct: async () => null,
+    });
+    await runShopOfferBatch({
+      io: searchIo({ setDiscoverCursor: async (_id, cursor) => { cursors.push(cursor); } }),
+      getAdapter,
+      now,
+      shopBudgetMs: 3000,
+      clock: () => ms,
+    });
+    clearAdapters();
+    expect(cursors).toEqual(['c']);
+  });
+
+  test('una tienda caída se abandona tras cinco fallos y no mueve el turno', async () => {
+    clearAdapters();
+    const findByReference = jest.fn(async () => { throw new Error('timeout'); });
+    const setDiscoverCursor = jest.fn();
+    registerAdapter({ key: 'search-b', findByReference, checkProduct: async () => null });
+    const summary = await runShopOfferBatch({ io: searchIo({ setDiscoverCursor }), getAdapter, now });
+    clearAdapters();
+    expect(findByReference).toHaveBeenCalledTimes(5);
+    expect(summary.errors).toBe(5);
+    expect(setDiscoverCursor).not.toHaveBeenCalled();
+  });
+});
+
+describe('listado con confirmMissing', () => {
+  test('una oferta que falta en el listado se comprueba en su ficha antes de retirarla', async () => {
+    clearAdapters();
+    registerAdapter({
+      key: 'parcial',
+      confirmMissing: true,
+      listProducts: async () => [{ sku: 'REF1', productUrl: 'https://p.example/1', price: 10, inStock: true }],
+      findByReference: async () => null,
+      checkProduct: async (url) => {
+        if (url.endsWith('/2')) return { productUrl: url, price: 20, currency: 'EUR', inStock: true };
+        if (url.endsWith('/3')) return null;
+        throw new Error('timeout');
+      },
+    });
+    const offer = (n) => ({
+      id: `o${n}`, catalog_item_id: `i${n}`, product_url: `https://p.example/${n}`, in_stock: true,
+    });
+    const updates = {};
+    const summary = await runShopOfferBatch({
+      io: {
+        listActiveShops: async () => [{ id: 'p', name: 'P', adapter_key: 'parcial', active: true }],
+        listCatalogReferences: async () => [{ id: 'i1', reference: 'REF1' }],
+        listShopOffers: async () => [offer(1), offer(2), offer(3), offer(4)],
+        insertOffer: async () => {},
+        updateOffer: async (id, patch) => { updates[id] = patch; },
+      },
+      getAdapter,
+    });
+    clearAdapters();
+    expect(updates.o2).toMatchObject({ in_stock: true, price: 20 });
+    expect(updates.o3).toMatchObject({ in_stock: false });
+    expect(updates.o4.in_stock).toBeUndefined();
+    expect(summary.withdrawn).toHaveLength(1);
   });
 });
 

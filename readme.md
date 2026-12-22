@@ -102,7 +102,12 @@ Recomprueba las ofertas scrapeadas y busca referencias nuevas. La ficha solo ens
    Para probar una referencia concreta sin recorrer el catálogo:
    `POST /api/cron/shop-offers?reference=C4555`.
 
-Cada ejecución mira hasta 40 ofertas ya guardadas y 20 referencias nuevas por tienda. Las más antiguas van primero. Trofeslot y Model Hobby Red (y cualquier tienda WooCommerce con el mismo adaptador) leen el listado completo de la Store API en esa misma ejecución, sin el cupo de 20. Si el precio baja, la ficha muestra el anterior tachado y el nuevo al lado.
+Hay dos formas de leer una tienda:
+
+- **Con listado** (WooCommerce, Shopify, Slotmania, Cocheslot, HTYC, Cric Crac y Evotec): se lee entera cada día. En Cric Crac se pide solo lo que está en stock. En Cric Crac y Evotec, una oferta que falta en el listado se comprueba en su ficha antes de retirarla.
+- **Sin listado** (Ministry of Hobby, Slot Car Union, Joaquimoslot y Aloyshop): se revisan al menos 40 ofertas guardadas por tienda, primero las que están en stock, y se buscan hasta 80 referencias que ya están en stock en otra tienda. Las recién aparecidas van delante y el resto avanza por turnos cada día. Estas tiendas se leen a la vez, con un tope de 5 minutos cada una.
+
+Si el precio baja, la ficha muestra el anterior tachado y el nuevo al lado.
 
 ### Cobertura de especificaciones del catálogo (Render Cron, diario)
 

@@ -113,10 +113,15 @@ function createShopAdapter(config, deps = {}) {
   };
 }
 
-function withListProducts(adapter, listProducts) {
+/**
+ * confirmMissing: el listado puede no traer todos los coches de la tienda, así que una
+ * oferta que falte se comprueba en su ficha antes de retirarla.
+ */
+function withListProducts(adapter, listProducts, { confirmMissing = false } = {}) {
   if (!listProducts) return adapter;
   return {
     ...adapter,
+    confirmMissing,
     listProducts: () => listProducts(fetchShopPage),
   };
 }
@@ -129,6 +134,66 @@ function evotecCandidates(html, query) {
     if (url) urls.push(url);
   }
   return [...new Set(urls)];
+}
+
+/**
+ * Categorías de coches de Evotec. La categoría padre sale vacía, y «reserva» y
+ * «próximas novedades» solo tienen coches que aún no se pueden comprar.
+ */
+const EVOTEC_CAR_CATEGORIES = [
+  '24-gt', '25-lmp', '26-f-1', '27-turismos', '28-clasicos', '29-rally', '30-raid',
+  '31-road-car', '32-camiones', '52-coches-grz-1-24', '92-coleccionismo',
+  '284-coches-sc-gt-1-24', '289-group-5', '293-raid', '295-formula-1',
+  '308-f1-klasse-1-1-24', '320-coches-brm-tts', '323-formula-1-nsr-86-89',
+];
+const EVOTEC_PAGE_SIZE = 100;
+const EVOTEC_MAX_PAGES = 20;
+
+function evotecListingHits(html) {
+  const hits = [];
+  for (const card of productListCards(html)) {
+    const url = cardProductUrl(card, 'https://evotecshop.com');
+    const sku = card.match(/\(Ref\.:\s*([^)]+)\)/i);
+    if (!url || !sku || !sku[1].trim()) continue;
+    const name = card.match(/<h3>\s*<a[^>]*title="([^"]*)"/i);
+    const price = card.match(/class="price"[^>]*>\s*([^<]+)/i);
+    const status = card.match(/class="availability"[^>]*>\s*([^<]*)/i);
+    hits.push({
+      productUrl: ownText(url),
+      sku: ownText(sku[1].trim()),
+      name: ownText(name ? name[1].trim() : ''),
+      price: parseEuroAmount(price && price[1]),
+      currency: 'EUR',
+      // El botón de compra solo lleva enlace si hay unidades. Una reserva no tiene ninguno.
+      inStock: /<a\b[^>]*\bajax_add_to_cart_button\b/i.test(card)
+        && !/out of stock|agotado/i.test(status ? status[1] : ''),
+    });
+  }
+  return hits;
+}
+
+async function listEvotecCatalog(fetchPage) {
+  const products = [];
+  const seen = new Set();
+  for (const category of EVOTEC_CAR_CATEGORIES) {
+    for (let page = 1; page <= EVOTEC_MAX_PAGES; page += 1) {
+      const url = `https://evotecshop.com/en/${category}?n=${EVOTEC_PAGE_SIZE}${page > 1 ? `&p=${page}` : ''}`;
+      const raw = await fetchListPage(fetchPage, url);
+      // Una categoría retirada no invalida las demás: lo que falte se confirma en su ficha.
+      if (!raw) break;
+      const hits = evotecListingHits(raw);
+      if (hits.length === 0 && page > 1) throw new Error('Listado Evotec incompleto');
+      for (const hit of hits) {
+        if (seen.has(hit.productUrl)) continue;
+        seen.add(hit.productUrl);
+        products.push(hit);
+      }
+      if (!new RegExp(`[?&;]p=${page + 1}(?!\\d)`).test(raw)) break;
+      if (page === EVOTEC_MAX_PAGES) throw new Error('Listado Evotec incompleto');
+    }
+  }
+  if (products.length === 0) throw new Error('Listado Evotec vacío');
+  return products;
 }
 
 function listedOrLinked(html, origin, query) {
@@ -401,6 +466,42 @@ function criccracCard(chunk) {
 
 function criccracCards(html) {
   return String(html || '').split('<article').slice(1).map(criccracCard).filter(Boolean);
+}
+
+/** Un corte suelto no debe tirar el listado entero de la tienda. */
+async function fetchListPage(fetchPage, url) {
+  try {
+    return await fetchPage(url);
+  } catch {
+    return fetchPage(url);
+  }
+}
+
+const CRICCRAC_CARS = 'https://www.criccrac.com/categoria/112-coches';
+/** El mayor tamaño que ofrece la tienda. Con uno desconocido vuelve a 24. */
+const CRICCRAC_PAGE_SIZE = 48;
+const CRICCRAC_MAX_PAGES = 100;
+
+/** Coches con el filtro «Solo en stock» de la tienda: unas 27 páginas en vez de 85. */
+async function listCriccracStock(fetchPage) {
+  const products = [];
+  const seen = new Set();
+  for (let page = 1; page <= CRICCRAC_MAX_PAGES; page += 1) {
+    const params = new URLSearchParams({ stock: '1', pp: String(CRICCRAC_PAGE_SIZE) });
+    if (page > 1) params.set('page', String(page));
+    const raw = await fetchListPage(fetchPage, `${CRICCRAC_CARS}?${params}`);
+    const hits = criccracCards(raw);
+    if (hits.length === 0) {
+      throw new Error(page === 1 ? 'Listado Cric Crac vacío' : 'Listado Cric Crac incompleto');
+    }
+    for (const hit of hits) {
+      if (seen.has(hit.productUrl)) continue;
+      seen.add(hit.productUrl);
+      products.push(hit);
+    }
+    if (!/rel="next"/i.test(raw)) return products;
+  }
+  throw new Error('Listado Cric Crac incompleto');
 }
 
 async function criccracLookup(query, fetchPage = fetchShopPage) {
@@ -902,13 +1003,13 @@ function parseCocheslotProduct(html, pageUrl) {
 }
 
 const catalogShopAdapters = [
-  createShopAdapter({
+  withListProducts(createShopAdapter({
     key: 'evotec',
     origin: 'https://evotecshop.com',
     searchUrl: (query) => `https://evotecshop.com/en/search?controller=search&search_query=${encodeURIComponent(query)}`,
     parse: parseEvotecProduct,
     candidates: evotecCandidates,
-  }),
+  }), (fetchPage) => listEvotecCatalog(fetchPage), { confirmMissing: true }),
   createShopAdapter({
     key: 'ministry-of-hobby',
     origin: 'https://www.ministryofhobby.com',
@@ -939,7 +1040,7 @@ const catalogShopAdapters = [
     parse: parseJoaquiProduct,
     candidates: joaquiCandidates,
   }),
-  createShopAdapter({
+  withListProducts(createShopAdapter({
     key: 'criccrac',
     origin: 'https://www.criccrac.com',
     lookupOnly: true,
@@ -947,7 +1048,7 @@ const catalogShopAdapters = [
     searchUrl: () => 'https://www.criccrac.com/',
     parse: parseCricProduct,
     candidates: () => [],
-  }),
+  }), (fetchPage) => listCriccracStock(fetchPage), { confirmMissing: true }),
   withListProducts(createShopAdapter({
     key: 'htyc-slotshop',
     origin: 'https://www.htyc-slotshop.es',
@@ -1030,6 +1131,9 @@ module.exports = {
   joaquiCandidates,
   parseCricProduct,
   criccracLookup,
+  listCriccracStock,
+  evotecListingHits,
+  listEvotecCatalog,
   htycProductHit,
   listHtycProducts,
   parseSlotmaniaProduct,

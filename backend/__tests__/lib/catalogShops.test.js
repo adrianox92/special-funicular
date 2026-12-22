@@ -8,6 +8,9 @@ const {
   joaquiCandidates,
   parseCricProduct,
   criccracLookup,
+  listCriccracStock,
+  evotecListingHits,
+  listEvotecCatalog,
   htycProductHit,
   listHtycProducts,
   parseSlotmaniaProduct,
@@ -543,6 +546,61 @@ describe('criccrac', () => {
       price: 49.95,
     });
     expect(fetchPage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('listado en stock de criccrac', () => {
+  const page = (sku, next) => cricCard({
+    sku, price: '50,00 €', url: `https://www.criccrac.com/p/${sku.toLowerCase()}`, name: 'Coche',
+  }) + (next ? '<a rel="next" href="#">Siguiente</a>' : '');
+
+  test('pide solo coches en stock y sigue hasta la última página, con un reintento', async () => {
+    let failed = false;
+    const fetchPage = jest.fn(async (url) => {
+      const params = new URL(url).searchParams;
+      expect(params.get('stock')).toBe('1');
+      if (params.get('page') !== '2') return page('NSR-0674', true);
+      if (!failed) { failed = true; throw new Error('timeout'); }
+      return page('BRM-220', false);
+    });
+    const products = await listCriccracStock(fetchPage);
+    expect(products.map((hit) => [hit.sku, hit.inStock])).toEqual([['NSR-0674', true], ['BRM-220', true]]);
+    expect(fetchPage).toHaveBeenCalledTimes(3);
+  });
+
+  test('una página vacía a medias no se da por buena', async () => {
+    const fetchPage = async (url) => (new URL(url).searchParams.get('page') ? '<html></html>' : page('NSR-0674', true));
+    await expect(listCriccracStock(fetchPage)).rejects.toThrow('incompleto');
+  });
+});
+
+describe('listado de evotec', () => {
+  const card = (id, sku, stock) => `<li class="ajax_block_product item"><div>Avant Slot (Ref.:${sku})</div>
+    <a class="product_img_link" href="https://evotecshop.com/en/gt/${id}-coche.html"></a>
+    <h3><a href="https://evotecshop.com/en/gt/${id}-coche.html" title="296 GT3">296 GT3</a></h3>
+    <span class="price" style="display: inline;">79,94€</span>
+    ${stock ? `<span class="availability">${stock}</span>` : ''}
+    ${stock === 'Available' ? '<a class="button ajax_add_to_cart_button exclusive" href="#">Add</a>' : '<span class="exclusive">Add</span>'}</li>`;
+  const list = (cards, extra = '') => `<ul class="clear" id="product_list">${cards}</ul>${extra}`;
+
+  test('distingue en stock, agotado y reserva', () => {
+    const hits = evotecListingHits(list(card(1, 'AV52306', 'Available') + card(2, 'AV1', 'Out of stock') + card(3, 'AV2', '')));
+    expect(hits.map((hit) => [hit.sku, hit.inStock])).toEqual([['AV52306', true], ['AV1', false], ['AV2', false]]);
+    expect(hits[0]).toMatchObject({
+      price: 79.94, name: '296 GT3', productUrl: 'https://evotecshop.com/en/gt/1-coche.html',
+    });
+  });
+
+  test('pagina cada categoría y tolera que una desaparezca', async () => {
+    const fetchPage = async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      if (pathname !== '/en/24-gt') return null;
+      return searchParams.get('p') === '2'
+        ? list(card(2, 'AV2', 'Available'))
+        : list(card(1, 'AV1', 'Available'), '<a href="/en/24-gt?n=100&amp;p=2">2</a>');
+    };
+    expect((await listEvotecCatalog(fetchPage)).map((hit) => hit.sku)).toEqual(['AV1', 'AV2']);
+    await expect(listEvotecCatalog(async () => null)).rejects.toThrow('vacío');
   });
 });
 

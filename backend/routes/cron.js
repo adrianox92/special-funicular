@@ -72,10 +72,9 @@ router.post('/catalog-gap-report', cronAuth, async (req, res) => {
  * POST /api/cron/shop-offers
  * Header: Authorization: Bearer ${CRON_SECRET}
  *
- * Render Cron diario `0 6 * * *` (06:00 UTC). Recomprueba primero las ofertas
- * en stock y busca 20 referencias nuevas por tienda. Las tiendas con listado
- * completo se sincronizan enteras. Una referencia encontrada en stock se
- * busca también en las demás tiendas, con un tope de peticiones.
+ * Render Cron diario `0 6 * * *` (06:00 UTC). Las tiendas con listado se
+ * sincronizan enteras. Las demás recomprueban sus ofertas y buscan las
+ * referencias que ya están en stock en otra tienda, con un tope de tiempo.
  *
  * El lote responde 202 enseguida. El proxy de Render corta a los 100 segundos
  * y, con varias tiendas, el trabajo pasa de ese límite. El resumen llega por correo.
@@ -126,7 +125,10 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
       pauseMs: 200,
     });
     const email = await sendShopOfferReport({ summary: result, now });
-    console.log('[cron] shop-offers done', publicShopOfferResult(result, email));
+    console.log('[cron] shop-offers done', {
+      seconds: Math.round((Date.now() - now.getTime()) / 1000),
+      ...publicShopOfferResult(result, email),
+    });
   } catch (e) {
     console.error('[cron] shop-offers:', e);
   } finally {
