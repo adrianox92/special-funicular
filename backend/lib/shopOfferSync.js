@@ -17,6 +17,9 @@ const SHOP_BUDGET_MS = 5 * 60 * 1000;
 const MAX_CONSECUTIVE_ERRORS = 5;
 /** Ofertas ausentes de un listado que se abren para confirmar. Las demás esperan al día siguiente. */
 const CONFIRM_MISSING_LIMIT = 40;
+/** Agotadas que se vuelven a abrir al final si sobra tiempo, en tiendas con listReferences. */
+const EXTRA_RESTOCK_CHECKS = 60;
+const INDEXED_DISCOVER_LIMIT = 200;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function isPublicOffer(offer, shop, now = new Date()) {
@@ -167,6 +170,24 @@ function catalogItemForSku(byCode, sku) {
   return byCode.get(`RCSW${Number(sideways[1])}`) || null;
 }
 
+function eanCode(value) {
+  const digits = String(value || '').replace(/\D/g, '').replace(/^0+/, '');
+  return digits.length >= 11 ? digits : '';
+}
+
+function indexEans(items) {
+  const byEan = new Map();
+  for (const item of items || []) {
+    const key = eanCode(item.ean);
+    if (key && !byEan.has(key)) byEan.set(key, item);
+  }
+  return byEan;
+}
+
+function catalogItemForHit(byCode, byEan, hit) {
+  return catalogItemForSku(byCode, hit.sku) || byEan.get(eanCode(hit.gtin)) || null;
+}
+
 function offerFieldsChanged(existing, patch) {
   if (!existing) return true;
   if (Boolean(existing.in_stock) !== Boolean(patch.in_stock)) return true;
@@ -248,6 +269,7 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
   }
 
   const byCode = indexCatalog(catalogRows);
+  const byEan = indexEans(catalogRows);
   const offerByItem = new Map();
   for (const offer of offers) {
     if (offer?.catalog_item_id) offerByItem.set(offer.catalog_item_id, offer);
@@ -261,7 +283,7 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
 
   for (const hit of products) {
     if (isSpareProduct(hit)) continue;
-    const item = catalogItemForSku(byCode, hit.sku);
+    const item = catalogItemForHit(byCode, byEan, hit);
     if (!item || seen.has(item.id) || !normalizeProductUrl(hit.productUrl)) continue;
     seen.add(item.id);
     const existing = offerByItem.get(item.id) || null;
@@ -336,7 +358,8 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
     if (failures >= MAX_CONSECUTIVE_ERRORS) break;
     const ok = await recheckOffer({ offer, shop, adapter, io, nowIso, summary });
     failures = ok ? 0 : failures + 1;
-    if (pauseMs > 0) await sleep(pauseMs);
+    const wait = Math.max(pauseMs, adapter.crawlDelayMs || 0);
+    if (wait > 0) await sleep(wait);
   }
 }
 
@@ -420,13 +443,15 @@ async function recheckOffer({ offer, shop, adapter, io, nowIso, summary }) {
   }
 }
 
-async function discoverOffer({ item, shop, adapter, io, nowIso, newShortCode, summary }) {
+async function discoverOffer({ item, productUrl, shop, adapter, io, nowIso, newShortCode, summary }) {
   try {
-    const hit = await adapter.findByReference({
-      reference: item.reference,
-      ean: item.ean ?? null,
-      brand: item.manufacturer ?? null,
-    });
+    const hit = productUrl
+      ? await adapter.checkProduct(productUrl)
+      : await adapter.findByReference({
+        reference: item.reference,
+        ean: item.ean ?? null,
+        brand: item.manufacturer ?? null,
+      });
     if (hit && normalizeProductUrl(hit.productUrl)) {
       const patch = offerPatchFromHit(hit, shop, nowIso, hit.productUrl, null);
       await io.insertOffer({
@@ -449,6 +474,22 @@ async function discoverOffer({ item, shop, adapter, io, nowIso, newShortCode, su
   }
 }
 
+/** Coches del catálogo que la tienda lista y aún no tienen oferta en ella, con su URL. */
+async function pickListed({ adapter, catalog, knownIds }) {
+  const byCode = indexCatalog(catalog);
+  const byEan = indexEans(catalog);
+  const taken = new Set(knownIds);
+  const queue = [];
+  for (const hit of await adapter.listReferences()) {
+    if (isSpareProduct(hit)) continue;
+    const item = catalogItemForHit(byCode, byEan, hit);
+    if (!item || taken.has(item.id)) continue;
+    taken.add(item.id);
+    queue.push({ item, productUrl: hit.productUrl, movesCursor: false });
+  }
+  return queue.slice(0, INDEXED_DISCOVER_LIMIT);
+}
+
 /** Tienda sin listado: revisa lo guardado y busca referencias nuevas hasta agotar su tiempo. */
 async function syncSearchShop({
   shop, adapter, io, now, nowIso, stockedIds, recentIds, recheckPerShop, discoverPerShop,
@@ -466,34 +507,61 @@ async function syncSearchShop({
     if (pauseMs > 0) await sleep(pauseMs);
   };
 
-  for (const offer of pickRechecks(offers, recheckPerShop)) {
+  const rechecks = pickRechecks(offers, recheckPerShop);
+  for (const offer of rechecks) {
     if (!canContinue()) break;
     await settle(await recheckOffer({ offer, shop, adapter, io, nowIso, summary }));
   }
 
-  const queue = pickDiscoveries({
-    catalog,
-    knownIds: new Set(offers.map((offer) => offer.catalog_item_id)),
-    stockedIds,
-    recentIds,
-    cursor: shop.discover_after_id || null,
-    now,
-    limit: discoverPerShop,
-    blind: blindPerShop,
-  });
+  const knownIds = new Set(offers.map((offer) => offer.catalog_item_id));
+  let queue = null;
+  if (typeof adapter.listReferences === 'function') {
+    try {
+      queue = await pickListed({ adapter, catalog, knownIds });
+    } catch {
+      // Sin el índice se sigue por búsqueda, como en las demás.
+      summary.errors += 1;
+    }
+  }
+  const indexed = Boolean(queue);
+  if (!queue) {
+    queue = pickDiscoveries({
+      catalog,
+      knownIds,
+      stockedIds,
+      recentIds,
+      cursor: shop.discover_after_id || null,
+      now,
+      limit: discoverPerShop,
+      blind: blindPerShop,
+    });
+  }
   let cursor = null;
-  for (const { item, movesCursor } of queue) {
+  for (const { item, productUrl, movesCursor } of queue) {
     if (!canContinue()) break;
-    const ok = await discoverOffer({ item, shop, adapter, io, nowIso, newShortCode, summary });
+    const ok = await discoverOffer({
+      item, productUrl, shop, adapter, io, nowIso, newShortCode, summary,
+    });
     if (ok && movesCursor) cursor = item.id;
     await settle(ok);
   }
   if (cursor) await io.setDiscoverCursor(shop.id, cursor);
+  if (!indexed) return;
+
+  const done = new Set(rechecks.map((offer) => offer.id));
+  const soldOut = offers
+    .filter((offer) => offer.in_stock === false && !done.has(offer.id))
+    .sort(byOldestAttempt)
+    .slice(0, EXTRA_RESTOCK_CHECKS);
+  for (const offer of soldOut) {
+    if (!canContinue()) break;
+    await settle(await recheckOffer({ offer, shop, adapter, io, nowIso, summary }));
+  }
 }
 
 /**
  * Lote del cron. Primero las tiendas con listProducts, que se refrescan enteras y de una
- * en una por memoria. Después las demás, a la vez entre ellas (cada una es otra web) y con
+ * en una por memoria (salvo las que piden pausas largas, que van en paralelo). Después las demás, a la vez entre ellas (cada una es otra web) y con
  * un tope de tiempo por tienda: revisan sus ofertas y buscan las referencias que ya
  * sabemos en stock en otra tienda.
  * Un fallo de red no pone in_stock en true ni mueve last_checked_at.
@@ -553,19 +621,26 @@ async function runShopOfferBatch({
   }
   const nowIso = now.toISOString();
 
+  const syncListing = (shop) => syncShopListing({
+    shop,
+    adapter: getAdapter(shop.adapter_key),
+    io: ioCached,
+    nowIso,
+    newShortCode,
+    summary,
+    pauseMs,
+    sleep,
+  });
+  // Una tienda que pide pausas largas pasa casi todo el rato esperando: va aparte.
+  const isSlow = (shop) => (getAdapter(shop.adapter_key).crawlDelayMs || 0) > 0;
+  const slowListings = Promise.all(listingShops.filter(isSlow).map(syncListing));
   for (const shop of listingShops) {
-    await syncShopListing({
-      shop,
-      adapter: getAdapter(shop.adapter_key),
-      io: ioCached,
-      nowIso,
-      newShortCode,
-      summary,
-      pauseMs,
-      sleep,
-    });
+    if (!isSlow(shop)) await syncListing(shop);
   }
-  if (searchShops.length === 0) return summary;
+  if (searchShops.length === 0) {
+    await slowListings;
+    return summary;
+  }
 
   const stockedIds = new Set();
   const recentIds = new Set();
@@ -603,6 +678,7 @@ async function runShopOfferBatch({
       summary.errors += 1;
     }
   }));
+  await slowListings;
 
   return summary;
 }

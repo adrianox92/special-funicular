@@ -933,6 +933,59 @@ describe('listado con confirmMissing', () => {
   });
 });
 
+describe('tienda con índice sin stock', () => {
+  function setup(listReferences) {
+    clearAdapters();
+    const calls = { check: [], find: [] };
+    registerAdapter({
+      key: 'indice',
+      listReferences,
+      findByReference: async ({ reference }) => { calls.find.push(reference); return null; },
+      checkProduct: async (url) => {
+        calls.check.push(url);
+        return { productUrl: url, price: 30, currency: 'EUR', inStock: !url.endsWith('/agotado') };
+      },
+    });
+    const inserts = [];
+    const io = {
+      listActiveShops: async () => [{ id: 's', name: 'S', adapter_key: 'indice', active: true }],
+      listStockedOffers: async () => [],
+      listCatalogReferences: async () => [
+        { id: 'i1', reference: 'REF1' }, { id: 'i2', reference: 'REF2' },
+        { id: 'i3', reference: 'OTRA', ean: '5063129022013' }, { id: 'i4', reference: 'NOLAVENDE' },
+      ],
+      listShopOffers: async () => [],
+      insertOffer: async (row) => { inserts.push(row); },
+      updateOffer: async () => {},
+      setDiscoverCursor: async () => {},
+    };
+    return { calls, inserts, io };
+  }
+
+  afterEach(() => clearAdapters());
+
+  test('abre la ficha solo de los coches del catálogo que la tienda vende', async () => {
+    const { calls, inserts, io } = setup(async () => [
+      { sku: 'REF 1', productUrl: 'https://s.example/1' },
+      { sku: 'REF2', productUrl: 'https://s.example/agotado' },
+      { sku: 'X-9', gtin: '5063129022013', productUrl: 'https://s.example/3' },
+      { sku: 'DESCONOCIDA', productUrl: 'https://s.example/4' },
+    ]);
+    const summary = await runShopOfferBatch({ io, getAdapter });
+    expect(calls.find).toEqual([]);
+    expect(calls.check).toHaveLength(3);
+    expect(inserts.map((row) => [row.catalog_item_id, row.in_stock])).toEqual([['i1', true], ['i2', false], ['i3', true]]);
+    expect(summary.discovered).toBe(2);
+  });
+
+  test('si el índice falla, busca por referencia', async () => {
+    const { calls, io } = setup(async () => { throw new Error('timeout'); });
+    const summary = await runShopOfferBatch({ io, getAdapter });
+    expect(calls.find.length).toBeGreaterThan(0);
+    expect(summary.errors).toBe(1);
+  });
+});
+
 describe('offerFieldsChanged', () => {
   test('ignora last_checked_at y detecta precio o stock', () => {
     const existing = {

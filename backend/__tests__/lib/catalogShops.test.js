@@ -11,6 +11,11 @@ const {
   listCriccracStock,
   evotecListingHits,
   listEvotecCatalog,
+  ministryListingHits,
+  listMinistryCatalog,
+  slotCarUnionListingHits,
+  listSlotCarUnionStock,
+  listAloyReferences,
   htycProductHit,
   listHtycProducts,
   parseSlotmaniaProduct,
@@ -601,6 +606,61 @@ describe('listado de evotec', () => {
     };
     expect((await listEvotecCatalog(fetchPage)).map((hit) => hit.sku)).toEqual(['AV1', 'AV2']);
     await expect(listEvotecCatalog(async () => null)).rejects.toThrow('vacío');
+  });
+});
+
+describe('listado de ministry of hobby', () => {
+  const card = (id, sku, stock) => `<article class="product-miniature js-product-miniature">
+    <h3 class="h3 product-title"> <a href="https://www.ministryofhobby.com/es/gt/${id}-coche.html">Coche</a> </h3>
+    <div class="product-reference text-muted">Ref: ${sku}</div>
+    <span class="product-price" content="64.95">64,95 €</span> <span class="regular-price text-muted">79,95 €</span>
+    ${stock ? '<button data-button-action="add-to-cart">Añadir</button>' : ''}</article>`;
+
+  test('sin botón de compra es agotado, y se leen todas las páginas', async () => {
+    expect(ministryListingHits(card(1, 'TRUCK91', true) + card(2, 'NSR0407AW', false))).toMatchObject([
+      { sku: 'TRUCK91', price: 64.95, regularPrice: 79.95, inStock: true },
+      { sku: 'NSR0407AW', inStock: false },
+    ]);
+    const fetchPage = async (url) => {
+      if (!url.includes('48-coches-slot')) return null;
+      return url.endsWith('page=2') ? card(2, 'B2222', true) : `${card(1, 'A1111', true)}<a href="?page=2">2</a>`;
+    };
+    expect((await listMinistryCatalog(fetchPage)).map((hit) => hit.sku)).toEqual(['A1111', 'B2222']);
+  });
+});
+
+describe('listado de slot car union', () => {
+  const card = (id, sku, status) => `<article data-id-product="${id}" class="mini_product_ctn ">
+    <a href="https://www.slotcar-union.com/en/cars/${id}-coche-5063129022013.html" class="x"></a>
+    <p class="stock_message_mini_product green_stock"> ${status}</p><h5>Coche</h5>
+    <h6 class="ref_product_mini">Réf : ${sku}</h6>
+    <span class="price" aria-label="Price"> 32,83&nbsp;€</span>
+    <span class="regular-price" aria-label="Regular price"><small>Prix habituel :</small> <span>46,90&nbsp;€</span></span></article>`;
+
+  test('lee referencia, EAN, precio y stock, y una reserva no cuenta como stock', () => {
+    const hits = slotCarUnionListingHits(card(1, 'C4524', 'In stock') + card(2, 'C1', 'On pre-order') + card(3, 'C2', 'Out of stock'));
+    expect(hits.map((hit) => hit.inStock)).toEqual([true, false, false]);
+    expect(hits[0]).toMatchObject({ sku: 'C4524', gtin: '5063129022013', price: 32.83, regularPrice: 46.9 });
+  });
+
+  test('para en la primera página sin stock y espera entre páginas', async () => {
+    const sleep = jest.fn(async () => {});
+    const fetchPage = jest.fn(async (url) => {
+      const page = Number(new URL(url).searchParams.get('page') || 1);
+      return `${card(page, `REF${page}`, page < 3 ? 'In stock' : 'Out of stock')}<a href="?page=${page + 1}">sig</a>`;
+    });
+    expect(await listSlotCarUnionStock(fetchPage, { delayMs: 10000, sleep })).toHaveLength(3);
+    expect(fetchPage).toHaveBeenCalledTimes(3);
+    expect(sleep.mock.calls).toEqual([[10000], [10000]]);
+  });
+});
+
+describe('listado de aloyshop', () => {
+  test('da referencia y URL, sin stock, y salta los descatalogados', async () => {
+    const card = (path, sku) => `<li class="ajax_block_product col"><a href="https://www.aloyshop.com/es/${path}.html"></a>
+      <a class="product-name" href="#" title="Coche"></a><p itemprop="reference"> ${sku} </p></li>`;
+    const products = await listAloyReferences(async () => card('gt/1-a', 'NSR0411 SW') + card('descatalogados/2-b', 'NSR0360'));
+    expect(products).toEqual([{ productUrl: 'https://www.aloyshop.com/es/gt/1-a.html', sku: 'NSR0411 SW', name: 'Coche' }]);
   });
 });
 

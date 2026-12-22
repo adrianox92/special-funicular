@@ -116,12 +116,14 @@ function createShopAdapter(config, deps = {}) {
 /**
  * confirmMissing: el listado puede no traer todos los coches de la tienda, así que una
  * oferta que falte se comprueba en su ficha antes de retirarla.
+ * crawlDelayMs: pausa que pide el robots.txt de la tienda. Se lee en paralelo a las demás.
  */
-function withListProducts(adapter, listProducts, { confirmMissing = false } = {}) {
+function withListProducts(adapter, listProducts, { confirmMissing = false, crawlDelayMs = 0 } = {}) {
   if (!listProducts) return adapter;
   return {
     ...adapter,
     confirmMissing,
+    crawlDelayMs,
     listProducts: () => listProducts(fetchShopPage),
   };
 }
@@ -194,6 +196,148 @@ async function listEvotecCatalog(fetchPage) {
   }
   if (products.length === 0) throw new Error('Listado Evotec vacío');
   return products;
+}
+
+/** Las categorías de coches. Su robots.txt no permite cambiar el tamaño de página ni filtrar. */
+const MINISTRY_CAR_CATEGORIES = ['48-coches-slot', '52-coches-1-24', '53-coches-1-43'];
+const MINISTRY_MAX_PAGES = 40;
+
+function ministryListingHits(html) {
+  const hits = [];
+  for (const card of String(html || '').split(/<article[^>]*\bproduct-miniature\b/i).slice(1)) {
+    const link = card.match(/product-title[^>]*>\s*<a[^>]*href="([^"?#]+)"[^>]*>([^<]*)/i);
+    const sku = card.match(/product-reference[^>]*>\s*(?:Ref:)?\s*([^<]+)/i);
+    const url = link && absoluteUrl(link[1], 'https://www.ministryofhobby.com');
+    if (!url || !sku || !sku[1].trim()) continue;
+    const price = parseEuroAmount((card.match(/class="product-price"[^>]*content="([^"]+)"/i) || [])[1]);
+    const regular = parseEuroAmount((card.match(/class="regular-price[^"]*"[^>]*>([^<]+)/i) || [])[1]);
+    const hit = {
+      productUrl: ownText(url),
+      sku: ownText(sku[1].trim()),
+      name: ownText(link[2].trim()),
+      price,
+      currency: 'EUR',
+      // Un coche agotado sale en el listado sin el botón de añadir al carrito.
+      inStock: /data-button-action="add-to-cart"/i.test(card),
+    };
+    if (regular != null && price != null && regular > price) hit.regularPrice = regular;
+    hits.push(hit);
+  }
+  return hits;
+}
+
+async function listMinistryCatalog(fetchPage) {
+  const products = [];
+  const seen = new Set();
+  for (const category of MINISTRY_CAR_CATEGORIES) {
+    for (let page = 1; page <= MINISTRY_MAX_PAGES; page += 1) {
+      const url = `https://www.ministryofhobby.com/es/${category}${page > 1 ? `?page=${page}` : ''}`;
+      const raw = await fetchListPage(fetchPage, url);
+      if (!raw) break;
+      const hits = ministryListingHits(raw);
+      if (hits.length === 0 && page > 1) throw new Error('Listado Ministry of Hobby incompleto');
+      for (const hit of hits) {
+        if (seen.has(hit.productUrl)) continue;
+        seen.add(hit.productUrl);
+        products.push(hit);
+      }
+      if (!new RegExp(`[?&;]page=${page + 1}(?!\\d)`).test(raw)) break;
+      if (page === MINISTRY_MAX_PAGES) throw new Error('Listado Ministry of Hobby incompleto');
+    }
+  }
+  if (products.length === 0) throw new Error('Listado Ministry of Hobby vacío');
+  return products;
+}
+
+const SLOT_CAR_UNION_CARS = 'https://www.slotcar-union.com/en/5-slot-cars';
+const SLOT_CAR_UNION_MAX_PAGES = 120;
+/** Crawl-delay de su robots.txt. */
+const SLOT_CAR_UNION_DELAY_MS = 10000;
+
+function slotCarUnionListingHits(html) {
+  const hits = [];
+  for (const card of String(html || '').split(/<article[^>]*\bmini_product_ctn\b/i).slice(1)) {
+    const href = card.match(/href="(https:\/\/www\.slotcar-union\.com\/en\/[^"?#]+\.html)"/i);
+    const sku = card.match(/ref_product_mini[^>]*>\s*(?:R[ée]f\s*:)?\s*([^<]+)/i);
+    if (!href || !sku || !sku[1].trim()) continue;
+    const name = card.match(/<h5>\s*([^<]*)/i);
+    const status = card.match(/stock_message_mini_product[^>]*>\s*([^<]*)/i);
+    const price = parseEuroAmount((card.match(/class="price"[^>]*>\s*([^<]+)/i) || [])[1]);
+    const regular = parseEuroAmount((card.match(/class="regular-price"[\s\S]*?<span>([^<]+)/i) || [])[1]);
+    // La URL acaba en el EAN. Hace falta en marcas que la tienda numera a su manera (Carrera, AFX).
+    const ean = href[1].match(/-(\d{12,13})\.html$/);
+    const hit = {
+      productUrl: ownText(href[1]),
+      sku: ownText(sku[1].trim()),
+      gtin: ean ? ownText(ean[1]) : null,
+      name: ownText(name ? name[1].trim() : ''),
+      price,
+      currency: 'EUR',
+      inStock: /^in stock/i.test(status ? status[1] : ''),
+    };
+    if (regular != null && price != null && regular > price) hit.regularPrice = regular;
+    hits.push(hit);
+  }
+  return hits;
+}
+
+/** La tienda ordena primero lo que tiene en stock: se deja de leer en la primera página sin nada. */
+async function listSlotCarUnionStock(fetchPage, {
+  delayMs = SLOT_CAR_UNION_DELAY_MS,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+} = {}) {
+  const products = [];
+  const seen = new Set();
+  for (let page = 1; page <= SLOT_CAR_UNION_MAX_PAGES; page += 1) {
+    if (page > 1 && delayMs > 0) await sleep(delayMs);
+    const raw = await fetchListPage(fetchPage, page > 1 ? `${SLOT_CAR_UNION_CARS}?page=${page}` : SLOT_CAR_UNION_CARS);
+    const hits = slotCarUnionListingHits(raw);
+    if (hits.length === 0) {
+      throw new Error(page === 1 ? 'Listado Slot Car Union vacío' : 'Listado Slot Car Union incompleto');
+    }
+    for (const hit of hits) {
+      if (seen.has(hit.productUrl)) continue;
+      seen.add(hit.productUrl);
+      products.push(hit);
+    }
+    const last = !new RegExp(`[?&;]page=${page + 1}(?!\\d)`).test(raw);
+    if (last || !hits.some((hit) => hit.inStock)) {
+      if (!products.some((hit) => hit.inStock)) throw new Error('Listado Slot Car Union sin stock');
+      return products;
+    }
+  }
+  throw new Error('Listado Slot Car Union incompleto');
+}
+
+const ALOY_CARS = 'https://www.aloyshop.com/es/18-Coches-slot';
+const ALOY_MAX_PAGES = 60;
+
+/**
+ * Coches que vende Aloyshop, sin stock: el listado enseña el botón de compra también en los
+ * agotados, así que el stock y el precio solo salen de cada ficha.
+ */
+async function listAloyReferences(fetchPage) {
+  const products = [];
+  const seen = new Set();
+  for (let page = 1; page <= ALOY_MAX_PAGES; page += 1) {
+    const raw = await fetchListPage(fetchPage, page > 1 ? `${ALOY_CARS}?p=${page}` : ALOY_CARS);
+    const cards = String(raw || '').split('<li class="ajax_block_product').slice(1);
+    if (cards.length === 0) {
+      throw new Error(page === 1 ? 'Listado Aloyshop vacío' : 'Listado Aloyshop incompleto');
+    }
+    for (const card of cards) {
+      const href = card.match(/href="(https:\/\/www\.aloyshop\.com\/es\/[^"?]+\.html)/i);
+      const sku = card.match(/itemprop="reference"[^>]*>\s*([^<]+)/i);
+      if (!href || !sku || !sku[1].trim() || seen.has(href[1])) continue;
+      if (/\/descatalogados\//i.test(href[1])) continue;
+      const url = ownText(href[1]);
+      seen.add(url);
+      const name = card.match(/class="product-name"[^>]*title="([^"]*)"/i);
+      products.push({ productUrl: url, sku: ownText(sku[1].trim()), name: ownText(name ? name[1].trim() : '') });
+    }
+    if (!new RegExp(`[?&;]p=${page + 1}(?!\\d)`).test(raw)) return products;
+  }
+  throw new Error('Listado Aloyshop incompleto');
 }
 
 function listedOrLinked(html, origin, query) {
@@ -1010,19 +1154,22 @@ const catalogShopAdapters = [
     parse: parseEvotecProduct,
     candidates: evotecCandidates,
   }), (fetchPage) => listEvotecCatalog(fetchPage), { confirmMissing: true }),
-  createShopAdapter({
+  withListProducts(createShopAdapter({
     key: 'ministry-of-hobby',
     origin: 'https://www.ministryofhobby.com',
     searchUrl: (query) => `https://www.ministryofhobby.com/es/buscar?controller=search&s=${encodeURIComponent(query)}`,
     parse: parseDataProduct,
     candidates: (html) => itemListUrls(html, 'https://www.ministryofhobby.com'),
-  }),
-  createShopAdapter({
+  }), (fetchPage) => listMinistryCatalog(fetchPage), { confirmMissing: true }),
+  withListProducts(createShopAdapter({
     key: 'slot-car-union',
     origin: 'https://www.slotcar-union.com',
     searchUrl: (query) => `https://www.slotcar-union.com/en/search?controller=search&s=${encodeURIComponent(query)}`,
     parse: parseJsonLdProduct,
     candidates: (html, query) => listedOrLinked(html, 'https://www.slotcar-union.com', query),
+  }), (fetchPage) => listSlotCarUnionStock(fetchPage), {
+    confirmMissing: true,
+    crawlDelayMs: SLOT_CAR_UNION_DELAY_MS,
   }),
   withListProducts(createShopAdapter({
     key: 'model-hobbyred',
@@ -1058,13 +1205,16 @@ const catalogShopAdapters = [
     parse: parseJsonLdProduct,
     candidates: () => [],
   }), () => listHtycProducts()),
-  createShopAdapter({
-    key: 'aloyshop',
-    origin: 'https://www.aloyshop.com',
-    searchUrl: (query) => `https://www.aloyshop.com/es/buscar?controller=search&orderby=quantity&orderway=desc&search_query=${encodeURIComponent(query)}`,
-    parse: parseAloyProduct,
-    candidates: aloyCandidates,
-  }),
+  {
+    ...createShopAdapter({
+      key: 'aloyshop',
+      origin: 'https://www.aloyshop.com',
+      searchUrl: (query) => `https://www.aloyshop.com/es/buscar?controller=search&orderby=quantity&orderway=desc&search_query=${encodeURIComponent(query)}`,
+      parse: parseAloyProduct,
+      candidates: aloyCandidates,
+    }),
+    listReferences: () => listAloyReferences(fetchShopPage),
+  },
   withListProducts(createShopAdapter({
     key: 'slotmania',
     origin: 'https://slotmania.es',
@@ -1134,6 +1284,11 @@ module.exports = {
   listCriccracStock,
   evotecListingHits,
   listEvotecCatalog,
+  ministryListingHits,
+  listMinistryCatalog,
+  slotCarUnionListingHits,
+  listSlotCarUnionStock,
+  listAloyReferences,
   htycProductHit,
   listHtycProducts,
   parseSlotmaniaProduct,
