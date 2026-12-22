@@ -124,6 +124,7 @@ describe('importación y foto de catálogo', () => {
       p_user_reference: 'C1234',
     });
     expect(builders[2].inserts[0][0].catalog_item_id).toBe(ITEM_ID);
+    expect(builders[2].inserts[0][0].creation_source).toBe('import');
     expect(mockSupabase.storage.from).not.toHaveBeenCalled();
   });
 
@@ -140,6 +141,7 @@ describe('importación y foto de catálogo', () => {
     expect(response.body.inserted).toBe(1);
     expect(response.body.catalogLinked).toBe(0);
     expect(builders[1].inserts[0][0].catalog_item_id).toBeNull();
+    expect(builders[1].inserts[0][0].creation_source).toBe('import');
     expect(mockSupabase.storage.from).not.toHaveBeenCalled();
   });
 
@@ -158,6 +160,7 @@ describe('importación y foto de catálogo', () => {
     expect(response.body.updated).toBe(1);
     expect(response.body.catalogLinked).toBe(1);
     expect(builders[3].updates[0].catalog_item_id).toBe(ITEM_ID);
+    expect(builders[3].updates[0]).not.toHaveProperty('creation_source');
   });
 
   test('duplicado en update no borra catalog_item_id si no hay coincidencia', async () => {
@@ -174,6 +177,7 @@ describe('importación y foto de catálogo', () => {
     expect(response.body.updated).toBe(1);
     expect(response.body.catalogLinked).toBe(0);
     expect(builders[2].updates[0]).not.toHaveProperty('catalog_item_id');
+    expect(builders[2].updates[0]).not.toHaveProperty('creation_source');
   });
 
   test('duplicado en skip no resuelve el catálogo', async () => {
@@ -207,6 +211,7 @@ describe('importación y foto de catálogo', () => {
 
     expect(response.status).toBe(201);
     expect(builders[1].inserts[0][0].catalog_item_id).toBe(ITEM_ID);
+    expect(builders[1].inserts[0][0].creation_source).toBe('manual');
     expect(mockSupabase.storage.from).not.toHaveBeenCalled();
   });
 });

@@ -11,7 +11,21 @@ const SKIP_SCALAR_KEYS = new Set([
   'limited_edition',
   'limited_edition_unit_number',
   'vehicle_save_source',
+  'creation_source',
 ]);
+
+export const VEHICLE_CREATION_SOURCES = ['manual', 'catalog', 'barcode_scan', 'import', 'api'];
+
+const SAVE_SOURCE_TO_CREATION = {
+  manual: 'manual',
+  suggest: 'manual',
+  duplicate: 'manual',
+  catalog_tab: 'catalog',
+  catalog: 'catalog',
+  barcode_scan: 'barcode_scan',
+  import: 'import',
+  api: 'api',
+};
 
 /**
  * Origen del alta para vehicle_save_errors.source (si el guardado falla).
@@ -25,12 +39,31 @@ export function resolveVehicleSaveSource({ catalogItemId, entryMode, explicit } 
 }
 
 /**
+ * Origen persistido en vehicles.creation_source.
+ * Distinto de vehicle_save_source: aquí suggest/duplicate son `manual`
+ * y catalog_tab es `catalog`.
+ */
+export function resolveVehicleCreationSource({
+  catalogItemId,
+  entryMode,
+  explicit,
+  saveSource,
+} = {}) {
+  if (explicit && SAVE_SOURCE_TO_CREATION[explicit]) return SAVE_SOURCE_TO_CREATION[explicit];
+  if (explicit && VEHICLE_CREATION_SOURCES.includes(explicit)) return explicit;
+  if (saveSource && SAVE_SOURCE_TO_CREATION[saveSource]) return SAVE_SOURCE_TO_CREATION[saveSource];
+  if (!catalogItemId) return 'manual';
+  if (entryMode === 'catalog') return 'catalog';
+  return 'manual';
+}
+
+/**
  * FormData exacto que envía el alta de vehículo (multipart / Multer).
  * catalog_item_id se anexa como mucho una vez.
  */
 export function buildCreateVehicleFormData(
   vehicle,
-  { catalogItemId, images, imageFieldNames = [], source } = {},
+  { catalogItemId, images, imageFieldNames = [], source, creationSource, entryMode } = {},
 ) {
   const formData = new FormData();
   const specKeySet = new Set(CATALOG_TECH_SPEC_KEYS);
@@ -54,6 +87,16 @@ export function buildCreateVehicleFormData(
   appendTechSpecsToFormData(formData, techSpecFormFromRow(vehicle));
   appendCatalogItemIdOnce(formData, catalogItemId, vehicle?.catalog_item_id);
   if (source) formData.append('vehicle_save_source', source);
+  formData.append(
+    'creation_source',
+    creationSource ||
+      resolveVehicleCreationSource({
+        explicit: source,
+        catalogItemId,
+        entryMode,
+        saveSource: source,
+      }),
+  );
   imageFieldNames.forEach((name) => {
     if (images?.[name]) formData.append('images', images[name], name);
   });

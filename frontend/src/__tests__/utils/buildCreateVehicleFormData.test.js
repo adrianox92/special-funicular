@@ -1,6 +1,7 @@
 import { applyCatalogItemToVehicleForm } from '../../utils/catalogVehiclePrefill';
 import {
   buildCreateVehicleFormData,
+  resolveVehicleCreationSource,
   resolveVehicleSaveSource,
 } from '../../utils/buildCreateVehicleFormData';
 import { emptyTechSpecForm } from '../../data/catalogTechSpecs';
@@ -56,6 +57,7 @@ describe('buildCreateVehicleFormData — flujos de alta', () => {
     });
     expect(formData.getAll('catalog_item_id')).toEqual([ITEM_ID]);
     expect(formData.get('vehicle_save_source')).toBe('suggest');
+    expect(formData.get('creation_source')).toBe('manual');
     expect(formData.get('model')).toBe('Cadillac');
     expect(formData.get('manufacturer')).toBe('Scaleauto');
   });
@@ -73,6 +75,7 @@ describe('buildCreateVehicleFormData — flujos de alta', () => {
     });
     expect(formData.getAll('catalog_item_id')).toEqual([ITEM_ID]);
     expect(formData.get('vehicle_save_source')).toBe('catalog_tab');
+    expect(formData.get('creation_source')).toBe('catalog');
   });
 
   test('c) sin catálogo: catalog_item_id ausente y source manual', () => {
@@ -82,5 +85,30 @@ describe('buildCreateVehicleFormData — flujos de alta', () => {
     );
     expect(formData.getAll('catalog_item_id')).toEqual([]);
     expect(formData.get('vehicle_save_source')).toBe('manual');
+    expect(formData.get('creation_source')).toBe('manual');
+  });
+
+  test('d) escaneo EAN: vehicle_save_source barcode_scan y creation_source barcode_scan', () => {
+    const formData = buildCreateVehicleFormData(
+      blankVehicle({
+        model: catalogItem.model_name,
+        manufacturer: catalogItem.manufacturer,
+        type: catalogItem.vehicle_type,
+        reference: catalogItem.reference,
+      }),
+      {
+        catalogItemId: ITEM_ID,
+        source: 'barcode_scan',
+        creationSource: resolveVehicleCreationSource({ explicit: 'barcode_scan' }),
+      },
+    );
+    expect(formData.get('vehicle_save_source')).toBe('barcode_scan');
+    expect(formData.get('creation_source')).toBe('barcode_scan');
+  });
+
+  test('duplicate y suggest se mapean a creation_source manual', () => {
+    expect(resolveVehicleCreationSource({ explicit: 'duplicate' })).toBe('manual');
+    expect(resolveVehicleCreationSource({ explicit: 'suggest' })).toBe('manual');
+    expect(resolveVehicleCreationSource({ explicit: 'catalog_tab' })).toBe('catalog');
   });
 });

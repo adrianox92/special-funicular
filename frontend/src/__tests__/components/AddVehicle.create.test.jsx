@@ -156,6 +156,7 @@ describe('AddVehicle submit — FormData de los tres flujos', () => {
     const fd = postedFormData();
     expect(fd.getAll('catalog_item_id')).toEqual([ITEM_ID]);
     expect(fd.get('vehicle_save_source')).toBe('suggest');
+    expect(fd.get('creation_source')).toBe('manual');
   });
 
   test('b) pestaña Catálogo: un solo catalog_item_id y source catalog_tab', async () => {
@@ -178,6 +179,7 @@ describe('AddVehicle submit — FormData de los tres flujos', () => {
     const fd = postedFormData();
     expect(fd.getAll('catalog_item_id')).toEqual([ITEM_ID]);
     expect(fd.get('vehicle_save_source')).toBe('catalog_tab');
+    expect(fd.get('creation_source')).toBe('catalog');
     expect(fd.get('reference')).toBe('SC6378');
   });
 
@@ -192,6 +194,7 @@ describe('AddVehicle submit — FormData de los tres flujos', () => {
     const fd = postedFormData();
     expect(fd.getAll('catalog_item_id')).toEqual([]);
     expect(fd.get('vehicle_save_source')).toBe('manual');
+    expect(fd.get('creation_source')).toBe('manual');
   });
 });
 
@@ -243,5 +246,10 @@ describe('AddVehicle — código de barras', () => {
     fireEvent.click(useItem);
     expect(field('reference').value).toBe('C4555');
     expect(field('model').value).toBe('Porsche 911');
+    fireEvent.click(screen.getByRole('button', { name: 'addPage.createButton' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/vehicles', expect.any(FormData)));
+    const fd = postedFormData();
+    expect(fd.get('creation_source')).toBe('barcode_scan');
+    expect(fd.get('vehicle_save_source')).toBe('barcode_scan');
   });
 });
