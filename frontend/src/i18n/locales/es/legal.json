@@ -6,7 +6,7 @@
   "privacyTitle": "Política de privacidad",
   "termsTitle": "Términos de servicio",
   "contactTitle": "Contacto",
-  "privacyUpdated": "Última actualización: 17 de diciembre de 2026",
+  "privacyUpdated": "Última actualización: 23 de diciembre de 2026",
   "termsUpdated": "Última actualización: 8 de abril de 2026",
   "privacy": {
     "introTitle": "Introducción",
@@ -30,6 +30,8 @@
     "dataTech": "identificadores de sesión, registros de seguridad necesarios para la API y —solo en la web y si aceptas cookies no esenciales— métricas de rendimiento y analítica agregada. La app móvil no incluye SDK de analítica ni de anuncios.",
     "dataBarcodeLabel": "Códigos de barras del alta:",
     "dataBarcode": "si escaneas o escribes un código de barras al dar de alta un coche y no hay ficha, guardamos el código, la fecha, el origen (cámara o teclado) y tu usuario para mejorar el catálogo. No guardamos imágenes de la cámara, ubicación ni datos del dispositivo. El detalle de cada lectura se conserva 12 meses; el agregado por código, hasta resolverlo.",
+    "dataShopClicksLabel": "Clics en ofertas de tiendas:",
+    "dataShopClicks": "cuando pulsas el enlace a una tienda desde el catálogo o tus avisos de precio, guardamos la oferta, la fecha, la página de origen, el navegador y un código derivado de tu dirección IP (no la IP en claro). Si tienes la sesión iniciada, también tu usuario. Lo usamos para saber qué ofertas interesan y mejorar el servicio (interés legítimo); no pasamos tu identidad a la tienda. Puedes oponerte por los canales de contacto.",
     "mobileTitle": "App móvil Slot Database Lap Counter",
     "mobileLead": "La app de cronometraje (Slot Lap Timer) forma parte de Slot Database. Estos puntos son específicos del móvil:",
     "mobileCameraLabel": "Cámara:",

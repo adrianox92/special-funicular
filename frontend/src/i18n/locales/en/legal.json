@@ -6,7 +6,7 @@
   "privacyTitle": "Privacy policy",
   "termsTitle": "Terms of service",
   "contactTitle": "Contact",
-  "privacyUpdated": "Last updated: 17 December 2026",
+  "privacyUpdated": "Last updated: 23 December 2026",
   "termsUpdated": "Last updated: 8 April 2026",
   "privacy": {
     "introTitle": "Introduction",
@@ -30,6 +30,8 @@
     "dataTech": "session identifiers, security logs needed for the API and — on the website only, and only if you accept non-essential cookies — performance metrics and aggregated analytics. The mobile app does not include analytics or advertising SDKs.",
     "dataBarcodeLabel": "Barcodes when adding a car:",
     "dataBarcode": "if you scan or type a barcode while adding a car and there is no catalog sheet, we store the code, the date, the source (camera or keyboard) and your user id to improve the catalog. We do not store camera images, location or device details. Each reading is kept for 12 months; the aggregate per code is kept until it is resolved.",
+    "dataShopClicksLabel": "Clicks on shop offers:",
+    "dataShopClicks": "when you follow a link to a shop from the catalog or your price alerts, we store the offer, the date, the page you came from, the browser and a code derived from your IP address (not the IP itself). If you are signed in, also your user id. We use it to learn which offers are of interest and to improve the service (legitimate interest); we do not pass your identity to the shop. You can object through the contact channels.",
     "mobileTitle": "Slot Database Lap Counter mobile app",
     "mobileLead": "The lap-timing app (Slot Lap Timer) is part of Slot Database. These points are specific to the mobile app:",
     "mobileCameraLabel": "Camera:",

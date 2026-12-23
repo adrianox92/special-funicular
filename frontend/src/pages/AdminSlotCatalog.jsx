@@ -57,7 +57,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, MousePointerClick, Activity, Barcode } from 'lucide-react';
+import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, Activity, Barcode } from 'lucide-react';
 import AdminCatalogSpecCoverage from '../components/AdminCatalogSpecCoverage';
 import { catalogSlugify } from '../utils/catalogSlug';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
@@ -70,6 +70,7 @@ import { cachedStorageImageUrl } from '../utils/cachedStorageImageUrl';
 import CatalogListingImage from '../components/CatalogListingImage';
 import CatalogTechSpecsFields from '../components/CatalogTechSpecsFields';
 import CatalogAliasesFields from '../components/CatalogAliasesFields';
+import AdminShopOffers from '../components/AdminShopOffers';
 import AdminBarcodeMisses from '../components/AdminBarcodeMisses';
 import {
   appendTechSpecsToFormData,
@@ -495,24 +496,16 @@ function AdminSlotCatalog() {
   const [shops, setShops] = useState([]);
   const [shopsLoading, setShopsLoading] = useState(false);
   const [shopsFetchError, setShopsFetchError] = useState(null);
-  const [clickStats, setClickStats] = useState([]);
-  const [shopClickTotals, setShopClickTotals] = useState([]);
-  const [clickStatsLoading, setClickStatsLoading] = useState(false);
-  const [clickStatsDays, setClickStatsDays] = useState(30);
   const [offerShopId, setOfferShopId] = useState('');
   const [offerReference, setOfferReference] = useState('');
   const [offerUrl, setOfferUrl] = useState('');
   const [offerPrice, setOfferPrice] = useState('');
   const [offerInStock, setOfferInStock] = useState(true);
   const [offerSaving, setOfferSaving] = useState(false);
-  const [offerStockFilter, setOfferStockFilter] = useState('in');
-  const [manualOffers, setManualOffers] = useState([]);
-  const [manualOffersLoading, setManualOffersLoading] = useState(false);
   const [offerMatches, setOfferMatches] = useState([]);
   const [offerMatchId, setOfferMatchId] = useState('');
   const [offerMatchState, setOfferMatchState] = useState('idle');
-  const [offerPriceDrafts, setOfferPriceDrafts] = useState({});
-  const [offerRowSaving, setOfferRowSaving] = useState(null);
+  const [offersVersion, setOffersVersion] = useState(0);
   const [shopDialogOpen, setShopDialogOpen] = useState(false);
   const [shopSaving, setShopSaving] = useState(false);
   const [shopForm, setShopForm] = useState(emptyShopForm);
@@ -649,33 +642,9 @@ function AdminSlotCatalog() {
     }
   }, []);
 
-  const fetchManualOffers = useCallback(async () => {
-    if (!offerShopId) {
-      setManualOffers([]);
-      return;
-    }
-    setManualOffersLoading(true);
-    try {
-      const { data } = await api.get('/store-listings/admin/offers', {
-        params: { shop_id: offerShopId, stock: offerStockFilter },
-      });
-      setManualOffers(data.offers ?? []);
-    } catch (err) {
-      setManualOffers([]);
-      toast.error(err.response?.data?.error || 'No se pudieron cargar las ofertas');
-    } finally {
-      setManualOffersLoading(false);
-    }
-  }, [offerShopId, offerStockFilter]);
-
   useEffect(() => {
     if (!offerShopId && shops.length > 0) setOfferShopId(shops[0].id);
   }, [shops, offerShopId]);
-
-  useEffect(() => {
-    if (!isAdmin || tab !== 'stores' || !offerShopId) return;
-    fetchManualOffers();
-  }, [isAdmin, tab, offerShopId, fetchManualOffers]);
 
   useEffect(() => {
     const reference = offerReference.trim();
@@ -739,7 +708,7 @@ function AdminSlotCatalog() {
       setOfferUrl('');
       setOfferPrice('');
       setOfferInStock(true);
-      fetchManualOffers();
+      setOffersVersion((n) => n + 1);
     } catch (err) {
       toast.error(err.response?.data?.error || 'No se pudo guardar el precio');
     } finally {
@@ -753,37 +722,6 @@ function AdminSlotCatalog() {
       : '';
     return `${match.manufacturer || 'Sin marca'} · ${match.reference} · ${match.model_name || 'Sin modelo'}${via}`;
   };
-
-  const patchManualOffer = async (offerId, body, success) => {
-    setOfferRowSaving(offerId);
-    try {
-      await api.patch(`/store-listings/admin/offers/${offerId}`, body);
-      toast.success(success);
-      if (body.price != null) {
-        setOfferPriceDrafts((prev) => ({ ...prev, [offerId]: '' }));
-      }
-      fetchManualOffers();
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'No se pudo actualizar el anuncio');
-    } finally {
-      setOfferRowSaving(null);
-    }
-  };
-
-  const fetchClickStats = useCallback(async (days = clickStatsDays) => {
-    setClickStatsLoading(true);
-    try {
-      const { data } = await api.get(`/store-listings/admin/clicks?days=${days}`);
-      setClickStats(data.stats ?? []);
-      setShopClickTotals(data.shops ?? []);
-    } catch {
-      setClickStats([]);
-      setShopClickTotals([]);
-    } finally {
-      setClickStatsLoading(false);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const openShopDialog = (shop) => {
     if (shop) {
@@ -850,9 +788,8 @@ function AdminSlotCatalog() {
   useEffect(() => {
     if (!isAdmin || tab !== 'stores') return;
     fetchShops();
-    fetchClickStats(clickStatsDays);
     fetchPolicies();
-  }, [isAdmin, tab, fetchShops, fetchClickStats, fetchPolicies, clickStatsDays]);
+  }, [isAdmin, tab, fetchShops, fetchPolicies]);
 
   const openPolicyEdit = (policy) => {
     setPolicyEditSlug(policy.slug);
@@ -2064,6 +2001,11 @@ function AdminSlotCatalog() {
               <CardTitle className="text-base">Precios a mano</CardTitle>
               <CardDescription>
                 Publica un precio ahora mismo, sin esperar al cron. Por defecto se listan las que están en stock, que son las que salen en la ficha.
+                {' '}Los clics están en{' '}
+                <Link to="/admin/dashboard?tab=ofertas" className="underline underline-offset-4">
+                  Métricas de plataforma
+                </Link>
+                .
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -2151,258 +2093,10 @@ function AdminSlotCatalog() {
                 </div>
               </form>
 
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-sm font-medium">Ya cargadas</p>
-                <Select value={offerStockFilter} onValueChange={setOfferStockFilter}>
-                  <SelectTrigger className="w-36" aria-label="Filtrar por stock">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="in">En stock</SelectItem>
-                    <SelectItem value="out">Sin stock</SelectItem>
-                    <SelectItem value="all">Todas</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {manualOffersLoading ? (
-                <div className="flex justify-center py-6">
-                  <Spinner className="size-5" />
-                </div>
-              ) : manualOffers.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No hay ofertas en este filtro.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Referencia</TableHead>
-                        <TableHead>Marca</TableHead>
-                        <TableHead>Modelo</TableHead>
-                        <TableHead className="text-right">Precio</TableHead>
-                        <TableHead>Enlace</TableHead>
-                        <TableHead className="text-right">Acciones</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {manualOffers.map((offer) => (
-                        <TableRow key={offer.id}>
-                          <TableCell className="font-mono text-xs">
-                            <Link
-                              to={`/catalogo/${offer.catalog_item_id}/${catalogSlugify(offer.model_name || offer.reference)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary hover:underline"
-                            >
-                              {offer.reference}
-                            </Link>
-                          </TableCell>
-                          <TableCell className="text-sm">{offer.manufacturer || '—'}</TableCell>
-                          <TableCell className="text-sm max-w-[16rem] truncate">{offer.model_name || '—'}</TableCell>
-                          <TableCell className="text-right tabular-nums text-sm">
-                            {offer.previous_price != null && Number(offer.previous_price) > Number(offer.price) && (
-                              <span className="mr-1 text-muted-foreground line-through">
-                                {Number(offer.previous_price).toFixed(2)}
-                              </span>
-                            )}
-                            {offer.price != null ? `${Number(offer.price).toFixed(2)} ${offer.currency || 'EUR'}` : '—'}
-                          </TableCell>
-                          <TableCell>
-                            <a
-                              href={offer.product_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-primary hover:underline"
-                            >
-                              Tienda
-                            </a>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center justify-end gap-2">
-                              {offer.in_stock ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  disabled={offerRowSaving === offer.id}
-                                  onClick={() => patchManualOffer(offer.id, { in_stock: false }, 'Anuncio desactivado')}
-                                >
-                                  Desactivar
-                                </Button>
-                              ) : (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  disabled={offerRowSaving === offer.id}
-                                  onClick={() => patchManualOffer(offer.id, { in_stock: true }, 'Anuncio reactivado')}
-                                >
-                                  Reactivar
-                                </Button>
-                              )}
-                              <Input
-                                inputMode="decimal"
-                                value={offerPriceDrafts[offer.id] ?? ''}
-                                onChange={(e) => setOfferPriceDrafts((prev) => ({
-                                  ...prev,
-                                  [offer.id]: e.target.value,
-                                }))}
-                                placeholder="53,90"
-                                aria-label={`Nuevo precio de ${offer.reference}`}
-                                className="h-8 w-24"
-                              />
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={offerRowSaving === offer.id || !(offerPriceDrafts[offer.id] || '').trim()}
-                                onClick={() => patchManualOffer(
-                                  offer.id,
-                                  { price: offerPriceDrafts[offer.id] },
-                                  'Precio actualizado',
-                                )}
-                              >
-                                Precio
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
+              <AdminShopOffers shopId={offerShopId} version={offersVersion} />
             </CardContent>
           </Card>
 
-          {/* Estadísticas de clics */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <MousePointerClick className="size-4" />
-                  Clics
-                </CardTitle>
-                <div className="flex items-center gap-2">
-                  <Select
-                    value={String(clickStatsDays)}
-                    onValueChange={(v) => {
-                      const d = parseInt(v, 10);
-                      setClickStatsDays(d);
-                      fetchClickStats(d);
-                    }}
-                  >
-                    <SelectTrigger className="w-32">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="7">Últimos 7 días</SelectItem>
-                      <SelectItem value="30">Últimos 30 días</SelectItem>
-                      <SelectItem value="90">Últimos 90 días</SelectItem>
-                      <SelectItem value="365">Último año</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fetchClickStats(clickStatsDays)}
-                    disabled={clickStatsLoading}
-                  >
-                    {clickStatsLoading ? 'Cargando…' : 'Actualizar'}
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              {clickStatsLoading ? (
-                <div className="flex justify-center py-8">
-                  <Spinner className="size-5" />
-                </div>
-              ) : clickStats.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-8">
-                  Sin datos de clics en el período seleccionado.
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {shopClickTotals.length > 0 && (
-                    <div className="overflow-x-auto border-b border-border">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Tienda</TableHead>
-                            <TableHead>País</TableHead>
-                            <TableHead className="text-right">Clics</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {shopClickTotals.map((s) => (
-                            <TableRow key={s.shop_id}>
-                              <TableCell className="text-sm">{s.shop_name}</TableCell>
-                              <TableCell className="font-mono text-xs">{s.country_code}</TableCell>
-                              <TableCell className="text-right tabular-nums font-semibold">{s.click_count}</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  )}
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Enlace</TableHead>
-                        <TableHead>Tienda</TableHead>
-                        <TableHead>Ítem del catálogo</TableHead>
-                        <TableHead className="text-right">
-                          <MousePointerClick className="size-4 inline" aria-label="Clics" />
-                        </TableHead>
-                        <TableHead className="text-center">En stock</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {clickStats.map((s) => (
-                        <TableRow key={s.offer_id}>
-                          <TableCell className="max-w-[12rem]">
-                            <a
-                              href={process.env.NODE_ENV === 'production' ? `/go/${s.short_code}` : `${process.env.REACT_APP_API_URL || 'http://localhost:5001/api'}/go/${s.short_code}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm font-mono hover:underline"
-                            >
-                              /go/{s.short_code}
-                            </a>
-                          </TableCell>
-                          <TableCell className="text-sm">{s.shop_name ?? '—'}</TableCell>
-                          <TableCell className="text-sm">
-                            {s.catalog_item ? (
-                              <span>
-                                <span className="font-mono text-xs text-muted-foreground mr-1">
-                                  {s.catalog_item.reference}
-                                </span>
-                                {s.catalog_item.model_name}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums font-semibold">
-                            {s.click_count}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {s.in_stock ? (
-                              <Badge variant="default" className="text-xs">Sí</Badge>
-                            ) : (
-                              <Badge variant="outline" className="text-xs text-muted-foreground">No</Badge>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
           {/* Políticas públicas */}
           <Card>
             <CardHeader className="pb-3">

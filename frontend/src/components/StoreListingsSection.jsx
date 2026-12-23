@@ -4,6 +4,7 @@ import api from '../lib/axios';
 import { cn } from '../lib/utils';
 import { useLocale } from '../hooks/useLocale';
 import { offerHref } from '../utils/offerHref';
+import { offerClickProps } from '../lib/offerClick';
 import { Button } from './ui/button';
 import { ExternalLink } from 'lucide-react';
 
@@ -148,6 +149,7 @@ export default function StoreListingsSection({ catalogItemId, highlightOfferIds 
                       target="_blank"
                       rel="noopener noreferrer sponsored"
                       aria-label={t('detail.storesViewAria', { name })}
+                      {...offerClickProps}
                     >
                       {t('detail.storesView')}
                       <ExternalLink aria-hidden />

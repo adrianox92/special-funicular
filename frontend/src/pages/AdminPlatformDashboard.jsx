@@ -17,6 +17,7 @@ import MetricsCatalogTab from '../components/admin/metrics/MetricsCatalogTab';
 import MetricsKpiCards from '../components/admin/metrics/MetricsKpiCards';
 import MetricsPendingCard from '../components/admin/metrics/MetricsPendingCard';
 import MetricsRetentionCard from '../components/admin/metrics/MetricsRetentionCard';
+import MetricsShopClicksTab from '../components/admin/metrics/MetricsShopClicksTab';
 import MetricsSourcesCard from '../components/admin/metrics/MetricsSourcesCard';
 import MetricsSystemTab from '../components/admin/metrics/MetricsSystemTab';
 import MetricsTrendCard from '../components/admin/metrics/MetricsTrendCard';
@@ -26,6 +27,7 @@ const TABS = [
   { value: 'resumen', label: 'Resumen' },
   { value: 'usuarios', label: 'Usuarios' },
   { value: 'catalogo', label: 'Catálogo' },
+  { value: 'ofertas', label: 'Ofertas' },
   { value: 'sistema', label: 'Sistema' },
 ];
 
@@ -264,6 +266,10 @@ const AdminPlatformDashboard = () => {
 
         <TabsContent value="catalogo" className="mt-6">
           <MetricsCatalogTab range={range} />
+        </TabsContent>
+
+        <TabsContent value="ofertas" className="mt-6">
+          <MetricsShopClicksTab range={range} />
         </TabsContent>
 
         <TabsContent value="sistema" className="mt-6">

@@ -5,6 +5,7 @@ import { Bell } from 'lucide-react';
 import api from '../lib/axios';
 import { useLocale } from '../hooks/useLocale';
 import { offerHref } from '../utils/offerHref';
+import { offerClickProps } from '../lib/offerClick';
 import { shouldPollUnread, UNREAD_POLL_MS } from '../utils/unreadPoll';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
@@ -206,7 +207,9 @@ export function ChangelogBell() {
                           target="_blank"
                           rel="noopener noreferrer sponsored"
                           className="block text-sm font-medium leading-snug text-foreground hover:underline"
+                          {...offerClickProps}
                           onClick={() => {
+                            offerClickProps.onClick();
                             void markNoticeRead(notice.id);
                             setOpen(false);
                           }}

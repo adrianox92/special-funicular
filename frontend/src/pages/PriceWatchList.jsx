@@ -16,6 +16,7 @@ import {
 } from '../components/ui/alert-dialog';
 import { catalogSlugify } from '../utils/catalogSlug';
 import { offerHref } from '../utils/offerHref';
+import { offerClickProps } from '../lib/offerClick';
 import { localizePath } from '../i18n/localeUtils';
 import { useLocale } from '../hooks/useLocale';
 
@@ -129,7 +130,7 @@ export default function PriceWatchList() {
                         {href ? (
                           <div className="space-y-1">
                             <Button asChild size="sm" variant="secondary">
-                              <a href={href} target="_blank" rel="sponsored noopener noreferrer">
+                              <a href={href} target="_blank" rel="sponsored noopener noreferrer" {...offerClickProps}>
                                 {t('alerts.viewInStore')}
                               </a>
                             </Button>

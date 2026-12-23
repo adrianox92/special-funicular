@@ -62,6 +62,10 @@ const PrivacyPolicy = () => {
             <strong className="text-foreground">{t('privacy.dataBarcodeLabel')}</strong>{' '}
             {t('privacy.dataBarcode')}
           </li>
+          <li>
+            <strong className="text-foreground">{t('privacy.dataShopClicksLabel')}</strong>{' '}
+            {t('privacy.dataShopClicks')}
+          </li>
         </ul>
       </Section>
 

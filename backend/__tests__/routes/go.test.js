@@ -3,9 +3,12 @@ jest.mock('../../lib/supabaseClients', () => ({
   getAnonClient: jest.fn(),
 }));
 
+jest.mock('../../lib/resolveAuthUser', () => ({ resolveAuthUser: jest.fn() }));
+
 const express = require('express');
 const request = require('supertest');
 const { getServiceClient } = require('../../lib/supabaseClients');
+const { resolveAuthUser } = require('../../lib/resolveAuthUser');
 const goRoute = require('../../routes/go');
 
 function buildApp() {
@@ -33,6 +36,14 @@ function mockDb({ offer, insert }) {
     },
   });
 }
+
+const OFFER_IN_STOCK = {
+  id: 'offer-1',
+  catalog_item_id: 'item-1',
+  product_url: 'https://shop.example/p/1',
+  in_stock: true,
+  catalog_shops: { id: 'shop-1', active: true },
+};
 
 describe('GET /api/go/:code', () => {
   const prevFrontend = process.env.FRONTEND_URL;
@@ -91,5 +102,37 @@ describe('GET /api/go/:code', () => {
     const res = await request(buildApp()).get('/api/go/no');
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('https://www.slotdatabase.es/catalogo');
+  });
+
+  describe('usuario del clic', () => {
+    const click = async (cookie) => {
+      const insert = jest.fn(() => Promise.resolve({ error: null }));
+      mockDb({ insert, offer: { ...OFFER_IN_STOCK, last_checked_at: new Date().toISOString() } });
+      const req = request(buildApp()).get('/api/go/Ab3kX9p');
+      if (cookie) req.set('Cookie', cookie);
+      const res = await req;
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('https://shop.example/p/1');
+      expect(insert).toHaveBeenCalledTimes(1);
+      return insert.mock.calls[0][0][0].user_id;
+    };
+
+    beforeEach(() => resolveAuthUser.mockReset());
+
+    test('con la cookie del clic guarda el usuario verificado', async () => {
+      resolveAuthUser.mockResolvedValue({ user: { id: 'user-1' }, error: null });
+      expect(await click('otra=1; sdb_click=tok.en.x')).toBe('user-1');
+      expect(resolveAuthUser.mock.calls[0][1]).toBe('tok.en.x');
+    });
+
+    test('un token inválido cuenta como clic sin identificar', async () => {
+      resolveAuthUser.mockResolvedValue({ user: null, error: { message: 'no' } });
+      expect(await click('sdb_click=falso')).toBeNull();
+    });
+
+    test('sin cookie no intenta identificar', async () => {
+      expect(await click()).toBeNull();
+      expect(resolveAuthUser).not.toHaveBeenCalled();
+    });
   });
 });
