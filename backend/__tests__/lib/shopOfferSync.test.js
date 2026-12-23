@@ -1,5 +1,6 @@
 const { createShortCode, ALPHABET } = require('../../lib/shortCode');
 const { isPublicOffer, nextOfferPrices, indexCatalog, runShopOfferBatch, pickRechecks, pickDiscoveries, runShopOfferLookup, offerFieldsChanged } = require('../../lib/shopOfferSync');
+const { buildShopOfferReport, publicShopOfferResult } = require('../../lib/shopOfferReport');
 const { resolveGoTarget } = require('../../lib/goTarget');
 const { validateShopInput, validateManualOffer, validateOfferPatch } = require('../../lib/shopInput');
 const { registerAdapter, clearAdapters, getAdapter } = require('../../lib/shopAdapters');
@@ -983,6 +984,10 @@ describe('tienda con índice sin stock', () => {
     const summary = await runShopOfferBatch({ io, getAdapter });
     expect(calls.find.length).toBeGreaterThan(0);
     expect(summary.errors).toBe(1);
+    expect(summary.error_details).toEqual([expect.objectContaining({ shop: 'S', reason: 'timeout' })]);
+    expect(buildShopOfferReport({ summary }).text).toContain('S: Listado de referencias');
+    expect(buildShopOfferReport({ summary }).html).toContain('Errores (1)');
+    expect(publicShopOfferResult(summary, { ok: true }).error_details).toHaveLength(1);
   });
 });
 

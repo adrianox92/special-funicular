@@ -133,6 +133,13 @@ function buildShopOfferReport({ summary, now = new Date() }) {
     ? skipped.map((shop) => `- ${shop.name || shop.adapter_key || 'Tienda'}: ${shop.reason}`).join('\n')
     : '- Ninguna';
 
+  const errors = Array.isArray(summary.error_details) ? summary.error_details : [];
+  const errorLine = (row) => `${row.shop || 'General'}: ${row.step} — ${row.reason}`;
+  const errorsHtml = errors.length
+    ? `<h2 style="font-size:16px;">Errores (${summary.errors ?? errors.length})</h2>
+    <ul>${errors.map((row) => `<li>${escapeHtml(errorLine(row))}</li>`).join('')}</ul>`
+    : '';
+
   const hiddenNote = (block) => (
     block.hidden
       ? `<p>Se muestran ${block.shown.length} de ${block.total}.</p>`
@@ -159,6 +166,7 @@ function buildShopOfferReport({ summary, now = new Date() }) {
     <p style="color:#444;font-size:14px;">Las coincidencias en stock incluyen ofertas que ya existían y solo se refrescaron. Abajo van las altas nuevas y las que dejaron de tener stock.</p>
     <h2 style="font-size:16px;">Tiendas omitidas</h2>
     ${skippedHtml}
+    ${errorsHtml}
     <h2 style="font-size:16px;">Ofertas nuevas (${created.total})</h2>
     ${table(created.shown, { stock: true, empty: 'No se ha creado ninguna oferta en esta ejecución.' })}
     ${hiddenNote(created)}
@@ -184,6 +192,7 @@ function buildShopOfferReport({ summary, now = new Date() }) {
     'Tiendas omitidas',
     skippedText,
     '',
+    ...(errors.length ? ['Detalle de errores', ...errors.map((row) => `- ${errorLine(row)}`), ''] : []),
     `Ofertas nuevas (${created.total})`,
     created.shown.length ? created.shown.map((row) => textEvent(row, { stock: true })).join('\n') : '- Ninguna',
     created.hidden ? `… y ${created.hidden} más` : null,
@@ -205,6 +214,7 @@ function publicShopOfferResult(summary, email) {
     discovered: summary.discovered,
     out_of_stock: summary.out_of_stock,
     errors: summary.errors,
+    error_details: (summary.error_details || []).map((row) => `${row.shop || 'General'}: ${row.step} — ${row.reason}`),
     created: (summary.created || []).length,
     withdrawn: (summary.withdrawn || []).length,
     email_sent: email?.ok === true,
