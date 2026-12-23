@@ -61,7 +61,8 @@ describe('contenido de la ayuda', () => {
       ...es.primerosPasos.steps.map((s) => s.linkTo),
       ...es.sections.flatMap((s) => [s.linkTo, ...s.articles.map((a) => a.linkTo).filter(Boolean)]),
     ];
-    expect(links.filter((link) => !routes.has(link.split('?')[0]))).toEqual([]);
+    const internal = links.filter((link) => !link.startsWith('https://'));
+    expect(internal.filter((link) => !routes.has(link.split('?')[0]))).toEqual([]);
   });
 
   test('las preguntas no repiten id y las destacadas existen', () => {

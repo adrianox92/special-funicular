@@ -470,16 +470,17 @@
           "question": "Cos'è Slot Lap Timer?",
           "steps": [
             "È la nostra app mobile: conta i giri con la fotocamera, senza sensori.",
-            "Accedi nell'app o incolla la tua chiave API.",
+            "Scaricala da App Store e accedi con il tuo account.",
             "Scegli auto, circuito e corsia, posiziona il telefono sopra il traguardo e corri. Alla fine la sessione si carica sul tuo account."
           ],
           "notes": [
-            "È in fase di test e non è ancora negli store.",
+            "Per ora è solo per iPhone. La versione Android non è ancora uscita.",
+            "L'allenamento guidato, dalla scheda tempi dell'auto, richiede Premium nell'app.",
             "Se resti senza connessione, conserva la sessione e la invia dopo."
           ],
-          "keywords": "telefono fotocamera android iphone",
-          "linkTo": "/profile",
-          "linkLabel": "Vai a Il mio profilo"
+          "keywords": "telefono fotocamera android iphone ios app store descargar download",
+          "linkTo": "https://apps.apple.com/es/app/slotdatabase-lap-timer/id6780852806",
+          "linkLabel": "Vedi su App Store"
         },
         {
           "id": "slot-race-manager",

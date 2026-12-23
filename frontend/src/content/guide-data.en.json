@@ -473,16 +473,17 @@
           "question": "What is Slot Lap Timer?",
           "steps": [
             "It is our mobile app: it counts laps with the camera, no sensors needed.",
-            "Sign in to the app or paste your API key.",
+            "Download it from the App Store and sign in with your account.",
             "Choose car, circuit and lane, place the phone over the finish line and drive. When you finish, the session uploads to your account."
           ],
           "notes": [
-            "It is in testing and not yet available in the app stores.",
+            "For now it is only on iPhone. The Android version has not launched yet.",
+            "Guided training, from the car's timings tab, requires Premium in the app.",
             "If you lose the connection, it keeps the session and sends it later."
           ],
-          "keywords": "phone camera android iphone",
-          "linkTo": "/profile",
-          "linkLabel": "Go to My profile"
+          "keywords": "phone camera android iphone ios app store descargar download",
+          "linkTo": "https://apps.apple.com/es/app/slotdatabase-lap-timer/id6780852806",
+          "linkLabel": "View on the App Store"
         },
         {
           "id": "slot-race-manager",

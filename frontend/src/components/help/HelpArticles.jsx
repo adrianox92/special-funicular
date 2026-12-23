@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight, ExternalLink, Info } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -37,10 +37,17 @@ function ArticleBody({ article }) {
       )}
       {article.linkTo && (
         <Button asChild variant="outline" size="sm">
-          <Link to={article.linkTo}>
-            {article.linkLabel}
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
+          {article.linkTo.startsWith('https://') ? (
+            <a href={article.linkTo} target="_blank" rel="noopener noreferrer">
+              {article.linkLabel}
+              <ExternalLink className="size-4" aria-hidden />
+            </a>
+          ) : (
+            <Link to={article.linkTo}>
+              {article.linkLabel}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          )}
         </Button>
       )}
     </div>

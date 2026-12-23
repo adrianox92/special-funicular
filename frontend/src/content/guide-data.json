@@ -477,16 +477,17 @@
           "question": "¿Qué es Slot Lap Timer?",
           "steps": [
             "Es nuestra app móvil: cuenta las vueltas con la cámara, sin sensores.",
-            "Inicia sesión en la app o pega tu clave API.",
+            "Descárgala en el App Store e inicia sesión con tu cuenta.",
             "Elige coche, circuito y carril, coloca el móvil sobre la meta y rueda. Al terminar, la sesión se sube a tu cuenta."
           ],
           "notes": [
-            "Está en fase de pruebas y aún no está en las tiendas de aplicaciones.",
+            "Por ahora solo está para iPhone. La versión de Android aún no se ha lanzado.",
+            "El entrenamiento guiado, desde la pestaña de tiempos del coche, requiere Premium en la app.",
             "Si te quedas sin conexión, guarda la sesión y la envía después."
           ],
-          "keywords": "movil camara android iphone",
-          "linkTo": "/profile",
-          "linkLabel": "Ir a Mi Perfil"
+          "keywords": "movil camara android iphone ios app store descargar download",
+          "linkTo": "https://apps.apple.com/es/app/slotdatabase-lap-timer/id6780852806",
+          "linkLabel": "Ver en el App Store"
         },
         {
           "id": "slot-race-manager",

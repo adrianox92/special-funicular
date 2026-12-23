@@ -36,7 +36,7 @@
     },
     "precision": {
       "title": "Millisecond precision",
-      "text": "On the web and with Slot Database Lap Timer: desktop is available; mobile apps are still to come."
+      "text": "On the web and with Slot Database Lap Timer: on desktop and iPhone. Android is still to come."
     },
     "competitions": {
       "title": "Clubs and leagues",
@@ -95,14 +95,14 @@
     },
     "timing": {
       "title": "Timing and performance",
-      "description": "Record every lap on the web or sync it with Slot Database Lap Timer, the timer for the DS200. The desktop version is already available; the mobile apps have not launched yet.",
+      "description": "Record every lap on the web or sync it with Slot Database Lap Timer. It is available for desktop and for iPhone, where it counts laps with the camera. The Android app has not launched yet.",
       "bullets": [
         "Lap times with millisecond precision",
         "Session analysis: progress, histogram and delta vs best lap",
         "Compare sessions, setups and performance by lane",
         "Correlation between voltage and performance",
         "Training goals on the home dashboard",
-        "Slot Database Lap Timer on desktop, including offline. Mobile apps coming soon"
+        "Slot Database Lap Timer on desktop and iPhone, including offline. Android coming soon"
       ]
     },
     "competitions": {
