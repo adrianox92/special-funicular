@@ -15,7 +15,11 @@ jest.mock('../../hooks/useLapTimerPremium', () => ({
 const circuits = [{ id: 'c1', name: 'Pista de casa', num_lanes: 2 }];
 
 beforeAll(() => i18n.changeLanguage('es'));
+const userAgent = jest.spyOn(window.navigator, 'userAgent', 'get');
+const startLink = () => screen.getByRole('link', { name: 'Cronometrar con Lap Timer' });
+
 beforeEach(() => {
+  userAgent.mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
   api.get.mockResolvedValue({ data: {} });
 });
 
@@ -25,18 +29,20 @@ test('el bloque se muestra a cualquier usuario, con el enlace al App Store', asy
   render(<MemoryRouter><LapTimerTrainingCard vehicleId="v1" circuits={circuits} /></MemoryRouter>);
   expect(screen.getByText('Entrenamiento con Lap Timer')).toBeInTheDocument();
   expect(badge()).toHaveAttribute('href', LAP_TIMER_APP_STORE_URL);
-  expect(screen.getByRole('button', { name: 'Cronometrar con Lap Timer' })).toBeDisabled();
+  expect(startLink()).toHaveAttribute('href', '/app/timing?vehicle_id=v1&guided=0');
   await waitFor(() => expect(api.get).toHaveBeenCalled());
 });
 
-test('con circuito elegido, el botón abre la app con ese coche', async () => {
+test('en el iPhone, el botón abre la app directamente con el coche y el circuito', async () => {
+  userAgent.mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
   render(
     <MemoryRouter>
       <LapTimerTrainingCard vehicleId="v1" circuits={circuits} initialCircuitId="c1" />
     </MemoryRouter>,
   );
-  expect(screen.getByRole('link', { name: 'Cronometrar con Lap Timer' }))
-    .toHaveAttribute('href', '/app/timing?vehicle_id=v1&circuit_id=c1&lane=1&guided=1');
+  expect(startLink()).toHaveAttribute(
+    'href', 'slotdatabase://timing?vehicle_id=v1&circuit_id=c1&lane=1&guided=1',
+  );
   expect(await screen.findByText(/Sin referencia previa/)).toBeInTheDocument();
 });
 

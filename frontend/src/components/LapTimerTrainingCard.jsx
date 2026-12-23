@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Smartphone } from 'lucide-react';
 import api from '../lib/axios';
 import { useLapTimerPremium } from '../hooks/useLapTimerPremium';
 import AppStoreBadge from './AppStoreBadge';
 import LapTimerPremiumNotice from './LapTimerPremiumNotice';
+import StartTimingButton from './StartTimingButton';
 import { Button } from './ui/button';
 import { Label } from './ui/label';
 import { Spinner } from './ui/spinner';
@@ -18,7 +18,7 @@ import {
 } from './ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
-import { buildAppTimingRedirectUrl, DEFAULT_GUIDED_TARGET_MS } from '../utils/appTimingLink';
+import { DEFAULT_GUIDED_TARGET_MS } from '../utils/appTimingLink';
 import { formatCircuitSelectLabel } from '../utils/formatUtils';
 import { computeSuggestedTrainingTarget } from '../utils/setupIntelligence';
 import { toast } from 'sonner';
@@ -31,7 +31,6 @@ export default function LapTimerTrainingCard({
   circuits = [],
   initialCircuitId = '',
   initialLane = '',
-  compact = false,
 }) {
   const { t } = useTranslation('common');
   const { t: tTimings } = useTranslation('timings');
@@ -155,45 +154,14 @@ export default function LapTimerTrainingCard({
     return Math.max(0, baseline.best_lap_seconds - gap);
   }, [baseline]);
 
-  const redirectUrl = buildAppTimingRedirectUrl({
-    vehicleId,
-    circuitId: circuitId || undefined,
-    lane,
-    guided: true,
-  });
-
-  if (compact) {
-    return (
-      <Button
-        variant="outline"
-        size="sm"
-        asChild
-        disabled={!vehicleId || !circuitId}
-        title={
-          !premiumLoading && !isPremium
-            ? t('training.compactTitlePremium')
-            : t('training.compactTitle')
-        }
-      >
-        <Link to={redirectUrl}>
-          <Smartphone className="size-3.5 mr-1" />
-          {t('training.lapTimerBtn')}
-        </Link>
-      </Button>
-    );
-  }
-
   return (
     <Card>
-      <CardHeader className="gap-4 space-y-0 pb-5 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1.5">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Smartphone className="size-4" aria-hidden />
-            {t('training.cardTitle')}
-          </CardTitle>
-          <CardDescription>{t('training.cardHint')}</CardDescription>
-        </div>
-        <AppStoreBadge />
+      <CardHeader>
+        <CardTitle className="text-base flex items-center gap-2">
+          <Smartphone className="size-4" aria-hidden />
+          {t('training.cardTitle')}
+        </CardTitle>
+        <CardDescription>{t('training.cardHint')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -228,6 +196,15 @@ export default function LapTimerTrainingCard({
             </Select>
           </div>
         </div>
+
+        <StartTimingButton
+          vehicleId={vehicleId}
+          circuitId={circuitId}
+          lane={lane}
+          className="w-full sm:w-auto"
+        >
+          {t('training.startTiming')}
+        </StartTimingButton>
 
         {loading && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -331,19 +308,10 @@ export default function LapTimerTrainingCard({
           </div>
         )}
 
-        {vehicleId && circuitId ? (
-          <Button asChild className="w-full sm:w-auto">
-            <Link to={redirectUrl}>
-              <Smartphone className="size-4 mr-2" aria-hidden />
-              {t('training.startTiming')}
-            </Link>
-          </Button>
-        ) : (
-          <Button type="button" disabled className="w-full sm:w-auto">
-            <Smartphone className="size-4 mr-2" aria-hidden />
-            {t('training.startTiming')}
-          </Button>
-        )}
+        <div className="space-y-3 border-t pt-4">
+          <p className="text-sm text-muted-foreground">{t('training.getApp')}</p>
+          <AppStoreBadge />
+        </div>
       </CardContent>
     </Card>
   );
