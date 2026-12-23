@@ -241,6 +241,19 @@
     "purchaseNotesPlaceholder": "Store, drawer location, reminders…",
     "saving": "Saving…"
   },
+  "catalogSearch": {
+    "label": "Find your part",
+    "placeholder": "Reference, brand or type",
+    "hint": "Pick a part and its details are filled in. For example: “SC-1129”, “crown 28 nsr”.",
+    "searching": "Searching…",
+    "empty": "It's not on the list. Fill in the details yourself.",
+    "error": "The search didn't work. You can fill in the details yourself.",
+    "change": "Change",
+    "chooseCategory": "Choose the category: we don't have it for this part.",
+    "teeth_one": "{{count}} tooth",
+    "teeth_other": "{{count}} teeth",
+    "rpm": "{{value}} rpm"
+  },
   "partDialog": {
     "title": "Edit part",
     "description": "Changes to name, brand, reference and technical data apply to inventory lines and parts mounted on cars. Quantities and prices are not changed.",

@@ -241,6 +241,19 @@
     "purchaseNotesPlaceholder": "Negozio, posizione nel cassetto, promemoria…",
     "saving": "Salvataggio…"
   },
+  "catalogSearch": {
+    "label": "Cerca il tuo pezzo",
+    "placeholder": "Codice, marca o tipo",
+    "hint": "Scegli un pezzo e i suoi dati vengono compilati. Per esempio: «SC-1129», «corona 28 nsr».",
+    "searching": "Ricerca in corso…",
+    "empty": "Non è nell'elenco. Inserisci i dati a mano.",
+    "error": "La ricerca non è riuscita. Puoi inserire i dati a mano.",
+    "change": "Cambia",
+    "chooseCategory": "Scegli la categoria: per questo pezzo non l'abbiamo.",
+    "teeth_one": "{{count}} dente",
+    "teeth_other": "{{count}} denti",
+    "rpm": "{{value}} giri/min"
+  },
   "partDialog": {
     "title": "Modifica pezzo",
     "description": "Le modifiche a nome, marca, riferimento e dati tecnici si applicano alle righe di inventario e ai pezzi montati sulle auto. Quantità e prezzi non cambiano.",

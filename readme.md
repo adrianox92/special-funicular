@@ -112,6 +112,12 @@ Las tiendas de los dos últimos grupos se leen a la vez, con un tope de 5 minuto
 
 Si el precio baja, la ficha muestra el anterior tachado y el nuevo al lado.
 
+### Catálogo de recambios
+
+Al dar de alta una pieza en el inventario se sugieren recambios de `spare_part_catalog`. La tabla se llena leyendo las secciones de recambios de Trofeslot, Evotec, Ministry of Hobby y Cric Crac (`backend/lib/sparePartSources.js`), si la tienda está activa.
+
+No necesita un cron propio: el de `shop-offers` lo refresca una vez por semana, después de guardar las ofertas. Para llenarlo ya, por ejemplo tras aplicar la migración: `POST /api/cron/spare-parts` con el mismo header.
+
 ### Cobertura de especificaciones del catálogo (Render Cron, diario)
 
 Guarda un snapshot diario de cuántas fichas tienen rellena cada especificación técnica, por marca y en global. La pestaña **Cobertura técnica** del catálogo admin lee esos snapshots. La fecha del día es la de Europe/Madrid. Repetir la captura el mismo día sustituye las filas, no las duplica.

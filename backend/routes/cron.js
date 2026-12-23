@@ -6,6 +6,7 @@ const { runCatalogGapReport } = require('../lib/catalogGapReport');
 const { getAdapter } = require('../lib/shopAdapters');
 const { runShopOfferBatch, runShopOfferLookup, createSupabaseShopOfferIo } = require('../lib/shopOfferSync');
 const { sendShopOfferReport, publicShopOfferResult } = require('../lib/shopOfferReport');
+const { syncSpareParts } = require('../lib/sparePartsSync');
 const { createShortCode } = require('../lib/shortCode');
 const { getServiceClient } = require('../lib/supabaseClients');
 const { captureCatalogSpecCoverage } = require('../lib/catalogSpecCoverage');
@@ -134,6 +135,44 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
   } finally {
     shopOfferBatchRunning = false;
   }
+  // Con las ofertas ya guardadas y el correo enviado: si falla, no les afecta.
+  await refreshSpareParts(admin);
+});
+
+let sparePartsRunning = false;
+
+async function refreshSpareParts(admin, options = {}) {
+  if (sparePartsRunning) return;
+  sparePartsRunning = true;
+  const startedAt = Date.now();
+  try {
+    const result = await syncSpareParts({ admin, ...options });
+    console.log('[cron] spare-parts done', {
+      seconds: Math.round((Date.now() - startedAt) / 1000),
+      ...result,
+    });
+  } catch (e) {
+    console.error('[cron] spare-parts:', e);
+  } finally {
+    sparePartsRunning = false;
+  }
+}
+
+/**
+ * POST /api/cron/spare-parts
+ * Header: Authorization: Bearer ${CRON_SECRET}
+ *
+ * Llena ya el catálogo de recambios, sin esperar a la semana. No hace falta programarla:
+ * el cron de shop-offers lo refresca cuando toca. Responde 202 y el resumen va al log.
+ */
+router.post('/spare-parts', cronAuth, async (req, res) => {
+  const admin = getServiceClient();
+  if (!admin) return res.status(503).json({ error: 'Service role no disponible' });
+  if (sparePartsRunning) {
+    return res.status(202).json({ ok: true, started: false, reason: 'already_running' });
+  }
+  res.status(202).json({ ok: true, started: true });
+  await refreshSpareParts(admin, { force: true });
 });
 
 /**

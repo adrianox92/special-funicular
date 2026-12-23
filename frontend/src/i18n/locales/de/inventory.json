@@ -241,6 +241,19 @@
     "purchaseNotesPlaceholder": "Geschäft, Schublade, Erinnerungen…",
     "saving": "Speichern…"
   },
+  "catalogSearch": {
+    "label": "Teil suchen",
+    "placeholder": "Referenz, Marke oder Typ",
+    "hint": "Wähle ein Teil und seine Daten werden ausgefüllt. Zum Beispiel: „SC-1129“, „crown 28 nsr“.",
+    "searching": "Suche läuft…",
+    "empty": "Nicht in der Liste. Gib die Daten selbst ein.",
+    "error": "Die Suche hat nicht funktioniert. Du kannst die Daten selbst eingeben.",
+    "change": "Ändern",
+    "chooseCategory": "Wähle die Kategorie: Für dieses Teil liegt uns keine vor.",
+    "teeth_one": "{{count}} Zahn",
+    "teeth_other": "{{count}} Zähne",
+    "rpm": "{{value}} U/min"
+  },
   "partDialog": {
     "title": "Teil bearbeiten",
     "description": "Änderungen an Name, Marke, Referenz und technischen Daten gelten für Inventarzeilen und montierte Teile. Mengen und Preise werden nicht geändert.",

@@ -604,6 +604,8 @@ function criccracCard(chunk) {
     inStock: /crk-cart-btn/i.test(body) && !/sin stock|agotad/i.test(label),
     categorySlugs: ['coches'],
   };
+  const brand = body.match(/<img[^>]*alt="([^"]+)"[^>]*class="[^"]*\bcrk-cat-card-logo\b/i);
+  if (brand) hit.brand = ownText(brand[1].trim());
   if (regular != null && price != null && regular > price) hit.regularPrice = regular;
   return hit;
 }
@@ -1280,6 +1282,7 @@ module.exports = {
   parseJoaquiProduct,
   joaquiCandidates,
   parseCricProduct,
+  criccracCards,
   criccracLookup,
   listCriccracStock,
   evotecListingHits,
