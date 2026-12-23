@@ -459,8 +459,6 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
           updatedLabel={item.updated_at ? formatDate(item.updated_at, { dateStyle: 'medium' }) : null}
         />
 
-        <CatalogSimilarVehicles items={item.similar} />
-
         <StoreListingsSection catalogItemId={item.id} highlightOfferIds={matchedOfferIds} />
 
         <Card ref={ratingCardRef} id="catalog-rating">
@@ -522,6 +520,8 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
             )}
           </CardContent>
         </Card>
+
+        <CatalogSimilarVehicles items={item.similar} />
 
         <CatalogPrevNext neighbors={item.neighbors} />
         <CatalogThirdPartyNotice />
