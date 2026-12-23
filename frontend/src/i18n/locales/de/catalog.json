@@ -150,6 +150,7 @@
     "storesNote": "Preis und Verfügbarkeit ohne Gewähr, bitte im Shop prüfen",
     "storesView": "Ansehen",
     "storesViewAria": "Bei {{name}} ansehen",
+    "storesOtherCountries": "Andere Länder",
     "storesFallbackName": "Shop"
   },
   "aliases": {

@@ -142,6 +142,7 @@
     "storesNote": "Prezzo e disponibilità da confermare in negozio",
     "storesView": "Vedi",
     "storesViewAria": "Vedi su {{name}}",
+    "storesOtherCountries": "Altri Paesi",
     "storesFallbackName": "Negozio"
   },
   "aliases": {

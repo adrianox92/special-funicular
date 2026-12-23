@@ -150,6 +150,7 @@
     "storesNote": "Precio y disponibilidad sujetos a confirmación en tienda",
     "storesView": "Ver",
     "storesViewAria": "Ver {{name}} en tienda",
+    "storesOtherCountries": "Otros países",
     "storesFallbackName": "Tienda"
   },
   "aliases": {

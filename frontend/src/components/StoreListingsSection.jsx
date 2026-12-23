@@ -20,29 +20,52 @@ function formatPrice(price, currency, intlLocale) {
   }
 }
 
-function countryLabel(code, names) {
-  const key = String(code || '').toUpperCase();
-  if (!/^[A-Z]{2}$/.test(key)) return '';
-  try {
-    return names.of(key) || key;
-  } catch {
-    return key;
+function StoreLogo({ name, src }) {
+  const box = 'h-8 w-12 shrink-0 rounded-md border border-border';
+  if (src) {
+    return <img src={src} alt="" loading="lazy" className={cn(box, 'bg-white object-contain p-0.5')} />;
   }
-}
-
-/** Por moneda (euros primero) y, dentro de cada una, de menor a mayor precio. */
-export function sortOffers(offers) {
-  const rank = (offer) => {
-    const currency = offer.currency || 'EUR';
-    return currency === 'EUR' ? '' : currency;
-  };
-  return [...offers].sort(
-    (a, b) => rank(a).localeCompare(rank(b)) || (a.price ?? Infinity) - (b.price ?? Infinity),
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? '')
+    .join('');
+  return (
+    <span
+      aria-hidden
+      className={cn(box, 'flex items-center justify-center bg-muted text-xs font-semibold text-muted-foreground')}
+    >
+      {initials}
+    </span>
   );
 }
 
+/** Grupos por país en orden alfabético (sin país, al final); dentro, de menor a mayor precio. */
+export function groupOffersByCountry(offers, intlLocale, otherLabel) {
+  const names = new Intl.DisplayNames([intlLocale], { type: 'region' });
+  const groups = new Map();
+  for (const offer of offers) {
+    const code = String(offer.country_code || '').toUpperCase();
+    const key = /^[A-Z]{2}$/.test(code) ? code : '';
+    if (!groups.has(key)) {
+      groups.set(key, { code: key || 'other', label: key ? names.of(key) || key : otherLabel, offers: [] });
+    }
+    groups.get(key).offers.push(offer);
+  }
+  return [...groups.values()]
+    .map((group) => ({
+      ...group,
+      offers: [...group.offers].sort((x, y) => (x.price ?? Infinity) - (y.price ?? Infinity)),
+    }))
+    .sort((x, y) => {
+      if (x.code === 'other') return 1;
+      if (y.code === 'other') return -1;
+      return x.label.localeCompare(y.label, intlLocale);
+    });
+}
+
 /**
- * Dónde comprar: lista discreta, una fila por tienda.
+ * Dónde comprar: lista discreta por países, una fila por tienda.
  * El enlace es el acortador propio. Sin ofertas en stock no se pinta.
  */
 export default function StoreListingsSection({ catalogItemId, highlightOfferIds = [] }) {
@@ -73,10 +96,10 @@ export default function StoreListingsSection({ catalogItemId, highlightOfferIds 
     return () => { cancelled = true; };
   }, [catalogItemId]);
 
-  const rows = useMemo(() => sortOffers(offers), [offers]);
-  const countryNames = useMemo(
-    () => new Intl.DisplayNames([intlLocale], { type: 'region' }),
-    [intlLocale],
+  const otherLabel = t('detail.storesOtherCountries');
+  const groups = useMemo(
+    () => groupOffersByCountry(offers, intlLocale, otherLabel),
+    [offers, intlLocale, otherLabel],
   );
   const highlighted = useMemo(() => new Set(highlightOfferIds), [highlightOfferIds]);
 
@@ -97,41 +120,45 @@ export default function StoreListingsSection({ catalogItemId, highlightOfferIds 
       <h2 id="catalog-stores-title" className="text-base font-semibold tracking-tight">
         {t('detail.storesTitle')}
       </h2>
-      <ul className="divide-y divide-border border-y border-border">
-        {rows.map((offer) => {
-          const name = offer.shop_name || t('detail.storesFallbackName');
-          const country = countryLabel(offer.country_code, countryNames);
-          return (
-            <li
-              key={offer.id}
-              id={`store-offer-${offer.id}`}
-              className={cn(
-                'flex items-center gap-3 py-2 text-sm',
-                highlighted.has(offer.id) && 'rounded-md bg-primary/10 px-2 ring-2 ring-inset ring-primary',
-              )}
-            >
-              <p className="min-w-0 flex-1 break-words">
-                {name}
-                {country ? <span className="text-muted-foreground"> {country}</span> : null}
-              </p>
-              <span className="shrink-0 tabular-nums">
-                {formatPrice(offer.price, offer.currency, intlLocale) || '—'}
-              </span>
-              <Button size="sm" variant="ghost" className="shrink-0" asChild>
-                <a
-                  href={offerHref(offer.short_code)}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  aria-label={t('detail.storesViewAria', { name })}
+      {groups.map((group) => (
+        <section key={group.code} aria-labelledby={`catalog-stores-${group.code}`} className="pt-1">
+          <h3 id={`catalog-stores-${group.code}`} className="mb-1 text-xs font-medium text-muted-foreground">
+            {group.label}
+          </h3>
+          <ul className="divide-y divide-border border-y border-border">
+            {group.offers.map((offer) => {
+              const name = offer.shop_name || t('detail.storesFallbackName');
+              return (
+                <li
+                  key={offer.id}
+                  id={`store-offer-${offer.id}`}
+                  className={cn(
+                    'flex items-center gap-3 py-2 text-sm',
+                    highlighted.has(offer.id) && 'rounded-md bg-primary/10 px-2 ring-2 ring-inset ring-primary',
+                  )}
                 >
-                  {t('detail.storesView')}
-                  <ExternalLink aria-hidden />
-                </a>
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+                  <StoreLogo name={name} src={offer.logo_url} />
+                  <p className="min-w-0 flex-1 break-words">{name}</p>
+                  <span className="shrink-0 tabular-nums">
+                    {formatPrice(offer.price, offer.currency, intlLocale) || '—'}
+                  </span>
+                  <Button size="sm" variant="ghost" className="shrink-0" asChild>
+                    <a
+                      href={offerHref(offer.short_code)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      aria-label={t('detail.storesViewAria', { name })}
+                    >
+                      {t('detail.storesView')}
+                      <ExternalLink aria-hidden />
+                    </a>
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
       <p className="text-xs text-muted-foreground">{t('detail.storesNote')}</p>
     </section>
   );

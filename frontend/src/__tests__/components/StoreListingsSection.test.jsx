@@ -39,9 +39,10 @@ describe('StoreListingsSection', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  test('lista discreta: precio, país y acortador, sin logo ni rebaja', async () => {
+  test('agrupa por país, con logo o iniciales, y ordena por precio', async () => {
     api.get.mockResolvedValue({
       data: [
+        { id: 'd', short_code: 'Dd1', price: 10, currency: 'EUR', shop_name: 'Sin País' },
         {
           id: 'b',
           short_code: 'Zy8mN2q',
@@ -71,18 +72,22 @@ describe('StoreListingsSection', () => {
       ],
     });
 
-    const { container } = render(<StoreListingsSection catalogItemId={ITEM_ID} />);
+    render(<StoreListingsSection catalogItemId={ITEM_ID} />);
 
     expect(await screen.findByRole('heading', { name: 'Dónde comprar' })).toBeInTheDocument();
-    const rows = screen.getAllByRole('listitem');
-    expect(rows.map((row) => row.querySelector('p').textContent)).toEqual([
-      'Slot Norte España',
-      'Slot Sur España',
-      'Pit Lane Reino Unido',
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'España',
+      'Reino Unido',
+      'Otros países',
     ]);
+    const spain = screen.getByRole('region', { name: 'España' });
+    const rows = [...spain.querySelectorAll('li')];
+    expect(rows.map((row) => row.querySelector('p').textContent)).toEqual(['Slot Norte', 'Slot Sur']);
+    expect(rows[0].querySelector('img')).toHaveAttribute('src', 'https://cdn.example/slot-norte.png');
+    expect(rows[1].querySelector('img')).toBeNull();
+    expect(rows[1]).toHaveTextContent('SS');
     expect(rows[0]).toHaveTextContent('42,50');
     expect(rows[0]).not.toHaveTextContent('50,00');
-    expect(container.querySelector('img')).toBeNull();
 
     const link = screen.getByRole('link', { name: 'Ver Slot Norte en tienda' });
     expect(link.getAttribute('href')).toMatch(/\/go\/Ab3kX9p$/);
