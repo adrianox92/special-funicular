@@ -180,7 +180,7 @@ export default function MetricsShopClicksTab({ range }) {
         ) : null}
 
         <Tabs value={view} onValueChange={setView}>
-          <TabsList>
+          <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="offers">Por enlace</TabsTrigger>
             <TabsTrigger value="shops">Por tienda</TabsTrigger>
             <TabsTrigger value="log">Quién ha pulsado</TabsTrigger>
