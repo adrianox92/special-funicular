@@ -112,6 +112,7 @@ function emptyOfferSummary() {
     discovered: 0,
     out_of_stock: 0,
     errors: 0,
+    error_details: [],
     created: [],
     withdrawn: [],
   };
@@ -134,6 +135,19 @@ function pushCatalogEvent(list, shop, row, extra) {
     adapter_key: shop?.adapter_key || null,
     ...catalogIdentity(row),
     ...extra,
+  });
+}
+
+const MAX_ERROR_DETAILS = 50;
+
+/** Cuenta el fallo y guarda de qué tienda es, para el log y el correo. */
+function pushError(summary, shop, step, err) {
+  summary.errors += 1;
+  if (summary.error_details.length >= MAX_ERROR_DETAILS) return;
+  summary.error_details.push({
+    shop: shop?.name || null,
+    step,
+    reason: String((err && err.message) || err || 'Error').slice(0, 200),
   });
 }
 
@@ -243,28 +257,28 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
   let products;
   try {
     products = await adapter.listProducts();
-  } catch {
-    summary.errors += 1;
+  } catch (err) {
+    pushError(summary, shop, 'Listado entero, sin actualizar', err);
     return;
   }
   if (!Array.isArray(products) || products.length === 0 || !products.some((hit) => skuCode(hit && hit.sku))) {
-    summary.errors += 1;
+    pushError(summary, shop, 'Listado entero, sin actualizar', new Error('Listado vacío o sin referencias'));
     return;
   }
 
   let catalogRows;
   try {
     catalogRows = await io.listCatalogReferences();
-  } catch {
-    summary.errors += 1;
+  } catch (err) {
+    pushError(summary, shop, 'Lectura del catálogo', err);
     return;
   }
 
   let offers;
   try {
     offers = await io.listShopOffers(shop.id);
-  } catch {
-    summary.errors += 1;
+  } catch (err) {
+    pushError(summary, shop, 'Lectura de sus ofertas', err);
     return;
   }
 
@@ -349,8 +363,8 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
 
   try {
     await flushOfferWrites(io, { inserts, updates, touchIds, nowIso, notifyOffers });
-  } catch {
-    summary.errors += 1;
+  } catch (err) {
+    pushError(summary, shop, 'Guardado de ofertas', err);
   }
 
   let failures = 0;
@@ -429,7 +443,7 @@ async function recheckOffer({ offer, shop, adapter, io, nowIso, summary }) {
     }
     return true;
   } catch (err) {
-    summary.errors += 1;
+    pushError(summary, shop, `Revisión de ${offer.product_url}`, err);
     try {
       await io.updateOffer(offer.id, {
         last_attempt_at: nowIso,
@@ -468,8 +482,8 @@ async function discoverOffer({ item, productUrl, shop, adapter, io, nowIso, newS
       else summary.out_of_stock += 1;
     }
     return true;
-  } catch {
-    summary.errors += 1;
+  } catch (err) {
+    pushError(summary, shop, `Búsqueda de ${item.reference}`, err);
     return false;
   }
 }
@@ -518,9 +532,9 @@ async function syncSearchShop({
   if (typeof adapter.listReferences === 'function') {
     try {
       queue = await pickListed({ adapter, catalog, knownIds });
-    } catch {
+    } catch (err) {
       // Sin el índice se sigue por búsqueda, como en las demás.
-      summary.errors += 1;
+      pushError(summary, shop, 'Listado de referencias (se ha seguido por búsqueda)', err);
     }
   }
   const indexed = Boolean(queue);
@@ -650,8 +664,8 @@ async function runShopOfferBatch({
       const created = new Date(offer.created_at || 0).getTime();
       if (now.getTime() - created <= RECENT_OFFER_MS) recentIds.add(offer.catalog_item_id);
     }
-  } catch {
-    summary.errors += 1;
+  } catch (err) {
+    pushError(summary, null, 'Lectura de ofertas en stock', err);
   }
 
   await Promise.all(searchShops.map(async (shop) => {
@@ -674,8 +688,8 @@ async function runShopOfferBatch({
         newShortCode,
         summary,
       });
-    } catch {
-      summary.errors += 1;
+    } catch (err) {
+      pushError(summary, shop, 'Tienda entera', err);
     }
   }));
   await slowListings;
