@@ -14,7 +14,8 @@
  *   /catalogo/2026                          solo año
  */
 
-import { VEHICLE_TYPE_SLUGS, TRACTION_SLUGS } from './catalogFilterSlugs';
+import { VEHICLE_TYPE_SLUGS, TRACTION_SLUGS, vehicleTypeToSlug } from './catalogFilterSlugs';
+import { catalogSlugify } from './catalogSlug';
 
 const YEAR_RE = /^\d{4}$/;
 
@@ -82,9 +83,10 @@ export function parseCatalogPath(segments = []) {
       vehicleTypeSlug = seg; continue;
     }
 
-    // Marca: todo lo demás (si el slot está libre)
+    // Marca: todo lo demás (si el slot está libre). Se normaliza para que sigan
+    // funcionando los enlaces antiguos con el nombre sin convertir (/catalogo/n.s.r.)
     if (manufacturerSlug === null) {
-      manufacturerSlug = seg;
+      manufacturerSlug = catalogSlugify(seg);
     }
     // Si llega aquí con todos los slots ocupados lo ignoramos (URL inválida)
   }
@@ -108,8 +110,8 @@ export function migrateLegacyQueryToPath(searchParams) {
 
   const yearNum = year ? parseInt(year, 10) : null;
   const path = buildCatalogPath({
-    manufacturerSlug: manufacturer ? manufacturer.toLowerCase().replace(/\s+/g, '-') : null,
-    vehicleTypeSlug:  vehicleType  ? vehicleType.toLowerCase().replace(/\s+/g, '-')  : null,
+    manufacturerSlug: manufacturer ? catalogSlugify(manufacturer) : null,
+    vehicleTypeSlug:  vehicleTypeToSlug(vehicleType),
     tractionSlug:     null,
     year:             Number.isFinite(yearNum) ? yearNum : null,
   });

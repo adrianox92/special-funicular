@@ -2,6 +2,8 @@
  * Parseo de rutas públicas de catálogo (ES / EN / DE / IT) para el SSR de Vercel.
  */
 
+const { slugifyCatalogItem } = require('../../src/utils/catalogSeoCopy');
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -103,6 +105,16 @@ function parseCatalogPath(segments = []) {
   return { manufacturerSlug, vehicleTypeSlug, tractionSlug, year };
 }
 
+function normalizeListSegment(segment) {
+  let text = segment;
+  try {
+    text = decodeURIComponent(segment);
+  } catch {
+    /* segmento mal codificado: se usa tal cual */
+  }
+  return slugifyCatalogItem(text);
+}
+
 /**
  * @param {string} pathname
  * @returns {{
@@ -144,9 +156,12 @@ function parsePublicCatalogPath(pathname) {
     };
   }
 
-  const filters = parseCatalogPath(segments);
+  // Enlaces antiguos con el nombre de marca sin convertir (/catalogo/n.s.r.): mismo
+  // listado y misma canonical que /catalogo/n-s-r.
+  const listSegments = segments.map(normalizeListSegment);
+  const filters = parseCatalogPath(listSegments);
   const listPathEs =
-    segments.length > 0 ? `/catalogo/${segments.join('/')}` : '/catalogo';
+    listSegments.length > 0 ? `/catalogo/${listSegments.join('/')}` : '/catalogo';
   return { locale, kind: 'list', filters, listPathEs };
 }
 

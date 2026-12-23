@@ -123,9 +123,9 @@ function PublicCatalogList() {
     const migration = migrateLegacyQueryToPath(searchParams);
     if (migration) {
       const qs = migration.cleanSearchParams.toString();
-      navigate(`${migration.path}${qs ? `?${qs}` : ''}`, { replace: true });
+      navigate(`${localizePath(locale, migration.path)}${qs ? `?${qs}` : ''}`, { replace: true });
     }
-  }, [navigate, searchParams]);
+  }, [navigate, searchParams, locale]);
 
   // Cargar facetas y brands una sola vez
   useEffect(() => {

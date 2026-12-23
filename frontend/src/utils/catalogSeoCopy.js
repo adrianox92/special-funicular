@@ -257,6 +257,17 @@ function slugifyCatalogItem(text) {
 }
 
 /**
+ * Listado de la marca de una ficha. Usa el slug guardado en BD (lleva sufijo si dos
+ * marcas coinciden) y solo lo calcula del nombre si la fila no lo trae.
+ */
+function catalogBrandPath(item, locale) {
+  const base = catalogPublicBase(locale);
+  const name = String((item && item.manufacturer) || '').trim();
+  const slug = String((item && item.manufacturer_slug) || '').trim() || (name && slugifyCatalogItem(name));
+  return slug ? `${base}/${slug}` : base;
+}
+
+/**
  * URLs canónicas de similares. [] si hay menos de 2 fichas con id.
  * @returns {{ url: string, name: string }[]}
  */
@@ -328,14 +339,13 @@ function buildItemJsonLd({
   locale = 'es',
   catalogUrl,
   homeUrl,
-  brandListUrl,
 }) {
   const seo = seoFor(locale);
   const loc = normalizeLocale(locale);
   const resolvedHome = homeUrl || `${origin}${homePathForLocale(loc)}`;
   const resolvedCatalog = catalogUrl || `${origin}${catalogPublicBase(loc)}`;
   const mfg = item.manufacturer != null ? String(item.manufacturer) : '';
-  const resolvedBrandList = brandListUrl || (mfg ? `${resolvedCatalog}?manufacturer=${encodeURIComponent(mfg)}` : resolvedCatalog);
+  const resolvedBrandList = `${origin}${catalogBrandPath(item, loc)}`;
   const headline = buildCatalogItemHeadline(item);
   const modifiedIso = toIsoDateModified(item.updated_at);
 
@@ -440,5 +450,7 @@ module.exports = {
   buildItemJsonLd,
   imageContentTypeFromUrl,
   homePathForLocale,
+  catalogBrandPath,
+  slugifyCatalogItem,
   toIsoDateModified,
 };

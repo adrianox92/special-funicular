@@ -35,6 +35,16 @@ describe('parsePublicCatalogPath', () => {
     expect(parsed.kind).toBe('list');
     expect(parsed.filters.manufacturerSlug).toBe('scalextric');
   });
+
+  test('marca con puntos sin convertir usa el slug canónico', () => {
+    const parsed = parsePublicCatalogPath('/en/catalog/n.s.r./stock-car/2024');
+    expect(parsed.filters).toMatchObject({
+      manufacturerSlug: 'n-s-r',
+      vehicleTypeSlug: 'stock-car',
+      year: 2024,
+    });
+    expect(parsed.listPathEs).toBe('/catalogo/n-s-r/stock-car/2024');
+  });
 });
 
 describe('catalogSeoHtml', () => {
@@ -94,6 +104,18 @@ describe('catalogSeoHtml', () => {
     expect(html).toContain('Next');
     expect(html).not.toContain('Anterior');
     expect(html).toContain('href="/en/catalog/');
+  });
+
+  test('breadcrumb con marca enlazada por su slug y modelo actual', () => {
+    const html = renderItemBody({
+      item: { ...item, manufacturer: 'N.S.R.', manufacturer_slug: 'n-s-r' },
+      locale: 'en',
+      origin: 'https://www.slotdatabase.es',
+      slug: 'porsche-911-gt3',
+      neighbors: item.neighbors,
+    });
+    expect(html).toContain('<a href="/en/catalog/n-s-r">N.S.R.</a>');
+    expect(html).toContain('<span aria-current="page">Porsche 911 GT3</span>');
   });
 
   test('cuerpo crawlable con img, datos y prev/next <a href>', () => {

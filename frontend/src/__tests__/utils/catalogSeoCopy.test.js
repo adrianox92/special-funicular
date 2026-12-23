@@ -86,6 +86,7 @@ describe('catalogSeoCopy locale', () => {
     expect(crumbs[0].name).toBe('Home');
     expect(crumbs[1].name).toBe('Slot car reference catalog');
     expect(crumbs[0].item).toBe('https://www.slotdatabase.es/en');
+    expect(crumbs[2].item).toBe('https://www.slotdatabase.es/en/catalog/scalextric');
     expect(json['@graph'][1].description).toBe('Slot car listing');
     expect(json['@graph'].some((node) => node['@type'] === 'WebPage')).toBe(false);
     expect(json['@graph'][1].image).toBeUndefined();

@@ -280,10 +280,6 @@ export function applyCatalogItemPageSeo(item) {
     script.type = 'application/ld+json';
     const homeUrl = `${origin}${locale === 'es' ? '/' : `/${locale}`}`;
     const catalogUrl = `${origin}${localizePath(locale, '/catalogo')}`;
-    const mfg = item.manufacturer != null ? String(item.manufacturer) : '';
-    const brandListUrl = mfg
-      ? `${origin}${localizePath(locale, '/catalogo')}?manufacturer=${encodeURIComponent(mfg)}`
-      : catalogUrl;
 
     const jsonLd = buildItemJsonLd({
       item,
@@ -294,7 +290,6 @@ export function applyCatalogItemPageSeo(item) {
       locale,
       catalogUrl,
       homeUrl,
-      brandListUrl,
     });
     script.textContent = JSON.stringify(jsonLd);
     document.head.appendChild(script);

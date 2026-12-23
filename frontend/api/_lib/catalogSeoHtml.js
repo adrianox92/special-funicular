@@ -13,6 +13,7 @@ const {
   buildItemJsonLd: buildItemJsonLdShared,
   imageContentTypeFromUrl,
   homePathForLocale,
+  catalogBrandPath,
 } = require('../../src/utils/catalogSeoCopy');
 const { cachedStorageImageUrl } = require('../../src/utils/cachedStorageImageUrl');
 const { catalogPlaceholderUrl } = require('../../src/constants/catalogPlaceholder');
@@ -102,6 +103,10 @@ function renderItemBody({ item, locale, origin, slug, neighbors }) {
           .join('')}</ul>`
       : '';
 
+  const brandCrumb = item.manufacturer
+    ? `<a href="${escapeHtml(catalogBrandPath(item, locale))}">${escapeHtml(item.manufacturer)}</a> · `
+    : '';
+
   const typeRow =
     item.vehicle_type != null && String(item.vehicle_type).trim() !== ''
       ? `<div><dt>${escapeHtml(t.type)}</dt><dd>${escapeHtml(item.vehicle_type)}</dd></div>`
@@ -110,7 +115,9 @@ function renderItemBody({ item, locale, origin, slug, neighbors }) {
   return (
     `<div id="catalog-ssr-shell">` +
     `<nav aria-label="breadcrumb"><a href="${escapeHtml(homeHref)}">${escapeHtml(t.home)}</a> · ` +
-    `<a href="${escapeHtml(catalogHref)}">${escapeHtml(t.catalog)}</a></nav>` +
+    `<a href="${escapeHtml(catalogHref)}">${escapeHtml(t.catalog)}</a> · ` +
+    brandCrumb +
+    `<span aria-current="page">${escapeHtml(item.model_name || item.reference || 'Slot')}</span></nav>` +
     `<h1>${escapeHtml(item.model_name || item.reference || 'Slot')}</h1>` +
     `<p><span>${escapeHtml(item.manufacturer || '')}</span> · ` +
     `<span>${escapeHtml(item.reference || '')}</span></p>` +
