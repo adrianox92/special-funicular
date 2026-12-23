@@ -35,7 +35,7 @@ import {
   buildCatalogItemImageAlt,
   clearCatalogItemPageSeo,
 } from '../utils/catalogItemSeo';
-import { ChevronRight, Heart, PencilLine, Plus, Star, Users } from 'lucide-react';
+import { Heart, PencilLine, Plus, Star, Users } from 'lucide-react';
 import CatalogTechSpecsFields from '../components/CatalogTechSpecsFields';
 import {
   appendTechSpecsToFormData,
@@ -49,6 +49,7 @@ import { Switch } from '../components/ui/switch';
 import { toast } from 'sonner';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
 import CatalogTractionSelect from '../components/CatalogTractionSelect';
+import CatalogBreadcrumbs from '../components/CatalogBreadcrumbs';
 import CatalogPrevNext from '../components/CatalogPrevNext';
 import CatalogDatasheet from '../components/CatalogDatasheet';
 import CatalogItemPhoto from '../components/CatalogItemPhoto';
@@ -186,8 +187,6 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
     setMatchedOfferIds([]);
   }, [id]);
 
-  const catalogListHref = localizePath(locale, '/catalogo');
-  const homeHref = locale === 'es' ? '/' : `/${locale}`;
 
   const goAuth = (intent) =>
     buildLoginPath({
@@ -339,29 +338,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
   return (
     <PublicCatalogShell hasMobileBar>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-8">
-        <nav
-          className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
-          aria-label={t('detail.breadcrumbAria')}
-        >
-          <Link to={homeHref} className="hover:text-foreground transition-colors">
-            {t('detail.home')}
-          </Link>
-          <ChevronRight className="size-4 shrink-0 opacity-60" />
-          <Link to={catalogListHref} className="hover:text-foreground transition-colors">
-            {t('detail.catalog')}
-          </Link>
-          <ChevronRight className="size-4 shrink-0 opacity-60" />
-          <Link
-            to={`${catalogListHref}?manufacturer=${encodeURIComponent(item.manufacturer)}`}
-            className="text-foreground font-medium truncate max-w-[12rem] sm:max-w-none hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-          >
-            {item.manufacturer}
-          </Link>
-          <ChevronRight className="size-4 shrink-0 opacity-60 hidden sm:inline" />
-          <span className="text-foreground font-medium truncate max-w-[14rem] sm:max-w-md">
-            {item.model_name}
-          </span>
-        </nav>
+        <CatalogBreadcrumbs item={item} />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
           <CatalogItemPhoto
