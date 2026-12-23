@@ -5,7 +5,8 @@ import api from '../lib/axios';
 import { useAuth } from '../context/AuthContext';
 import PublicCatalogShell from '../components/PublicCatalogShell';
 import CatalogThirdPartyNotice from '../components/CatalogThirdPartyNotice';
-import { Card, CardContent, CardHeader } from '../components/ui/card';
+import { Badge } from '../components/ui/badge';
+import { Card, CardContent } from '../components/ui/card';
 import { Spinner } from '../components/ui/spinner';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
@@ -26,7 +27,6 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { catalogSlugify } from '../utils/catalogSlug';
-import { CATALOG_PLACEHOLDER_PATH } from '../constants/catalogPlaceholder';
 import { CATALOG_IMAGE_ACCEPT } from '../constants/catalogImageAccept';
 import { labelMotorPosition, MOTOR_POSITION_OPTIONS } from '../data/motorPosition';
 import { VEHICLE_TYPES } from '../data/vehicleTypes';
@@ -35,7 +35,7 @@ import {
   buildCatalogItemImageAlt,
   clearCatalogItemPageSeo,
 } from '../utils/catalogItemSeo';
-import { ChevronRight, ExternalLink, Star, X } from 'lucide-react';
+import { ChevronRight, Heart, PencilLine, Plus, Star, Users } from 'lucide-react';
 import CatalogTechSpecsFields from '../components/CatalogTechSpecsFields';
 import {
   appendTechSpecsToFormData,
@@ -50,7 +50,9 @@ import { toast } from 'sonner';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
 import CatalogTractionSelect from '../components/CatalogTractionSelect';
 import CatalogPrevNext from '../components/CatalogPrevNext';
-import CatalogTechSpecsSection from '../components/CatalogTechSpecsSection';
+import CatalogDatasheet from '../components/CatalogDatasheet';
+import CatalogItemPhoto from '../components/CatalogItemPhoto';
+import { buildCatalogDatasheet, pickDatasheetHighlights } from '../utils/catalogDatasheet';
 import { useLocale } from '../hooks/useLocale';
 import { localizePath } from '../i18n/localeUtils';
 import { buildLoginPath, withIntent } from '../utils/authReturnUrl';
@@ -65,11 +67,11 @@ function readItemBootstrap(expectedId) {
   return boot.item;
 }
 
-function formatRatingAvg(avg) {
+function formatRatingAvg(avg, intlLocale) {
   if (avg == null || avg === '') return null;
   const n = Number(avg);
   if (!Number.isFinite(n)) return null;
-  return n.toFixed(1);
+  return n.toLocaleString(intlLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {}) {
@@ -78,7 +80,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
   const slugParam = catalogSlug ?? params.slug;
   const { user } = useAuth();
   const { t } = useTranslation('catalog');
-  const { locale, formatDate } = useLocale();
+  const { locale, intlLocale, formatDate, formatNumber } = useLocale();
   const location = useLocation();
   const navigate = useNavigate();
   const garageCtaRef = useRef(null);
@@ -92,7 +94,6 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
   const [suggestSaving, setSuggestSaving] = useState(false);
   const [suggestForm, setSuggestForm] = useState({});
   const [suggestImage, setSuggestImage] = useState(null);
-  const [catalogImageZoomOpen, setCatalogImageZoomOpen] = useState(false);
   const [matchedOfferIds, setMatchedOfferIds] = useState([]);
 
   useEffect(() => {
@@ -100,23 +101,6 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
       window.__PUBLIC_CATALOG_BOOTSTRAP__ = undefined;
     }
   }, []);
-
-  const closeCatalogImageZoom = useCallback(() => {
-    setCatalogImageZoomOpen(false);
-  }, []);
-
-  useEffect(() => {
-    if (!catalogImageZoomOpen) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') closeCatalogImageZoom();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [catalogImageZoomOpen, closeCatalogImageZoom]);
-
-  useEffect(() => {
-    setCatalogImageZoomOpen(false);
-  }, [id]);
 
   const loadItem = useCallback(async () => {
     const { data } = await api.get(`/public/catalog/items/${encodeURIComponent(id)}`);
@@ -212,7 +196,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
     });
   const postAuthIntent = new URLSearchParams(location.search).get('intent');
   const garageHighlight =
-    postAuthIntent === 'addToGarage' ? ' ring-2 ring-primary ring-offset-2 ring-offset-background' : '';
+    postAuthIntent === 'addToGarage' || postAuthIntent === 'watch' ? ' ring-2 ring-primary ring-offset-2 ring-offset-background' : '';
 
   useEffect(() => {
     const intent = new URLSearchParams(location.search).get('intent');
@@ -331,29 +315,30 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
     return <Navigate to={localizePath(locale, `/catalogo/${id}/${canonicalSlug}`)} replace />;
   }
 
-  const ratingAvgStr = formatRatingAvg(item.rating_avg);
+  const ratingAvgStr = formatRatingAvg(item.rating_avg, intlLocale);
   const ratingCount = Number(item.rating_count) || 0;
   const imageAlt = buildCatalogItemImageAlt(item, locale);
   const registeredUserCount = Number(item.registered_user_count) || 0;
   const collectionBlurb =
-    registeredUserCount === 0
-      ? t('detail.collectionNone')
-      : registeredUserCount === 1
-        ? t('detail.collectionOne')
-        : t('detail.collectionMany', { count: registeredUserCount });
-
-  const publicRaceResultsUrl =
-    item.real_race_results_url != null && String(item.real_race_results_url).trim() !== ''
-      ? String(item.real_race_results_url).trim()
-      : null;
-  const publicRacePhotosUrl =
-    item.real_race_photos_url != null && String(item.real_race_photos_url).trim() !== ''
-      ? String(item.real_race_photos_url).trim()
-      : null;
+    registeredUserCount === 1
+      ? t('detail.collectionOne')
+      : t('detail.collectionMany', { count: registeredUserCount });
+  const datasheet = buildCatalogDatasheet(item, t, { formatNumber });
+  const highlights = pickDatasheetHighlights(datasheet);
+  const dorsal = item.dorsal != null ? String(item.dorsal).trim() : '';
+  const badges = [
+    item.upcoming_release && t('detail.fieldUpcoming'),
+    item.discontinued && t('detail.fieldDiscontinued'),
+    item.limited_edition && t('detail.fieldLimited'),
+    item.vehicle_type && t(`values.vehicleTypes.${item.vehicle_type}`, { defaultValue: item.vehicle_type }),
+    item.spec_scale,
+    item.commercial_release_year,
+    dorsal && `${t('detail.dorsal')} ${dorsal}`,
+  ].filter(Boolean);
 
   return (
-    <PublicCatalogShell>
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <PublicCatalogShell hasMobileBar>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-8">
         <nav
           className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
           aria-label={t('detail.breadcrumbAria')}
@@ -378,348 +363,168 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
           </span>
         </nav>
 
-        <header className="space-y-2">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{item.model_name}</h1>
-          <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono">{item.reference}</span>
-            <span aria-hidden>·</span>
-            <span>{item.manufacturer}</span>
-            {item.dorsal != null && String(item.dorsal).trim() !== '' && (
-              <>
-                <span aria-hidden>·</span>
-                <span>
-                  {t('detail.dorsal')} <span className="text-foreground font-medium tabular-nums">{String(item.dorsal).trim()}</span>
-                </span>
-              </>
-            )}
-          </p>
-          <CatalogPrevNext neighbors={item.neighbors} />
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            {ratingAvgStr != null ? (
-              <span className="inline-flex items-center gap-1 text-foreground">
-                <Star className="size-4 fill-amber-400 text-amber-500" aria-hidden />
-                <span className="font-medium">{ratingAvgStr}</span>
-                <span>{t('detail.ratingCount', { count: ratingCount })}</span>
-              </span>
-            ) : (
-              <span>{t('detail.noRatings')}</span>
-            )}
-          </div>
-        </header>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
+          <CatalogItemPhoto
+            key={item.id}
+            src={item.image_url ? cachedStorageImageUrl(item.image_url) : ''}
+            alt={imageAlt}
+            title={item.model_name || item.reference}
+          />
 
-        <div className="flex flex-wrap gap-2">
-          {user ? (
-            <>
-              <Button type="button" variant="secondary" size="sm" onClick={() => setSuggestOpen(true)}>
-                {t('detail.suggestCorrection')}
-              </Button>
-              <Button type="button" variant="outline" size="sm" asChild>
-                <Link to="/proponer-alta-catalogo">{t('detail.proposeNew')}</Link>
-              </Button>
-              <Button type="button" variant="ghost" size="sm" asChild>
-                <Link to="/mis-sugerencias-catalogo">{t('detail.mySuggestions')}</Link>
-              </Button>
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              <Link to={goAuth()} className="text-primary underline">
-                {t('detail.guestLoginLink')}
-              </Link>{' '}
-              {t('detail.guestHint')}
-            </p>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <Card className="overflow-visible border-2 shadow-sm">
-            {item.image_url ? (
-              <div
-                className="relative rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                tabIndex={0}
-                onMouseEnter={() => setCatalogImageZoomOpen(true)}
-                onMouseLeave={() => setCatalogImageZoomOpen(false)}
-                onFocus={() => setCatalogImageZoomOpen(true)}
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) setCatalogImageZoomOpen(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    e.preventDefault();
-                    closeCatalogImageZoom();
-                    e.currentTarget.blur();
-                  }
-                }}
-              >
-                <div className="aspect-[4/3] bg-muted flex items-center justify-center p-4 sm:p-8 rounded-xl overflow-hidden">
-                  <img
-                    src={cachedStorageImageUrl(item.image_url)}
-                    alt={imageAlt}
-                    className="max-w-full max-h-[min(420px,50vh)] w-auto h-auto object-contain cursor-zoom-in"
-                  />
-                </div>
-                {catalogImageZoomOpen ? (
-                  <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={t('detail.imageZoomAria')}
-                    className="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-8 bg-background/70 backdrop-blur-sm animate-in fade-in-0 duration-200"
-                    onClick={(e) => {
-                      if (e.target === e.currentTarget) closeCatalogImageZoom();
-                    }}
-                  >
-                    <div className="relative max-h-[min(90vh,900px)] max-w-[min(96vw,56rem)]">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="icon"
-                        className="absolute -right-2 -top-2 z-10 size-10 rounded-full border-2 border-border shadow-md sm:-right-3 sm:-top-3"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          closeCatalogImageZoom();
-                        }}
-                        aria-label={t('detail.closeZoom')}
-                      >
-                        <X className="size-5" aria-hidden />
-                      </Button>
-                      <img
-                        src={cachedStorageImageUrl(item.image_url)}
-                        alt=""
-                        className="max-h-[min(90vh,900px)] max-w-[min(96vw,56rem)] w-auto object-contain rounded-lg border-2 border-border shadow-2xl bg-card"
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </div>
-                  </div>
+          <div className="min-w-0 space-y-5">
+            <header className="space-y-2">
+              <p className="text-sm text-muted-foreground">
+                {item.manufacturer} · <span className="font-mono">{item.reference}</span>
+              </p>
+              <h1 className="text-3xl font-bold tracking-tight break-words">{item.model_name}</h1>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                {ratingAvgStr != null ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Star className="size-4 fill-amber-400 text-amber-500" aria-hidden />
+                    <span className="font-medium text-foreground">{ratingAvgStr}</span>
+                    <span>{t('detail.ratingCount', { count: ratingCount })}</span>
+                  </span>
+                ) : (
+                  <span>{t('detail.noRatings')}</span>
+                )}
+                {registeredUserCount > 0 ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Users className="size-4 shrink-0" aria-hidden />
+                    {collectionBlurb}
+                  </span>
                 ) : null}
               </div>
-            ) : (
-              <div className="aspect-[4/3] bg-white rounded-xl overflow-hidden">
-                <img
-                  src={CATALOG_PLACEHOLDER_PATH}
-                  alt={t('detail.noImage')}
-                  className="size-full object-cover"
-                />
-              </div>
-            )}
-          </Card>
+            </header>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <h2 className="text-xl font-semibold leading-none tracking-tight">{t('detail.specsTitle')}</h2>
-            </CardHeader>
-            <CardContent>
-              <dl className="space-y-0 divide-y divide-border">
-                <DetailRow label={t('detail.fieldReference')} value={item.reference} mono />
-                <DetailRow
-                  label={t('detail.fieldEan')}
-                  value={item.ean != null && String(item.ean).trim() !== '' ? String(item.ean).trim() : '—'}
-                  mono
-                />
-                <DetailRow label={t('detail.fieldBrand')} value={item.manufacturer} />
-                <DetailRow label={t('detail.fieldName')} value={item.model_name} />
-                <DetailRow label={t('detail.fieldType')} value={item.vehicle_type ? t(`values.vehicleTypes.${item.vehicle_type}`, { defaultValue: item.vehicle_type }) : '—'} />
-                <DetailRow label={t('detail.fieldTraction')} value={item.traction ? t(`values.traction.${item.traction}`, { defaultValue: item.traction }) : '—'} />
-                <DetailRow label={t('detail.fieldMotor')} value={labelMotorPosition(item.motor_position, t)} />
-                <DetailRow
-                  label={t('detail.fieldYear')}
-                  value={item.commercial_release_year != null ? String(item.commercial_release_year) : '—'}
-                />
-                <DetailRow
-                  label={t('detail.fieldDorsal')}
-                  value={
-                    item.dorsal != null && String(item.dorsal).trim() !== ''
-                      ? String(item.dorsal).trim()
-                      : '—'
-                  }
-                />
-                <DetailRow label={t('detail.fieldLimited')} value={item.limited_edition ? t('detail.yes') : t('detail.no')} />
-                {item.limited_edition && item.limited_edition_total != null && (
-                  <DetailRow
-                    label={t('detail.fieldLimitedTotal')}
-                    value={String(item.limited_edition_total)}
-                  />
-                )}
-                <DetailRow label={t('detail.fieldDiscontinued')} value={item.discontinued ? t('detail.yes') : t('detail.no')} />
-                <DetailRow label={t('detail.fieldUpcoming')} value={item.upcoming_release ? t('detail.yes') : t('detail.no')} />
-                <DetailRow
-                  label={t('detail.fieldUpdated')}
-                  value={item.updated_at ? formatDate(item.updated_at, { dateStyle: 'medium' }) : '—'}
-                />
-              </dl>
-            </CardContent>
-          </Card>
-        </div>
-
-        {Array.isArray(item.aliases) && item.aliases.length > 0 ? (
-          <Card>
-            <CardHeader className="pb-2">
-              <h2 className="text-xl font-semibold leading-none tracking-tight">{t('detail.aliasesTitle')}</h2>
-            </CardHeader>
-            <CardContent>
-              <ul className="divide-y divide-border">
-                {item.aliases.map((alias) => (
-                  <li key={alias.id || alias.alias_reference} className="py-3 first:pt-0">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="font-mono text-sm font-medium">{alias.alias_reference}</span>
-                      {alias.market ? (
-                        <span className="text-xs text-muted-foreground">
-                          {t('detail.aliasMarket')}: {alias.market}
-                        </span>
-                      ) : null}
-                      {alias.ean ? (
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {t('detail.aliasEan')}: {alias.ean}
-                        </span>
-                      ) : null}
-                      {alias.brand_label ? (
-                        <span className="text-xs text-muted-foreground">{alias.brand_label}</span>
-                      ) : null}
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {t(`aliases.types.${alias.alias_type}`, { defaultValue: alias.alias_type })}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        <CatalogTechSpecsSection item={item} />
-
-        {(publicRaceResultsUrl || publicRacePhotosUrl) && (
-          <Card>
-            <CardHeader className="pb-2">
-              <h2 className="text-xl font-semibold leading-none tracking-tight">{t('detail.realRacing')}</h2>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              {publicRaceResultsUrl && (
-                <a
-                  href={publicRaceResultsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-                >
-                  <ExternalLink className="size-4 shrink-0" aria-hidden />
-                  {t('detail.raceResults')}
-                </a>
-              )}
-              {publicRacePhotosUrl && (
-                <a
-                  href={publicRacePhotosUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-                >
-                  <ExternalLink className="size-4 shrink-0" aria-hidden />
-                  {t('detail.racePhotos')}
-                </a>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        <Card ref={ratingCardRef} id="catalog-rating">
-          <CardHeader className="pb-2">
-            <h2 className="text-base font-semibold leading-none tracking-tight">{t('detail.yourRating')}</h2>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-2">
-            {user && myRatingLoading ? (
-              <Spinner className="size-5" />
-            ) : (
-              <>
-                <div className="flex gap-1" role="group" aria-label={t('detail.ratingGroupAria')}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      className={`rounded p-1 transition-colors ${
-                        myRating != null && n <= myRating
-                          ? 'text-amber-500'
-                          : 'text-muted-foreground hover:text-amber-400'
-                      }`}
-                      onClick={() => {
-                        if (!user) {
-                          navigate(goAuth('rate'));
-                          return;
-                        }
-                        submitRating(n);
-                      }}
-                      aria-label={t('detail.starsAria', { count: n })}
-                    >
-                      <Star
-                        className={`size-8 ${myRating != null && n <= myRating ? 'fill-current' : ''}`}
-                      />
-                    </button>
-                  ))}
-                </div>
-                {user && myRating != null && (
-                  <Button type="button" variant="ghost" size="sm" onClick={clearRating}>
-                    {t('detail.clearRating')}
-                  </Button>
-                )}
-                {!user && (
-                  <p className="text-sm text-muted-foreground w-full">{t('guest.rateRedirectHint')}</p>
-                )}
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        {!user ? (
-          <Card
-            ref={garageCtaRef}
-            id="catalog-add-to-garage"
-            className={`border-primary/40 bg-primary/5 shadow-sm${garageHighlight}`}
-          >
-            <CardHeader className="pb-2">
-              <h2 className="text-xl font-semibold leading-none tracking-tight">{t('guest.addTitle')}</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground leading-relaxed">{t('guest.addBody')}</p>
-              <Button asChild>
-                <Link to={goAuth('addToGarage')}>{t('guest.addCta')}</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card
-            ref={garageCtaRef}
-            id="catalog-add-to-garage"
-            className={`border-primary/30 shadow-sm${garageHighlight}`}
-          >
-            <CardHeader className="pb-2">
-              <h2 className="text-xl font-semibold leading-none tracking-tight">{t('detail.addToGarage')}</h2>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground leading-relaxed">{t('detail.addToGarageHint')}</p>
+            {badges.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                <Button asChild>
-                  <Link to={`/vehicles/new?catalogItemId=${encodeURIComponent(item.id)}`}>
-                    {t('detail.addToGarage')}
-                  </Link>
-                </Button>
+                {badges.map((label) => (
+                  <Badge key={label} variant="secondary">{label}</Badge>
+                ))}
+              </div>
+            ) : null}
+
+            {highlights.length > 0 ? (
+              <dl className="grid grid-cols-2 gap-x-6 border-t border-border">
+                {highlights.map((row) => (
+                  <div key={row.key} className="min-w-0 border-b border-border py-2.5">
+                    <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                    <dd className="break-words font-medium">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+
+            <div
+              ref={garageCtaRef}
+              id="catalog-add-to-garage"
+              className={`fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:z-auto md:rounded-md md:border-0 md:bg-transparent md:p-0${garageHighlight}`}
+            >
+              <Button className="min-w-0 flex-1" asChild>
+                <Link
+                  to={
+                    user
+                      ? `/vehicles/new?catalogItemId=${encodeURIComponent(item.id)}`
+                      : goAuth('addToGarage')
+                  }
+                >
+                  <Plus aria-hidden />
+                  <span className="truncate">{t('detail.addToGarage')}</span>
+                </Link>
+              </Button>
+              {user ? (
                 <CatalogPriceWatchButton
+                  className="min-w-0 flex-1"
                   catalogItemId={item.id}
                   onMatchedOffers={setMatchedOfferIds}
                 />
-              </div>
-            </CardContent>
-          </Card>
-        )}
+              ) : (
+                <Button variant="outline" className="min-w-0 flex-1" asChild>
+                  <Link to={goAuth('watch')}>
+                    <Heart aria-hidden />
+                    <span className="truncate">{t('detail.lookingFor')}</span>
+                  </Link>
+                </Button>
+              )}
+            </div>
+            {!user ? (
+              <p className="text-xs text-muted-foreground">{t('guest.addBody')}</p>
+            ) : null}
+          </div>
+        </div>
 
-        <Card className="border shadow-sm">
-          <CardHeader className="pb-2 pt-4 px-4 sm:px-6">
-            <h2 className="text-base font-semibold leading-none tracking-tight">{t('detail.collections')}</h2>
-          </CardHeader>
-          <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6 pt-0">
-            <p className="text-sm text-muted-foreground leading-relaxed">{collectionBlurb}</p>
+        <CatalogDatasheet
+          item={item}
+          groups={datasheet}
+          updatedLabel={item.updated_at ? formatDate(item.updated_at, { dateStyle: 'medium' }) : null}
+        />
+
+        <CatalogSimilarVehicles items={item.similar} />
+
+        <StoreListingsSection catalogItemId={item.id} highlightOfferIds={matchedOfferIds} />
+
+        <Card ref={ratingCardRef} id="catalog-rating">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 className="text-base font-semibold tracking-tight">{t('detail.yourRating')}</h2>
+              {user && myRatingLoading ? (
+                <Spinner className="size-5" />
+              ) : (
+                <>
+                  <div className="flex gap-1" role="group" aria-label={t('detail.ratingGroupAria')}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`rounded p-1 transition-colors ${
+                          myRating != null && n <= myRating
+                            ? 'text-amber-500'
+                            : 'text-muted-foreground hover:text-amber-400'
+                        }`}
+                        onClick={() => {
+                          if (!user) {
+                            navigate(goAuth('rate'));
+                            return;
+                          }
+                          submitRating(n);
+                        }}
+                        aria-label={t('detail.starsAria', { count: n })}
+                      >
+                        <Star
+                          className={`size-8 ${myRating != null && n <= myRating ? 'fill-current' : ''}`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  {user && myRating != null && (
+                    <Button type="button" variant="ghost" size="sm" onClick={clearRating}>
+                      {t('detail.clearRating')}
+                    </Button>
+                  )}
+                  {!user && (
+                    <p className="w-full text-xs text-muted-foreground">{t('guest.rateRedirectHint')}</p>
+                  )}
+                </>
+              )}
+            </div>
+            {user ? (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setSuggestOpen(true)}>
+                <PencilLine aria-hidden />
+                {t('detail.suggestCorrection')}
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm" asChild>
+                <Link to={goAuth()}>
+                  <PencilLine aria-hidden />
+                  {t('detail.suggestCorrection')}
+                </Link>
+              </Button>
+            )}
           </CardContent>
         </Card>
-        <StoreListingsSection catalogItemId={item.id} highlightOfferIds={matchedOfferIds} />
-        <CatalogSimilarVehicles items={item.similar} />
-        <CatalogThirdPartyNotice />
 
-        
+        <CatalogPrevNext neighbors={item.neighbors} />
+        <CatalogThirdPartyNotice />
       </div>
 
       <Dialog open={suggestOpen} onOpenChange={setSuggestOpen}>
@@ -912,14 +717,5 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
         </DialogContent>
       </Dialog>
     </PublicCatalogShell>
-  );
-}
-
-function DetailRow({ label, value, mono }) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-[minmax(8rem,40%)_1fr] gap-1 sm:gap-4 py-3 first:pt-0">
-      <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
-      <dd className={`text-sm text-foreground ${mono ? 'font-mono' : ''}`}>{value}</dd>
-    </div>
   );
 }

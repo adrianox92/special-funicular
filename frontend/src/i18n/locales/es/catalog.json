@@ -69,14 +69,8 @@
     "ratingCount_other": "({{count}} valoraciones)",
     "noRatings": "Sin valoraciones aún",
     "suggestCorrection": "Sugerir corrección",
-    "proposeNew": "Proponer nuevo modelo",
-    "mySuggestions": "Mis sugerencias",
-    "guestHint": "para valorar, sugerir correcciones o proponer altas.",
-    "guestLoginLink": "Inicia sesión",
     "imageZoomAria": "Vista ampliada de la imagen",
-    "closeZoom": "Cerrar vista ampliada",
     "noImage": "Sin imagen en catálogo",
-    "specsTitle": "Detalles técnicos",
     "fieldReference": "Referencia",
     "fieldEan": "EAN",
     "aliasesTitle": "Referencias alternativas",
@@ -90,7 +84,6 @@
     "fieldYear": "Año de comercialización",
     "fieldDorsal": "Dorsal",
     "fieldLimited": "Edición limitada",
-    "fieldLimitedTotal": "Tirada (unidades)",
     "fieldDiscontinued": "Descatalogado",
     "fieldUpcoming": "Próximo lanzamiento",
     "fieldUpdated": "Última actualización",
@@ -103,8 +96,6 @@
     "ratingGroupAria": "Valoración de 1 a 5",
     "starsAria": "{{count}} estrellas",
     "clearRating": "Quitar mi nota",
-    "collections": "Colecciones",
-    "collectionNone": "Ningún usuario ha registrado aún este modelo en su colección.",
     "collectionOne": "1 usuario tiene este modelo en su colección.",
     "collectionMany": "{{count}} usuarios tienen este modelo en su colección.",
     "notFound": "Ítem no encontrado",
@@ -129,7 +120,6 @@
     "send": "Enviar",
     "sending": "Enviando…",
     "addToGarage": "Añadir a mi garaje",
-    "addToGarageHint": "Se abrirá el alta de vehículo con esta referencia ya rellenada.",
     "lookingFor": "Lo busco",
     "lookingForPrice": "Lo buscas hasta {{price}}",
     "watchTitle": "Lo busco",
@@ -147,7 +137,20 @@
     "watchWaiting": "Te avisaremos en la campana cuando una tienda lo tenga a ese precio o por debajo.",
     "similarTitle": "Vehículos similares",
     "similarAria": "Carrusel de vehículos similares",
-    "legacyValue": "{{value}} (valor anterior)"
+    "legacyValue": "{{value}} (valor anterior)",
+    "sheetTitle": "Ficha técnica",
+    "sheetGroups": {
+      "model": "Modelo",
+      "measures": "Medidas",
+      "mechanics": "Mecánica"
+    },
+    "limitedUnits": "{{units}} unidades",
+    "zoomImage": "Ampliar",
+    "storesTitle": "Dónde comprar",
+    "storesNote": "Precio y disponibilidad sujetos a confirmación en tienda",
+    "storesView": "Ver",
+    "storesViewAria": "Ver {{name}} en tienda",
+    "storesFallbackName": "Tienda"
   },
   "aliases": {
     "tab": "Referencias alternativas",
@@ -219,9 +222,7 @@
     }
   },
   "guest": {
-    "addTitle": "Añade esta referencia a tu garaje",
     "addBody": "Es gratis. Después podrás cronometrar y gestionar tu colección.",
-    "addCta": "Crear cuenta",
     "rateRedirectHint": "Crea una cuenta gratis para guardar tu valoración."
   },
   "notice": {

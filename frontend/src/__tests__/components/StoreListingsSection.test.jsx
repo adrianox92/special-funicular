@@ -8,6 +8,23 @@ jest.mock('../../lib/axios', () => ({
   default: { get: jest.fn() },
 }));
 
+jest.mock('../../hooks/useLocale', () => ({
+  useLocale: () => ({ locale: 'es', intlLocale: 'es-ES' }),
+}));
+
+jest.mock('react-i18next', () => {
+  const catalog = jest.requireActual('../../i18n/locales/es/catalog.json');
+  return {
+    useTranslation: () => ({
+      t: (key, vars = {}) =>
+        String(key.split('.').reduce((acc, part) => acc?.[part], catalog) ?? key).replace(
+          /\{\{(\w+)\}\}/g,
+          (_, name) => vars[name] ?? '',
+        ),
+    }),
+  };
+});
+
 const ITEM_ID = '11111111-1111-4111-8111-111111111111';
 
 describe('StoreListingsSection', () => {
@@ -22,9 +39,25 @@ describe('StoreListingsSection', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  test('agrupa por país, usa el logo remoto y el acortador', async () => {
+  test('lista discreta: precio, país y acortador, sin logo ni rebaja', async () => {
     api.get.mockResolvedValue({
       data: [
+        {
+          id: 'b',
+          short_code: 'Zy8mN2q',
+          price: 39,
+          currency: 'GBP',
+          shop_name: 'Pit Lane',
+          country_code: 'GB',
+        },
+        {
+          id: 'c',
+          short_code: 'Cc1',
+          price: 55,
+          currency: 'EUR',
+          shop_name: 'Slot Sur',
+          country_code: 'ES',
+        },
         {
           id: 'a',
           short_code: 'Ab3kX9p',
@@ -35,36 +68,26 @@ describe('StoreListingsSection', () => {
           country_code: 'ES',
           logo_url: 'https://cdn.example/slot-norte.png',
         },
-        {
-          id: 'b',
-          short_code: 'Zy8mN2q',
-          price: 39,
-          currency: 'GBP',
-          shop_name: 'Pit Lane',
-          country_code: 'GB',
-          logo_url: 'https://cdn.example/pit-lane.png',
-        },
       ],
     });
 
-    render(<StoreListingsSection catalogItemId={ITEM_ID} />);
+    const { container } = render(<StoreListingsSection catalogItemId={ITEM_ID} />);
 
-    expect(await screen.findByRole('heading', { name: 'España' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Reino Unido' })).toBeInTheDocument();
-
-    const spain = screen.getByRole('region', { name: 'España' });
-    const logo = spain.querySelector('img');
-    expect(logo).toHaveAttribute('src', 'https://cdn.example/slot-norte.png');
+    expect(await screen.findByRole('heading', { name: 'Dónde comprar' })).toBeInTheDocument();
+    const rows = screen.getAllByRole('listitem');
+    expect(rows.map((row) => row.querySelector('p').textContent)).toEqual([
+      'Slot Norte España',
+      'Slot Sur España',
+      'Pit Lane Reino Unido',
+    ]);
+    expect(rows[0]).toHaveTextContent('42,50');
+    expect(rows[0]).not.toHaveTextContent('50,00');
+    expect(container.querySelector('img')).toBeNull();
 
     const link = screen.getByRole('link', { name: 'Ver Slot Norte en tienda' });
     expect(link.getAttribute('href')).toMatch(/\/go\/Ab3kX9p$/);
     expect(link).toHaveAttribute('rel', expect.stringContaining('sponsored'));
-    expect(spain).toHaveTextContent('42,50');
     expect(screen.getByText('Precio y disponibilidad sujetos a confirmación en tienda')).toBeInTheDocument();
-    expect(spain.querySelector('.line-through')).toHaveTextContent('50,00');
-    expect(spain).toHaveTextContent('-15%');
-    expect(screen.getByRole('region', { name: 'Reino Unido' }).querySelector('.line-through')).toBeNull();
-    expect(screen.getByRole('region', { name: 'Reino Unido' })).not.toHaveTextContent('%');
   });
 
   test('marca la oferta que ya cumple el precio de Lo busco', async () => {

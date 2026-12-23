@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Heart } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../lib/axios';
 import { useLocale } from '../hooks/useLocale';
@@ -27,7 +28,7 @@ function formatEuro(value, intlLocale) {
   return new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'EUR' }).format(n);
 }
 
-export default function CatalogPriceWatchButton({ catalogItemId, onMatchedOffers }) {
+export default function CatalogPriceWatchButton({ catalogItemId, onMatchedOffers, className }) {
   const { t } = useTranslation('catalog');
   const { intlLocale } = useLocale();
   const [watch, setWatch] = useState(null);
@@ -110,8 +111,9 @@ export default function CatalogPriceWatchButton({ catalogItemId, onMatchedOffers
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={openModal}>
-        {label}
+      <Button type="button" variant="outline" className={className} onClick={openModal}>
+        <Heart className={watch ? 'fill-current' : undefined} aria-hidden />
+        <span className="truncate">{label}</span>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Menu } from 'lucide-react';
+import { cn } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Button } from './ui/button';
@@ -20,8 +21,9 @@ import { buildLoginPath } from '../utils/authReturnUrl';
 
 /**
  * Cabecera mínima para páginas públicas del catálogo (sin Navbar autenticado).
+ * `hasMobileBar` reserva hueco para una barra fija inferior en móvil.
  */
-export default function PublicCatalogShell({ children }) {
+export default function PublicCatalogShell({ children, hasMobileBar = false }) {
   const { user } = useAuth();
   const { theme } = useTheme();
   const { t } = useTranslation('catalog');
@@ -61,7 +63,12 @@ export default function PublicCatalogShell({ children }) {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div
+      className={cn(
+        'min-h-screen flex flex-col bg-background',
+        hasMobileBar && 'pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0',
+      )}
+    >
       <header className="border-b border-border bg-card/95 backdrop-blur-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center gap-3">
           <Link to={homeHref} className="flex shrink-0 items-center hover:opacity-90" aria-label="Slot Database">
