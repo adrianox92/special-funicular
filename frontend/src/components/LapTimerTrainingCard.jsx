@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Smartphone } from 'lucide-react';
 import api from '../lib/axios';
-import { useAuth } from '../context/AuthContext';
-import { isLicenseAdminUser } from '../lib/licenseAdmin';
 import { useLapTimerPremium } from '../hooks/useLapTimerPremium';
+import AppStoreBadge from './AppStoreBadge';
 import LapTimerPremiumNotice from './LapTimerPremiumNotice';
 import { Button } from './ui/button';
 import { Label } from './ui/label';
@@ -17,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
 import { buildAppTimingRedirectUrl, DEFAULT_GUIDED_TARGET_MS } from '../utils/appTimingLink';
 import { formatCircuitSelectLabel } from '../utils/formatUtils';
@@ -36,8 +35,6 @@ export default function LapTimerTrainingCard({
 }) {
   const { t } = useTranslation('common');
   const { t: tTimings } = useTranslation('timings');
-  const { user } = useAuth();
-  const isAdmin = isLicenseAdminUser(user);
   const { isPremium, loading: premiumLoading } = useLapTimerPremium();
 
   const [circuitId, setCircuitId] = useState(initialCircuitId || '');
@@ -165,8 +162,6 @@ export default function LapTimerTrainingCard({
     guided: true,
   });
 
-  if (!isAdmin) return null;
-
   if (compact) {
     return (
       <Button
@@ -190,14 +185,15 @@ export default function LapTimerTrainingCard({
 
   return (
     <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base flex items-center gap-2">
-          <Smartphone className="size-4" />
-          {t('training.cardTitle')}
-        </CardTitle>
-        <p className="text-sm text-muted-foreground font-normal pt-1">
-          {t('training.cardHint')}
-        </p>
+      <CardHeader className="gap-4 space-y-0 pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1.5">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Smartphone className="size-4" aria-hidden />
+            {t('training.cardTitle')}
+          </CardTitle>
+          <CardDescription>{t('training.cardHint')}</CardDescription>
+        </div>
+        <AppStoreBadge />
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -335,12 +331,19 @@ export default function LapTimerTrainingCard({
           </div>
         )}
 
-        <Button asChild disabled={!vehicleId || !circuitId} className="w-full sm:w-auto">
-          <Link to={redirectUrl}>
-            <Smartphone className="size-4 mr-2" />
+        {vehicleId && circuitId ? (
+          <Button asChild className="w-full sm:w-auto">
+            <Link to={redirectUrl}>
+              <Smartphone className="size-4 mr-2" aria-hidden />
+              {t('training.startTiming')}
+            </Link>
+          </Button>
+        ) : (
+          <Button type="button" disabled className="w-full sm:w-auto">
+            <Smartphone className="size-4 mr-2" aria-hidden />
             {t('training.startTiming')}
-          </Link>
-        </Button>
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

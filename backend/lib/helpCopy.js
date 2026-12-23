@@ -14,13 +14,8 @@ const COPY = {
     systemRules:
       'Responde SIEMPRE en español, de forma breve y con pasos numerados cuando proceda.\nUsa ÚNICAMENTE la información del siguiente contexto de ayuda. Si la pregunta no puede responderse con ese contexto, dilo claramente y sugiere revisar las secciones relevantes (Inicio, Vehículos, Tiempos, etc.) sin inventar funciones que no aparezcan en la guía.\nNo inventes enlaces URL concretos; puedes mencionar nombres de secciones del menú.',
     headers: {
-      guideTitle: 'Slot Database — Guía y onboarding',
-      firstSteps: 'Primeros pasos',
-      steps: 'Pasos:',
-      tips: 'Consejos:',
-      qa: 'Comportamiento esperado (QA):',
-      faq: 'Preguntas frecuentes',
-      related: 'Temas relacionados',
+      guideTitle: 'Slot Database — Ayuda',
+      notes: 'Ten en cuenta:',
     },
   },
   en: {
@@ -36,13 +31,8 @@ const COPY = {
     systemRules:
       'ALWAYS reply in English, briefly, with numbered steps when useful.\nUse ONLY the information in the following help context. If the question cannot be answered from that context, say so clearly and suggest reviewing the relevant sections (Home, Vehicles, Timings, etc.) without inventing features that are not in the guide.\nDo not invent concrete URLs; you may mention menu section names.',
     headers: {
-      guideTitle: 'Slot Database — Guide and onboarding',
-      firstSteps: 'Getting started',
-      steps: 'Steps:',
-      tips: 'Tips:',
-      qa: 'Expected behaviour (QA):',
-      faq: 'Frequently asked questions',
-      related: 'Related topics',
+      guideTitle: 'Slot Database — Help',
+      notes: 'Keep in mind:',
     },
   },
   de: {
@@ -58,13 +48,8 @@ const COPY = {
     systemRules:
       'Antworte IMMER auf Deutsch, kurz und mit nummerierten Schritten, wenn es sinnvoll ist.\nVerwende NUR die Informationen aus dem folgenden Hilfe-Kontext. Kann die Frage damit nicht beantwortet werden, sage das klar und schlage vor, die relevanten Abschnitte (Start, Fahrzeuge, Zeiten usw.) zu prüfen, ohne Funktionen zu erfinden, die nicht in der Anleitung stehen.\nErfinde keine konkreten URLs; du darfst Menüabschnitte nennen.',
     headers: {
-      guideTitle: 'Slot Database — Leitfaden und Einstieg',
-      firstSteps: 'Erste Schritte',
-      steps: 'Schritte:',
-      tips: 'Tipps:',
-      qa: 'Erwartetes Verhalten (QA):',
-      faq: 'Häufige Fragen',
-      related: 'Verwandte Themen',
+      guideTitle: 'Slot Database — Hilfe',
+      notes: 'Beachte:',
     },
   },
   it: {
@@ -80,13 +65,8 @@ const COPY = {
     systemRules:
       'Rispondi SEMPRE in italiano, in modo breve e con passi numerati quando serve.\nUsa SOLO le informazioni del seguente contesto di aiuto. Se la domanda non può essere risposta con quel contesto, dillo chiaramente e suggerisci di rivedere le sezioni pertinenti (Home, Veicoli, Tempi, ecc.) senza inventare funzioni che non compaiono nella guida.\nNon inventare URL concreti; puoi citare i nomi delle sezioni del menu.',
     headers: {
-      guideTitle: 'Slot Database — Guida e onboarding',
-      firstSteps: 'Primi passi',
-      steps: 'Passi:',
-      tips: 'Consigli:',
-      qa: 'Comportamento atteso (QA):',
-      faq: 'Domande frequenti',
-      related: 'Argomenti correlati',
+      guideTitle: 'Slot Database — Aiuto',
+      notes: 'Tieni presente:',
     },
   },
 };

@@ -1,0 +1,14 @@
+---
+description: Mantener al día el apartado de ayuda (/help) al cambiar una pantalla
+alwaysApply: true
+---
+
+# Ayuda siempre al día
+
+Cuando cambies una pantalla, un flujo o un texto de la interfaz, revisa su tema en la ayuda y actualízalo en el mismo PR si hace falta.
+
+- El contenido está en `frontend/src/content/guide-data*.json` (es, en, de, it). El asistente del backend lee los mismos ficheros.
+- Los cuatro idiomas llevan los mismos temas, preguntas y pasos.
+- Entre comillas van solo etiquetas reales de la interfaz, copiadas de `i18n/locales`.
+- Una función nueva que use la gente necesita su propia pregunta. Una función que desaparece se quita también de la ayuda.
+- Pasa `helpGuide.test.js`: detecta etiquetas que ya no existen, enlaces sin ruta e idiomas desfasados. No detecta un flujo que ha cambiado sin cambiar los textos, así que léelo.

@@ -1,3 +1,11 @@
+/** Ficha de Slot Lap Timer en el App Store (iPhone). */
+export const LAP_TIMER_APP_STORE_URL =
+  'https://apps.apple.com/es/app/slotdatabase-lap-timer/id6780852806';
+
+export function isMobileDevice() {
+  return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+}
+
 /**
  * URL web de redirección hacia Slot Lap Timer (custom scheme).
  * @param {{ vehicleId: string, circuitId?: string|null, lane?: string|null, guided?: boolean }} params

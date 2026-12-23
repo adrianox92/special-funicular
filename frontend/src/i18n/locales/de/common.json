@@ -72,9 +72,9 @@
     "suggestedTargetConsistency": "Vorgeschlagenes Ziel: {{time}} — Konstanz {{consistency}}%, Ziel {{delta}} s unter PB",
     "suggestedTargetNoPb": "Kein PB: Die App nutzt die erste Session als Referenz.",
     "cardTitle": "Lap Timer Training",
-    "cardHint": "Beta-Funktion für Administratoren. Die App ist noch nicht in den Stores.",
-    "compactTitle": "Geführtes Training mit Slot Lap Timer. Nur Administratoren.",
-    "compactTitlePremium": "Geführtes Training mit Slot Lap Timer (Premium). Nur Administratoren.",
+    "cardHint": "Zählt die Runden mit der iPhone-Kamera, ganz ohne Sensoren. Wähle Strecke und Spur, und die Session wird bei diesem Auto gespeichert.",
+    "compactTitle": "Dieses Auto mit Slot Lap Timer messen",
+    "compactTitlePremium": "Dieses Auto mit Slot Lap Timer messen. Geführtes Training erfordert Premium.",
     "lapTimerBtn": "Lap Timer",
     "circuit": "Strecke",
     "circuitPlaceholder": "Strecke wählen",
@@ -97,6 +97,13 @@
     "goalSaving": "Speichern…",
     "goalCreated": "Ziel erstellt",
     "goalError": "Ziel konnte nicht erstellt werden",
-    "activeGoals": "{{count}} aktive(s) Ziel(e)"
+    "activeGoals": "{{count}} aktive(s) Ziel(e)",
+    "appStoreAlt": "Slot Lap Timer im App Store laden",
+    "getApp": "Noch keine App? Es gibt sie für das iPhone.",
+    "premiumNotice": "Geführtes Training erfordert Premium in Slot Lap Timer. Zeiten messen kannst du auch ohne Premium.",
+    "redirectNoVehicle": "Der Link enthält kein Auto. Geh zurück zur Seite des Autos und öffne ihn von dort.",
+    "redirectMobile": "Wenn die App installiert ist, öffnet sie sich von selbst mit dem gewählten Auto und der gewählten Strecke.",
+    "redirectDesktop": "Slot Lap Timer läuft auf dem Handy. Öffne diese Seite auf deinem iPhone, um mit dem gewählten Auto und der gewählten Strecke zu starten.",
+    "redirectOpen": "App öffnen"
   }
 }

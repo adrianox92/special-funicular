@@ -72,9 +72,9 @@
     "suggestedTargetConsistency": "Suggested guided target: {{time}} — consistency {{consistency}}%, aim {{delta}} s below PB",
     "suggestedTargetNoPb": "No previous PB: the app will use your first session as baseline.",
     "cardTitle": "Lap Timer training",
-    "cardHint": "Beta feature for administrators. The app is not yet published in stores.",
-    "compactTitle": "Guided training with Slot Lap Timer. Administrators only.",
-    "compactTitlePremium": "Guided training with Slot Lap Timer (Premium). Administrators only.",
+    "cardHint": "Count laps with your iPhone camera, no sensors needed. Pick a circuit and lane, and the session is saved to this car.",
+    "compactTitle": "Time this car with Slot Lap Timer",
+    "compactTitlePremium": "Time this car with Slot Lap Timer. Guided training requires Premium.",
     "lapTimerBtn": "Lap Timer",
     "circuit": "Circuit",
     "circuitPlaceholder": "Select circuit",
@@ -97,6 +97,13 @@
     "goalSaving": "Saving…",
     "goalCreated": "Goal created",
     "goalError": "Could not create goal",
-    "activeGoals": "{{count}} active goal(s)"
+    "activeGoals": "{{count}} active goal(s)",
+    "appStoreAlt": "Download Slot Lap Timer on the App Store",
+    "getApp": "Don't have the app yet? It is available for iPhone.",
+    "premiumNotice": "Guided training requires Premium in Slot Lap Timer. You can still time laps without Premium.",
+    "redirectNoVehicle": "This link does not say which car to time. Go back to the car page and open it from there.",
+    "redirectMobile": "If you have the app installed, it opens by itself with the chosen car and circuit.",
+    "redirectDesktop": "Slot Lap Timer runs on your phone. Open this same page on your iPhone to start with the chosen car and circuit.",
+    "redirectOpen": "Open the app"
   }
 }

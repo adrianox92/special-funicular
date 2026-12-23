@@ -1,0 +1,997 @@
+{
+  "primerosPasos": {
+    "title": "Primi passi",
+    "intro": "L'ordine che funziona meglio per iniziare. Se vuoi solo catalogare la collezione, bastano i primi due.",
+    "steps": [
+      {
+        "id": "vehicle",
+        "title": "Aggiungi la tua prima auto",
+        "body": "Cercala nel catalogo o scansiona il codice a barre della scatola e la scheda si compila da sola. Se hai già la collezione in Excel, importala.",
+        "linkTo": "/vehicles/new",
+        "linkLabel": "Aggiungi veicolo"
+      },
+      {
+        "id": "modification",
+        "title": "Annota ciò che hai cambiato",
+        "body": "Motore, pignone, gomme, guida… Ogni tempo salva l'assetto che l'auto aveva quel giorno.",
+        "linkTo": "/vehicles",
+        "linkLabel": "Vai al garage"
+      },
+      {
+        "id": "circuit",
+        "title": "Registra la tua pista",
+        "body": "Con il numero di corsie e la loro lunghezza potrai confrontare corsia per corsia e vedere le velocità.",
+        "linkTo": "/circuits",
+        "linkLabel": "Vai a Circuiti"
+      },
+      {
+        "id": "timing",
+        "title": "Registra la tua prima sessione",
+        "body": "Scegli circuito e auto e inserisci miglior giro, tempo totale e giri.",
+        "linkTo": "/session",
+        "linkLabel": "Nuova sessione"
+      }
+    ]
+  },
+  "popular": [
+    "crear-vehiculo",
+    "registrar-tiempos",
+    "que-mejoro",
+    "alta-recambio",
+    "crear-competicion",
+    "alerta-precio"
+  ],
+  "groups": [
+    {
+      "id": "coleccion",
+      "title": "La tua collezione",
+      "description": "Auto, assetti, ricambi e catalogo."
+    },
+    {
+      "id": "pista",
+      "title": "In pista",
+      "description": "Sessioni, circuiti e app di cronometraggio."
+    },
+    {
+      "id": "carreras",
+      "title": "Gare e community",
+      "description": "Competizioni, leghe, club e il tuo profilo pilota."
+    },
+    {
+      "id": "cuenta",
+      "title": "Il tuo account",
+      "description": "Home, avvisi, chiavi e impostazioni."
+    }
+  ],
+  "sections": [
+    {
+      "id": "vehiculos",
+      "group": "coleccion",
+      "title": "Garage",
+      "description": "Aggiunta, importazione, scheda ed esportazione delle tue auto.",
+      "linkTo": "/vehicles",
+      "linkLabel": "Vai al garage",
+      "articles": [
+        {
+          "id": "crear-vehiculo",
+          "question": "Come aggiungo un'auto?",
+          "steps": [
+            "In Veicoli › Garage, premi «Aggiungi veicolo».",
+            "In «Cerca nel catalogo», scrivi riferimento, marca o nome, oppure premi «Scansiona codice» e inquadra la scatola.",
+            "Scegli la scheda giusta: nome, marca, tipo e foto si compilano da soli. Se non c'è, inserisci i dati a mano.",
+            "Aggiungi ciò che è solo tuo (prezzo, data e luogo di acquisto, numero di unità, note) e salva."
+          ],
+          "notes": [
+            "Un'auto collegata al catalogo prende da lì i dati di serie. Ciò che cambi sulla tua va in Modifiche.",
+            "Se scrivi il modello a mano, l'app suggerisce le corrispondenze del catalogo mentre digiti."
+          ],
+          "keywords": "nuova macchina ean",
+          "linkTo": "/vehicles/new",
+          "linkLabel": "Aggiungi veicolo"
+        },
+        {
+          "id": "importar-vehiculos",
+          "question": "Posso importare la collezione da Excel o CSV?",
+          "steps": [
+            "In Garage, premi «Importa» e scegli il file (CSV o Excel).",
+            "Controlla quale colonna corrisponde a ogni campo. Sono obbligatori solo marca e modello.",
+            "Guarda l'anteprima e decidi cosa fare con i duplicati: saltarli, importarli o aggiornare quelli che hai già.",
+            "Conferma. Se a qualche auto mancava il tipo, completalo poi nella sua scheda."
+          ],
+          "notes": [
+            "La data di acquisto accetta formato europeo, ISO e date di Excel. Se un valore non è chiaro, la riga mostra un avviso."
+          ],
+          "keywords": "xlsx foglio caricare",
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        },
+        {
+          "id": "exportar-vehiculos",
+          "question": "Come esporto la collezione?",
+          "steps": [
+            "Filtra il garage se ne vuoi solo una parte.",
+            "Premi «Esporta» e scegli foglio di calcolo (CSV) o documento PDF."
+          ],
+          "notes": [
+            "L'esportazione rispetta i filtri attivi."
+          ],
+          "keywords": "scaricare elenco",
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        },
+        {
+          "id": "ficha-coche",
+          "question": "Cosa c'è nella scheda di ogni auto?",
+          "steps": [
+            "«Informazioni generali»: dati, foto, acquisto, prezzo e stato (museo o officina).",
+            "«Specifiche tecniche»: com'è di serie.",
+            "«Modifiche»: ciò che hai cambiato, con lo storico.",
+            "«Tabella tempi»: le sue sessioni e la sua evoluzione.",
+            "«Analisi setup»: confronto tra assetti. Appare quando ci sono sessioni con almeno due assetti diversi.",
+            "«Manutenzione» e «Palmarès»: revisioni e gare dell'auto."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        },
+        {
+          "id": "pdf-qr",
+          "question": "Come ottengo la scheda in PDF o un codice QR?",
+          "steps": [
+            "Nella carta dell'auto, premi «Scarica scheda tecnica» per avere il PDF.",
+            "Nella scheda dell'auto, premi «QR scheda» e scarica l'immagine da attaccare alla teca."
+          ],
+          "notes": [
+            "Il QR apre una scheda tecnica pubblica: chiunque lo scansioni può vederla."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        },
+        {
+          "id": "mantenimiento-coche",
+          "question": "Dove annoto la manutenzione?",
+          "steps": [
+            "Apri l'auto ed entra in «Manutenzione».",
+            "Registra l'intervento (pulizia, spazzole, lubrificazione…), con data e note.",
+            "Se vuoi un promemoria, indica la prossima revisione: apparirà nella Home, tra le cose da fare, quando si avvicina."
+          ],
+          "notes": [
+            "Con due o più sessioni sullo stesso circuito e corsia vedrai le manutenzioni accanto all'evoluzione dei giri."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        }
+      ]
+    },
+    {
+      "id": "modificaciones",
+      "group": "coleccion",
+      "title": "Modifiche e assetti",
+      "description": "Cosa hai cambiato sull'auto e quale modifica ti ha reso più veloce.",
+      "linkTo": "/vehicles",
+      "linkLabel": "Vai al garage",
+      "articles": [
+        {
+          "id": "specs-vs-mods",
+          "question": "Che differenza c'è tra specifiche e modifiche?",
+          "steps": [
+            "«Specifiche tecniche» è l'auto così come esce dalla scatola.",
+            "«Modifiche» sono i pezzi che hai cambiato. Contano nel costo dell'auto e la segnano come modificata."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        },
+        {
+          "id": "apuntar-modificacion",
+          "question": "Come annoto una modifica?",
+          "steps": [
+            "Apri l'auto ed entra in «Modifiche».",
+            "Scegli il tipo di componente e compila il pezzo, oppure premi «Dall'inventario» per usarne uno che hai già.",
+            "Indica data del cambio, unità montate e prezzo unitario.",
+            "Salva. Il pezzo precedente resta nello storico."
+          ],
+          "notes": [
+            "Quando togli o cambi un pezzo, l'app ti propone di rimettere quello vecchio in inventario."
+          ],
+          "keywords": "assetto motore pignone corona gomme",
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        },
+        {
+          "id": "que-mejoro",
+          "question": "Come so quale modifica mi ha reso più veloce?",
+          "steps": [
+            "Registra sessioni prima e dopo ogni modifica, sullo stesso circuito e corsia.",
+            "Apri la scheda dell'auto ed entra in «Analisi setup».",
+            "Guarda il confronto tra il miglior giro prima e dopo ogni modifica."
+          ],
+          "notes": [
+            "È un indizio, non una prova: contano anche lo stato della pista e la temperatura. Le differenze sotto 0,02 s valgono come nessun cambiamento."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Vai al garage"
+        }
+      ]
+    },
+    {
+      "id": "inventario",
+      "group": "coleccion",
+      "title": "Inventario ricambi",
+      "description": "Pezzi, stock, acquisti e montaggio sulle tue auto.",
+      "linkTo": "/inventory",
+      "linkLabel": "Vai a Inventario",
+      "articles": [
+        {
+          "id": "alta-recambio",
+          "question": "Come aggiungo un ricambio senza scrivere tutto?",
+          "steps": [
+            "In Inventario, premi «Nuovo articolo».",
+            "In «Cerca il tuo pezzo», scrivi riferimento, marca o tipo. Per esempio: «corona 28 nsr».",
+            "Scegli il pezzo e i dati si compilano. Controlla la categoria: se non l'abbiamo, la scegli tu.",
+            "Indica quantità e prezzo, e salva."
+          ],
+          "notes": [
+            "Se il pezzo non è in elenco, inserisci i dati a mano."
+          ],
+          "keywords": "ricambio corona pignone motore gomma",
+          "linkTo": "/inventory",
+          "linkLabel": "Vai a Inventario"
+        },
+        {
+          "id": "inventario-montar",
+          "question": "Come monto un pezzo su un'auto?",
+          "steps": [
+            "Apri le azioni del pezzo e premi «Monta sul veicolo».",
+            "Scegli l'auto e quante unità usi (per esempio, 2 per una coppia di gomme).",
+            "Lascia attivo «Registra come modifica» se non è il pezzo di serie e conferma."
+          ],
+          "notes": [
+            "Lo stock si scala da solo. Puoi farlo anche dalla scheda dell'auto, con «Dall'inventario»."
+          ],
+          "linkTo": "/inventory",
+          "linkLabel": "Vai a Inventario"
+        },
+        {
+          "id": "reponer-stock",
+          "question": "Come rifornisco lo stock e vedo quanto ho pagato?",
+          "steps": [
+            "Nella riga di stock, premi «Rifornisci stock».",
+            "Indica unità, negozio, prezzo e data.",
+            "Consulta gli acquisti precedenti nello storico degli acquisti."
+          ],
+          "notes": [
+            "Imposta un «Avviso stock minimo» sui pezzi che usi di più: ti avviseremo nella Home e potrai filtrarli con «Solo stock basso»."
+          ],
+          "linkTo": "/inventory",
+          "linkLabel": "Vai a Inventario"
+        },
+        {
+          "id": "piezas-vs-lineas",
+          "question": "Che differenza c'è tra «Tutti i pezzi» e «Righe di stock»?",
+          "steps": [
+            "«Tutti i pezzi» mostra ogni pezzo una sola volta, con ciò che hai in magazzino e ciò che è montato sulle auto.",
+            "«Righe di stock» mostra il magazzino, riga per riga."
+          ],
+          "notes": [
+            "Se modifichi un pezzo in «Tutti i pezzi», il cambiamento vale anche per le auto che lo montano."
+          ],
+          "linkTo": "/inventory",
+          "linkLabel": "Vai a Inventario"
+        }
+      ]
+    },
+    {
+      "id": "catalogo-publico",
+      "group": "coleccion",
+      "title": "Catalogo",
+      "description": "Riferimenti, prezzi nei negozi e avvisi di prezzo.",
+      "linkTo": "/catalogo",
+      "linkLabel": "Apri il catalogo",
+      "articles": [
+        {
+          "id": "buscar-catalogo",
+          "question": "Come trovo un modello?",
+          "steps": [
+            "Apri il catalogo e cerca per riferimento, codice a barre, modello o marca.",
+            "Usa i filtri per restringere per marca, tipo o anno.",
+            "La scheda mostra foto, dati tecnici, negozi raggruppati per paese, valutazioni e modelli simili."
+          ],
+          "notes": [
+            "Si può consultare senza account. Con l'accesso puoi valutarlo e premere «Aggiungi al mio garage»."
+          ],
+          "linkTo": "/catalogo",
+          "linkLabel": "Apri il catalogo"
+        },
+        {
+          "id": "alerta-precio",
+          "question": "Mi avvisate quando un'auto scende di prezzo?",
+          "steps": [
+            "Nella scheda del catalogo, premi «Lo cerco».",
+            "Indica il massimo che pagheresti e salva.",
+            "Quando un negozio l'avrà disponibile a quel prezzo o meno, riceverai un avviso nella campanella."
+          ],
+          "notes": [
+            "I prezzi si controllano una volta al giorno. Non inviamo email.",
+            "L'avviso si toglie da «I miei alert», con «Smetti di cercare», o da solo quando aggiungi l'auto al garage."
+          ],
+          "keywords": "offerta negozio comprare",
+          "linkTo": "/vehicles/alerts",
+          "linkLabel": "Vedi i miei alert"
+        },
+        {
+          "id": "colaborar-catalogo",
+          "question": "Manca un modello o c'è un dato sbagliato. Cosa faccio?",
+          "steps": [
+            "Se c'è un errore, apri la scheda e premi «Suggerisci una correzione».",
+            "Se il modello non esiste, usa «Proponi un inserimento».",
+            "Segui lo stato in «I miei suggerimenti»."
+          ],
+          "notes": [
+            "Un amministratore controlla ogni proposta e può approvarla tutta o solo in parte."
+          ],
+          "linkTo": "/proponer-alta-catalogo",
+          "linkLabel": "Proponi un modello"
+        }
+      ]
+    },
+    {
+      "id": "tiempos",
+      "group": "pista",
+      "title": "Tempi",
+      "description": "Registrare, importare e confrontare le sessioni.",
+      "linkTo": "/timings",
+      "linkLabel": "Vai a Tempi",
+      "articles": [
+        {
+          "id": "registrar-tiempos",
+          "question": "Come registro una sessione?",
+          "steps": [
+            "Premi «Nuova sessione» nella Home o nel menu Tempi.",
+            "Scegli circuito e auto. Ti proponiamo gli ultimi usati.",
+            "Inserisci miglior giro, tempo totale, giri e corsia. Tensione e giri singoli sono facoltativi.",
+            "Salva e vedrai se è un record personale e quanto sei migliorato."
+          ],
+          "notes": [
+            "I tempi sono nel formato mm:ss.mmm; per esempio, 00:08.245.",
+            "Con tre o più giri singoli calcoliamo anche la tua costanza."
+          ],
+          "keywords": "giro cronometrare allenamento",
+          "linkTo": "/session",
+          "linkLabel": "Nuova sessione"
+        },
+        {
+          "id": "leer-tiempos",
+          "question": "Come si legge la pagina Tempi?",
+          "steps": [
+            "«Per circuito» ordina le tue auto per miglior giro su ogni pista. Una riga raggruppa auto, corsia e numero di giri.",
+            "«Sessioni recenti» mostra le ultime uscite, giorno per giorno.",
+            "Filtra per auto, circuito, corsia o periodo.",
+            "Apri una riga per vederne storico e azioni."
+          ],
+          "notes": [
+            "La posizione è tra le tue auto, non rispetto ad altri piloti."
+          ],
+          "linkTo": "/timings",
+          "linkLabel": "Vai a Tempi"
+        },
+        {
+          "id": "comparar-sesiones",
+          "question": "Come confronto due sessioni?",
+          "steps": [
+            "Apri una combinazione in Tempi e premi «Confronta».",
+            "Scegli le due sessioni: vedrai la differenza su ogni dato e giro per giro.",
+            "«Analisi» mostra evoluzione, ritmo e costanza di una sola sessione.",
+            "«Assetto e dettagli» mostra quali pezzi aveva l'auto quel giorno."
+          ],
+          "notes": [
+            "Il confronto giro per giro richiede sessioni con i giri salvati."
+          ],
+          "linkTo": "/timings",
+          "linkLabel": "Vai a Tempi"
+        },
+        {
+          "id": "importar-tiempos",
+          "question": "Posso importare tempi da un file?",
+          "steps": [
+            "In Tempi, premi «Importa sessioni». Puoi farlo anche dalla «Tabella tempi» di un'auto.",
+            "Scegli CSV o JSON e carica il file o incollane il contenuto. C'è un modello da scaricare.",
+            "Seleziona l'auto e, se il file non li contiene, circuito e corsia.",
+            "Conferma e controlla gli avvisi."
+          ],
+          "notes": [
+            "Sono supportati i CSV di SmartRace. Se ci sono più piloti, seleziona solo le tue righe.",
+            "Se usi spesso SmartRace, collegalo e le sessioni arriveranno da sole."
+          ],
+          "linkTo": "/timings",
+          "linkLabel": "Vai a Tempi"
+        }
+      ]
+    },
+    {
+      "id": "circuitos",
+      "group": "pista",
+      "title": "Circuiti",
+      "description": "Le tue piste, con corsie e lunghezze.",
+      "linkTo": "/circuits",
+      "linkLabel": "Vai a Circuiti",
+      "articles": [
+        {
+          "id": "crear-circuito",
+          "question": "Come creo un circuito?",
+          "steps": [
+            "Apri Circuiti e creane uno nuovo.",
+            "Inserisci nome, numero di corsie e lunghezza di ogni corsia in metri.",
+            "Salva. Potrai sceglierlo in sessioni e competizioni."
+          ],
+          "notes": [
+            "La lunghezza è facoltativa, ma senza non possiamo calcolare distanza né velocità.",
+            "Puoi anche crearne uno rapido, solo con il nome, da «Nuova sessione»."
+          ],
+          "keywords": "pista corsie lunghezza",
+          "linkTo": "/circuits",
+          "linkLabel": "Vai a Circuiti"
+        },
+        {
+          "id": "circuitos-club",
+          "question": "Cosa sono i circuiti del club?",
+          "steps": [
+            "Sono piste condivise che un amministratore crea nella scheda «Circuiti» del club.",
+            "I membri vi registrano i loro tempi ed entrano nella classifica del club."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Vai a Club"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "group": "pista",
+      "title": "App e connessioni",
+      "description": "Slot Lap Timer, Slot Race Manager, SmartRace e assistenti IA.",
+      "linkTo": "/profile",
+      "linkLabel": "Vai a Il mio profilo",
+      "articles": [
+        {
+          "id": "api-integracion",
+          "question": "Dov'è la mia chiave API e a cosa serve?",
+          "steps": [
+            "Apri Il mio profilo e cerca «API key di integrazione».",
+            "Copiala e incollala nell'app che vuoi collegare.",
+            "Puoi creare chiavi aggiuntive con un nome e revocarle separatamente."
+          ],
+          "notes": [
+            "Non condividerla: dà accesso ai tuoi dati. Se viene diffusa, premi «Rigenera» e la precedente smetterà di funzionare."
+          ],
+          "keywords": "token integrazione",
+          "linkTo": "/profile",
+          "linkLabel": "Vai a Il mio profilo"
+        },
+        {
+          "id": "slot-lap-timer",
+          "question": "Cos'è Slot Lap Timer?",
+          "steps": [
+            "È la nostra app mobile: conta i giri con la fotocamera, senza sensori.",
+            "Scaricala da App Store e accedi con il tuo account.",
+            "Scegli auto, circuito e corsia, posiziona il telefono sopra il traguardo e corri. Alla fine la sessione si carica sul tuo account."
+          ],
+          "notes": [
+            "Per ora è solo per iPhone. La versione Android non è ancora uscita.",
+            "L'allenamento guidato, dalla scheda tempi dell'auto, richiede Premium nell'app.",
+            "Se resti senza connessione, conserva la sessione e la invia dopo."
+          ],
+          "keywords": "telefono fotocamera android iphone ios app store descargar download",
+          "linkTo": "https://apps.apple.com/es/app/slotdatabase-lap-timer/id6780852806",
+          "linkLabel": "Vedi su App Store"
+        },
+        {
+          "id": "slot-race-manager",
+          "question": "Cos'è Slot Race Manager (DS-200)?",
+          "steps": [
+            "È il programma per Windows per club e piste con cronometro DS-200: allenamenti, manche, classifica e schermo TV.",
+            "Funziona senza internet. Se colleghi l'account, i tempi si caricano sul sito.",
+            "Consulta licenza e computer in Il mio profilo, scheda «Licenza»."
+          ],
+          "notes": [
+            "La licenza copre fino a 3 computer. Per liberarne uno, contatta il supporto."
+          ],
+          "keywords": "ds200 srm licenza windows",
+          "linkTo": "/slot-race-manager",
+          "linkLabel": "Scopri Slot Race Manager"
+        },
+        {
+          "id": "smartrace",
+          "question": "Come collego SmartRace?",
+          "steps": [
+            "In Il mio profilo, premi «Collega SmartRace» e copia l'URL.",
+            "In SmartRace, apri Impostazioni › Data Interface, attivala e incolla l'URL completo.",
+            "Attiva gli eventi Lap, Event e Miscellaneous, e corri come sempre.",
+            "La prima volta, apri le sessioni ricevute e abbina ogni auto a una del tuo garage. Le successive si salvano da sole."
+          ],
+          "notes": [
+            "Ti serve la Data Interface di SmartRace, inclusa nel suo Champions Club.",
+            "L'URL si vede solo alla creazione. Se un'auto è di un altro pilota, segnala che non è tua."
+          ],
+          "linkTo": "/integrations/smartrace",
+          "linkLabel": "Vedi sessioni SmartRace"
+        },
+        {
+          "id": "asistentes-ia",
+          "question": "Posso consultare il garage da Claude o ChatGPT?",
+          "steps": [
+            "Nel tuo assistente, aggiungi un connettore con l'indirizzo https://www.slotdatabase.es/mcp",
+            "Accetta l'accesso in lettura con il tuo account.",
+            "Chiedi di auto, tempi, manutenzione, inventario o competizioni."
+          ],
+          "notes": [
+            "È di sola lettura: non può cambiare né eliminare nulla.",
+            "Revoca l'accesso quando vuoi in Il mio profilo, in «Connettori di lettura»."
+          ],
+          "keywords": "mcp intelligenza artificiale",
+          "linkTo": "/developers",
+          "linkLabel": "Documentazione"
+        }
+      ]
+    },
+    {
+      "id": "competiciones",
+      "group": "carreras",
+      "title": "Competizioni",
+      "description": "Organizzare una gara, dall'iscrizione al podio.",
+      "linkTo": "/competitions",
+      "linkLabel": "Vai a Competizioni",
+      "articles": [
+        {
+          "id": "crear-competicion",
+          "question": "Come organizzo una competizione?",
+          "steps": [
+            "Crea una nuova competizione e segui i quattro passi: dati, formato, iscrizione e piloti.",
+            "In «Preparazione», completa partecipanti, categorie e regole dei punti. Un elenco ti dice cosa manca.",
+            "Premi «Pubblica» per aprire le iscrizioni.",
+            "Quando siete pronti, premi «Avvia gara».",
+            "Registra i tempi in «Gara» e, alla fine, premi «Chiudi»."
+          ],
+          "notes": [
+            "Se ripeti un formato, usa «Duplica» in «Altre azioni»: copia configurazione, categorie, regole e, se vuoi, i piloti.",
+            "Una competizione chiusa si può riaprire."
+          ],
+          "keywords": "gara evento torneo",
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "inscripciones",
+          "question": "Come si iscrivono i piloti?",
+          "steps": [
+            "Pubblica la competizione e, in «Altre azioni», copia il link di iscrizione.",
+            "Ogni pilota compila il modulo. Non serve un account.",
+            "Controlla le richieste in «Iscrizioni» e approva o rifiuta."
+          ],
+          "notes": [
+            "Se non ci sono posti, il pilota va in lista d'attesa.",
+            "Inviamo un'email quando un'iscrizione è approvata, quando si entra in lista d'attesa e quando escono i risultati."
+          ],
+          "keywords": "iscriversi modulo link",
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "pilotos-favoritos",
+          "question": "Come aggiungo sempre gli stessi piloti?",
+          "steps": [
+            "Salvali in Competizioni › Piloti preferiti, con la loro auto abituale se vuoi.",
+            "Quando crei una competizione, selezionali nel passo «Piloti».",
+            "In una già creata, usa «Aggiungi dai preferiti»."
+          ],
+          "notes": [
+            "La tua lista è privata.",
+            "Se la competizione è di un club, puoi aggiungere anche i membri senza account."
+          ],
+          "linkTo": "/pilots/favorites",
+          "linkLabel": "Vai a Piloti preferiti"
+        },
+        {
+          "id": "cupo-competicion",
+          "question": "Perché non posso aggiungere altri piloti?",
+          "steps": [
+            "Controlla i posti: se sono esauriti, aumentali nelle impostazioni prima di iniziare o elimina un partecipante.",
+            "Se la gara è già in corso o chiusa, l'elenco dei partecipanti è bloccato."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "competicion-tiempos-np-penalizacion",
+          "question": "Come registro tempi, NP e penalità?",
+          "steps": [
+            "In «Gara», la scheda «Prossimo in pista» propone il prossimo pilota.",
+            "Puoi anche premere una casella vuota della griglia per registrare quel tempo, o una verde per correggerlo.",
+            "Se un pilota non corre la manche, segnalo come NP: 0 punti.",
+            "Per penalizzare, modifica la penalità e indica i secondi. Si sommano al tempo totale."
+          ],
+          "notes": [
+            "L'ordine di partenza si cambia in Partecipanti."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "arbitro",
+          "question": "Può registrare i tempi un'altra persona?",
+          "steps": [
+            "In «Gara», attiva il «Link per il giudice» e condividilo.",
+            "Chi lo apre può registrare tempi e penalità senza account."
+          ],
+          "notes": [
+            "Chiunque abbia il link può usarlo. Se viene diffuso, rigeneralo o disattivalo."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "puntos-clasificacion",
+          "question": "Come si calcola la classifica?",
+          "steps": [
+            "Definisci i punti in «Preparazione» › «Regole», o applica un modello.",
+            "I punti possono essere assegnati a ogni manche o alla fine. Ci sono anche il bonus per il miglior giro e le manche Power Stage.",
+            "A parità di punti, è davanti chi ha corso più manche e poi chi ha il tempo totale minore."
+          ],
+          "notes": [
+            "Le regole non si possono cambiare quando ci sono già tempi registrati."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "ajustes-bloqueados",
+          "question": "Posso cambiare le impostazioni a gara iniziata?",
+          "steps": [
+            "Di norma no: posti, manche, circuito e formato si bloccano alla partenza.",
+            "Per forza maggiore (per esempio, una corsia guasta), apri le impostazioni e premi «Sblocca impostazioni».",
+            "Scrivi il motivo. Resterà registrato con il tuo utente e l'ora."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "presentacion-proximo-piloto",
+          "question": "Come mostro la classifica su una TV?",
+          "steps": [
+            "In «Altre azioni», premi «Apri modalità TV» e porta quella finestra sullo schermo.",
+            "Perché ognuno la segua dal telefono, condividi il link della classifica."
+          ],
+          "notes": [
+            "Il riquadro del prossimo pilota segue l'ordine di partenza, non la classifica: mostra chi manca nella manche più vecchia non completata."
+          ],
+          "keywords": "schermo proiettore obs",
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
+          "id": "exportar-resultados",
+          "question": "Come condivido i risultati?",
+          "steps": [
+            "In «Risultati», scarica la classifica in CSV, Excel o PDF.",
+            "Con «Per i social» crei un'immagine in formato storia o post, pronta da condividere."
+          ],
+          "notes": [
+            "Se mancano tempi, il PDF è segnato come provvisorio.",
+            "Se la competizione è di un club con logo, appare nell'immagine."
+          ],
+          "keywords": "instagram whatsapp immagine",
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        }
+      ]
+    },
+    {
+      "id": "ligas",
+      "group": "carreras",
+      "title": "Leghe",
+      "description": "Più gare, una classifica generale.",
+      "linkTo": "/leagues",
+      "linkLabel": "Vai a Leghe",
+      "articles": [
+        {
+          "id": "crear-liga",
+          "question": "Come creo una lega?",
+          "steps": [
+            "In Competizioni › Leghe, crea la lega e dalle un nome.",
+            "Scegli se tutte le gare condividono le regole dei punti o se ognuna ha le sue.",
+            "Se vuoi gli scarti, indica quante gare contano.",
+            "Collega le tue competizioni e pubblica la lega per condividere iscrizione e classifica."
+          ],
+          "notes": [
+            "Se le gare hanno già piloti, puoi importarli come partecipanti della lega.",
+            "Parte di questa pagina per ora è solo in spagnolo."
+          ],
+          "keywords": "campionato stagione",
+          "linkTo": "/leagues",
+          "linkLabel": "Vai a Leghe"
+        },
+        {
+          "id": "clasificacion-liga",
+          "question": "Quali gare contano nella generale?",
+          "steps": [
+            "Quelle chiuse contano sempre. Quelle pubblicate o in corso, solo se hanno già tempi.",
+            "Con gli scarti, contano i migliori punteggi di ogni pilota e gli altri appaiono barrati."
+          ],
+          "notes": [
+            "DNS (non partito) e DSQ (squalificato) danno 0 punti e si possono scartare. Un trattino significa che il pilota non era in quella gara."
+          ],
+          "linkTo": "/leagues",
+          "linkLabel": "Vai a Leghe"
+        },
+        {
+          "id": "ajustar-puntos",
+          "question": "Posso correggere i punti a mano?",
+          "steps": [
+            "Apri la classifica e premi la casella del pilota in quella gara.",
+            "Segna DNS o DSQ, oppure scrivi i punti ufficiali e il motivo."
+          ],
+          "notes": [
+            "La correzione prevale sul calcolo. Se la togli, torna il valore automatico."
+          ],
+          "linkTo": "/leagues",
+          "linkLabel": "Vai a Leghe"
+        }
+      ]
+    },
+    {
+      "id": "clubes",
+      "group": "carreras",
+      "title": "Club",
+      "description": "Membri, bacheca, calendario, circuiti e classifiche.",
+      "linkTo": "/clubs",
+      "linkLabel": "Vai a Club",
+      "articles": [
+        {
+          "id": "crear-club",
+          "question": "Come creo un club e coinvolgo altre persone?",
+          "steps": [
+            "In Club, crea il club e modifica la sua scheda pubblica: descrizione e logo.",
+            "Premi «Invita» per copiare un link di invito e invialo.",
+            "Scegli come si entra: solo su invito, accesso libero o con approvazione di un amministratore."
+          ],
+          "notes": [
+            "Ogni link di invito scade dopo 14 giorni.",
+            "Le richieste si accettano o rifiutano nella scheda «Membri»."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Vai a Club"
+        },
+        {
+          "id": "unirse-club",
+          "question": "Come entro in un club?",
+          "steps": [
+            "Con un link di invito: aprilo dopo aver effettuato l'accesso e sei dentro.",
+            "Senza: apri la scheda pubblica del club. A seconda del club potrai entrare subito, inviare una richiesta o ti servirà un invito."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Vai a Club"
+        },
+        {
+          "id": "miembros-sin-cuenta",
+          "question": "E se un socio non ha un account?",
+          "steps": [
+            "In «Membri», aggiungi un membro senza account.",
+            "Registra i suoi tempi e aggiungilo alle competizioni del club.",
+            "Se poi si iscrive, collega il suo account e i tempi verranno uniti."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Vai a Club"
+        },
+        {
+          "id": "calendario-club",
+          "question": "Cosa posso pubblicare per i soci?",
+          "steps": [
+            "In «Bacheca», avvisi con link o documenti PDF.",
+            "In «Calendario», gare e incontri. Ogni evento si può portare in Google Calendar o scaricare in .ics.",
+            "In «Circuiti», le piste del club e la loro classifica. Scegli tu se mostrarla nella scheda pubblica."
+          ],
+          "notes": [
+            "Le competizioni del club con una data si aggiungono da sole al calendario."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Vai a Club"
+        }
+      ]
+    },
+    {
+      "id": "ficha-publica",
+      "group": "carreras",
+      "title": "Profilo pubblico del pilota",
+      "description": "La tua pagina per mostrare auto, tempi e risultati.",
+      "linkTo": "/profile/public",
+      "linkLabel": "Configura profilo pubblico",
+      "articles": [
+        {
+          "id": "activar-ficha",
+          "question": "Come attivo il mio profilo pubblico?",
+          "steps": [
+            "In Il mio profilo, premi «Configura profilo pubblico».",
+            "Attivalo, scegli il tuo indirizzo e scrivi una presentazione.",
+            "Salva e condividi il link."
+          ],
+          "notes": [
+            "Se non lo attivi, nessuno può vederlo."
+          ],
+          "linkTo": "/profile/public",
+          "linkLabel": "Configura profilo pubblico"
+        },
+        {
+          "id": "privacidad-ficha",
+          "question": "Cosa vedono gli altri e cosa no?",
+          "steps": [
+            "In «Sezioni», scegli quali blocchi mostrare: collezione, migliori tempi, palmarès, club…",
+            "In «Garage», decidi auto per auto se appare, se mostra i tempi e se è in evidenza.",
+            "In «Competizioni», scegli quali prossime gare si vedono."
+          ],
+          "notes": [
+            "Puoi anche decidere cosa succede con le auto che aggiungerai d'ora in poi."
+          ],
+          "linkTo": "/profile/public",
+          "linkLabel": "Configura profilo pubblico"
+        }
+      ]
+    },
+    {
+      "id": "inicio",
+      "group": "cuenta",
+      "title": "Home e avvisi",
+      "description": "Cosa mostra la Home e come ti avvisa l'app.",
+      "linkTo": "/dashboard",
+      "linkLabel": "Vai alla Home",
+      "articles": [
+        {
+          "id": "para-hoy",
+          "question": "Cos'è l'elenco delle cose da fare nella Home?",
+          "steps": [
+            "È ciò che richiede qualcosa da te: gare con tempi da registrare, revisioni, pezzi in esaurimento e auto ferme da tempo.",
+            "Premi ogni avviso per andare subito a risolverlo.",
+            "In Impostazioni cambi dopo quanti giorni senza correre appare l'avviso."
+          ],
+          "keywords": "dashboard sospesi",
+          "linkTo": "/dashboard",
+          "linkLabel": "Vai alla Home"
+        },
+        {
+          "id": "graficos-inicio",
+          "question": "Da dove vengono cifre e grafici?",
+          "steps": [
+            "L'investimento somma il prezzo delle auto e delle loro modifiche.",
+            "L'attività viene dalle sessioni. La rivalutazione media indica quanto sale il costo di ogni auto sommando le modifiche."
+          ],
+          "notes": [
+            "Più complete sono le schede, più utile sarà la Home."
+          ],
+          "linkTo": "/dashboard",
+          "linkLabel": "Vai alla Home"
+        },
+        {
+          "id": "busqueda-rapida",
+          "question": "C'è una ricerca per tutta l'app?",
+          "steps": [
+            "Premi la ricerca nella barra in alto, o Ctrl+K (Cmd+K su Mac).",
+            "Scrivi un'auto, un circuito o un pezzo e scegli il risultato."
+          ],
+          "keywords": "scorciatoia tastiera"
+        },
+        {
+          "id": "discord-telegram",
+          "question": "Come ricevo avvisi su Discord o Telegram?",
+          "steps": [
+            "In Impostazioni, apri «Notifiche».",
+            "Incolla il webhook del tuo canale Discord o il tuo Chat ID di Telegram. La stessa pagina spiega come ottenerli.",
+            "Salva e premi «Prova invio»."
+          ],
+          "notes": [
+            "Riceverai un riepilogo quando un'app carica tempi e, se lo attivi, uno settimanale."
+          ],
+          "linkTo": "/settings?tab=notifications",
+          "linkLabel": "Configura notifiche"
+        }
+      ]
+    },
+    {
+      "id": "configuracion",
+      "group": "cuenta",
+      "title": "Account e impostazioni",
+      "description": "Password, lingua, novità ed eliminazione dell'account.",
+      "linkTo": "/settings",
+      "linkLabel": "Vai a Impostazioni",
+      "articles": [
+        {
+          "id": "diferencia-perfil-settings",
+          "question": "Cosa c'è in Il mio profilo e cosa in Impostazioni?",
+          "steps": [
+            "Il mio profilo: chiave API, SmartRace, connettori, profilo pubblico e licenza di Slot Race Manager.",
+            "Impostazioni: lingua, avvisi della Home, Discord, Telegram e password."
+          ],
+          "linkTo": "/profile",
+          "linkLabel": "Vai a Il mio profilo"
+        },
+        {
+          "id": "cambiar-contrasena",
+          "question": "Come cambio la password?",
+          "steps": [
+            "In Impostazioni, apri «Account».",
+            "Scrivi la nuova due volte e salva. Non serve quella vecchia."
+          ],
+          "notes": [
+            "Se accedi con Google o Apple, qui puoi creare una password."
+          ],
+          "linkTo": "/settings?tab=cuenta",
+          "linkLabel": "Vai ad Account"
+        },
+        {
+          "id": "novedades",
+          "question": "Dove vedo cosa è cambiato nell'app?",
+          "steps": [
+            "Nel menu del tuo utente, apri «Novità».",
+            "Anche la campanella avvisa quando c'è qualcosa di nuovo."
+          ],
+          "linkTo": "/changelog",
+          "linkLabel": "Vedi le novità"
+        },
+        {
+          "id": "datos-no-cargan",
+          "question": "Qualcosa non si carica bene. Cosa faccio?",
+          "steps": [
+            "Controlla la connessione e ricarica la pagina.",
+            "Se appare un avviso di nuova versione, accettalo per aggiornare.",
+            "Se continua, esci e accedi di nuovo."
+          ],
+          "notes": [
+            "Se non si risolve, scrivici da Contatto, a fondo pagina."
+          ],
+          "keywords": "errore supporto"
+        },
+        {
+          "id": "eliminar-cuenta",
+          "question": "Come elimino il mio account?",
+          "steps": [
+            "In Impostazioni, apri «Account» e premi il pulsante per eliminarlo."
+          ],
+          "notes": [
+            "Auto, tempi e dati associati si cancellano per sempre. Esporta prima ciò che vuoi conservare."
+          ],
+          "keywords": "cancellare",
+          "linkTo": "/settings?tab=cuenta",
+          "linkLabel": "Vai ad Account"
+        }
+      ]
+    },
+    {
+      "id": "catalogo-admin",
+      "group": "cuenta",
+      "adminOnly": true,
+      "title": "Amministrazione",
+      "description": "Visibile solo agli amministratori.",
+      "linkTo": "/admin/slot-catalog",
+      "linkLabel": "Vai al catalogo (admin)",
+      "articles": [
+        {
+          "id": "admin-catalogo",
+          "question": "Come gestisco il catalogo?",
+          "steps": [
+            "In Catalogo slot (admin), crea o modifica schede, con riferimenti alternativi e informazioni tecniche.",
+            "Importa in blocco da CSV o Excel. Un duplicato è lo stesso riferimento con la stessa marca.",
+            "Controlla le proposte degli utenti nelle code: puoi approvare o rifiutare singoli campi.",
+            "Consulta i codici a barre non trovati per sapere cosa manca."
+          ],
+          "linkTo": "/admin/slot-catalog",
+          "linkLabel": "Vai al catalogo (admin)"
+        },
+        {
+          "id": "admin-metricas",
+          "question": "Cosa c'è in Metriche?",
+          "steps": [
+            "Quattro schede: riepilogo, utenti, catalogo e sistema.",
+            "In catalogo vedi quali modelli degli utenti non hanno una scheda e puoi crearla da lì."
+          ],
+          "linkTo": "/admin/dashboard",
+          "linkLabel": "Vai a Metriche"
+        }
+      ]
+    }
+  ]
+}

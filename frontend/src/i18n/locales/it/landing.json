@@ -36,7 +36,7 @@
     },
     "precision": {
       "title": "Precisione al ms",
-      "text": "Sul web e con Slot Database Lap Timer: il desktop è già disponibile; le app mobili, prossimamente."
+      "text": "Sul web e con Slot Database Lap Timer: su computer e iPhone. Android, prossimamente."
     },
     "competitions": {
       "title": "Club e leghe",
@@ -95,14 +95,14 @@
     },
     "timing": {
       "title": "Cronometraggio e prestazioni",
-      "description": "Registra ogni giro sul web o sincronizzalo con Slot Database Lap Timer, il cronometro per il DS200. La versione desktop è già disponibile; le app mobili non sono ancora state lanciate.",
+      "description": "Registra ogni giro sul web o sincronizzalo con Slot Database Lap Timer. È disponibile per computer e per iPhone, dove conta i giri con la fotocamera. L'app per Android non è ancora stata lanciata.",
       "bullets": [
         "Tempi sul giro con precisione al millisecondo",
         "Analisi della sessione: evoluzione, istogramma e delta rispetto al miglior giro",
         "Confronto di sessioni, assetti e prestazioni per corsia",
         "Correlazione tra tensione e prestazioni",
         "Obiettivi di allenamento nel pannello iniziale",
-        "Slot Database Lap Timer su desktop, anche senza connessione. App mobili, prossimamente"
+        "Slot Database Lap Timer su computer e iPhone, anche senza connessione. Android, prossimamente"
       ]
     },
     "competitions": {

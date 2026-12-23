@@ -36,7 +36,7 @@
     },
     "precision": {
       "title": "Millisekunden-Genauigkeit",
-      "text": "Im Web und mit Slot Database Lap Timer: Desktop ist verfügbar; mobile Apps folgen noch."
+      "text": "Im Web und mit Slot Database Lap Timer: auf Desktop und iPhone. Android folgt noch."
     },
     "competitions": {
       "title": "Clubs und Ligen",
@@ -95,14 +95,14 @@
     },
     "timing": {
       "title": "Zeitmessung und Leistung",
-      "description": "Erfasse jede Runde im Web oder synchronisiere sie mit Slot Database Lap Timer, der Zeitmessung für die DS200. Die Desktop-Version ist schon verfügbar; die mobilen Apps sind noch nicht erschienen.",
+      "description": "Erfasse jede Runde im Web oder synchronisiere sie mit Slot Database Lap Timer. Es gibt ihn für Desktop und iPhone, wo er die Runden mit der Kamera zählt. Die Android-App ist noch nicht erschienen.",
       "bullets": [
         "Rundenzeiten mit Millisekunden-Genauigkeit",
         "Session-Analyse: Verlauf, Histogramm und Delta zur besten Runde",
         "Sessions, Setups und Leistung nach Spur vergleichen",
         "Zusammenhang zwischen Spannung und Leistung",
         "Trainingsziele auf dem Start-Dashboard",
-        "Slot Database Lap Timer als Desktop, auch offline. Mobile Apps folgen"
+        "Slot Database Lap Timer auf Desktop und iPhone, auch offline. Android folgt"
       ]
     },
     "competitions": {

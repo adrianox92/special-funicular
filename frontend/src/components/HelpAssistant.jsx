@@ -1,32 +1,25 @@
 import React, { useEffect, useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MessageCircleQuestion, Loader2 } from 'lucide-react';
+import { Loader2, MessageCircleQuestion } from 'lucide-react';
 import api from '../lib/axios';
-import { useAuth } from '../context/AuthContext';
-import { isLicenseAdminUser } from '../lib/licenseAdmin';
-import { visibleHelpSections } from '../content/helpGuide';
+import { ChangelogMarkdown } from './ChangelogMarkdown';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 
-function SectionAnchor({ id, children }) {
-  return (
-    <a href={`#${id}`} className="text-primary font-medium hover:underline">
-      {children}
-    </a>
-  );
-}
-
-export default function HelpAssistant() {
-  const { user } = useAuth();
+/**
+ * Pregunta abierta a la guía. Si el servidor no tiene el asistente activo no
+ * se muestra: el buscador de la página cubre ese caso.
+ */
+export default function HelpAssistant({ suggestedQuestion = '' }) {
   const { t, i18n } = useTranslation('help');
   const locale = i18n.language?.split('-')[0] || 'es';
-  const helpSections = visibleHelpSections(isLicenseAdminUser(user), locale);
-  const formId = useId();
+  const questionId = useId();
   const [question, setQuestion] = useState('');
+  const [edited, setEdited] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [serviceAvailable, setServiceAvailable] = useState(true);
+  const [available, setAvailable] = useState(false);
   const [answer, setAnswer] = useState(null);
   const [error, setError] = useState(null);
 
@@ -35,122 +28,80 @@ export default function HelpAssistant() {
     api
       .get('/help/status')
       .then((res) => {
-        if (!cancelled) setServiceAvailable(Boolean(res.data?.available ?? res.data?.aiEnabled));
+        if (!cancelled) setAvailable(Boolean(res.data?.available));
       })
       .catch(() => {
-        if (!cancelled) setServiceAvailable(false);
+        if (!cancelled) setAvailable(false);
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
+  if (!available) return null;
+
+  // Lo escrito en el buscador sirve de borrador hasta que se edita la pregunta.
+  const value = edited ? question : suggestedQuestion;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const trimmed = question.trim();
+    const trimmed = value.trim();
     if (trimmed.length < 3) {
       setError(t('assistant.minLength'));
       return;
     }
-    if (!serviceAvailable) {
-      setError(t('assistant.unavailableHint'));
-      return;
-    }
+    setQuestion(value);
+    setEdited(true);
     setError(null);
     setAnswer(null);
     setLoading(true);
-
     try {
       const { data } = await api.post('/help/ask', { question: trimmed, locale });
-      if (data?.answer) {
-        setAnswer(data.answer);
-      } else if (data?.message) {
-        setError(data.message);
-      } else {
-        setError(t('assistant.genericError'));
-      }
+      if (data?.answer) setAnswer(data.answer);
+      else setError(data?.message || t('assistant.genericError'));
     } catch (err) {
-      const msg = err.response?.data?.error || t('assistant.requestFailed');
-      setError(msg);
+      setError(err.response?.data?.error || t('assistant.genericError'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Card className="border-primary/20">
+    <Card className="max-w-3xl">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <MessageCircleQuestion className="size-5 text-primary" aria-hidden />
           {t('assistant.title')}
         </CardTitle>
-        <CardDescription>
-          {t('assistant.lead')}
-        </CardDescription>
+        <CardDescription>{t('assistant.lead')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <form onSubmit={handleSubmit} className="space-y-3" aria-labelledby={`${formId}-label`}>
-          <div className="space-y-2">
-            <Label id={`${formId}-label`} htmlFor={`${formId}-q`}>
-              {t('assistant.label')}
-            </Label>
-            <Textarea
-              id={`${formId}-q`}
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder={t('assistant.placeholder')}
-              rows={3}
-              className="resize-y min-h-[80px]"
-              disabled={loading || !serviceAvailable}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" disabled={loading || !serviceAvailable}>
-              {loading ? (
-                <>
-                  <Loader2 className="size-4 animate-spin mr-2" aria-hidden />
-                  {t('assistant.searching')}
-                </>
-              ) : (
-                t('assistant.submit')
-              )}
-            </Button>
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <Label htmlFor={questionId} className="sr-only">{t('assistant.label')}</Label>
+          <Textarea
+            id={questionId}
+            value={value}
+            onChange={(e) => {
+              setEdited(true);
+              setQuestion(e.target.value);
+            }}
+            placeholder={t('assistant.placeholder')}
+            rows={2}
+            maxLength={900}
+            disabled={loading}
+          />
+          <Button type="submit" disabled={loading}>
+            {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {loading ? t('assistant.searching') : t('assistant.submit')}
+          </Button>
         </form>
-
-        {error && (
-          <div className="space-y-2" role="alert">
-            <p className="text-sm text-destructive">{error}</p>
-            {!serviceAvailable && (
-              <p className="text-sm text-muted-foreground">
-                {t('assistant.guideSections')}{' '}
-                {helpSections.map((sec, i) => (
-                  <span key={sec.id}>
-                    {i > 0 ? ', ' : ''}
-                    <SectionAnchor id={sec.id}>{sec.title}</SectionAnchor>
-                  </span>
-                ))}
-                .
-              </p>
-            )}
-          </div>
-        )}
-
-        <div className="rounded-md border bg-muted/30 p-4 min-h-[4rem]" aria-live="polite" aria-atomic="true">
-          {loading ? (
-            <p className="text-sm text-muted-foreground flex items-center gap-2">
-              <Loader2 className="size-4 animate-spin shrink-0" aria-hidden />
-              {t('assistant.searching')}
-            </p>
-          ) : !serviceAvailable ? (
-            <p className="text-sm text-muted-foreground">
-              {t('assistant.unavailableNow')}
-            </p>
-          ) : answer ? (
-            <div className="text-sm text-foreground whitespace-pre-wrap">{answer}</div>
-          ) : !error ? (
-            <p className="text-sm text-muted-foreground">{t('assistant.answerPlaceholder')}</p>
-          ) : null}
+        {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+        <div aria-live="polite">
+          {answer && (
+            <div className="rounded-md bg-muted p-4">
+              <ChangelogMarkdown>{answer}</ChangelogMarkdown>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

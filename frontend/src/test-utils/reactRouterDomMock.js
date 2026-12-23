@@ -41,4 +41,4 @@ export const Outlet = () => null;
 export const useNavigate = () => jest.fn();
 export const useLocation = () => currentLocation;
 export const useParams = () => ({});
-export const useSearchParams = () => [new URLSearchParams(), jest.fn()];
+export const useSearchParams = () => [new URLSearchParams(currentLocation.search), jest.fn()];

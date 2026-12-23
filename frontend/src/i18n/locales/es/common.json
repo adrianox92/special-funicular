@@ -72,9 +72,9 @@
     "suggestedTargetConsistency": "Objetivo guiado sugerido: {{time}} — consistencia {{consistency}}%, apunta a {{delta}} s bajo PB",
     "suggestedTargetNoPb": "Sin PB previo: la app usará tu primera sesión como referencia.",
     "cardTitle": "Entrenamiento con Lap Timer",
-    "cardHint": "Función en prueba para administradores. La app aún no está publicada en las tiendas.",
-    "compactTitle": "Entrenamiento guiado con Slot Lap Timer. Solo administradores.",
-    "compactTitlePremium": "Entrenamiento guiado con Slot Lap Timer (Premium). Solo administradores.",
+    "cardHint": "Cuenta las vueltas con la cámara del iPhone, sin sensores. Elige circuito y carril, y la sesión se guarda en este coche.",
+    "compactTitle": "Cronometrar este coche con Slot Lap Timer",
+    "compactTitlePremium": "Cronometrar este coche con Slot Lap Timer. El entrenamiento guiado requiere Premium.",
     "lapTimerBtn": "Lap Timer",
     "circuit": "Circuito",
     "circuitPlaceholder": "Selecciona circuito",
@@ -97,6 +97,13 @@
     "goalSaving": "Guardando…",
     "goalCreated": "Meta creada",
     "goalError": "No se pudo crear la meta",
-    "activeGoals": "{{count}} meta(s) activa(s)"
+    "activeGoals": "{{count}} meta(s) activa(s)",
+    "appStoreAlt": "Descargar Slot Lap Timer en el App Store",
+    "getApp": "¿Aún no tienes la app? Está disponible para iPhone.",
+    "premiumNotice": "El entrenamiento guiado requiere Premium en Slot Lap Timer. Sin Premium puedes cronometrar igualmente.",
+    "redirectNoVehicle": "El enlace no indica qué coche cronometrar. Vuelve a la ficha del coche y ábrelo desde allí.",
+    "redirectMobile": "Si tienes la app instalada, se abre sola con el coche y el circuito elegidos.",
+    "redirectDesktop": "Slot Lap Timer funciona en el móvil. Abre esta misma página en tu iPhone para empezar con el coche y el circuito elegidos.",
+    "redirectOpen": "Abrir la app"
   }
 }

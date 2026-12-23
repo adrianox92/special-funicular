@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Crown } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export default function LapTimerPremiumNotice({ className, compact = false }) {
+  const { t } = useTranslation('common');
   return (
     <div
       className={cn(
@@ -16,17 +18,9 @@ export default function LapTimerPremiumNotice({ className, compact = false }) {
           'shrink-0 text-amber-600 dark:text-amber-400',
           compact ? 'size-3.5 mt-0.5' : 'size-4 mt-0.5',
         )}
+        aria-hidden
       />
-      <p className="text-muted-foreground">
-        {compact ? (
-          <>El entrenamiento guiado requiere suscripción Premium en Slot Lap Timer.</>
-        ) : (
-          <>
-            El <span className="font-medium text-foreground">entrenamiento guiado</span> en Slot Lap
-            Timer requiere suscripción Premium en la app.
-          </>
-        )}
-      </p>
+      <p className="text-muted-foreground">{t('training.premiumNotice')}</p>
     </div>
   );
 }

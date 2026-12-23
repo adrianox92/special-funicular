@@ -9,7 +9,7 @@ jest.mock('../lib/axios', () => ({
 }));
 
 import { ONBOARDING_STEPS, getOnboardingPrimaryStep } from '../hooks/useOnboardingStatus';
-import { primerosPasos } from '../content/helpGuide';
+import { getPrimerosPasos } from '../content/helpGuide';
 
 describe('primer tiempo → /session', () => {
   test('el checklist de onboarding apunta a modo sesión', () => {
@@ -27,7 +27,7 @@ describe('primer tiempo → /session', () => {
   });
 
   test('la guía de ayuda enlaza Nueva sesión', () => {
-    const step = primerosPasos.steps.find((s) => s.linkTo === '/session');
+    const step = getPrimerosPasos('es').steps.find((s) => s.linkTo === '/session');
     expect(step).toBeTruthy();
     expect(step.linkLabel).toMatch(/sesión|session/i);
   });

@@ -1,1071 +1,997 @@
 {
   "primerosPasos": {
     "title": "Erste Schritte",
-    "intro": "Empfohlene Reihenfolge, um mit Slot Database zu starten, ohne den Überblick zu verlieren. Du kannst sie an deinen Fall anpassen (z. B. wenn du nur Autos katalogisieren willst, ohne Zeiten).",
+    "intro": "Die Reihenfolge, die sich am besten bewährt. Wenn du nur deine Sammlung erfassen willst, reichen die ersten zwei Schritte.",
     "steps": [
       {
-        "title": "Start-Dashboard prüfen",
-        "body": "Es gibt dir einen Gesamtüberblick über Investition, Fahrzeugtypen und Schnellzugriffe. Je mehr Daten du erfasst, desto nützlicher wird es.",
-        "linkTo": "/dashboard",
-        "linkLabel": "Zum Start"
+        "id": "vehicle",
+        "title": "Füge dein erstes Auto hinzu",
+        "body": "Suche es im Katalog oder scanne den Barcode der Schachtel, und die Daten füllen sich von selbst. Liegt deine Sammlung schon in Excel, importiere sie.",
+        "linkTo": "/vehicles/new",
+        "linkLabel": "Fahrzeug hinzufügen"
       },
       {
-        "title": "Strecken anlegen (wenn du Zeiten oder Wettkämpfe erfassen willst)",
-        "body": "Zeiten und viele Wettkämpfe verweisen auf eine bestehende Strecke. Lege sie vorher oder genau dann an, wenn du sie brauchst.",
-        "linkTo": "/circuits",
-        "linkLabel": "Zu Strecken"
-      },
-      {
-        "title": "Fahrzeuge hinzufügen oder aus einer Datei importieren",
-        "body": "Unter Fahrzeuge kannst du Stammdaten mit Fotos, Typ, Umbauten und mehr anlegen oder CSV/Excel hochladen: Das System schlägt die Spaltenzuordnung vor, zeigt eine Vorschau und berücksichtigt mögliche Kopfzeilen oder leere Spalten. Vollständige Stammdaten verbessern Metriken und Berichte.",
-        "linkTo": "/vehicles",
-        "linkLabel": "Zu Fahrzeuge"
-      },
-      {
-        "title": "Umbauten jedes Autos erfassen",
-        "body": "Auf der Fahrzeugseite speichert «Spezifikationen» den Serienzustand und «Modifikationen» das, was du geändert hast (Motor, Ritzel, Reifen, Leitkiel…). Jede erfasste Zeit merkt sich das Setup dieses Moments, damit du siehst, welche Änderung dich schneller gemacht hat.",
+        "id": "modification",
+        "title": "Notiere, was du geändert hast",
+        "body": "Motor, Ritzel, Reifen, Leitkiel… Jede Zeit speichert das Setup, das das Auto an dem Tag hatte.",
         "linkTo": "/vehicles",
         "linkLabel": "Zur Garage"
       },
       {
-        "title": "Sitzungszeiten erfassen",
-        "body": "Am schnellsten geht es mit «Neue Sitzung» (Start oder Menü): Strecke, Auto und die Mindestzeiten wählen. Du kannst es auch über die Zeiten-Liste oder den Tab «Rundenzeiten-Tabelle» jedes Autos machen und CSV oder JSON mit «Sitzungen importieren» importieren.",
+        "id": "circuit",
+        "title": "Lege deine Strecke an",
+        "body": "Mit der Anzahl der Spuren und ihrer Länge kannst du Spur für Spur vergleichen und Geschwindigkeiten sehen.",
+        "linkTo": "/circuits",
+        "linkLabel": "Zu den Strecken"
+      },
+      {
+        "id": "timing",
+        "title": "Erfasse deine erste Session",
+        "body": "Wähle Strecke und Auto und trage beste Runde, Gesamtzeit und Runden ein.",
         "linkTo": "/session",
-        "linkLabel": "Neue Sitzung"
-      },
-      {
-        "title": "Optional: Teile-Inventar",
-        "body": "Wenn du Ersatzteile vorrätig hältst, erfasse sie hier; du kannst sie bei Bedarf in Fahrzeuge einbauen.",
-        "linkTo": "/inventory",
-        "linkLabel": "Zum Inventar"
-      },
-      {
-        "title": "Optional: Wettkämpfe",
-        "body": "Lege ein Event an, verwalte Teilnehmer und Zeiten. Es gibt öffentliche URLs für Anmeldung und Verfolgung. Im Menü öffnet «Wettkämpfe» ein Untermenü: «Meine Wettkämpfe» und «Lieblingsfahrer» (Liste stammhafter Fahrer zum Anlegen, ohne nur auf den öffentlichen Link angewiesen zu sein).",
-        "linkTo": "/competitions",
-        "linkLabel": "Zu Wettkämpfe"
-      },
-      {
-        "title": "Optional: mit den Apps Zeiten nehmen",
-        "body": "Slot Lap Timer (Handy) und DS-200 Manager (Desktop) senden Zeiten direkt an dein Konto. Du musst nur deinen API-Schlüssel einfügen, den du im Profil findest.",
-        "linkTo": "/profile",
-        "linkLabel": "Zum Profil"
-      },
-      {
-        "title": "Warnungen und Konto einrichten",
-        "body": "Unter Einstellungen Dashboard-Warnungen und Benachrichtigungen anpassen; unter Profil die Integrations-API und die Slot Race Manager-Lizenz.",
-        "linkTo": "/settings",
-        "linkLabel": "Einstellungen"
+        "linkLabel": "Neue Session"
       }
     ]
   },
+  "popular": [
+    "crear-vehiculo",
+    "registrar-tiempos",
+    "que-mejoro",
+    "alta-recambio",
+    "crear-competicion",
+    "alerta-precio"
+  ],
+  "groups": [
+    {
+      "id": "coleccion",
+      "title": "Deine Sammlung",
+      "description": "Autos, Setups, Ersatzteile und Katalog."
+    },
+    {
+      "id": "pista",
+      "title": "Auf der Strecke",
+      "description": "Sessions, Strecken und Zeitmess-Apps."
+    },
+    {
+      "id": "carreras",
+      "title": "Rennen und Community",
+      "description": "Wettkämpfe, Ligen, Clubs und dein Fahrerprofil."
+    },
+    {
+      "id": "cuenta",
+      "title": "Dein Konto",
+      "description": "Start, Hinweise, Schlüssel und Einstellungen."
+    }
+  ],
   "sections": [
     {
-      "id": "inicio",
-      "title": "Homepage",
-      "pathBadge": "/dashboard",
-      "description": "Zusammenfassung Ihrer Sammlung: Kennzahlen, Diagramme und Handlungsvorschläge.",
-      "intro": "Hier sehen Sie die Gesamtinvestition, die Aufschlüsselung nach Fahrzeugtyp, Marken, Geschäften, Komponenten mit den höchsten Kosten und Trends. Es erscheinen auch aktive Wettbewerbe und Schnellzugriffsblöcke für den Rest der Website.",
-      "steps": [
-        "Öffnen Sie Home in der Seitenleiste, um das Dashboard zu laden.",
-        "Überprüfen Sie die Diagramme und Karten: Sie werden von Fahrzeugen, Komponenten und Zeiten gespeist, die Sie aufgezeichnet haben.",
-        "Verwenden Sie die Schnelllinks, um zu Fahrzeugen, Zeiten oder anderen Abschnitten zu springen, ohne zum Menü zurückzukehren.",
-        "Verwenden Sie für Ihre erste Timing-Sitzung \"Neue Sitzung\": Strecke, Auto und Mindestzeiten, ohne die Fahrzeugaufzeichnung zu öffnen."
-      ],
-      "tips": [
-        "Die Daten hängen davon ab, was Sie in Fahrzeugen, Komponenten und Zeiten aufzeichnen.",
-        "Wenn etwas nicht geladen werden kann, überprüfen Sie Ihre Verbindung. Einige Informationen stammen aus mehreren Serveranfragen.",
-        "Wenn Sie bereits Autos haben und keine Zeiten (oder keine in 30 Tagen), zeigt Home einen auffälligen Link zu «New session» (/session)."
-      ],
-      "gotchas": [],
-      "linkTo": "/dashboard",
-      "linkLabel": "Zur Startseite",
-      "keywords": [
-        "dashboard",
-        "inicio",
-        "resumen",
-        "gráficos",
-        "inversión",
-        "colección",
-        "métricas",
-        "Start",
-        "Übersicht",
-        "Diagramme",
-        "Investition",
-        "Sammlung",
-        "Metriken"
-      ]
-    },
-    {
       "id": "vehiculos",
-      "title": "Fahrzeuge",
-      "pathBadge": "/vehicles",
-      "description": "Autokatalog: Erstellen, Bearbeiten, Massenimport (CSV/Excel), Filter und Export.",
-      "intro": "Sie können die Liste in Raster oder Tabelle anzeigen, nach Hersteller, Typ, modifiziert/analog-digital filtern und Kriterien wie Museum oder Werkstatt markieren. Filter werden in diesem Browser für Ihren nächsten Besuch gespeichert. Aus der Liste können Sie auch viele Fahrzeuge auf einmal mit einem Assistenten importieren, der das Blatt liest (einschließlich Kopfzeilen unter leeren Zeilen oder leeren Spalten) und die Zuordnung mit Excel- oder Zahlen-Spaltenbuchstaben ausrichtet.",
-      "steps": [
-        "Gehen Sie im Menü zu Fahrzeuge.",
-        "Einfach hinzufügen: „Fahrzeug hinzufügen“ (oder die neue Fahrzeugroute), das Formular ausfüllen, optional Fotos hinzufügen und speichern.",
-        "Importieren: Klicken Sie in der Liste Fahrzeuge auf \"Importieren\" (neben CSV exportieren) und wählen Sie eine CSV- oder Excel-Datei (.xlsx, .xlsm, .xlsb, .xls, .xltx, .xltm). Optional: Blattindex in Arbeitsmappen mit mehreren Registerkarten.",
-        "Review Mapping: Das System schlägt vor, welche Spalte in Ihrer Datei zu jedem Feld passt (Modell, Marke, Typ, Laufwerk, Daten usw.). Sie können Spalten ignorieren. In der Zuordnung sind nur Marke und Modell erforderlich; der Rest ist optional. Die Vorschau wird aktualisiert, wenn Sie die Zuordnung ändern.",
-        "Duplikate bearbeiten: Sie können Zeilen überspringen, die mit dem übereinstimmen, was Sie bereits haben, sie trotzdem importieren oder vorhandene Datensätze je nach gewähltem Modus (Referenz+Hersteller oder Hersteller+Modell) aktualisieren.",
-        "Bestätigen Sie den Import. Wenn Sie den Kartentyp oder andere Felder, die normalerweise im manuellen Formular erforderlich sind, nicht zugeordnet haben, werden Sie von der App aufgefordert, diese auszufüllen, indem Sie den Datensatz nach dem Import bearbeiten.",
-        "Öffnen Sie nach dem Hinzufügen den Fahrzeugdatensatz, um Spezifikationen, Komponenten, Wartung und Zeiten hinzuzufügen."
-      ],
-      "tips": [
-        "Jedes Fahrzeug verfügt über eine detaillierte Aufzeichnung (Komponenten, Wartung, zugehörige Zeiten usw.).",
-        "\"Fahrzeug hinzufügen\" und Bearbeiten verwenden dasselbe Datenmodell: Je vollständiger der Datensatz ist, desto besser sind die Metriken für Home und Times.",
-        "Daten und Jahr im Importeur: Das Kaufdatum wird als JJJJ-MM-TT gespeichert; es akzeptiert ISO, europäische d/m/y oder d-m-y, Excel-Serien, ein eigenständiges Jahr (1. Januar dieses Jahres) und Serien als Text. Das Veröffentlichungsjahr wird als Nummer gespeichert (nur Jahr, vollständiges Datum oder Excel-Seriennummer). Wenn ein Wert nicht erkannt wird, zeigt die Vorschau eine Warnung in dieser Zeile an.",
-        "Auf der Registerkarte «Rundenzeittabelle» des Datensatzes können Sie Sitzungen aus CSV oder json mit «Sitzungen importieren» importieren; sie werden diesem Fahrzeug automatisch zugewiesen (gleicher Ablauf wie die globale Zeitliste). Das unterscheidet sich vom Importieren von ** Fahrzeugdatensätzen** aus der Liste.",
-        "Exportieren und Seitennummerierung respektieren Filter und Limits, die Sie auf dem Bildschirm festlegen."
-      ],
-      "gotchas": [],
+      "group": "coleccion",
+      "title": "Garage",
+      "description": "Autos anlegen, importieren, bearbeiten und exportieren.",
       "linkTo": "/vehicles",
-      "linkLabel": "Gehe zu Fahrzeuge",
-      "keywords": [
-        "vehículo",
-        "vehiculos",
-        "coche",
-        "coches",
-        "añadir",
-        "alta",
-        "ficha",
-        "catálogo",
-        "filtros",
-        "fotos",
-        "imágenes",
-        "importar",
-        "importación",
-        "csv",
-        "excel",
-        "xlsx",
-        "mapeo",
-        "duplicados",
-        "vista previa",
-        "fechas",
-        "año de comercialización",
-        "marca",
-        "modelo",
-        "Fahrzeug",
-        "Fahrzeuge",
-        "Auto",
-        "Autos",
-        "hinzufügen",
-        "anlegen",
-        "Stammdaten",
-        "Katalog",
-        "Filter",
-        "Fotos",
-        "Bilder",
-        "Import",
-        "Zuordnung",
-        "Duplikate",
-        "Vorschau",
-        "Daten",
-        "Markteinführungsjahr",
-        "Marke",
-        "Modell"
+      "linkLabel": "Zur Garage",
+      "articles": [
+        {
+          "id": "crear-vehiculo",
+          "question": "Wie füge ich ein Auto hinzu?",
+          "steps": [
+            "Klicke unter Fahrzeuge › Garage auf „Fahrzeug hinzufügen“.",
+            "Gib unter „Im Katalog suchen“ Referenz, Marke oder Namen ein, oder klicke auf „Barcode scannen“ und ziele auf die Schachtel.",
+            "Wähle den richtigen Eintrag: Name, Marke, Typ und Foto füllen sich von selbst. Fehlt er, gib die Daten von Hand ein.",
+            "Ergänze, was nur für dein Exemplar gilt (Preis, Kaufdatum und -ort, Stücknummer, Notizen), und speichere."
+          ],
+          "notes": [
+            "Ein mit dem Katalog verknüpftes Auto übernimmt seine Seriendaten von dort. Was du an deinem änderst, gehört zu den Modifikationen.",
+            "Wenn du das Modell von Hand eingibst, schlägt die App beim Tippen Treffer aus dem Katalog vor."
+          ],
+          "keywords": "anlegen neu ean",
+          "linkTo": "/vehicles/new",
+          "linkLabel": "Fahrzeug hinzufügen"
+        },
+        {
+          "id": "importar-vehiculos",
+          "question": "Kann ich meine Sammlung aus Excel oder CSV importieren?",
+          "steps": [
+            "Klicke in der Garage auf „Importieren“ und wähle die Datei (CSV oder Excel).",
+            "Prüfe, welche Spalte zu welchem Feld gehört. Pflicht sind nur Marke und Modell.",
+            "Sieh dir die Vorschau an und entscheide, was mit Duplikaten passiert: überspringen, importieren oder vorhandene aktualisieren.",
+            "Bestätige. Fehlt bei einem Auto der Typ, ergänze ihn später auf seiner Seite."
+          ],
+          "notes": [
+            "Das Kaufdatum akzeptiert europäisches Format, ISO und Excel-Daten. Ist ein Wert unklar, zeigt die Zeile einen Hinweis."
+          ],
+          "keywords": "xlsx tabelle hochladen",
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        },
+        {
+          "id": "exportar-vehiculos",
+          "question": "Wie exportiere ich meine Sammlung?",
+          "steps": [
+            "Filtere die Garage, wenn du nur einen Teil brauchst.",
+            "Klicke auf „Exportieren“ und wähle Tabelle (CSV) oder PDF-Dokument."
+          ],
+          "notes": [
+            "Der Export berücksichtigt deine aktiven Filter."
+          ],
+          "keywords": "herunterladen liste",
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        },
+        {
+          "id": "ficha-coche",
+          "question": "Was steht auf der Seite jedes Autos?",
+          "steps": [
+            "„Allgemeine Informationen“: Daten, Fotos, Kauf, Preis und Status (Museum oder Werkstatt).",
+            "„Technische Spezifikationen“: das Auto im Serienzustand.",
+            "„Modifikationen“: was du geändert hast, mit Verlauf.",
+            "„Zeittabelle“: seine Sessions und Entwicklung.",
+            "„Setup-Analyse“: Vergleich der Setups. Sie erscheint, sobald es Sessions mit mindestens zwei verschiedenen Setups gibt.",
+            "„Wartung“ und „Erfolge“: Wartungen und Rennen des Autos."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        },
+        {
+          "id": "pdf-qr",
+          "question": "Wie bekomme ich das Datenblatt als PDF oder einen QR-Code?",
+          "steps": [
+            "Klicke auf der Karte des Autos auf „Datenblatt herunterladen“, um das PDF zu erhalten.",
+            "Klicke auf der Seite des Autos auf „Datenblatt-QR“ und lade das Bild herunter, um es an die Vitrine zu kleben."
+          ],
+          "notes": [
+            "Der QR-Code öffnet ein öffentliches Datenblatt: Jeder, der ihn scannt, kann es sehen."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        },
+        {
+          "id": "mantenimiento-coche",
+          "question": "Wo trage ich Wartungen ein?",
+          "steps": [
+            "Öffne das Auto und gehe zu „Wartung“.",
+            "Erfasse die Arbeit (Reinigung, Schleifer, Schmierung…) mit Datum und Notizen.",
+            "Für eine Erinnerung gib die nächste Wartung an: Sie erscheint auf der Startseite bei den Aufgaben, wenn sie näher rückt."
+          ],
+          "notes": [
+            "Mit zwei oder mehr Sessions auf derselben Strecke und Spur siehst du die Wartungen neben der Entwicklung deiner Runden."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        }
       ]
     },
     {
-      "id": "tiempos",
-      "title": "Zeiten",
-      "pathBadge": "/timings",
-      "description": "Sitzungsprotokoll nach Fahrzeug, Strecke und Fahrspur: beste Runden, Geschwindigkeit und Vergleiche.",
-      "intro": "Die Zeiten sind nach Fahrzeug, Strecke und Fahrspur gruppiert. Für das Heimtraining verwenden Sie «New session» (/session): Track → Car → Best Lap, Total und Runden, ohne den Fahrzeugrekord zu öffnen. In der Liste (/timings) können Sie den Verlauf erweitern, Spezifikationen anzeigen, Sitzungen vergleichen, die Leistung analysieren und CSV (benutzerdefiniertes Format oder SmartRace) oder json importieren. Auf einem Fahrzeugdatensatz, Registerkarte \"Rundenzeittabelle\", weist derselbe Importassistent diesem Auto Sitzungen zu.",
-      "steps": [
-        "Öffnen Sie in der Startseite oder im Menü «Neue Sitzung», wählen Sie die Strecke (oder erstellen Sie bei Bedarf eine) und das Auto, geben Sie die beste Runde, die Gesamtzeit und die Runden ein und speichern Sie.",
-        "Zeigen Sie unter Zeiten den Verlauf gruppiert nach Fahrzeug, Strecke und Fahrspur an.",
-        "Für den Massenimport: Klicken Sie in Zeiten auf «Sitzungen importieren», wählen Sie CSV oder json, fügen Sie Inhalte ein oder laden Sie eine Datei hoch, wählen Sie das Fahrzeug aus (erforderlich, es sei denn, jede Zeile/jedes Objekt enthält vehicle_id) und bestätigen Sie; mit SmartRace CSV mit mehreren Treibern können Sie Zeilen markieren und, wenn Spur oder Fahrspur in der Datei fehlt, sie aus Ihren registrierten Spuren auswählen.",
-        "Alternativ: Öffnen Sie den Fahrzeugdatensatz (bearbeiten), gehen Sie auf die Registerkarte «Rundenzeitentabelle» und klicken Sie auf «Sitzungen importieren»; der Ablauf ist derselbe (CSV/JSON, Vorlage, SmartRace), aber das Auto ist fixiert und Sie müssen es nicht auswählen.",
-        "Zeigen Sie den Verlauf und Vergleiche aus demselben Bereich der App an."
-      ],
-      "tips": [
-        "Tracks müssen im Abschnitt Tracks vorhanden sein, damit die Datensätze konsistent bleiben. Bei SmartRace-Importen müssen Sie manchmal Track and Lane manuell auswählen.",
-        "Fahrspur und Entfernung beeinflussen Rankings und Statistiken pro Strecke.",
-        "Wenn SmartRace CSV erkannt wird, ist das Sitzungsauto das, das Sie im Modal auswählen (nicht die Spalte \"Auto\" des Exports).",
-        "Wenn Sie externe Integrationen verwenden (z. B. Sendezeiten), überprüfen Sie die API und Benachrichtigungen im Profil."
-      ],
-      "gotchas": [],
-      "linkTo": "/timings",
-      "linkLabel": "Gehe zu Zeiten",
-      "keywords": [
-        "tiempos",
-        "vueltas",
-        "sesión",
-        "carril",
-        "circuito",
-        "cronometrar",
-        "ranking",
-        "importar",
-        "csv",
-        "json",
-        "smartrace",
-        "entrenar",
-        "nueva sesión",
-        "Zeiten",
-        "Runden",
-        "Sitzung",
-        "Spur",
-        "Strecke",
-        "Zeitnahme",
-        "Rangliste",
-        "trainieren",
-        "neue Sitzung"
-      ]
-    },
-    {
-      "id": "circuitos",
-      "title": "Spuren",
-      "pathBadge": "/circuits",
-      "description": "Ihre Spuren: Name, Beschreibung, Anzahl der Spuren und Länge pro Spur.",
-      "intro": "Definieren Sie hier die Strecken, die Sie für Zeiten und Wettbewerbe verwenden werden. Geben Sie beim Erstellen oder Bearbeiten an, wie viele Spuren es hat und gegebenenfalls die Länge der einzelnen Spuren.",
-      "steps": [
-        "Öffnen Sie Tracks und erstellen Sie einen neuen Track.",
-        "Geben Sie Namen, Anzahl der Fahrspuren und Längen ein, wenn Sie sie in Statistiken verwenden.",
-        "Speichern. Sie können diesen Titel dann auswählen, wenn Sie Zeiten aufzeichnen oder Wettbewerbe erstellen."
-      ],
-      "tips": [
-        "Wenn du einen Wettbewerb erstellst, kannst du einen Track verlinken; es hilft, ihn vorher registrieren zu lassen.",
-        "Das Löschen einer Spur kann sich auf Daten auswirken, die auf sie verweisen: Tun Sie dies nur, wenn Sie sicher sind."
-      ],
-      "gotchas": [],
-      "linkTo": "/circuits",
-      "linkLabel": "Gehe zu Tracks",
-      "keywords": [
-        "circuito",
-        "circuitos",
-        "pista",
-        "carriles",
-        "longitud",
-        "Strecke",
-        "Strecken",
-        "Spuren",
-        "Länge"
+      "id": "modificaciones",
+      "group": "coleccion",
+      "title": "Modifikationen und Setups",
+      "description": "Was du am Auto geändert hast und welche Änderung dich schneller gemacht hat.",
+      "linkTo": "/vehicles",
+      "linkLabel": "Zur Garage",
+      "articles": [
+        {
+          "id": "specs-vs-mods",
+          "question": "Was ist der Unterschied zwischen Spezifikationen und Modifikationen?",
+          "steps": [
+            "„Technische Spezifikationen“ ist das Auto, wie es aus der Schachtel kommt.",
+            "„Modifikationen“ sind die Teile, die du gewechselt hast. Sie zählen zu den Kosten des Autos und kennzeichnen es als modifiziert."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        },
+        {
+          "id": "apuntar-modificacion",
+          "question": "Wie erfasse ich eine Modifikation?",
+          "steps": [
+            "Öffne das Auto und gehe zu „Modifikationen“.",
+            "Wähle den Komponententyp und trage das Teil ein, oder klicke auf „Aus Inventar“, um ein vorhandenes zu nutzen.",
+            "Gib Datum der Änderung, montierte Stückzahl und Stückpreis an.",
+            "Speichere. Das vorherige Teil bleibt im Verlauf."
+          ],
+          "notes": [
+            "Wenn du ein Teil entfernst oder wechselst, bietet dir die App an, das alte ins Inventar zurückzulegen."
+          ],
+          "keywords": "setup motor ritzel zahnrad reifen umbau",
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        },
+        {
+          "id": "que-mejoro",
+          "question": "Woher weiß ich, welche Änderung mich schneller gemacht hat?",
+          "steps": [
+            "Erfasse Sessions vor und nach jeder Änderung, auf derselben Strecke und Spur.",
+            "Öffne die Seite des Autos und gehe zu „Setup-Analyse“.",
+            "Sieh dir „Welche Modifikation hat jede Runde verbessert?“ an: Verglichen wird deine beste Runde vor und nach jeder Änderung."
+          ],
+          "notes": [
+            "Es ist ein Hinweis, kein Beweis: Auch Streckenzustand und Temperatur spielen mit. Unterschiede unter 0,02 s gelten als unverändert."
+          ],
+          "linkTo": "/vehicles",
+          "linkLabel": "Zur Garage"
+        }
       ]
     },
     {
       "id": "inventario",
-      "title": "Inventar",
-      "pathBadge": "/inventory",
-      "description": "Teile und Verbrauchsmaterialien: Lagerbestand, Kategorien, Preise und Verknüpfung mit Fahrzeugen.",
-      "intro": "Verwalten Sie Ersatzteile mit Kategorie, Einheiten, Kaufpreis, Daten und Notizen. Sie können nach Kategorie, Suche und niedrigem Lagerbestand filtern, Mengen auffüllen, Teile in ein Fahrzeug einbauen und den Bewegungsverlauf anzeigen.",
-      "steps": [
-        "Erstellen Sie Bestandsartikel mit Kategorie und Menge.",
-        "Verwenden Sie Filter, um geringe Lagerbestände zu sehen oder nach Namen zu suchen.",
-        "Aus einem Fahrzeugdatensatz können Sie Bestandsteile installieren, wenn die App dies zulässt; Bestandsaktualisierungen gemäß der Anwendungslogik."
-      ],
-      "tips": [
-        "Der Mindestbestand hilft Ihnen zu sehen, was Sie nachfüllen müssen.",
-        "Der Einbau eines Teils in ein Fahrzeug zieht gemäß der Anwendungslogik vom Bestand ab.",
-        "Einige Felder sind teilespezifisch (Material, Verzahnung, etc.)."
-      ],
-      "gotchas": [],
+      "group": "coleccion",
+      "title": "Ersatzteil-Inventar",
+      "description": "Teile, Bestand, Käufe und Montage an deinen Autos.",
       "linkTo": "/inventory",
-      "linkLabel": "Gehe zum Inventar",
-      "keywords": [
-        "inventario",
-        "stock",
-        "piezas",
-        "repuestos",
-        "montar",
-        "consumibles",
-        "Inventar",
-        "Teile",
-        "Ersatzteile",
-        "einbauen",
-        "Verbrauchsmaterial"
-      ]
-    },
-    {
-      "id": "competiciones",
-      "title": "Wettbewerbe",
-      "pathBadge": "/competitions",
-      "description": "Veranstaltungen mit Sitzplätzen, Runden, Strecken, Teilnehmern, Lieblingsfahrern und Zeitmanagement.",
-      "intro": "QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS",
-      "steps": [
-        "Menü «Wettbewerbe»: Wählen Sie «Meine Wettbewerbe» oder «Lieblingsfahrer». Unter Bevorzugte Fahrer pflegen Sie Ihre Liste (Name, optionales Standardfahrzeug, Notizen und, wenn Sie möchten, Verknüpfung mit dem öffentlichen Profil eines anderen Fahrers über Slug, mit optionaler Validierung).",
-        "Erstellen Sie in Meine Wettbewerbe ein neues Event mit Namen, Plätzen, Runden und Basisdaten.",
-        "Optional beim Erstellen: Erweitern Sie \"Bevorzugte Fahrer jetzt hinzufügen\", markieren Sie Favoriten und Fahrzeugquelle pro Zeile; die angegebene Kategorie wird erstellt und sie werden als bestätigte Teilnehmer registriert.",
-        "In Event-Teilnehmer: Kategorien, Registrierungen, falls zutreffend, manuelles Hinzufügen, Favoritenmodus oder «Aus Favoriten hinzufügen» in großen Mengen; diejenigen, die bereits aus einem Favoriten hinzugefügt wurden, werden nicht aus demselben Favoriten dupliziert.",
-        "Legen Sie in den Teilnehmern die Startreihenfolge mit der Spalte «Startreihenfolge» oder den Aufwärts-/Abwärtspfeilen fest. Diese Reihenfolge wird im Präsentations-/TV-Modus für den Block «Nächster Fahrer» verwendet.",
-        "Verknüpfen Sie bei Bedarf eine Spur (sie muss unter Spuren vorhanden sein).",
-        "Verwalten Sie Teilnehmer und Zeiten über die Veranstaltungsbildschirme.",
-        "In Competition Times, Registerkarte «By Rounds»: Erfassen Sie Zeiten mit der allgemeinen Schaltfläche oder verwenden Sie für jeden Fahrer, der noch keine Zeit in dieser Runde hat, «Times» in der Liste «Pending this round», um das Formular mit der bereits ausgewählten Runde und dem Fahrer zu öffnen.",
-        "Um eine gespeicherte Zeit zu fixieren, verwenden Sie in der Treiberzeile das Bleistiftsymbol (Bearbeitungszeit); das Modal zeigt den richtigen Treiber an und sperrt die Auswahl nicht wie bei einem neuen Eintrag.",
-        "Sanktionen: Flaggensymbol-Schaltfläche; öffnet ein Feld, um der Gesamtzeit Sekunden hinzuzufügen. Gilt nicht für Zeilen, die mit NP gekennzeichnet sind. Hover-Aktionsschaltflächen für kurze Beschreibungen.",
-        "Hat nicht teilgenommen (NP): Schalten Sie das Zeitformular oder die Schaltfläche «NP» neben einem ausstehenden Fahrer um. Dieser Fahrer erhält in dieser Runde 0 Punkte, aber die Runde zählt immer noch als aufgezeichnet, damit er die Runde abschließen und Punkte für andere freischalten kann.",
-        "Teilen Sie öffentliche Registrierungs- oder Status-URLs mit dem Antragsteller."
-      ],
-      "tips": [
-        "Bevorzugte Treiber sind privat: Nur Sie sehen Ihre Liste; es hilft, Aufstellungen zu wiederholen, ohne Daten erneut einzugeben.",
-        "Wenn du einen Favoriten mit dem öffentlichen Slug eines Fahrers verknüpfst, kannst du vor dem Speichern überprüfen, ob er existiert. Der Name, den du im Favoriten speicherst, ist immer noch der, den du angegeben hast.",
-        "Sie benötigen mindestens eine Kategorie, um Teilnehmer manuell hinzuzufügen. Wenn Sie beim Erstellen des Ereignisses Favoriten hinzufügen, wird diese Kategorie automatisch erstellt.",
-        "Sie müssen Tracks erstellen, wenn Sie einen bei der Erstellung des Wettbewerbs verknüpfen möchten.",
-        "Aus der Liste können Sie je nach Ablauf der einzelnen Veranstaltungen Teilnehmer und Zeiten öffnen.",
-        "In Tabellen und öffentlichen Ansichten zeigen Differenzspalten gegen Führer oder vorherige das richtige Zeichen (+ langsamer, − schneller), auch wenn die Tabelle nach Punkten geordnet ist.",
-        "Das Löschen einer Zeit aus einer Runde lässt den Fahrer in dieser Runde erneut anstehen; Sie können ihm erneut eine Zeit geben oder NP markieren."
-      ],
-      "qa": [
-        "Präsentation/TV-Modus (`/competitions/presentation/:slug`, `?tv=1`, OBS-Overlay): Der Block \"Nächster Fahrer\" zeigt an, wer als nächstes auf die Strecke gehen soll.",
-        "Rundenpriorität: Es wird die erste Runde (1, dann 2, …) verwendet, die noch ausstehende Fahrer hat (keine erfasste Zeit und kein NP). Auch wenn jemand bereits eine spätere Runde begonnen hat, bleibt der Block auf der ältesten Runde mit Lücken.",
-        "Innerhalb dieser Runde wird der Fahrer mit der niedrigsten Startbestellung angezeigt (`start_order` in Teilnehmer). Wenn keine explizite Bestellung erfolgt, wird das Registrierungsdatum verwendet.",
-        "Die Beschriftung «Aktuelle Position: P…» spiegelt die Punktewertung wider, nicht die Startreihenfolge.",
-        "Beispiel (2 Runden, 5 Fahrer): Wenn 4 Runden abgeschlossen sind, 1 Fahrer noch in R1 und ein anderer bereits in R2 aussteht, wird der ausstehende R1-Fahrer angezeigt (z. B. Eva, «Round 1 · Next on track»), nicht der nächste in R2.",
-        "Wenn alle alle Runden abgeschlossen haben, zeigt der Block keine ausstehenden Läufe mehr an."
-      ],
-      "gotchas": [],
-      "linkTo": "/competitions",
-      "linkLabel": "Zu den Wettbewerben",
-      "keywords": [
-        "competición",
-        "competiciones",
-        "evento",
-        "participantes",
-        "inscripción",
-        "rondas",
-        "favoritos",
-        "pilotos favoritos",
-        "slug",
-        "cupo",
-        "plazas",
-        "menú",
-        "submenú",
-        "NP",
-        "no participado",
-        "penalización",
-        "editar tiempo",
-        "pendientes",
-        "organizador",
-        "tiempos",
-        "presentación",
-        "tv",
-        "próximo piloto",
-        "orden de salida",
-        "broadcast",
-        "Wettkampf",
-        "Wettkämpfe",
-        "Event",
-        "Teilnehmer",
-        "Anmeldung",
-        "Runden",
-        "Favoriten",
-        "Lieblingsfahrer",
-        "Kontingent",
-        "Plätze",
-        "Menü",
-        "Untermenü",
-        "Strafe",
-        "Zeit bearbeiten",
-        "ausstehend",
-        "Organisator",
-        "Präsentation",
-        "nächster Fahrer",
-        "Startreihenfolge"
-      ]
-    },
-    {
-      "id": "configuracion",
-      "title": "Einstellungen",
-      "pathBadge": "/settings",
-      "description": "Dashboard-Einstellungen, Benachrichtigungen und Passwortänderung.",
-      "intro": "Schwellenwert für Tage ohne Sitzung auf Ihrem üblichen Track (für den Block Home «Pending and alerts»), Discord-Webhook und Telegramm-Chat-ID. Auf der Registerkarte Konto können Sie Ihr Passwort ändern, ohne das vorherige Passwort einzugeben (während Sie angemeldet sind), oder eines festlegen, wenn Sie nur Google verwenden. Sie können?tab=Benachrichtigungen oder ?tab=cuenta in der URL verwenden, um den gewünschten Tab zu öffnen.",
-      "steps": [
-        "Öffnen Sie Einstellungen aus dem Menü oder dem Benutzermenü.",
-        "Passen Sie Dashboard-Warnungen und Benachrichtigungen (Discord/Telegramm) an, wenn Sie sie verwenden.",
-        "Ändern Sie auf der Registerkarte Konto bei Bedarf Ihr Passwort."
-      ],
-      "tips": [
-        "Nachdem Sie den Tagesgrenzwert geändert haben, laden Sie das Dashboard neu, um die neuen Warnkriterien anzuzeigen.",
-        "Die Passwortänderung für das Konto fragt nicht nach dem vorherigen: Es reicht aus, angemeldet zu sein.",
-        "Das Regenerieren des API-Schlüssels wird hier nicht durchgeführt: Der Integrationsschlüssel befindet sich in Mein Profil."
-      ],
-      "gotchas": [],
-      "linkTo": "/settings",
-      "linkLabel": "Gehe zu Einstellungen",
-      "keywords": [
-        "configuración",
-        "settings",
-        "alertas",
-        "discord",
-        "telegram",
-        "contraseña",
-        "cuenta",
-        "notificaciones",
-        "Einstellungen",
-        "Warnungen",
-        "Passwort",
-        "Konto",
-        "Benachrichtigungen"
-      ]
-    },
-    {
-      "id": "perfil",
-      "title": "Profil",
-      "pathBadge": "/profile",
-      "description": "Konto, Integrations-API-Schlüssel und Slot Race Manager-Lizenz.",
-      "intro": "Zeigen Sie Ihre E-Mail an, generieren oder regenerieren Sie den API-Schlüssel für den X-API-Key-Header und überprüfen Sie Desktop-Lizenzinstallationen. Dashboard-Einstellungen und Discord/Telegramm befinden sich in den Einstellungen.",
-      "steps": [
-        "Mein Profil.",
-        "Kopieren oder erneuern Sie den API-Schlüssel für Integrationen mit dem X-API-Schlüssel-Header.",
-        "Überprüfen Sie den Lizenzstatus des Slot Race Managers, falls zutreffend."
-      ],
-      "tips": [
-        "Durch das Regenerieren des API-Schlüssels wird der vorherige ungültig: Aktualisieren Sie jedes Skript oder Gerät, das ihn verwendet.",
-        "Benutzer-Metadaten werden mit dem Authentifizierungsanbieter synchronisiert. Wenn etwas nicht gespeichert wird, überprüfen Sie die Sitzungsberechtigungen."
-      ],
-      "gotchas": [],
-      "linkTo": "/profile",
-      "linkLabel": "Zum Profil gehen",
-      "keywords": [
-        "perfil",
-        "api",
-        "api key",
-        "licencia",
-        "slot race",
-        "cuenta",
-        "email",
-        "Profil",
-        "Lizenz",
-        "Konto",
-        "E-Mail"
-      ]
-    },
-    {
-      "id": "catalogo-admin",
-      "adminOnly": true,
-      "title": "Slot-Katalog (Administratoren)",
-      "pathBadge": "/admin/slot-catalog",
-      "description": "Gemeinsamer Referenzkatalog: CRUD, CSV/Excel-Import und Moderationswarteschlangen.",
-      "intro": "Nur Benutzer, deren E-Mail auf der Administratorliste steht (LICENSE_ADMIN_EMAILS). Referenzen werden hier mit Marke, Name, Fahrzeugtyp (gleiche Liste wie bei der Erstellung eines Autos), Freigabedatum und Bild gepflegt; Massenimport- und Anforderungswarteschlangen sind verfügbar.",
-      "steps": [
-        "Benutzermenü → Slotkatalog (Admin).",
-        "In Elementen Datensätze erstellen oder bearbeiten; in Import CSV oder Excel mit Spaltenreferenz, Hersteller, Modellname, Fahrzeugtyp (optional) und Commercial Release Year (optional, nur Jahr) hochladen.",
-        "Genehmigen oder lehnen Sie in Warteschlangen Bearbeitungs- oder neue Eingabeanforderungen ab."
-      ],
-      "tips": [
-        "In Fahrzeug hinzufügen füllt die Registerkarte «Katalog suchen» die Daten durch Verweis für jeden registrierten Benutzer.",
-        "Import aus PDF wird nicht unterstützt: zuerst in CSV oder Excel konvertieren.",
-        "Beim Import bedeutet Duplikat die gleiche Referenz und die gleiche Marke; mehrere Marken können den gleichen Referenzcode teilen."
-      ],
-      "gotchas": [],
-      "linkTo": "/admin/slot-catalog",
-      "linkLabel": "Zum Katalog (Admin)",
-      "keywords": [
-        "catálogo",
-        "admin",
-        "referencia",
-        "importar",
-        "csv",
-        "excel",
-        "marca",
-        "moderación",
-        "Katalog",
-        "Referenz",
-        "Moderation"
+      "linkLabel": "Zum Inventar",
+      "articles": [
+        {
+          "id": "alta-recambio",
+          "question": "Wie lege ich ein Ersatzteil an, ohne alles einzutippen?",
+          "steps": [
+            "Klicke im Inventar auf „Neuer Eintrag“.",
+            "Gib unter „Teil suchen“ Referenz, Marke oder Art ein. Zum Beispiel: „corona 28 nsr“.",
+            "Wähle das Teil, und seine Daten werden ausgefüllt. Prüfe die Kategorie: Fehlt sie uns, wählst du sie.",
+            "Gib Menge und Preis an und speichere."
+          ],
+          "notes": [
+            "Steht das Teil nicht in der Liste, trage die Daten von Hand ein."
+          ],
+          "keywords": "ersatzteil zahnrad motor reifen",
+          "linkTo": "/inventory",
+          "linkLabel": "Zum Inventar"
+        },
+        {
+          "id": "inventario-montar",
+          "question": "Wie montiere ich ein Teil an einem Auto?",
+          "steps": [
+            "Öffne die Aktionen des Teils und klicke auf „Auf Fahrzeug montieren“.",
+            "Wähle das Auto und die Stückzahl (zum Beispiel 2 für ein Paar Reifen).",
+            "Lass „Als Modifikation erfassen“ aktiviert, wenn es kein Serienteil ist, und bestätige."
+          ],
+          "notes": [
+            "Der Bestand wird automatisch abgezogen. Du kannst es auch auf der Seite des Autos mit „Aus Inventar“ tun."
+          ],
+          "linkTo": "/inventory",
+          "linkLabel": "Zum Inventar"
+        },
+        {
+          "id": "reponer-stock",
+          "question": "Wie fülle ich Bestand auf und sehe, was ich bezahlt habe?",
+          "steps": [
+            "Klicke bei der Bestandszeile auf „Auffüllen“.",
+            "Gib Stückzahl, Geschäft, Preis und Datum an.",
+            "Frühere Käufe findest du in der Kaufhistorie."
+          ],
+          "notes": [
+            "Setze bei viel genutzten Teilen eine „Mindestbestand-Warnung“: Wir melden es auf der Startseite, und du kannst mit „Nur niedriger Bestand“ filtern."
+          ],
+          "linkTo": "/inventory",
+          "linkLabel": "Zum Inventar"
+        },
+        {
+          "id": "piezas-vs-lineas",
+          "question": "Was ist der Unterschied zwischen „Alle Teile“ und „Bestandszeilen“?",
+          "steps": [
+            "„Alle Teile“ zeigt jedes Teil einmal, mit dem Lagerbestand und dem, was an Autos montiert ist.",
+            "„Bestandszeilen“ zeigt das Lager Zeile für Zeile."
+          ],
+          "notes": [
+            "Bearbeitest du ein Teil unter „Alle Teile“, gilt die Änderung auch für die Autos, die es tragen."
+          ],
+          "linkTo": "/inventory",
+          "linkLabel": "Zum Inventar"
+        }
       ]
     },
     {
       "id": "catalogo-publico",
-      "title": "Referenzkatalog (öffentlich)",
-      "pathBadge": "/catalogo",
-      "description": "Auflistung und Aufzeichnung für jedes Modell; ohne Konto stöbern; mit einem Konto können Sie Änderungen bewerten und vorschlagen.",
-      "intro": "Von der Zielseite oder Fußzeile aus können Sie den öffentlichen Katalog öffnen: Filtern Sie nach Marke, Typ und Erscheinungsjahr, paginieren Sie und öffnen Sie jeden Referenzdatensatz (Bild und Details). Durchschnittliche Bewertungen und Zählungen werden in der Liste und im Datensatz angezeigt. Wenn Sie angemeldet sind, können Sie 1–5 Punkte erzielen, Korrekturen in einem Datensatz vorschlagen, ein neues Modell vorschlagen und den Status Ihrer Vorschläge einsehen.",
-      "steps": [
-        "Referenzkatalog (Route /Katalog) öffnen.",
-        "Verwenden Sie Filter oder die Liste; klicken Sie auf eine Karte, um den vollständigen Datensatz anzuzeigen.",
-        "Teilen Sie die Datensatz-URL; der Link enthält ein lesbares Fragment des Namens sowie die Kennung.",
-        "Melden Sie sich an, um zu bewerten (Sterne), öffnen Sie „Korrektur vorschlagen“ oder verlinken Sie auf „Neues Modell vorschlagen“ und „Meine Vorschläge“ (Routen /proponer-alta-catalogo und /mis-sugerencias-catalogo)."
-      ],
-      "tips": [
-        "Genehmigungen werden vom Team aus dem Slot-Katalog (Admin) durchgeführt; bis dahin bleiben Ihre Vorschläge ausstehend.",
-        "Sie können nicht zwei ausstehende Änderungen an demselben Artikel oder zwei ausstehende neue Einträge mit derselben Referenz und Marke haben.",
-        "Unter Fahrzeug hinzufügen steht jedem registrierten Benutzer die Registerkarte «Katalog suchen» zur Verfügung."
-      ],
-      "gotchas": [],
+      "group": "coleccion",
+      "title": "Katalog",
+      "description": "Referenzen, Preise in Geschäften und Preisalarme.",
       "linkTo": "/catalogo",
-      "linkLabel": "Zum öffentlichen Katalog",
-      "keywords": [
-        "catálogo",
-        "público",
-        "referencia",
-        "marca",
-        "slot",
-        "consultar",
-        "valorar",
-        "sugerencia",
-        "colaborar",
-        "öffentlich",
-        "bewerten",
-        "Vorschlag",
-        "mitarbeiten"
+      "linkLabel": "Katalog öffnen",
+      "articles": [
+        {
+          "id": "buscar-catalogo",
+          "question": "Wie finde ich ein Modell?",
+          "steps": [
+            "Öffne den Katalog und suche nach Referenz, Barcode, Modell oder Marke.",
+            "Grenze mit den Filtern nach Marke, Typ oder Jahr ein.",
+            "Jeder Eintrag zeigt Fotos, technische Daten, Geschäfte nach Land, Bewertungen und ähnliche Modelle."
+          ],
+          "notes": [
+            "Der Katalog ist ohne Konto einsehbar. Angemeldet kannst du bewerten und auf „Zur Garage hinzufügen“ klicken."
+          ],
+          "linkTo": "/catalogo",
+          "linkLabel": "Katalog öffnen"
+        },
+        {
+          "id": "alerta-precio",
+          "question": "Sagt ihr mir Bescheid, wenn ein Auto günstiger wird?",
+          "steps": [
+            "Klicke im Katalogeintrag auf „Ich suche es“.",
+            "Gib deinen Höchstpreis an und speichere.",
+            "Hat ein Geschäft es zu diesem Preis oder günstiger auf Lager, bekommst du einen Hinweis in der Glocke."
+          ],
+          "notes": [
+            "Die Preise werden einmal täglich geprüft. Wir senden keine E-Mail.",
+            "Den Alarm entfernst du unter „Meine Hinweise“, mit „Suche beenden“, oder er verschwindet, wenn du das Auto in die Garage aufnimmst."
+          ],
+          "keywords": "angebot günstig kaufen",
+          "linkTo": "/vehicles/alerts",
+          "linkLabel": "Meine Hinweise ansehen"
+        },
+        {
+          "id": "colaborar-catalogo",
+          "question": "Ein Modell fehlt oder etwas stimmt nicht. Was tun?",
+          "steps": [
+            "Bei einem Fehler öffne den Eintrag und klicke auf „Korrektur vorschlagen“.",
+            "Gibt es das Modell nicht, nutze „Eintrag vorschlagen“.",
+            "Den Stand siehst du unter „Meine Vorschläge“."
+          ],
+          "notes": [
+            "Ein Administrator prüft jeden Vorschlag und kann ihn ganz oder teilweise annehmen."
+          ],
+          "linkTo": "/proponer-alta-catalogo",
+          "linkLabel": "Modell vorschlagen"
+        }
       ]
-    }
-  ],
-  "faq": [
-    {
-      "id": "crear-vehiculo",
-      "question": "Wie erstelle oder registriere ich ein Fahrzeug?",
-      "keywords": [
-        "crear",
-        "coche",
-        "vehículo",
-        "alta",
-        "añadir",
-        "nuevo",
-        "registrar",
-        "erstellen",
-        "Auto",
-        "Fahrzeug",
-        "anlegen",
-        "hinzufügen",
-        "neu",
-        "registrieren"
-      ],
-      "answerSteps": [
-        "Gehen Sie im Menü zu Fahrzeuge.",
-        "Klicken Sie auf „Fahrzeug hinzufügen“ (oder gehen Sie zur neuen Fahrzeugroute).",
-        "Füllen Sie die erforderlichen und optionalen Felder aus (Typ, Hersteller, Notizen usw.).",
-        "Optional: Fügen Sie Fotos zum Datensatz hinzu.",
-        "Speichern. Sie können Spezifikationen, Komponenten und Zeiten später aus demselben Datensatz vervollständigen."
-      ],
-      "sectionId": "vehiculos",
-      "linkTo": "/vehicles/new",
-      "linkLabel": "Fahrzeug hinzufügen"
     },
     {
-      "id": "api-integracion",
-      "question": "Wo ist der API-Schlüssel für Integrationen?",
-      "keywords": [
-        "api",
-        "clave",
-        "integración",
-        "x-api-key",
-        "header",
-        "Schlüssel",
-        "Integration",
-        "Header"
-      ],
-      "answerSteps": [
-        "Der Integrationsschlüssel befindet sich in Mein Profil, nicht in den Einstellungen.",
-        "Es wird im X-API-Key-Header auf Anfragen gesendet, die von der API dokumentiert werden.",
-        "Wenn Sie den Schlüssel neu generieren, funktioniert der alte nicht mehr: Aktualisieren Sie Skripte und Geräte."
-      ],
-      "sectionId": "perfil",
-      "linkTo": "/profile",
-      "linkLabel": "Zum Profil gehen"
-    },
-    {
-      "id": "registrar-tiempos",
-      "question": "Wie zeichne ich eine Zeitmessung oder eine Runde auf?",
-      "keywords": [
-        "tiempos",
-        "sesión",
-        "vueltas",
-        "cronómetro",
-        "registrar",
-        "carril",
-        "Zeiten",
-        "Sitzung",
-        "Runden",
-        "Stoppuhr",
-        "registrieren",
-        "Spur"
-      ],
-      "answerSteps": [
-        "Es ist hilfreich, die Strecke zuerst unter Schienen und das Fahrzeug zuerst unter Fahrzeuge registrieren zu lassen.",
-        "Gehen Sie zu Zeiten und suchen Sie das passende Fahrzeug und die passende Spur.",
-        "Fügen Sie die Sitzung hinzu oder bearbeiten Sie sie mit Fahrspur-, Rundendaten und was auch immer das Formular verlangt.",
-        "Aus einem Fahrzeugdatensatz (bearbeiten), Registerkarte \"Rundenzeittabelle\", können Sie Sitzungen manuell hinzufügen oder \"Import-Sitzungen\" verwenden, um CSV (einschließlich SmartRace) oder json zu laden; Sitzungen werden diesem Auto direkt zugewiesen."
-      ],
-      "sectionId": "tiempos",
+      "id": "tiempos",
+      "group": "pista",
+      "title": "Zeiten",
+      "description": "Sessions erfassen, importieren und vergleichen.",
       "linkTo": "/timings",
-      "linkLabel": "Gehe zu Zeiten"
+      "linkLabel": "Zu den Zeiten",
+      "articles": [
+        {
+          "id": "registrar-tiempos",
+          "question": "Wie erfasse ich eine Session?",
+          "steps": [
+            "Klicke auf „Neue Session“ auf der Startseite oder im Menü Zeiten.",
+            "Wähle Strecke und Auto. Wir schlagen die zuletzt genutzten vor.",
+            "Trage beste Runde, Gesamtzeit, Runden und Spur ein. Spannung und Einzelrunden sind optional.",
+            "Speichere, und du siehst, ob es ein persönlicher Rekord ist und wie viel du dich verbessert hast."
+          ],
+          "notes": [
+            "Zeiten haben das Format mm:ss.mmm, zum Beispiel 00:08.245.",
+            "Ab drei Einzelrunden berechnen wir auch deine Konstanz."
+          ],
+          "keywords": "rundenzeit training stoppen",
+          "linkTo": "/session",
+          "linkLabel": "Neue Session"
+        },
+        {
+          "id": "leer-tiempos",
+          "question": "Wie lese ich die Seite Zeiten?",
+          "steps": [
+            "„Nach Strecke“ ordnet deine Autos nach bester Runde je Strecke. Eine Zeile fasst Auto, Spur und Rundenzahl zusammen.",
+            "„Letzte Sessions“ zeigt deine jüngsten Fahrten, Tag für Tag.",
+            "Filtere nach Auto, Strecke, Spur oder Zeitraum.",
+            "Öffne eine Zeile, um Verlauf und Aktionen zu sehen."
+          ],
+          "notes": [
+            "Die Position gilt unter deinen eigenen Autos, nicht gegen andere Fahrer."
+          ],
+          "linkTo": "/timings",
+          "linkLabel": "Zu den Zeiten"
+        },
+        {
+          "id": "comparar-sesiones",
+          "question": "Wie vergleiche ich zwei Sessions?",
+          "steps": [
+            "Öffne eine Kombination unter Zeiten und klicke auf „Vergleichen“.",
+            "Wähle die zwei Sessions: Du siehst den Unterschied bei jedem Wert und Runde für Runde.",
+            "„Analyse“ zeigt Entwicklung, Tempo und Konstanz einer einzelnen Session.",
+            "„Setup und Details“ zeigt, welche Teile das Auto an dem Tag hatte."
+          ],
+          "notes": [
+            "Der Vergleich Runde für Runde braucht Sessions mit gespeicherten Runden."
+          ],
+          "linkTo": "/timings",
+          "linkLabel": "Zu den Zeiten"
+        },
+        {
+          "id": "importar-tiempos",
+          "question": "Kann ich Zeiten aus einer Datei importieren?",
+          "steps": [
+            "Klicke unter Zeiten auf „Sessions importieren“. Das geht auch in der „Zeittabelle“ eines Autos.",
+            "Wähle CSV oder JSON und lade die Datei oder füge ihren Inhalt ein. Eine Vorlage steht zum Download bereit.",
+            "Wähle das Auto und, falls die Datei sie nicht enthält, Strecke und Spur.",
+            "Bestätige und prüfe die Hinweise."
+          ],
+          "notes": [
+            "CSV-Dateien aus SmartRace werden unterstützt. Bei mehreren Fahrern markiere nur deine Zeilen.",
+            "Nutzt du SmartRace oft, verbinde es, und die Sessions kommen von selbst."
+          ],
+          "linkTo": "/timings",
+          "linkLabel": "Zu den Zeiten"
+        }
+      ]
     },
     {
-      "id": "circuito-antes-tiempos",
-      "question": "Muss ich den Track vor der Eingabe der Zeiten erstellen?",
-      "keywords": [
-        "circuito",
-        "pista",
-        "antes",
-        "orden",
-        "tiempos",
-        "Strecke",
-        "vorher",
-        "Reihenfolge"
-      ],
-      "answerSteps": [
-        "Ja: Zeitaufzeichnungen bleiben konsistent, wenn die Spur im Abschnitt Spuren vorhanden ist.",
-        "Erstellen Sie die Spur mit Namen, Bahnen und Längen, wenn Sie sie verwenden.",
-        "Sie können es dann bei der Aufzeichnung von Sitzungen und bei Wettbewerben auswählen."
-      ],
-      "sectionId": "circuitos",
+      "id": "circuitos",
+      "group": "pista",
+      "title": "Strecken",
+      "description": "Deine Bahnen mit Spuren und Längen.",
       "linkTo": "/circuits",
-      "linkLabel": "Gehe zu Tracks"
+      "linkLabel": "Zu den Strecken",
+      "articles": [
+        {
+          "id": "crear-circuito",
+          "question": "Wie lege ich eine Strecke an?",
+          "steps": [
+            "Öffne Strecken und lege eine neue an.",
+            "Gib Name, Anzahl der Spuren und Länge jeder Spur in Metern an.",
+            "Speichere. Du kannst sie nun in Sessions und Wettkämpfen wählen."
+          ],
+          "notes": [
+            "Die Länge ist optional, aber ohne sie können wir weder Distanz noch Geschwindigkeit berechnen.",
+            "In „Neue Session“ kannst du auch schnell eine nur mit Namen anlegen."
+          ],
+          "keywords": "bahn spuren länge",
+          "linkTo": "/circuits",
+          "linkLabel": "Zu den Strecken"
+        },
+        {
+          "id": "circuitos-club",
+          "question": "Was sind Club-Strecken?",
+          "steps": [
+            "Das sind gemeinsame Bahnen, die ein Administrator im Tab „Strecken“ des Clubs anlegt.",
+            "Mitglieder erfassen dort ihre Zeiten und erscheinen im Club-Ranking."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Zu den Clubs"
+        }
+      ]
     },
     {
-      "id": "crear-circuito",
-      "question": "Wie erstelle oder bearbeite ich einen Track?",
-      "keywords": [
-        "circuito",
-        "pista",
-        "nuevo",
-        "carriles",
-        "longitud",
-        "Strecke",
-        "neu",
-        "Spuren",
-        "Länge"
-      ],
-      "answerSteps": [
-        "Öffnen Sie Tracks im Menü.",
-        "Erstellen Sie eine neue Spur und geben Sie gegebenenfalls den Namen, die optionale Beschreibung, die Anzahl der Fahrspuren und die Länge pro Fahrspur ein.",
-        "Speichern. Die Strecke kann in Zeiten und beim Erstellen von Wettbewerben verwendet werden."
-      ],
-      "sectionId": "circuitos",
-      "linkTo": "/circuits",
-      "linkLabel": "Gehe zu Tracks"
-    },
-    {
-      "id": "competicion-publica",
-      "question": "Wie teile ich die Registrierung oder den Status für einen Wettbewerb?",
-      "keywords": [
-        "competición",
-        "público",
-        "url",
-        "inscripción",
-        "slug",
-        "compartir",
-        "Wettkampf",
-        "öffentlich",
-        "URL",
-        "Anmeldung",
-        "teilen"
-      ],
-      "answerSteps": [
-        "Erstellen oder öffnen Sie die Veranstaltung in Wettbewerben; jede hat eine Kennung (Slug) in der App.",
-        "Öffentliche URLs existieren für Registrierung, Status und Präsentation, ohne sich auf der Hauptseite anzumelden.",
-        "Teilen Sie den entsprechenden Link mit Fahrern oder Organisatoren, je nach Veranstaltungsablauf."
-      ],
-      "sectionId": "competiciones",
-      "linkTo": "/competitions",
-      "linkLabel": "Zu den Wettbewerben"
-    },
-    {
-      "id": "pilotos-favoritos",
-      "question": "Was sind Lieblingsfahrer und wie setze ich sie in einem Wettbewerb ein?",
-      "keywords": [
-        "favoritos",
-        "pilotos",
-        "habituales",
-        "amigos",
-        "lista",
-        "competición",
-        "slug",
-        "Favoriten",
-        "Fahrer",
-        "Stammfahrer",
-        "Freunde",
-        "Liste"
-      ],
-      "answerSteps": [
-        "Öffnen Sie im Menü «Wettbewerbe» und wählen Sie «Lieblingsfahrer» (Route /Piloten/Favoriten). Registrieren Sie reguläre Fahrer mit Namen, optionalem Standardfahrzeug, Notizen und optional dem öffentlichen Profil-Slug eines anderen Benutzers, um den Link zu validieren.",
-        "Wenn Sie einen Wettbewerb erstellen, können Sie «Bevorzugte Fahrer jetzt hinzufügen» erweitern: Es wird eine Kategorie erstellt (Standard «Allgemein» oder Ihr Name) und ausgewählte Fahrer werden zu bestätigten Teilnehmern, ohne sich nur auf den Registrierungslink zu verlassen.",
-        "Bei Veranstaltungsteilnehmern können Sie \"Aus Favoriten hinzufügen\" in großen Mengen oder den \"Favoriten\" -Modus für einen einzelnen Teilnehmer verwenden. Derselbe Favorit wird nicht dupliziert, wenn er bereits in diesem Wettbewerb registriert ist."
-      ],
-      "sectionId": "competiciones",
-      "linkTo": "/pilots/favorites",
-      "linkLabel": "Zu den bevorzugten Fahrern"
-    },
-    {
-      "id": "cupo-competicion",
-      "question": "Warum kann ich nicht mehr Teilnehmer zu einem Wettbewerb hinzufügen?",
-      "keywords": [
-        "cupo",
-        "plazas",
-        "completo",
-        "límite",
-        "participantes",
-        "añadir",
-        "Kontingent",
-        "Plätze",
-        "voll",
-        "Limit",
-        "Teilnehmer",
-        "hinzufügen"
-      ],
-      "answerSteps": [
-        "Jeder Wettbewerb hat eine maximale Anzahl von Plätzen, die bei der Erstellung definiert werden.",
-        "Bestätigte Teilnehmer können dieses Kontingent nicht überschreiten: Wenn sie erreicht sind, sind \"Teilnehmer hinzufügen\" und \"Aus Favoriten hinzufügen\" deaktiviert.",
-        "Um eine neue Person hinzuzufügen, geben Sie einen Platz frei (z. B. entfernen Sie einen bestätigten Teilnehmer) oder erstellen Sie einen anderen Wettbewerb mit mehr Plätzen."
-      ],
-      "sectionId": "competiciones",
-      "linkTo": "/competitions",
-      "linkLabel": "Zu den Wettbewerben"
-    },
-    {
-      "id": "competicion-tiempos-np-penalizacion",
-      "question": "Wie bearbeite ich Zeiten, markiere NP oder füge Strafen in einem Wettbewerb hinzu?",
-      "keywords": [
-        "competición",
-        "tiempos",
-        "editar",
-        "NP",
-        "no participado",
-        "penalización",
-        "pendientes",
-        "organizador",
-        "ronda",
-        "puntos",
-        "Wettkampf",
-        "Zeiten",
-        "bearbeiten",
-        "nicht teilgenommen",
-        "Strafe",
-        "ausstehend",
-        "Organisator",
-        "Runde",
-        "Punkte"
-      ],
-      "answerSteps": [
-        "Öffnen Sie den Wettbewerb als Organisator und gehen Sie zum Zeitmanagement. In «Nach Runden» hat jede Zeile Aktionen: Bleistift (Bearbeitungszeit), Flag (Strafe in Sekunden), Papierkorb (diesen Rundeneintrag löschen). Tooltips beschreiben jede Aktion.",
-        "Wenn ein Fahrer in dieser Runde noch keine Zeit hat, erscheint er in «Pending this round»: «Times» öffnet das Formular mit ausgewählter Runde und Fahrer; «NP» -Marken haben ohne gültige Zeiten nicht teilgenommen.",
-        "Sie können auch eine neue Zeit oder NP aus dem allgemeinen Formular erfassen; beim Bearbeiten einer vorhandenen Zeit wird der Treiber korrekt ausgewählt.",
-        "NP: Dieser Fahrer erhält 0 Punkte in dieser Runde; die Runde gilt für ihn immer noch als abgeschlossen und andere können Rundenpunkte erhalten, wenn jeder einen Rekord (Zeit oder NP) hat.",
-        "Tabellen zeigen Zeitlücken mit konsistentem Vorzeichen (+ oder -) im Vergleich zu Führenden oder Vorangegangenen, auch wenn sie nach Punkten geordnet sind."
-      ],
-      "sectionId": "competiciones",
-      "linkTo": "/competitions",
-      "linkLabel": "Zu den Wettbewerben"
-    },
-    {
-      "id": "presentacion-proximo-piloto",
-      "question": "Was zeigt der Block «Nächster Fahrer» in der Präsentation oder im Fernsehen?",
-      "keywords": [
-        "presentación",
-        "tv",
-        "próximo piloto",
-        "orden de salida",
-        "broadcast",
-        "obs",
-        "proyector",
-        "modo presentación",
-        "Präsentation",
-        "nächster Fahrer",
-        "Startreihenfolge",
-        "Beamer",
-        "Präsentationsmodus"
-      ],
-      "answerSteps": [
-        "Der Block folgt der Startreihenfolge, die in den Wettbewerbsteilnehmern festgelegt wurde (Spalte «Startreihenfolge»), nicht der Punktewertung.",
-        "Zuerst wird die älteste Runde gewählt, die noch ausstehende Fahrer hat (keine Zeit und kein NP). Wenn jemand nicht in Runde 1 gelaufen ist, bleibt der Block in Runde 1, auch wenn andere in Runde 2 begonnen haben.",
-        "Unter den ausstehenden Fahrern in dieser Runde wird derjenige mit der niedrigsten Startreihenfolge angezeigt; wenn keine explizite Bestellung vorliegt, wird das Registrierungsdatum verwendet.",
-        "«Aktuelle Position: P…» ist die Position der Punkte, die sich von der Startreihenfolge unterscheidet.",
-        "Zugriff: öffentliche Präsentations-URL (`/competitions/presentation/:slug`), TV-Modus (`?tv=1`) oder OBS-Overlays aus dem Event-Links-Hub."
-      ],
-      "sectionId": "competiciones",
-      "linkTo": "/competitions",
-      "linkLabel": "Zu den Wettbewerben"
-    },
-    {
-      "id": "cambiar-contrasena",
-      "question": "Wie ändere ich mein Passwort?",
-      "keywords": [
-        "contraseña",
-        "password",
-        "cuenta",
-        "google",
-        "Passwort",
-        "Konto"
-      ],
-      "answerSteps": [
-        "Gehen Sie zu Einstellungen und öffnen Sie die Registerkarte Konto (Sie können auch?tab=cuenta in der URL verwenden).",
-        "Während Sie eingeloggt sind, können Sie Ihr Passwort festlegen oder ändern, ohne das alte eingeben zu müssen.",
-        "Wenn Sie sich nur mit Google anmelden, können Sie dort ein lokales Passwort festlegen, wenn die App dies zulässt."
-      ],
-      "sectionId": "configuracion",
-      "linkTo": "/settings",
-      "linkLabel": "Gehe zu Einstellungen"
-    },
-    {
-      "id": "discord-telegram",
-      "question": "Wo konfiguriere ich Discord oder Telegram?",
-      "keywords": [
-        "discord",
-        "telegram",
-        "webhook",
-        "notificaciones",
-        "chat id",
-        "Webhook",
-        "Benachrichtigungen",
-        "Chat-ID"
-      ],
-      "answerSteps": [
-        "Benachrichtigungen (Discord-Webhook, Telegramm-Chat-ID) werden in Einstellungen, Registerkarte Benachrichtigungen (?tab=Benachrichtigungen) konfiguriert.",
-        "Mein Profil verfügt über ein Konto und einen API-Schlüssel. Dashboard-Warnungen und der Tagesschwellenwert werden ebenfalls in den Einstellungen angepasst."
-      ],
-      "sectionId": "configuracion",
-      "linkTo": "/settings",
-      "linkLabel": "Gehe zu Einstellungen"
-    },
-    {
-      "id": "inventario-montar",
-      "question": "Wie kann ich ein Inventarteil an einem Fahrzeug abziehen oder installieren?",
-      "keywords": [
-        "inventario",
-        "pieza",
-        "montar",
-        "stock",
-        "repuesto",
-        "Teil",
-        "einbauen",
-        "Bestand",
-        "Ersatzteil"
-      ],
-      "answerSteps": [
-        "Teile zuerst im Bestand mit Kategorie und Menge registrieren.",
-        "Öffnen Sie den Fahrzeugdatensatz (bearbeiten) und verwenden Sie den Ablauf, um ein Teil aus dem Bestand zu installieren, wenn die App es anbietet.",
-        "Bestandsaktualisierungen pro App-Logik beim Installieren oder Entfernen von Komponenten."
-      ],
-      "sectionId": "inventario",
-      "linkTo": "/inventory",
-      "linkLabel": "Gehe zum Inventar"
-    },
-    {
-      "id": "busqueda-rapida",
-      "question": "Gibt es eine Schnellsuche in der App?",
-      "keywords": [
-        "buscar",
-        "búsqueda",
-        "atajo",
-        "teclado",
-        "comando",
-        "suchen",
-        "Suche",
-        "Tastenkürzel",
-        "Tastatur",
-        "Befehl"
-      ],
-      "answerSteps": [
-        "Die obere Leiste bietet eine schnelle Suche nach Fahrzeugen, Spuren, Inventar und mehr.",
-        "Auf dem Desktop wird die Tastenkombination (z. B. Strg+K oder Cmd+K auf dem Mac) normalerweise neben dem Suchfeld angezeigt.",
-        "Öffnen Sie es, geben Sie es ein und wählen Sie ein Ergebnis aus, um zu diesem Bildschirm zu gelangen."
-      ],
-      "sectionId": "inicio",
-      "linkTo": "/dashboard",
-      "linkLabel": "Zur Startseite"
-    },
-    {
-      "id": "exportar-vehiculos",
-      "question": "Kann ich die Fahrzeugliste exportieren?",
-      "keywords": [
-        "exportar",
-        "csv",
-        "excel",
-        "descargar",
-        "lista",
-        "exportieren",
-        "herunterladen",
-        "Liste"
-      ],
-      "answerSteps": [
-        "In Fahrzeuge können Sie unter Berücksichtigung aktiver Filter und Paginierung exportieren.",
-        "Passen Sie die Filter zuerst an, wenn Sie nur eine Teilmenge der Sammlung möchten.",
-        "Der Export spiegelt wider, was Sie gemäß den auf dem Bildschirm festgelegten Limits sehen."
-      ],
-      "sectionId": "vehiculos",
-      "linkTo": "/vehicles",
-      "linkLabel": "Gehe zu Fahrzeuge"
-    },
-    {
-      "id": "importar-vehiculos",
-      "question": "Wie importiere ich Fahrzeuge aus Excel oder CSV?",
-      "keywords": [
-        "importar",
-        "vehículos",
-        "excel",
-        "csv",
-        "xlsx",
-        "hoja",
-        "mapeo",
-        "columnas",
-        "vista previa",
-        "duplicados",
-        "plantilla",
-        "Fahrzeuge",
-        "Blatt",
-        "Spalten",
-        "Vorlage"
-      ],
-      "answerSteps": [
-        "Öffnen Sie Fahrzeuge und klicken Sie auf „Importieren“ (neben „CSV exportieren“). Wählen Sie eine unterstützte CSV- oder Excel-Datei. Wenn die Arbeitsmappe mehrere Blätter enthält, geben Sie den Blattindex (Excel) an.",
-        "Der Assistent erkennt Zeilen und Kopfzeilen auch bei leeren Zeilen über oder leeren Spalten; Spaltenbuchstaben (A, B, C…) stimmen bei der Zuordnung mit Excel oder Zahlen überein.",
-        "Überprüfen oder Anpassen der Zuordnung: Welche Dateispalten werden nach Modell, Marke, Typ, Datum, Referenz usw. zugeordnet? Sie können Spalten auf «Ignorieren» setzen. In der Zuordnung sind nur Marke und Modell erforderlich; der Rest ist optional.",
-        "Überprüfen Sie die Vorschau: Sie wird aktualisiert, wenn sich die Zuordnung ändert. Wähle aus, wie Duplikate im Vergleich zu deiner Sammlung behandelt werden sollen (Überspringen, Importieren oder Aktualisieren), und bestätige dies.",
-        "Über den Typ: Im Handbuch ist der Formulartyp \"Formular hinzufügen\" erforderlich; beim Import ist dies nicht der Fall. Wenn nicht zugeordnet oder leer, vervollständigen Sie den Typ, indem Sie den Datensatz nach dem Import bearbeiten. Kauftermine und Erscheinungsjahr akzeptieren mehrere Formate (ISO, europäisch, Excel seriell) und speichern im App-Format.",
-        "Siehe Abschnitt Fahrzeuge der Hilfe für Formatdetails und den vollständigen Ablauf."
-      ],
-      "sectionId": "vehiculos",
-      "linkTo": "/vehicles",
-      "linkLabel": "Gehe zu Fahrzeuge"
-    },
-    {
-      "id": "importar-tiempos",
-      "question": "Kann ich Rundenzeiten importieren?",
-      "keywords": [
-        "importar",
-        "tiempos",
-        "csv",
-        "json",
-        "smartrace",
-        "pegar",
-        "ficha",
-        "sesiones",
-        "Zeiten",
-        "einfügen",
-        "Stammdaten",
-        "Sitzungen"
-      ],
-      "answerSteps": [
-        "Ja. Klicken Sie in Times auf \"Sitzungen importieren\": Wählen Sie CSV oder json, laden Sie die Vorlage bei Bedarf herunter, fügen Sie Text ein oder wählen Sie eine Datei aus. Wählen Sie das Fahrzeug aus, dem Sitzungen zugeordnet werden sollen (es sei denn, CSV/JSON enthält vehicle_id pro Zeile oder Objekt).",
-        "Auf dem Fahrzeugdatensatz, Registerkarte «Rundenzeittabelle», gibt es auch «Import-Sitzungen» mit dem gleichen Ablauf (benutzerdefinierte CSV, SmartRace oder json); das Auto ist fixiert und die Sitzungen werden für dieses Fahrzeug gespeichert.",
-        "Mit SmartRace CSV mit mehreren Treibern können Sie Zeilen zum Importieren auswählen. Wenn Spur oder Spur fehlt, wählen Sie aus Ihren registrierten Spuren. Das Sitzungsauto in SmartRace ist das, das Sie in der Modal- und nicht in der Exportspalte \"Auto\" auswählen.",
-        "Lassen Sie Tracks unter Tracks erstellen, die Sie verwenden werden, und überprüfen Sie Fehler vom Assistenten, bevor Sie sie schließen."
-      ],
-      "sectionId": "tiempos",
-      "linkTo": "/timings",
-      "linkLabel": "Gehe zu Zeiten"
-    },
-    {
-      "id": "licencia-srm",
-      "question": "Was ist die Slot Race Manager-Lizenz und wo sehe ich sie?",
-      "keywords": [
-        "licencia",
-        "slot race",
-        "srm",
-        "escritorio",
-        "instalaciones",
-        "Lizenz",
-        "Desktop",
-        "Installationen"
-      ],
-      "answerSteps": [
-        "In Mein Profil können Sie die Lizenzinformationen von Slot Race Manager und die damit verbundenen Desktop-Installationen anzeigen.",
-        "Der API-Schlüssel für Integrationen mit dem X-API-Key-Header wird ebenfalls in Mein Profil verwaltet.",
-        "Dashboard-Warn- und Benachrichtigungseinstellungen befinden sich in den Einstellungen."
-      ],
-      "sectionId": "perfil",
+      "id": "apps",
+      "group": "pista",
+      "title": "Apps und Verbindungen",
+      "description": "Slot Lap Timer, Slot Race Manager, SmartRace und KI-Assistenten.",
       "linkTo": "/profile",
-      "linkLabel": "Zum Profil gehen"
+      "linkLabel": "Zu meinem Profil",
+      "articles": [
+        {
+          "id": "api-integracion",
+          "question": "Wo ist mein API-Key und wofür ist er?",
+          "steps": [
+            "Öffne Mein Profil und suche „Integrations-API-Key“.",
+            "Kopiere ihn und füge ihn in die App ein, die du verbinden willst.",
+            "Du kannst zusätzliche benannte Schlüssel erstellen und einzeln widerrufen."
+          ],
+          "notes": [
+            "Teile ihn nicht: Er gibt Zugriff auf deine Daten. Wird er bekannt, klicke auf „Neu erzeugen“, und der alte funktioniert nicht mehr."
+          ],
+          "keywords": "schlüssel token integration",
+          "linkTo": "/profile",
+          "linkLabel": "Zu meinem Profil"
+        },
+        {
+          "id": "slot-lap-timer",
+          "question": "Was ist Slot Lap Timer?",
+          "steps": [
+            "Unsere mobile App: Sie zählt Runden mit der Kamera, ganz ohne Sensoren.",
+            "Lade sie im App Store und melde dich mit deinem Konto an.",
+            "Wähle Auto, Strecke und Spur, platziere das Handy über der Ziellinie und fahr los. Am Ende wird die Session in dein Konto geladen."
+          ],
+          "notes": [
+            "Vorerst gibt es sie nur für das iPhone. Die Android-Version ist noch nicht erschienen.",
+            "Geführtes Training, im Zeiten-Tab des Autos, erfordert Premium in der App.",
+            "Ohne Verbindung speichert sie die Session und sendet sie später."
+          ],
+          "keywords": "handy kamera android iphone ios app store descargar download",
+          "linkTo": "https://apps.apple.com/es/app/slotdatabase-lap-timer/id6780852806",
+          "linkLabel": "Im App Store ansehen"
+        },
+        {
+          "id": "slot-race-manager",
+          "question": "Was ist Slot Race Manager (DS-200)?",
+          "steps": [
+            "Das Windows-Programm für Clubs und Bahnen mit DS-200-Zeitmessung: Training, Läufe, Wertung und TV-Anzeige.",
+            "Es läuft ohne Internet. Verknüpfst du dein Konto, werden die Zeiten auf die Website geladen.",
+            "Lizenz und Computer siehst du in Mein Profil, Tab „Lizenz“."
+          ],
+          "notes": [
+            "Die Lizenz gilt für bis zu 3 Computer. Um einen freizugeben, kontaktiere den Support."
+          ],
+          "keywords": "ds200 srm lizenz windows",
+          "linkTo": "/slot-race-manager",
+          "linkLabel": "Slot Race Manager kennenlernen"
+        },
+        {
+          "id": "smartrace",
+          "question": "Wie verbinde ich SmartRace?",
+          "steps": [
+            "Klicke in Mein Profil auf „SmartRace verbinden“ und kopiere die URL.",
+            "Öffne in SmartRace Einstellungen › Data Interface, aktiviere es und füge die vollständige URL ein.",
+            "Aktiviere die Ereignisse Lap, Event und Miscellaneous und fahr wie gewohnt.",
+            "Öffne beim ersten Mal die empfangenen Sessions und ordne jedem Auto eines aus deiner Garage zu. Danach speichern sie sich von selbst."
+          ],
+          "notes": [
+            "Du brauchst das Data Interface von SmartRace, enthalten im Champions Club.",
+            "Die URL wird nur beim Erstellen angezeigt. Gehört ein Auto einem anderen Fahrer, markiere es als nicht deines."
+          ],
+          "linkTo": "/integrations/smartrace",
+          "linkLabel": "SmartRace-Sessions ansehen"
+        },
+        {
+          "id": "asistentes-ia",
+          "question": "Kann ich Claude oder ChatGPT nach meiner Garage fragen?",
+          "steps": [
+            "Füge in deinem Assistenten einen Connector mit der Adresse https://www.slotdatabase.es/mcp hinzu.",
+            "Bestätige den Lesezugriff mit deinem Konto.",
+            "Frage nach Autos, Zeiten, Wartung, Inventar oder Wettkämpfen."
+          ],
+          "notes": [
+            "Nur Lesezugriff: Er kann in deinem Konto nichts ändern oder löschen.",
+            "Den Zugriff entziehst du jederzeit in Mein Profil unter „Lese-Verbindungen“."
+          ],
+          "keywords": "mcp ki",
+          "linkTo": "/developers",
+          "linkLabel": "Dokumentation"
+        }
+      ]
     },
     {
-      "id": "filtros-vehiculos",
-      "question": "Werden Filter in Fahrzeugen gespeichert?",
-      "keywords": [
-        "filtros",
-        "guardar",
-        "navegador",
-        "tabla",
-        "cuadrícula",
-        "Filter",
-        "speichern",
-        "Browser",
-        "Tabelle",
-        "Raster"
-      ],
-      "answerSteps": [
-        "Fahrzeuglistenfilter werden in diesem Browser für Ihren nächsten Besuch gespeichert.",
-        "Sie können die Raster- oder Tabellenansicht wechseln und nach Hersteller, Typ, Museum/Werkstatt usw. filtern.",
-        "Der Export berücksichtigt aktive Filter."
-      ],
-      "sectionId": "vehiculos",
-      "linkTo": "/vehicles",
-      "linkLabel": "Gehe zu Fahrzeuge"
+      "id": "competiciones",
+      "group": "carreras",
+      "title": "Wettkämpfe",
+      "description": "Ein Rennen organisieren, von der Anmeldung bis zum Podium.",
+      "linkTo": "/competitions",
+      "linkLabel": "Zu den Wettkämpfen",
+      "articles": [
+        {
+          "id": "crear-competicion",
+          "question": "Wie organisiere ich einen Wettkampf?",
+          "steps": [
+            "Lege einen neuen Wettkampf an und folge den vier Schritten: Daten, Format, Anmeldung und Fahrer.",
+            "Ergänze unter „Vorbereitung“ Teilnehmer, Kategorien und Punkteregeln. Eine Liste zeigt, was fehlt.",
+            "Klicke auf „Veröffentlichen“, um die Anmeldung zu öffnen.",
+            "Wenn alle bereit sind, klicke auf „Rennen starten“.",
+            "Erfasse die Zeiten unter „Rennen“ und klicke am Ende auf „Schließen“."
+          ],
+          "notes": [
+            "Wiederholst du ein Format, nutze „Duplizieren“ unter „Weitere Aktionen“: Es kopiert Einstellungen, Kategorien, Regeln und auf Wunsch die Fahrer.",
+            "Ein geschlossener Wettkampf lässt sich wieder öffnen."
+          ],
+          "keywords": "rennen event turnier wettbewerb",
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "inscripciones",
+          "question": "Wie melden sich die Fahrer an?",
+          "steps": [
+            "Veröffentliche den Wettkampf und kopiere unter „Weitere Aktionen“ den Anmeldelink.",
+            "Jeder Fahrer füllt das Formular aus. Ein Konto ist nicht nötig.",
+            "Prüfe die Anfragen unter „Anmeldungen“ und nimm sie an oder lehne sie ab."
+          ],
+          "notes": [
+            "Sind keine Plätze frei, kommt der Fahrer auf die Warteliste.",
+            "Wir senden eine E-Mail bei angenommener Anmeldung, bei Aufnahme in die Warteliste und bei Veröffentlichung der Ergebnisse."
+          ],
+          "keywords": "formular link",
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "pilotos-favoritos",
+          "question": "Wie füge ich immer dieselben Fahrer hinzu?",
+          "steps": [
+            "Speichere sie unter Wettkämpfe › Lieblingspiloten, auf Wunsch mit ihrem üblichen Auto.",
+            "Wähle sie beim Anlegen eines Wettkampfs im Schritt „Fahrer“.",
+            "In einem bestehenden nutze „Aus Favoriten hinzufügen“."
+          ],
+          "notes": [
+            "Deine Liste ist privat.",
+            "Gehört der Wettkampf zu einem Club, kannst du auch Mitglieder ohne Konto hinzufügen."
+          ],
+          "linkTo": "/pilots/favorites",
+          "linkLabel": "Zu den Lieblingspiloten"
+        },
+        {
+          "id": "cupo-competicion",
+          "question": "Warum kann ich keine weiteren Fahrer hinzufügen?",
+          "steps": [
+            "Prüfe die Plätze: Sind sie voll, erhöhe sie vor dem Start in den Einstellungen oder entferne einen Teilnehmer.",
+            "Läuft das Rennen schon oder ist es geschlossen, ist die Teilnehmerliste gesperrt."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "competicion-tiempos-np-penalizacion",
+          "question": "Wie erfasse ich Zeiten, Nichtantritte und Strafen?",
+          "steps": [
+            "Unter „Rennen“ schlägt die Karte „Als Nächstes auf der Strecke“ den nächsten Fahrer vor.",
+            "Du kannst auch ein leeres Feld im Raster anklicken, um die Zeit zu erfassen, oder ein grünes, um sie zu korrigieren.",
+            "Fährt jemand die Runde nicht, markiere ihn als nicht teilgenommen: 0 Punkte.",
+            "Für eine Strafe bearbeite sie und gib die Sekunden an. Sie werden zur Gesamtzeit addiert."
+          ],
+          "notes": [
+            "Die Startreihenfolge änderst du unter Teilnehmer."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "arbitro",
+          "question": "Kann jemand anderes die Zeiten erfassen?",
+          "steps": [
+            "Aktiviere unter „Rennen“ den „Schiedsrichter-Link“ und teile ihn.",
+            "Wer ihn öffnet, kann ohne Konto Zeiten und Strafen erfassen."
+          ],
+          "notes": [
+            "Jeder mit dem Link kann ihn nutzen. Wird er bekannt, erzeuge ihn neu oder deaktiviere ihn."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "puntos-clasificacion",
+          "question": "Wie wird die Wertung berechnet?",
+          "steps": [
+            "Lege die Punkte unter „Vorbereitung“ › „Regeln“ fest oder wende eine Vorlage an.",
+            "Punkte gibt es pro Runde oder am Ende. Dazu kommen ein Bonus für die beste Runde und Power-Stage-Runden.",
+            "Bei Punktgleichheit liegt vorn, wer mehr Runden gefahren ist, danach die geringere Gesamtzeit."
+          ],
+          "notes": [
+            "Regeln lassen sich nicht mehr ändern, sobald Zeiten erfasst sind."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "ajustes-bloqueados",
+          "question": "Kann ich die Einstellungen nach dem Start ändern?",
+          "steps": [
+            "Normalerweise nicht: Plätze, Runden, Strecke und Format werden beim Start gesperrt.",
+            "Im Notfall (zum Beispiel bei einer defekten Spur) öffne die Einstellungen und klicke auf „Einstellungen entsperren“.",
+            "Gib den Grund an. Er wird mit deinem Benutzer und der Uhrzeit gespeichert."
+          ],
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "presentacion-proximo-piloto",
+          "question": "Wie zeige ich die Wertung auf einem Fernseher?",
+          "steps": [
+            "Klicke unter „Weitere Aktionen“ auf „TV-Modus öffnen“ und zieh das Fenster auf den Bildschirm.",
+            "Damit alle auf dem Handy folgen können, teile den Link zur Wertung."
+          ],
+          "notes": [
+            "Die Anzeige des nächsten Fahrers folgt der Startreihenfolge, nicht der Wertung: Sie zeigt, wer in der ältesten offenen Runde noch fehlt."
+          ],
+          "keywords": "bildschirm beamer obs",
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
+          "id": "exportar-resultados",
+          "question": "Wie teile ich die Ergebnisse?",
+          "steps": [
+            "Lade unter „Ergebnisse“ die Wertung als CSV, Excel oder PDF herunter.",
+            "„Für Social Media“ erstellt ein Bild als Story oder Beitrag, fertig zum Teilen."
+          ],
+          "notes": [
+            "Fehlen Zeiten, ist das PDF als vorläufig gekennzeichnet.",
+            "Gehört der Wettkampf zu einem Club mit Logo, erscheint es im Bild."
+          ],
+          "keywords": "instagram whatsapp bild",
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        }
+      ]
     },
     {
-      "id": "mantenimiento-coche",
-      "question": "Wo erfasse ich die Wartung eines Autos?",
-      "keywords": [
-        "mantenimiento",
-        "revision",
-        "historial",
-        "ficha",
-        "Wartung",
-        "Inspektion",
-        "Verlauf",
-        "Stammdaten"
-      ],
-      "answerSteps": [
-        "Öffnen Sie das Fahrzeug von Vehicles und geben Sie seinen detaillierten Datensatz ein.",
-        "Der Datensatz enthält Abschnitte für die Wartung und Komponenten, die von der App angezeigt werden.",
-        "Zeiten und Wartung können mit der Leistungsentwicklung zusammenhängen."
-      ],
-      "sectionId": "vehiculos",
-      "linkTo": "/vehicles",
-      "linkLabel": "Gehe zu Fahrzeuge"
+      "id": "ligas",
+      "group": "carreras",
+      "title": "Ligen",
+      "description": "Mehrere Rennen, eine Gesamtwertung.",
+      "linkTo": "/leagues",
+      "linkLabel": "Zu den Ligen",
+      "articles": [
+        {
+          "id": "crear-liga",
+          "question": "Wie erstelle ich eine Liga?",
+          "steps": [
+            "Lege unter Wettkämpfe › Ligen die Liga an und gib ihr einen Namen.",
+            "Wähle, ob alle Rennen dieselben Punkteregeln haben oder jedes eigene.",
+            "Für Streichergebnisse gib an, wie viele Rennen zählen.",
+            "Verknüpfe deine Wettkämpfe und veröffentliche die Liga, um Anmeldung und Wertung zu teilen."
+          ],
+          "notes": [
+            "Haben die Rennen schon Fahrer, kannst du sie als Liga-Teilnehmer importieren.",
+            "Ein Teil dieser Seite ist vorerst nur auf Spanisch."
+          ],
+          "keywords": "meisterschaft saison",
+          "linkTo": "/leagues",
+          "linkLabel": "Zu den Ligen"
+        },
+        {
+          "id": "clasificacion-liga",
+          "question": "Welche Rennen zählen für die Gesamtwertung?",
+          "steps": [
+            "Geschlossene zählen immer. Veröffentlichte oder laufende nur, wenn schon Zeiten da sind.",
+            "Mit Streichergebnissen zählen die besten Ergebnisse jedes Fahrers, die übrigen sind durchgestrichen."
+          ],
+          "notes": [
+            "DNS (nicht gestartet) und DSQ (disqualifiziert) geben 0 Punkte und können gestrichen werden. Ein Strich bedeutet, dass der Fahrer nicht dabei war."
+          ],
+          "linkTo": "/leagues",
+          "linkLabel": "Zu den Ligen"
+        },
+        {
+          "id": "ajustar-puntos",
+          "question": "Kann ich Punkte von Hand korrigieren?",
+          "steps": [
+            "Öffne die Wertung und klicke auf das Feld des Fahrers bei diesem Rennen.",
+            "Markiere DNS oder DSQ, oder gib die offiziellen Punkte und den Grund ein."
+          ],
+          "notes": [
+            "Die Korrektur hat Vorrang vor der Berechnung. Entfernst du sie, gilt wieder der automatische Wert."
+          ],
+          "linkTo": "/leagues",
+          "linkLabel": "Zu den Ligen"
+        }
+      ]
     },
     {
-      "id": "alertas-dashboard",
-      "question": "Was sind Benachrichtigungen oder ausstehende Posten auf der Startseite?",
-      "keywords": [
-        "alertas",
-        "pendientes",
-        "días",
-        "circuito",
-        "dashboard",
-        "Warnungen",
-        "ausstehend",
-        "Tage",
-        "Strecke"
-      ],
-      "answerSteps": [
-        "In den Einstellungen können Sie einen Schwellenwert von Tagen ohne Sitzung auf Ihrem üblichen Track festlegen.",
-        "Dieser Wert speist den Block \"Pending\" und \"Alerts\" im Home-Panel.",
-        "Nachdem Sie den Schwellenwert geändert haben, laden Sie Home neu, um die aktualisierten Kriterien anzuzeigen."
-      ],
-      "sectionId": "configuracion",
-      "linkTo": "/settings",
-      "linkLabel": "Gehe zu Einstellungen"
+      "id": "clubes",
+      "group": "carreras",
+      "title": "Clubs",
+      "description": "Mitglieder, Pinnwand, Kalender, Strecken und Rankings.",
+      "linkTo": "/clubs",
+      "linkLabel": "Zu den Clubs",
+      "articles": [
+        {
+          "id": "crear-club",
+          "question": "Wie gründe ich einen Club und hole Leute dazu?",
+          "steps": [
+            "Lege unter Clubs den Club an und bearbeite seine öffentliche Seite: Beschreibung und Logo.",
+            "Klicke auf „Einladen“, um einen Einladungslink zu kopieren, und verschicke ihn.",
+            "Wähle, wie man beitritt: nur mit Einladung, frei oder mit Zustimmung eines Administrators."
+          ],
+          "notes": [
+            "Jeder Einladungslink läuft nach 14 Tagen ab.",
+            "Anfragen nimmst du im Tab „Mitglieder“ an oder lehnst sie ab."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Zu den Clubs"
+        },
+        {
+          "id": "unirse-club",
+          "question": "Wie trete ich einem Club bei?",
+          "steps": [
+            "Mit Einladungslink: Öffne ihn angemeldet, und du bist dabei.",
+            "Ohne: Öffne die öffentliche Seite des Clubs. Je nach Club kannst du sofort beitreten, eine Anfrage senden oder brauchst eine Einladung."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Zu den Clubs"
+        },
+        {
+          "id": "miembros-sin-cuenta",
+          "question": "Und wenn ein Mitglied kein Konto hat?",
+          "steps": [
+            "Füge unter „Mitglieder“ ein Mitglied ohne Konto hinzu.",
+            "Erfasse seine Zeiten und nimm es in Club-Wettkämpfe auf.",
+            "Registriert es sich später, verknüpfe das Konto, und die Zeiten werden zusammengeführt."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Zu den Clubs"
+        },
+        {
+          "id": "calendario-club",
+          "question": "Was kann ich für die Mitglieder veröffentlichen?",
+          "steps": [
+            "An der „Pinnwand“: Mitteilungen mit Links oder PDF-Dokumenten.",
+            "Im „Kalender“: Rennen und Treffen. Jeder Termin lässt sich in Google Calendar übernehmen oder als .ics laden.",
+            "Unter „Strecken“: die Bahnen des Clubs und ihr Ranking. Du entscheidest, ob es öffentlich sichtbar ist."
+          ],
+          "notes": [
+            "Club-Wettkämpfe mit Datum kommen automatisch in den Kalender."
+          ],
+          "linkTo": "/clubs",
+          "linkLabel": "Zu den Clubs"
+        }
+      ]
     },
     {
-      "id": "datos-no-cargan",
-      "question": "Daten oder Diagramme werden nicht richtig geladen. Was soll ich tun?",
-      "keywords": [
-        "error",
-        "carga",
-        "conexión",
-        "vacío",
-        "gráficos"
-      ],
-      "answerSteps": [
-        "Überprüfen Sie Ihre Internetverbindung; das Dashboard kombiniert mehrere Serveranfragen.",
-        "Laden Sie die Seite neu und stellen Sie sicher, dass Sie die neueste App-Version verwenden.",
-        "Wenn das Problem weiterhin besteht, melden Sie sich ab und wieder an, falls das Token abgelaufen ist."
-      ],
-      "sectionId": "inicio",
+      "id": "ficha-publica",
+      "group": "carreras",
+      "title": "Öffentliches Fahrerprofil",
+      "description": "Deine Seite für Autos, Zeiten und Ergebnisse.",
+      "linkTo": "/profile/public",
+      "linkLabel": "Öffentliches Profil einrichten",
+      "articles": [
+        {
+          "id": "activar-ficha",
+          "question": "Wie aktiviere ich mein öffentliches Profil?",
+          "steps": [
+            "Klicke in Mein Profil auf „Öffentliches Profil einrichten“.",
+            "Aktiviere es, wähle deine Adresse und schreibe eine Vorstellung.",
+            "Speichere und teile den Link."
+          ],
+          "notes": [
+            "Solange du es nicht aktivierst, kann es niemand sehen."
+          ],
+          "linkTo": "/profile/public",
+          "linkLabel": "Öffentliches Profil einrichten"
+        },
+        {
+          "id": "privacidad-ficha",
+          "question": "Was sehen andere und was nicht?",
+          "steps": [
+            "Wähle unter „Bereiche“, was gezeigt wird: Sammlung, Bestzeiten, Erfolge, Clubs…",
+            "Entscheide unter „Garage“ für jedes Auto, ob es erscheint, seine Zeiten zeigt und hervorgehoben wird.",
+            "Wähle unter „Wettbewerbe“, welche kommenden Rennen zu sehen sind."
+          ],
+          "notes": [
+            "Du kannst auch festlegen, was mit künftig hinzugefügten Autos passiert."
+          ],
+          "linkTo": "/profile/public",
+          "linkLabel": "Öffentliches Profil einrichten"
+        }
+      ]
+    },
+    {
+      "id": "inicio",
+      "group": "cuenta",
+      "title": "Start und Hinweise",
+      "description": "Was die Startseite zeigt und wie dich die App benachrichtigt.",
       "linkTo": "/dashboard",
-      "linkLabel": "Zur Startseite"
+      "linkLabel": "Zum Start",
+      "articles": [
+        {
+          "id": "para-hoy",
+          "question": "Was ist die Aufgabenliste auf der Startseite?",
+          "steps": [
+            "Sie zeigt, was deine Aufmerksamkeit braucht: Rennen mit offenen Zeiten, Wartungen, knappe Teile und Autos, die lange nicht gefahren sind.",
+            "Klicke auf einen Eintrag, um direkt dorthin zu gelangen.",
+            "In den Einstellungen änderst du, nach wie vielen Tagen ohne Fahrt ein Hinweis erscheint."
+          ],
+          "keywords": "dashboard aufgaben",
+          "linkTo": "/dashboard",
+          "linkLabel": "Zum Start"
+        },
+        {
+          "id": "graficos-inicio",
+          "question": "Woher kommen die Zahlen und Diagramme?",
+          "steps": [
+            "Die Investition addiert den Preis deiner Autos und ihrer Modifikationen.",
+            "Die Aktivität stammt aus deinen Sessions. Die mittlere Wertsteigerung zeigt, wie stark die Kosten eines Autos durch seine Modifikationen steigen."
+          ],
+          "notes": [
+            "Je vollständiger deine Fahrzeugseiten, desto nützlicher ist die Startseite."
+          ],
+          "linkTo": "/dashboard",
+          "linkLabel": "Zum Start"
+        },
+        {
+          "id": "busqueda-rapida",
+          "question": "Gibt es eine Suche für die ganze App?",
+          "steps": [
+            "Klicke auf das Suchfeld in der oberen Leiste oder drücke Strg+K (Cmd+K am Mac).",
+            "Gib ein Auto, eine Strecke oder ein Teil ein und wähle das Ergebnis."
+          ],
+          "keywords": "tastenkürzel"
+        },
+        {
+          "id": "discord-telegram",
+          "question": "Wie erhalte ich Hinweise über Discord oder Telegram?",
+          "steps": [
+            "Öffne in den Einstellungen „Benachrichtigungen“.",
+            "Füge den Webhook deines Discord-Kanals oder deine Telegram-Chat-ID ein. Wie du sie bekommst, steht auf derselben Seite.",
+            "Speichere und klicke auf „Test senden“."
+          ],
+          "notes": [
+            "Du erhältst eine Zusammenfassung, wenn eine App Zeiten hochlädt, und auf Wunsch eine wöchentliche."
+          ],
+          "linkTo": "/settings?tab=notifications",
+          "linkLabel": "Benachrichtigungen einrichten"
+        }
+      ]
     },
     {
-      "id": "diferencia-perfil-settings",
-      "question": "Was ist der Unterschied zwischen Profil und Einstellungen?",
-      "keywords": [
-        "perfil",
-        "configuración",
-        "diferencia",
-        "api",
-        "alertas",
-        "Unterschied",
-        "Warnungen"
-      ],
-      "answerSteps": [
-        "Mein Profil: E-Mail, API-Schlüssel (X-API-Key-Header), Slot Race Manager-Lizenz und ähnliche Integrationen.",
-        "Einstellungen: Dashboard-Warnungen, Tagesschwelle, Discord, Telegramm und Konto-Registerkarte (Passwort).",
-        "Regenerieren Sie den API-Schlüssel nur aus dem Profil, nicht aus den Einstellungen."
-      ],
-      "sectionId": "perfil",
-      "linkTo": "/profile",
-      "linkLabel": "Zum Profil gehen"
+      "id": "configuracion",
+      "group": "cuenta",
+      "title": "Konto und Einstellungen",
+      "description": "Passwort, Sprache, Neuigkeiten und Kontolöschung.",
+      "linkTo": "/settings",
+      "linkLabel": "Zu den Einstellungen",
+      "articles": [
+        {
+          "id": "diferencia-perfil-settings",
+          "question": "Was steht in Mein Profil und was in den Einstellungen?",
+          "steps": [
+            "Mein Profil: API-Key, SmartRace, Verbindungen, öffentliches Profil und Lizenz für Slot Race Manager.",
+            "Einstellungen: Sprache, Hinweise der Startseite, Discord, Telegram und Passwort."
+          ],
+          "linkTo": "/profile",
+          "linkLabel": "Zu meinem Profil"
+        },
+        {
+          "id": "cambiar-contrasena",
+          "question": "Wie ändere ich mein Passwort?",
+          "steps": [
+            "Öffne in den Einstellungen „Konto“.",
+            "Gib das neue zweimal ein und speichere. Das alte ist nicht nötig."
+          ],
+          "notes": [
+            "Meldest du dich mit Google oder Apple an, kannst du hier ein Passwort anlegen."
+          ],
+          "linkTo": "/settings?tab=cuenta",
+          "linkLabel": "Zum Konto"
+        },
+        {
+          "id": "novedades",
+          "question": "Wo sehe ich, was sich in der App geändert hat?",
+          "steps": [
+            "Öffne in deinem Benutzermenü „Neuigkeiten“.",
+            "Auch die Glocke meldet, wenn es etwas Neues gibt."
+          ],
+          "linkTo": "/changelog",
+          "linkLabel": "Neuigkeiten ansehen"
+        },
+        {
+          "id": "datos-no-cargan",
+          "question": "Etwas lädt nicht richtig. Was tun?",
+          "steps": [
+            "Prüfe deine Verbindung und lade die Seite neu.",
+            "Erscheint ein Hinweis auf eine neue Version, nimm ihn an, um zu aktualisieren.",
+            "Bleibt es dabei, melde dich ab und wieder an."
+          ],
+          "notes": [
+            "Hilft das nicht, schreib uns über Kontakt in der Fußzeile."
+          ],
+          "keywords": "fehler support"
+        },
+        {
+          "id": "eliminar-cuenta",
+          "question": "Wie lösche ich mein Konto?",
+          "steps": [
+            "Öffne in den Einstellungen „Konto“ und klicke auf die Schaltfläche zum Löschen."
+          ],
+          "notes": [
+            "Deine Autos, Zeiten und zugehörigen Daten werden endgültig gelöscht. Exportiere vorher, was du behalten willst."
+          ],
+          "keywords": "entfernen kündigen",
+          "linkTo": "/settings?tab=cuenta",
+          "linkLabel": "Zum Konto"
+        }
+      ]
+    },
+    {
+      "id": "catalogo-admin",
+      "group": "cuenta",
+      "adminOnly": true,
+      "title": "Verwaltung",
+      "description": "Nur für Administratoren sichtbar.",
+      "linkTo": "/admin/slot-catalog",
+      "linkLabel": "Zum Katalog (Admin)",
+      "articles": [
+        {
+          "id": "admin-catalogo",
+          "question": "Wie pflege ich den Katalog?",
+          "steps": [
+            "Lege im Slot-Katalog (Admin) Einträge an oder bearbeite sie, samt alternativer Referenzen und technischer Daten.",
+            "Importiere gesammelt aus CSV oder Excel. Ein Duplikat ist dieselbe Referenz mit derselben Marke.",
+            "Prüfe Vorschläge der Nutzer in den Warteschlangen: Einzelne Felder lassen sich annehmen oder ablehnen.",
+            "Sieh dir die nicht gefundenen Barcodes an, um Lücken zu erkennen."
+          ],
+          "linkTo": "/admin/slot-catalog",
+          "linkLabel": "Zum Katalog (Admin)"
+        },
+        {
+          "id": "admin-metricas",
+          "question": "Was gibt es in den Metriken?",
+          "steps": [
+            "Vier Tabs: Übersicht, Nutzer, Katalog und System.",
+            "Unter Katalog siehst du, welche Modelle der Nutzer noch keinen Eintrag haben, und kannst ihn dort anlegen."
+          ],
+          "linkTo": "/admin/dashboard",
+          "linkLabel": "Zu den Metriken"
+        }
+      ]
     }
   ]
 }
