@@ -14,6 +14,7 @@ const GUIDE_FILES = {
   es: 'guide-data.json',
   en: 'guide-data.en.json',
   de: 'guide-data.de.json',
+  it: 'guide-data.it.json',
 };
 
 function loadGuideData(locale) {
