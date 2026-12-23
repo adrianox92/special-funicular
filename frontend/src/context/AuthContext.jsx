@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { invalidateApiAccessTokenCache } from '../lib/axios';
+import { setOfferClickToken } from '../lib/offerClick';
 import { isSafeReturnUrl } from '../utils/authReturnUrl';
 
 const AuthContext = createContext(null);
@@ -20,12 +21,14 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     // Verificar sesión actual
     supabase.auth.getSession().then(({ data: { session } }) => {
+      setOfferClickToken(session?.access_token);
       setUser(session?.user ?? null);
       setLoading(false);
     });
 
     // Escuchar cambios en la autenticación
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setOfferClickToken(session?.access_token);
       setUser(session?.user ?? null);
       setLoading(false);
     });

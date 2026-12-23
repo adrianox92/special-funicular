@@ -17,9 +17,24 @@ function frontendBase() {
   return (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
 }
 
-async function optionalUserId(authHeader) {
-  if (!authHeader) return null;
-  const token = String(authHeader).replace(/^Bearer\s+/i, '').trim();
+/** Cookie de un clic: la web la escribe al pulsar «Ver en tienda» y caduca en segundos. */
+const CLICK_COOKIE = 'sdb_click';
+
+function readCookie(header, name) {
+  for (const part of String(header || '').split(';')) {
+    const eq = part.indexOf('=');
+    if (eq !== -1 && part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
+  }
+  return '';
+}
+
+/**
+ * Usuario que ha pulsado, o null. Un enlace normal no lleva Authorization,
+ * así que la web pasa el token de la sesión en CLICK_COOKIE.
+ */
+async function clickUserId(headers) {
+  const bearer = String(headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+  const token = bearer || readCookie(headers.cookie, CLICK_COOKIE);
   if (!token) return null;
   try {
     const { user, error } = await resolveAuthUser(getAnonClient(), token);
@@ -30,8 +45,28 @@ async function optionalUserId(authHeader) {
   }
 }
 
+async function recordClick(db, offerId, req) {
+  const rawIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim()
+    || req.socket?.remoteAddress
+    || '';
+  const salt = process.env.IP_HASH_SALT || 'slotdb-salt';
+  const ipHash = rawIp
+    ? crypto.createHash('sha256').update(rawIp + salt).digest('hex')
+    : null;
+  const { error } = await db.from('catalog_shop_offer_clicks').insert([{
+    offer_id: offerId,
+    user_id: await clickUserId(req.headers),
+    referer: req.headers.referer ? String(req.headers.referer).slice(0, 512) : null,
+    user_agent: req.headers['user-agent'] ? String(req.headers['user-agent']).slice(0, 512) : null,
+    ip_hash: ipHash,
+  }]);
+  if (error) throw new Error(error.message);
+}
+
 router.get('/:code', async (req, res) => {
   const base = frontendBase();
+  // Cada clic tiene que llegar aquí: ni el navegador ni la CDN pueden guardar el salto.
+  res.set('Cache-Control', 'private, no-store');
   const code = String(req.params.code || '');
   if (!/^[A-Za-z0-9]{7}$/.test(code)) {
     return res.redirect(302, `${base}/catalogo`);
@@ -54,22 +89,9 @@ router.get('/:code', async (req, res) => {
     const target = resolveGoTarget({ offer, shop, frontendBase: base });
 
     if (target.recordClick && offer) {
-      const rawIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim()
-        || req.socket?.remoteAddress
-        || '';
-      const salt = process.env.IP_HASH_SALT || 'slotdb-salt';
-      const ipHash = rawIp
-        ? crypto.createHash('sha256').update(rawIp + salt).digest('hex')
-        : null;
-      const userId = await optionalUserId(req.headers.authorization);
-      db.from('catalog_shop_offer_clicks').insert([{
-        offer_id: offer.id,
-        user_id: userId,
-        referer: req.headers.referer ? String(req.headers.referer).slice(0, 512) : null,
-        user_agent: req.headers['user-agent'] ? String(req.headers['user-agent']).slice(0, 512) : null,
-        ip_hash: ipHash,
-      }]).then(({ error: clickError }) => {
-        if (clickError) console.warn('[go] click insert error:', clickError.message);
+      // Sin await: identificar al usuario no debe retrasar el salto a la tienda.
+      recordClick(db, offer.id, req).catch((clickError) => {
+        console.warn('[go] click insert error:', clickError.message);
       });
     }
 

@@ -11,7 +11,8 @@
  *   GET/POST /admin/offers
  *   PATCH /admin/offers/:id
  *   GET  /admin/catalog-matches
- *   GET  /admin/clicks
+ *   GET  /admin/clicks — totales y clics por oferta
+ *   GET  /admin/clicks/log — un clic por fila, con el usuario si tenía sesión
  *   GET/PUT /admin/policies
  *
  * El redirect con clic vive en GET /api/go/:code.
@@ -24,6 +25,15 @@ const { assertLicenseAdmin } = require('../lib/licenseAdminAuth');
 const { validateShopInput, validateManualOffer, validateOfferPatch } = require('../lib/shopInput');
 const { isPublicOffer, publicOfferCutoff, nextOfferPrices } = require('../lib/shopOfferSync');
 const { createShortCode } = require('../lib/shortCode');
+const {
+  CLICK_SELECT,
+  escapeIlike,
+  applyClickFilters,
+  fetchClicks,
+  summarizeClicks,
+  loadClickUsers,
+  clickLogRow,
+} = require('../lib/shopClicks');
 
 const router = express.Router();
 
@@ -43,6 +53,63 @@ function requireAdminDb(res) {
     return null;
   }
   return db;
+}
+
+const DEFAULT_PAGE_SIZE = 25;
+const MAX_PAGE_SIZE = 100;
+const MAX_REFERENCE_LENGTH = 80;
+
+function readPaging(query) {
+  const page = Math.max(1, parseInt(String(query.page || '1'), 10) || 1);
+  const size = parseInt(String(query.limit || ''), 10) || DEFAULT_PAGE_SIZE;
+  return { page, limit: Math.min(MAX_PAGE_SIZE, Math.max(1, size)) };
+}
+
+/** @returns {{ error?: string, brandId: string, reference: string }} */
+function readItemFilters(query) {
+  const brandId = String(query.brand_id || '').trim();
+  const reference = String(query.reference || '').trim().slice(0, MAX_REFERENCE_LENGTH);
+  if (brandId && !isUuid(brandId)) {
+    return { error: 'brand_id no es un UUID válido', brandId: '', reference };
+  }
+  return { brandId, reference };
+}
+
+function readClickFilters(query) {
+  const parsed = readItemFilters(query);
+  if (parsed.error) return parsed;
+  const shopId = String(query.shop_id || '').trim();
+  if (shopId && !isUuid(shopId)) return { error: 'shop_id no es un UUID válido' };
+  const days = Math.min(3650, Math.max(1, parseInt(String(query.days || '30'), 10) || 30));
+  return {
+    ...parsed,
+    shopId,
+    days,
+    since: new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString(),
+  };
+}
+
+/**
+ * Pide una página con total. Si la página ya no existe (menos filas que antes),
+ * PostgREST responde PGRST103 y se devuelve la primera.
+ */
+async function fetchPage(buildQuery, { page, limit }) {
+  const run = (n) => buildQuery().range((n - 1) * limit, n * limit - 1);
+  let current = page;
+  let result = await run(current);
+  if (result.error?.code === 'PGRST103' && current > 1) {
+    current = 1;
+    result = await run(current);
+  }
+  if (result.error) throw new Error(result.error.message);
+  const total = result.count ?? 0;
+  return {
+    rows: result.data || [],
+    page: current,
+    limit,
+    total,
+    total_pages: Math.max(1, Math.ceil(total / limit)),
+  };
 }
 
 function adminGuard(req, res, next) {
@@ -257,31 +324,39 @@ router.get('/admin/offers', authMiddleware, adminGuard, async (req, res) => {
       return res.status(400).json({ error: 'stock debe ser all, in o out' });
     }
 
-    let query = db
-      .from('catalog_shop_offers')
-      .select('id, catalog_item_id, price, previous_price, currency, in_stock, product_url, short_code, updated_at, slot_catalog_items!inner(reference, model_name, discontinued, manufacturer_id)')
-      .eq('shop_id', shopId)
-      .eq('slot_catalog_items.discontinued', false)
-      .order('in_stock', { ascending: false })
-      .order('updated_at', { ascending: false })
-      .limit(40);
-    if (stock === 'in') query = query.eq('in_stock', true);
-    if (stock === 'out') query = query.eq('in_stock', false);
+    const filters = readItemFilters(req.query);
+    if (filters.error) return res.status(400).json({ error: filters.error });
 
-    const { data, error } = await query;
-    if (error) return res.status(500).json({ error: error.message });
-    const brands = await brandNameMap(db, (data || []).map((row) => {
-      const item = Array.isArray(row.slot_catalog_items) ? row.slot_catalog_items[0] : row.slot_catalog_items;
-      return item?.manufacturer_id;
-    }));
+    const { rows, ...paging } = await fetchPage(() => {
+      let query = db
+        .from('catalog_shop_offers')
+        .select(
+          'id, catalog_item_id, price, previous_price, currency, in_stock, product_url, short_code, updated_at, slot_catalog_items!inner(reference, model_name, discontinued, manufacturer_id)',
+          { count: 'exact' },
+        )
+        .eq('shop_id', shopId)
+        .eq('slot_catalog_items.discontinued', false);
+      if (stock !== 'all') query = query.eq('in_stock', stock === 'in');
+      if (filters.brandId) query = query.eq('slot_catalog_items.manufacturer_id', filters.brandId);
+      if (filters.reference) {
+        query = query.ilike('slot_catalog_items.reference', `%${escapeIlike(filters.reference)}%`);
+      }
+      return query
+        .order('in_stock', { ascending: false })
+        .order('updated_at', { ascending: false })
+        .order('id', { ascending: true });
+    }, readPaging(req.query));
+
+    const itemOf = (row) => (
+      Array.isArray(row.slot_catalog_items) ? row.slot_catalog_items[0] : row.slot_catalog_items
+    );
+    const brands = await brandNameMap(db, rows.map((row) => itemOf(row)?.manufacturer_id));
     res.json({
-      offers: (data || []).map((row) => {
-        const item = Array.isArray(row.slot_catalog_items) ? row.slot_catalog_items[0] : row.slot_catalog_items;
-        return offerAdminRow({
-          ...row,
-          manufacturer: brands.get(item?.manufacturer_id) || null,
-        });
-      }),
+      offers: rows.map((row) => offerAdminRow({
+        ...row,
+        manufacturer: brands.get(itemOf(row)?.manufacturer_id) || null,
+      })),
+      ...paging,
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -490,70 +565,66 @@ router.get('/admin/clicks', authMiddleware, adminGuard, async (req, res) => {
   try {
     const db = requireAdminDb(res);
     if (!db) return;
+    const filters = readClickFilters(req.query);
+    if (filters.error) return res.status(400).json({ error: filters.error });
 
-    const days = parseInt(String(req.query.days || '30'), 10) || 30;
-    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+    const summary = summarizeClicks(await fetchClicks(db, filters));
+    const { page: wanted, limit } = readPaging(req.query);
+    const total = summary.stats.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(wanted, totalPages);
+    const pageRows = summary.stats.slice((page - 1) * limit, page * limit);
+    const brands = await brandNameMap(db, pageRows.map((row) => row.manufacturer_id));
 
-    const { data: clicks, error: clickError } = await db
-      .from('catalog_shop_offer_clicks')
-      .select('offer_id, clicked_at')
-      .gte('clicked_at', since);
-    if (clickError) return res.status(500).json({ error: clickError.message });
-
-    const countByOffer = {};
-    for (const click of clicks || []) {
-      countByOffer[click.offer_id] = (countByOffer[click.offer_id] || 0) + 1;
-    }
-    const offerIds = Object.keys(countByOffer);
-    if (offerIds.length === 0) return res.json({ stats: [], shops: [], days, since });
-
-    const { data: offers, error: offerError } = await db
-      .from('catalog_shop_offers')
-      .select('id, shop_id, catalog_item_id, product_url, short_code, in_stock, catalog_shops(id, name, country_code)')
-      .in('id', offerIds);
-    if (offerError) return res.status(500).json({ error: offerError.message });
-
-    const itemIds = [...new Set((offers || []).map((row) => row.catalog_item_id).filter(Boolean))];
-    let itemsById = new Map();
-    if (itemIds.length > 0) {
-      const { data: items, error: itemError } = await db
-        .from('slot_catalog_items')
-        .select('id, reference, model_name')
-        .in('id', itemIds);
-      if (itemError) return res.status(500).json({ error: itemError.message });
-      itemsById = new Map((items || []).map((item) => [item.id, item]));
-    }
-
-    const shopTotals = new Map();
-    const stats = (offers || []).map((row) => {
-      const shop = shopFromEmbed(row);
-      const clickCount = countByOffer[row.id] || 0;
-      if (shop?.id) {
-        const prev = shopTotals.get(shop.id) || {
-          shop_id: shop.id,
-          shop_name: shop.name,
-          country_code: shop.country_code,
-          click_count: 0,
-        };
-        prev.click_count += clickCount;
-        shopTotals.set(shop.id, prev);
-      }
-      return {
-        offer_id: row.id,
-        short_code: row.short_code,
-        product_url: row.product_url,
-        in_stock: row.in_stock,
-        click_count: clickCount,
-        shop_id: shop?.id ?? row.shop_id,
-        shop_name: shop?.name ?? null,
-        country_code: shop?.country_code ?? null,
-        catalog_item: itemsById.get(row.catalog_item_id) ?? null,
-      };
+    res.json({
+      stats: pageRows.map(({ manufacturer_id: brandId, ...row }) => ({
+        ...row,
+        catalog_item: row.catalog_item && {
+          ...row.catalog_item,
+          manufacturer: brands.get(brandId) || null,
+        },
+      })),
+      shops: summary.shops,
+      totals: summary.totals,
+      days: filters.days,
+      since: filters.since,
+      page,
+      limit,
+      total,
+      total_pages: totalPages,
     });
-    stats.sort((a, b) => b.click_count - a.click_count);
-    const shops = [...shopTotals.values()].sort((a, b) => b.click_count - a.click_count);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
 
-    res.json({ stats, shops, days, since });
+router.get('/admin/clicks/log', authMiddleware, adminGuard, async (req, res) => {
+  try {
+    const db = requireAdminDb(res);
+    if (!db) return;
+    const filters = readClickFilters(req.query);
+    if (filters.error) return res.status(400).json({ error: filters.error });
+    const who = String(req.query.who || 'all');
+    if (!['all', 'user', 'anon'].includes(who)) {
+      return res.status(400).json({ error: 'who debe ser all, user o anon' });
+    }
+
+    const { rows, ...paging } = await fetchPage(
+      () => applyClickFilters(
+        db.from('catalog_shop_offer_clicks').select(CLICK_SELECT, { count: 'exact' }),
+        { ...filters, who },
+      )
+        .order('clicked_at', { ascending: false })
+        .order('id', { ascending: true }),
+      readPaging(req.query),
+    );
+
+    const itemOf = (row) => row.catalog_shop_offers?.slot_catalog_items;
+    const [users, brands] = await Promise.all([
+      loadClickUsers(db, rows.map((row) => row.user_id)),
+      brandNameMap(db, rows.map((row) => itemOf(row)?.manufacturer_id)),
+    ]);
+    res.json({ clicks: rows.map((row) => clickLogRow(row, users, brands)), ...paging });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
