@@ -57,6 +57,7 @@ import { Separator } from '../components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
 import InventoryTable from '../components/InventoryTable';
 import { SearchableCategorySelect } from '../components/SearchableCategorySelect';
+import SparePartSearch from '../components/SparePartSearch';
 import PageRangePagination from '../components/PageRangePagination';
 import {
   INVENTORY_CATEGORIES,
@@ -89,6 +90,17 @@ const emptyForm = () => ({
   description: '',
 });
 
+/** Campos del formulario que rellena una pieza del catálogo. Sin pieza, los vacía. */
+const catalogPartFields = (part) => ({
+  name: part?.name ?? '',
+  reference: part?.reference ?? '',
+  category: part?.category ?? 'otro',
+  manufacturer: part?.brand ?? '',
+  size: part?.size ?? '',
+  teeth: part?.teeth != null ? String(part.teeth) : '',
+  rpm: part?.rpm != null ? String(part.rpm) : '',
+});
+
 const PAGE_SIZE_OPTIONS = [25, 50, 100, 250];
 const PAGE_SIZE_STORAGE_KEY = 'inventoryPageSize';
 const LAYOUT_STORAGE_KEY = 'inventoryLayoutMode';
@@ -105,6 +117,8 @@ const Inventory = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState(() => emptyForm());
+  const [catalogPart, setCatalogPart] = useState(null);
+  const [catalogSearchVisible, setCatalogSearchVisible] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState({ open: false, item: null });
@@ -275,11 +289,25 @@ const Inventory = () => {
 
   const handleOpenCreate = () => {
     initForm(null);
+    setCatalogPart(null);
+    setCatalogSearchVisible(true);
     setShowModal(true);
+  };
+
+  const handleSelectCatalogPart = (part) => {
+    setCatalogPart(part);
+    setFormData((prev) => ({ ...prev, ...catalogPartFields(part) }));
+    requestAnimationFrame(() => document.getElementById('inv-qty')?.focus());
+  };
+
+  const handleClearCatalogPart = () => {
+    setCatalogPart(null);
+    setFormData((prev) => ({ ...prev, ...catalogPartFields(null) }));
   };
 
   const handleOpenEdit = (item) => {
     initForm(item);
+    setCatalogSearchVisible(false);
     setShowModal(true);
   };
 
@@ -306,6 +334,7 @@ const Inventory = () => {
       description: item.description ?? '',
     });
     setEditingItem(null);
+    setCatalogSearchVisible(false);
     setFormError(null);
     setShowModal(true);
   };
@@ -1501,6 +1530,14 @@ const Inventory = () => {
                 <Alert variant="destructive">
                   <AlertDescription>{formError}</AlertDescription>
                 </Alert>
+              )}
+
+              {catalogSearchVisible && (
+                <SparePartSearch
+                  selected={catalogPart}
+                  onSelect={handleSelectCatalogPart}
+                  onClear={handleClearCatalogPart}
+                />
               )}
 
               <section className="space-y-4" aria-labelledby="inv-modal-h-producto">

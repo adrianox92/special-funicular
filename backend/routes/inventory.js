@@ -21,6 +21,7 @@ const {
   parseInventoryListPagination,
   buildInventoryPagination,
 } = require('../lib/inventoryListFilters');
+const { suggestSpareParts } = require('../lib/sparePartSuggest');
 
 const router = express.Router();
 
@@ -819,6 +820,19 @@ router.get('/:id/purchase-history', async (req, res) => {
     res.json(data || []);
   } catch (err) {
     console.error('GET /inventory/:id/purchase-history:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * GET /api/inventory/catalog-suggest?q=
+ * Recambios del catálogo común que encajan con lo escrito en el alta. Va antes de /:id.
+ */
+router.get('/catalog-suggest', async (req, res) => {
+  try {
+    res.json({ parts: await suggestSpareParts(req.supabase, req.query.q) });
+  } catch (err) {
+    console.error('GET /inventory/catalog-suggest:', err);
     res.status(500).json({ error: err.message });
   }
 });
