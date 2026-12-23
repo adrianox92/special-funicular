@@ -1,22 +1,22 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MousePointerClick } from 'lucide-react';
-import { useAdminPagedList } from '../hooks/useAdminPagedList';
-import { formatDateTime } from '../utils/platformMetrics';
-import { offerHref } from '../utils/offerHref';
-import AdminItemFilters from './AdminItemFilters';
-import PageRangePagination from './PageRangePagination';
-import { Alert, AlertDescription } from './ui/alert';
-import { Badge } from './ui/badge';
-import { Button } from './ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import api from '../../../lib/axios';
+import { useAdminPagedList } from '../../../hooks/useAdminPagedList';
+import { formatDateTime } from '../../../utils/platformMetrics';
+import { offerHref } from '../../../utils/offerHref';
+import AdminItemFilters from '../../AdminItemFilters';
+import PageRangePagination from '../../PageRangePagination';
+import { Alert, AlertDescription } from '../../ui/alert';
+import { Badge } from '../../ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from './ui/select';
-import { Spinner } from './ui/spinner';
+} from '../../ui/select';
+import { Spinner } from '../../ui/spinner';
 import {
   Table,
   TableBody,
@@ -24,8 +24,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from './ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+} from '../../ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 
 const ALL_SHOPS = '__all__';
 
@@ -91,59 +91,54 @@ function PagedTable({ list, rows, children }) {
   );
 }
 
-/** Clics en los enlaces a tiendas: totales, por oferta y quién ha pulsado. */
-export default function AdminShopClicks({ shops }) {
+/** Clics en los enlaces a tiendas durante el periodo de la página: totales, por oferta y quién ha pulsado. */
+export default function MetricsShopClicksTab({ range }) {
   const [view, setView] = useState('offers');
-  const [days, setDays] = useState('30');
+  const [shops, setShops] = useState([]);
   const [shopId, setShopId] = useState('');
   const [reference, setReference] = useState('');
   const [brandId, setBrandId] = useState('');
   const [who, setWho] = useState('all');
 
-  const filters = { days, shop_id: shopId, reference, brand_id: brandId };
+  useEffect(() => {
+    let cancelled = false;
+    api.get('/store-listings/admin/shops')
+      .then(({ data }) => {
+        if (!cancelled) setShops(data.shops ?? []);
+      })
+      .catch(() => {}); // Sin la lista solo falta el filtro por tienda.
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filters = {
+    from: range?.from.toISOString(),
+    to: range?.to.toISOString(),
+    shop_id: shopId,
+    reference,
+    brand_id: brandId,
+  };
   const summary = useAdminPagedList('/store-listings/admin/clicks', filters, {
+    enabled: Boolean(range),
     errorMessage: 'No se pudieron cargar los clics',
   });
   const log = useAdminPagedList('/store-listings/admin/clicks/log', { ...filters, who }, {
-    enabled: view === 'log',
+    enabled: Boolean(range) && view === 'log',
     errorMessage: 'No se pudo cargar el detalle de clics',
   });
   const stats = summary.data?.stats ?? [];
   const shopTotals = summary.data?.shops ?? [];
   const totals = summary.data?.totals;
   const clicks = log.data?.clicks ?? [];
-  const loading = summary.loading || log.loading;
-
-  const refresh = () => {
-    summary.reload();
-    log.reload();
-  };
 
   return (
     <Card>
       <CardHeader className="pb-3 space-y-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <MousePointerClick className="size-4" />
-            Clics
-          </CardTitle>
-          <div className="flex items-center gap-2">
-            <Select value={days} onValueChange={setDays}>
-              <SelectTrigger className="w-40" aria-label="Periodo">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">Últimos 7 días</SelectItem>
-                <SelectItem value="30">Últimos 30 días</SelectItem>
-                <SelectItem value="90">Últimos 90 días</SelectItem>
-                <SelectItem value="365">Último año</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>
-              {loading ? 'Cargando…' : 'Actualizar'}
-            </Button>
-          </div>
-        </div>
+        <CardTitle className="text-base flex items-center gap-2">
+          <MousePointerClick className="size-4" aria-hidden />
+          Clics en ofertas de tiendas
+        </CardTitle>
         <CardDescription>
           Se identifica a quien tenía la sesión abierta en la web al pulsar el enlace. El resto sale como «Sin identificar».
         </CardDescription>

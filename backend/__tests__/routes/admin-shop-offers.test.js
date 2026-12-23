@@ -125,6 +125,18 @@ describe('GET /admin/clicks', () => {
 });
 
 describe('GET /admin/clicks/log', () => {
+  test('usa el periodo pedido y rechaza uno inválido', async () => {
+    const db = fakeDb({ catalog_shop_offer_clicks: () => ({ data: [], count: 0, error: null }) });
+    getServiceClient.mockReturnValue(db);
+    const from = '2026-12-01T00:00:00.000Z';
+    const to = '2026-12-23T00:00:00.000Z';
+    await request(app).get('/s/admin/clicks/log').query({ from, to });
+    expect(db.queries[0].calls).toContainEqual(['gte', 'clicked_at', from]);
+    expect(db.queries[0].calls).toContainEqual(['lt', 'clicked_at', to]);
+    const bad = await request(app).get('/s/admin/clicks/log').query({ from: to, to: from });
+    expect(bad.status).toBe(400);
+  });
+
   test('dice quién pulsó y deja sin usuario los clics anónimos', async () => {
     const getUserById = jest.fn(async (id) => ({
       data: { user: { id, email: 'ana@example.com', user_metadata: { full_name: 'Ana' } } },

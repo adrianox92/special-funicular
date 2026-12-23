@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import AdminShopClicks from '../../components/AdminShopClicks';
+import MetricsShopClicksTab from '../../components/admin/metrics/MetricsShopClicksTab';
 import AdminShopOffers from '../../components/AdminShopOffers';
 import api from '../../lib/axios';
 
@@ -69,7 +69,7 @@ describe('AdminShopOffers', () => {
   });
 });
 
-describe('AdminShopClicks', () => {
+describe('MetricsShopClicksTab', () => {
   test('muestra totales y, en el detalle, quién ha pulsado', async () => {
     api.get.mockImplementation(async (url) => (url.endsWith('/log')
       ? {
@@ -88,9 +88,12 @@ describe('AdminShopClicks', () => {
           page: 1, total: 1, total_pages: 1,
         },
       }));
-    render(<AdminShopClicks shops={[]} />);
+    render(<MetricsShopClicksTab range={{ from: new Date('2026-12-01T00:00:00Z'), to: new Date('2026-12-23T00:00:00Z') }} />);
     expect(await screen.findByText('/go/Ab3kX9p')).toBeInTheDocument();
     expect(screen.getByTestId('shop-click-totals')).toHaveTextContent('Usuarios distintos1');
+    expect(callsTo('/store-listings/admin/clicks')[0]).toMatchObject({
+      from: '2026-12-01T00:00:00.000Z', to: '2026-12-23T00:00:00.000Z', page: 1,
+    });
     expect(callsTo('/store-listings/admin/clicks/log')).toHaveLength(0);
 
     const tab = screen.getByRole('tab', { name: 'Quién ha pulsado' });

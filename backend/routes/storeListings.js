@@ -57,6 +57,7 @@ function requireAdminDb(res) {
 
 const DEFAULT_PAGE_SIZE = 25;
 const MAX_PAGE_SIZE = 100;
+const DEFAULT_CLICK_DAYS = 30;
 const MAX_REFERENCE_LENGTH = 80;
 
 function readPaging(query) {
@@ -80,12 +81,16 @@ function readClickFilters(query) {
   if (parsed.error) return parsed;
   const shopId = String(query.shop_id || '').trim();
   if (shopId && !isUuid(shopId)) return { error: 'shop_id no es un UUID válido' };
-  const days = Math.min(3650, Math.max(1, parseInt(String(query.days || '30'), 10) || 30));
+  const to = query.to ? new Date(String(query.to)) : new Date();
+  const from = query.from
+    ? new Date(String(query.from))
+    : new Date(to.getTime() - DEFAULT_CLICK_DAYS * 24 * 60 * 60 * 1000);
+  if (!(from < to)) return { error: 'from y to deben ser fechas válidas, con from anterior a to' };
   return {
     ...parsed,
     shopId,
-    days,
-    since: new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString(),
+    from: from.toISOString(),
+    to: to.toISOString(),
   };
 }
 
@@ -586,8 +591,6 @@ router.get('/admin/clicks', authMiddleware, adminGuard, async (req, res) => {
       })),
       shops: summary.shops,
       totals: summary.totals,
-      days: filters.days,
-      since: filters.since,
       page,
       limit,
       total,

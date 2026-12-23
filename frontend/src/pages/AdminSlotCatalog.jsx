@@ -70,7 +70,6 @@ import { cachedStorageImageUrl } from '../utils/cachedStorageImageUrl';
 import CatalogListingImage from '../components/CatalogListingImage';
 import CatalogTechSpecsFields from '../components/CatalogTechSpecsFields';
 import CatalogAliasesFields from '../components/CatalogAliasesFields';
-import AdminShopClicks from '../components/AdminShopClicks';
 import AdminShopOffers from '../components/AdminShopOffers';
 import AdminBarcodeMisses from '../components/AdminBarcodeMisses';
 import {
@@ -2002,6 +2001,11 @@ function AdminSlotCatalog() {
               <CardTitle className="text-base">Precios a mano</CardTitle>
               <CardDescription>
                 Publica un precio ahora mismo, sin esperar al cron. Por defecto se listan las que están en stock, que son las que salen en la ficha.
+                {' '}Los clics están en{' '}
+                <Link to="/admin/dashboard?tab=ofertas" className="underline underline-offset-4">
+                  Métricas de plataforma
+                </Link>
+                .
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -2092,8 +2096,6 @@ function AdminSlotCatalog() {
               <AdminShopOffers shopId={offerShopId} version={offersVersion} />
             </CardContent>
           </Card>
-
-          <AdminShopClicks shops={shops} />
 
           {/* Políticas públicas */}
           <Card>

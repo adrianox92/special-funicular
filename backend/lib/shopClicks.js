@@ -22,8 +22,8 @@ function one(embed) {
 }
 
 /** Filtros comunes de tienda, marca y referencia sobre una consulta con CLICK_SELECT. */
-function applyClickFilters(query, { since, shopId, brandId, reference, who }) {
-  let next = query.gte('clicked_at', since);
+function applyClickFilters(query, { from, to, shopId, brandId, reference, who }) {
+  let next = query.gte('clicked_at', from).lt('clicked_at', to);
   if (shopId) next = next.eq('catalog_shop_offers.shop_id', shopId);
   if (brandId) next = next.eq('catalog_shop_offers.slot_catalog_items.manufacturer_id', brandId);
   if (reference) {
