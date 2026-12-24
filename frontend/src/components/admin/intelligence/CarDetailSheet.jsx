@@ -7,7 +7,6 @@ import { offerClickProps } from '../../../lib/offerClick';
 import { offerHref } from '../../../utils/offerHref';
 import { formatBucket, formatNumber } from '../../../utils/platformMetrics';
 import { formatMoney, plural } from '../../../utils/slotIntelligence';
-import CatalogListingImage from '../../CatalogListingImage';
 import { Alert, AlertDescription } from '../../ui/alert';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
@@ -32,11 +31,6 @@ function CarDetail({ detail }) {
   const { car, offers, months, clicks } = detail;
   return (
     <>
-      {car.image_url && (
-        <div className="overflow-hidden rounded-md border bg-white">
-          <CatalogListingImage imageUrl={car.image_url} sizes="400px" className="mx-auto max-h-48 object-contain" />
-        </div>
-      )}
       <dl className="grid grid-cols-2 gap-4">
         <Figure label="Dueños" value={formatNumber(car.owners)}>
           +{formatNumber(car.new_owners)} en el periodo, antes +{formatNumber(car.prev_new_owners)}

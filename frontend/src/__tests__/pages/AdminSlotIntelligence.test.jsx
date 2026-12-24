@@ -49,7 +49,7 @@ const PORSCHE = {
   brand_name: 'Scalextric',
   reference: 'C4032',
   model_name: 'Porsche 911 GT3',
-  image_url: null,
+  image_url: 'https://example.com/porsche.jpg',
   discontinued: false,
   owners: 12,
   new_owners: 4,
@@ -192,6 +192,7 @@ describe('AdminSlotIntelligence', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Porsche 911 GT3/ }));
     const sheet = await screen.findByRole('dialog');
     expect(await within(sheet).findByRole('link', { name: 'Trofeslot' })).toHaveAttribute('href', expect.stringContaining('/go/aaaaaaa'));
+    expect(document.body.innerHTML).not.toContain('porsche.jpg');
     expect(within(sheet).getByRole('link', { name: 'Ver ficha pública' })).toHaveAttribute('href', '/catalogo/car-1');
   });
 
