@@ -1,176 +1,215 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
 import AdminSlotIntelligence from '../../pages/AdminSlotIntelligence';
 import api from '../../lib/axios';
 
 jest.mock('../../lib/axios', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn() },
-  invalidateApiAccessTokenCache: jest.fn(),
 }));
 
 jest.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'admin-1', email: 'admin@example.com' } }),
 }));
 
-jest.mock('../../lib/licenseAdmin', () => ({
-  isLicenseAdminUser: () => true,
-}));
+// El mock común de react-router-dom no cambia la URL: aquí los filtros viven en ella.
+let mockSearch = '';
+jest.mock('react-router-dom', () => {
+  const { useState } = require('react');
+  return {
+    Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
+    Navigate: () => null,
+    useSearchParams: () => {
+      const [params, setParams] = useState(() => new URLSearchParams(mockSearch));
+      return [params, (next) => {
+        const updated = new URLSearchParams(next);
+        mockSearch = `?${updated}`;
+        setParams(updated);
+      }];
+    },
+  };
+});
+
+jest.mock('../../lib/licenseAdmin', () => ({ isLicenseAdminUser: () => true }));
+
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 
 const BRAND_ID = '11111111-1111-4111-8111-111111111111';
 
-const PAYLOAD = {
-  computed_at: '2026-10-29T18:00:00.000Z',
-  stale_refreshed: false,
-  summary: {
-    computed_at: '2026-10-29T18:00:00.000Z',
-    catalog_items_total: 10000,
-    catalog_items_with_owners: 2500,
-    coverage_pct: 25,
-    linked_vehicle_count: 6000,
-    linked_user_count: 400,
-    vehicles_with_price: 1800,
-    price_coverage_pct: 30,
-    global_price_median: 49.9,
-    global_price_p25: 30,
-    global_price_p75: 70,
-    publishable_item_count: 120,
-    top10_refs_vehicle_share_pct: 12.5,
-    top5_brands_vehicle_share_pct: 60,
-    rarity_histogram: [
-      { bucket: '0', item_count: 7500 },
-      { bucket: '1', item_count: 1500 },
-      { bucket: '2_4', item_count: 800 },
-      { bucket: '5_14', item_count: 150 },
-      { bucket: '15_plus', item_count: 50 },
-    ],
-    garage_price_basis: 'declared_as_eur',
-  },
-  brands: [
-    {
-      manufacturer_id: BRAND_ID,
-      brand_name: 'Scalextric',
-      catalog_item_count: 4000,
-      items_with_owners: 900,
-      coverage_pct: 22.5,
-      vehicle_count: 3000,
-      user_count: 200,
-      garage_price_n: 800,
-      garage_price_median: 45,
-      listing_count: 10,
-      listing_price_n: 8,
-      listing_price_median: 52,
-    },
-  ],
-  places: {
-    global: [{ scope: 'global', place_label: 'wallapop', vehicle_count: 40, user_count: 15 }],
-    brand: [],
-  },
-  items: {
-    total: 2,
-    limit: 50,
-    offset: 0,
-    sort: 'owners',
-    manufacturer_id: null,
-    publishable: null,
-    rows: [
-      {
-        catalog_item_id: 'a',
-        brand_name: 'Scalextric',
-        reference: 'C4032',
-        model_name: 'Porsche 911',
-        vehicle_count: 20,
-        owner_count: 12,
-        penetration_pct: 3,
-        garage_price_n: 8,
-        garage_price_median: 55,
-        garage_price_p25: 40,
-        garage_price_p75: 70,
-        listing_price_n: 2,
-        listing_price_median: 60,
-        publishable: true,
-      },
-      {
-        catalog_item_id: 'b',
-        brand_name: 'Ninco',
-        reference: '50612',
-        model_name: 'Clio',
-        vehicle_count: 2,
-        owner_count: 2,
-        penetration_pct: 0.5,
-        garage_price_n: 1,
-        garage_price_median: 15,
-        garage_price_p25: 15,
-        garage_price_p75: 15,
-        listing_price_n: 0,
-        listing_price_median: null,
-        publishable: false,
-      },
-    ],
-  },
+const PORSCHE = {
+  catalog_item_id: 'car-1',
+  manufacturer_id: BRAND_ID,
+  brand_name: 'Scalextric',
+  reference: 'C4032',
+  model_name: 'Porsche 911 GT3',
+  image_url: null,
+  discontinued: false,
+  owners: 12,
+  new_owners: 4,
+  prev_new_owners: 1,
+  paid_n: 8,
+  paid_median: 50,
+  paid_p25: 40,
+  paid_p75: 60,
+  shops: 2,
+  shop_min: 45,
+  seekers: 1,
+  seek_max: 46,
+  price_gap_pct: -10,
+};
+const MOSLER = {
+  ...PORSCHE,
+  catalog_item_id: 'car-2',
+  brand_name: 'NSR',
+  reference: '0123',
+  model_name: 'Mosler MT900',
+  owners: 0,
+  new_owners: 0,
+  paid_n: 0,
+  paid_median: null,
+  shops: 0,
+  shop_min: null,
+  seekers: 3,
+  seek_max: 80,
+  price_gap_pct: null,
 };
 
-function eur(value) {
-  return `${Number(value).toLocaleString('es-ES', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} €`;
+const OVERVIEW = {
+  ready: true,
+  kpis: {
+    vehicles_new: { current: 30, previous: 20 },
+    vehicles: 600,
+    users: 40,
+    paid_n: 180,
+    paid_median: 49.9,
+    paid_p25: 30,
+    paid_p75: 70,
+    cars_with_owner: 250,
+    catalog_items: 1000,
+    cars_in_shops: 90,
+    shop_median: 55,
+    watches: 9,
+    watches_new: 2,
+    watches_no_shop: 5,
+    watches_affordable: 1,
+  },
+  rising: [PORSCHE],
+  unmet: [MOSLER],
+  rarity: { none: 750, one: 150, few: 80, some: 15, many: 5 },
+  price_bands: [{ from: 0, paid: 1, shop: 0 }, { from: 20, paid: 3, shop: 2 }],
+  brands: [
+    { manufacturer_id: BRAND_ID, brand_name: 'Scalextric', vehicles: 300, vehicles_new: 5, vehicles_prev: 9, owners: 30, seekers: 1, cars_in_shops: 40, cars_with_owner: 90, catalog_items: 400, paid_median: 45, shop_median: 52 },
+    { manufacturer_id: 'b2', brand_name: 'NSR', vehicles: 100, vehicles_new: 20, vehicles_prev: 2, owners: 10, seekers: 6, cars_in_shops: 10, cars_with_owner: 30, catalog_items: 200, paid_median: 70, shop_median: null },
+  ],
+  shops: [{ shop_id: 's1', name: 'Trofeslot', country_code: 'ES', cars: 60, only_here: 20, compared: 40, cheapest: 10, clicks: { current: 15, previous: 4 }, vehicles_bought: 33 }],
+  places: [
+    { label: 'trofe slot', shop_name: 'Trofeslot', vehicles: 33, vehicles_new: 2, users: 9, paid_median: 48 },
+    { label: 'wallapop', shop_name: null, vehicles: 21, vehicles_new: 0, users: 12, paid_median: 25 },
+  ],
+};
+
+const DETAIL = {
+  ready: true,
+  car: PORSCHE,
+  clicks: 7,
+  offers: [{ offer_id: 'o1', shop_name: 'Trofeslot', price: 45, currency: 'EUR', short_code: 'aaaaaaa' }],
+  months: [{ date: '2026-12-01', new_owners: 4 }],
+};
+
+let overview;
+const lastCarsParams = () =>
+  api.get.mock.calls.filter(([url]) => url === '/admin/slot-intelligence/cars').at(-1)[1].params;
+
+function renderPage(search = '') {
+  mockSearch = search;
+  return render(<AdminSlotIntelligence />);
 }
 
 describe('AdminSlotIntelligence', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    api.get.mockResolvedValue({ data: PAYLOAD });
-    api.post.mockResolvedValue({ data: { computed_at: PAYLOAD.computed_at } });
+    overview = OVERVIEW;
+    api.get.mockImplementation((url) => {
+      if (url === '/admin/slot-intelligence/overview') return Promise.resolve({ data: overview });
+      if (url === '/admin/slot-intelligence/cars') {
+        return Promise.resolve({ data: { ready: true, rows: [PORSCHE, MOSLER], total: 2, page: 1, total_pages: 1 } });
+      }
+      if (url === '/admin/slot-intelligence/cars/car-1') return Promise.resolve({ data: DETAIL });
+      if (url === '/public/catalog/brands') return Promise.resolve({ data: { brands: [] } });
+      return Promise.reject(new Error(`unexpected url: ${url}`));
+    });
   });
 
-  it('muestra resumen, marca, precios y la marca de no publicable', async () => {
-    render(
-      <MemoryRouter>
-        <AdminSlotIntelligence />
-      </MemoryRouter>,
-    );
-
-    expect(await screen.findByText(eur(49.9))).toBeInTheDocument();
-    expect(screen.getByText((1800).toLocaleString('es-ES'))).toBeInTheDocument();
-    expect(screen.getByText((120).toLocaleString('es-ES'))).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Scalextric' })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        `${(22.5).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`,
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText('C4032')).toBeInTheDocument();
-    expect(screen.getByText('50612')).toBeInTheDocument();
-    expect(screen.getByText('wallapop')).toBeInTheDocument();
-    expect(screen.queryByText('Mediana tienda')).not.toBeInTheDocument();
-    expect(screen.getByText('Sin dueños')).toBeInTheDocument();
-
-    const popular = screen.getByText('C4032').closest('tr');
-    const rare = screen.getByText('50612').closest('tr');
-    expect(popular).toHaveTextContent(eur(55));
-    expect(popular).not.toHaveTextContent('No publicable');
-    expect(rare).toHaveTextContent('No publicable');
-    expect(rare).toHaveTextContent(eur(15));
+  it('resume el periodo sin pedir el listado de coches', async () => {
+    renderPage();
+    const added = await screen.findByTestId('kpi-vehicles_new');
+    expect(within(added).getByText('30')).toBeInTheDocument();
+    expect(within(added).getByText('+50 %')).toBeInTheDocument();
+    expect(within(screen.getByTestId('kpi-coverage')).getByText('25,0 %')).toBeInTheDocument();
+    expect(screen.getByText('+4')).toBeInTheDocument();
+    expect(screen.getByText('3 lo buscan')).toBeInTheDocument();
+    expect(api.get).toHaveBeenCalledTimes(1);
   });
 
-  it('recalcula y vuelve a pedir la foto', async () => {
-    render(
-      <MemoryRouter>
-        <AdminSlotIntelligence />
-      </MemoryRouter>,
-    );
+  it('avisa si falta la migración', async () => {
+    overview = { ready: false };
+    renderPage();
+    expect(await screen.findByText(/20261224160000_slot_intelligence_market/)).toBeInTheDocument();
+  });
 
-    await screen.findByText('C4032');
-    await userEvent.click(screen.getByRole('button', { name: 'Recalcular' }));
+  it('«Ver todos» abre los coches buscados y sin tienda', async () => {
+    renderPage();
+    await screen.findByText('Se buscan y no hay tienda');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Ver todos' })[1]);
+    await waitFor(() => expect(lastCarsParams()).toMatchObject({ view: 'wanted_no_shop', sort: 'seekers', page: 1 }));
+    expect(mockSearch).toBe('?tab=coches&view=wanted_no_shop&sort=seekers');
+  });
 
-    await waitFor(() => {
-      expect(api.post).toHaveBeenCalledWith('/admin/slot-intelligence/refresh');
-    });
-    await waitFor(() => {
-      expect(api.get).toHaveBeenCalledTimes(2);
-    });
+  it('lista los coches y compara la tienda con lo pagado', async () => {
+    renderPage('?tab=coches&view=inventado');
+    const row = await screen.findByRole('row', { name: /Porsche 911 GT3/ });
+    expect(row).toHaveTextContent('10 % más barato');
+    expect(screen.getByRole('row', { name: /Mosler MT900/ })).not.toHaveTextContent('barato');
+    expect(lastCarsParams()).toMatchObject({ view: 'all', sort: 'owners' });
+  });
+
+  it('busca por texto', async () => {
+    renderPage('?tab=coches');
+    await screen.findByText('Porsche 911 GT3');
+    await userEvent.type(screen.getByLabelText('Buscar modelo o referencia'), 'mosler');
+    await waitFor(() => expect(lastCarsParams().search).toBe('mosler'));
+  });
+
+  it('abre el detalle con ofertas', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /Porsche 911 GT3/ }));
+    const sheet = await screen.findByRole('dialog');
+    expect(await within(sheet).findByRole('link', { name: 'Trofeslot' })).toHaveAttribute('href', expect.stringContaining('/go/aaaaaaa'));
+    expect(within(sheet).getByRole('link', { name: 'Ver ficha pública' })).toHaveAttribute('href', '/catalogo/car-1');
+  });
+
+  it('ordena las marcas y abre los coches de una', async () => {
+    renderPage('?tab=marcas');
+    const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('button')[0].textContent);
+    await screen.findByText('Scalextric');
+    expect(names()).toEqual(['Scalextric', 'NSR']);
+    await userEvent.click(screen.getByRole('button', { name: 'Nuevos' }));
+    expect(names()).toEqual(['NSR', 'Scalextric']);
+    await userEvent.click(screen.getByRole('button', { name: 'Scalextric' }));
+    await waitFor(() => expect(lastCarsParams().brand_id).toBe(BRAND_ID));
+  });
+
+  it('distingue los lugares de compra conectados', async () => {
+    renderPage('?tab=tiendas');
+    expect(await screen.findByRole('row', { name: /wallapop/ })).toHaveTextContent('Sin conectar');
+    expect(screen.getByText('Conectada')).toBeInTheDocument();
+    expect(screen.getByText('25,0 %')).toBeInTheDocument();
   });
 });

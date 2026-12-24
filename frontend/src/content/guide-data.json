@@ -1002,11 +1002,23 @@
           "id": "admin-metricas",
           "question": "¿Qué hay en Métricas?",
           "steps": [
-            "Cuatro pestañas: Resumen, Usuarios, Catálogo y Sistema.",
+            "Cinco pestañas: Resumen, Usuarios, Catálogo, Ofertas y Sistema.",
             "En Catálogo puedes ver qué modelos tienen los usuarios sin ficha y crearla desde ahí."
           ],
           "linkTo": "/admin/dashboard",
           "linkLabel": "Ir a Métricas"
+        },
+        {
+          "id": "admin-inteligencia",
+          "question": "¿Qué hay en Inteligencia?",
+          "steps": [
+            "Resumen: los coches en alza, los que se buscan y no están en ninguna tienda, y cuánto se paga.",
+            "Coches: busca cualquier modelo, filtra por marca y pulsa uno para ver sus dueños, precios y ofertas.",
+            "Marcas y Tiendas: qué marcas crecen, qué tiendas reciben clics y dónde dicen los usuarios que compran.",
+            "Las cifras de actividad son del periodo elegido arriba. Los dueños, precios y ofertas son los de hoy."
+          ],
+          "linkTo": "/admin/slot-intelligence",
+          "linkLabel": "Ir a Inteligencia"
         }
       ]
     }

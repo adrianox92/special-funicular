@@ -991,11 +991,23 @@
           "id": "admin-metricas",
           "question": "What is in Metrics?",
           "steps": [
-            "Four tabs: summary, users, catalog and system.",
+            "Five tabs: summary, users, catalog, offers and system.",
             "Under catalog you can see which models users own that have no entry, and create it from there."
           ],
           "linkTo": "/admin/dashboard",
           "linkLabel": "Go to Metrics"
+        },
+        {
+          "id": "admin-inteligencia",
+          "question": "What is in Intelligence?",
+          "steps": [
+            "Summary: cars on the rise, cars people want that no shop has, and how much people pay.",
+            "Cars: search any model, filter by brand and open one to see its owners, prices and offers.",
+            "Brands and shops: which brands are growing, which shops get clicks and where users say they buy.",
+            "Activity figures cover the period chosen at the top. Owners, prices and offers are as of today."
+          ],
+          "linkTo": "/admin/slot-intelligence",
+          "linkLabel": "Go to Intelligence"
         }
       ]
     }
