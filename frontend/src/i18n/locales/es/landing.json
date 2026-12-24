@@ -144,8 +144,8 @@
     "catalog": "Ver el catálogo"
   },
   "seo": {
-    "title": "Slot Database | Catálogo de slot con más de {{refs}} referencias",
-    "description": "El catálogo de referencias de slot más completo del mercado: más de {{refs}} modelos y {{images}} imágenes en 1:32, 1:43 y 1:24. Colección, cronometraje, ligas, clubes y Slot Database Lap Timer.",
+    "title": "Slot Database | Catálogo de coches de slot con más de {{refs}} referencias",
+    "description": "El catálogo de coches de slot más completo del mercado: más de {{refs}} modelos y {{images}} imágenes en 1:32, 1:43 y 1:24. Colección, cronometraje, ligas, clubes y Slot Database Lap Timer.",
     "keywords": "slot, scalextric, ninco, avant slot, catálogo referencias slot, 1:32, 1:43, 1:24, base de datos slot, colección scalextric, coches slot, slot car"
   }
 }
