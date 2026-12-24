@@ -11,10 +11,10 @@ import {
 } from '../i18n/localeUtils';
 import { catalogStatsI18nVars } from './catalogStats';
 
-export const LANDING_PAGE_TITLE = 'Slot Database | Catálogo de slot con más de 9.600 referencias';
+export const LANDING_PAGE_TITLE = 'Slot Database | Catálogo de coches de slot con más de 9.600 referencias';
 
 export const LANDING_PAGE_DESCRIPTION =
-  'El catálogo de referencias de slot más completo del mercado: más de 9.600 modelos y 7.000 imágenes en 1:32, 1:43 y 1:24. Colección, cronometraje, ligas, clubes y Slot Database Lap Timer.';
+  'El catálogo de coches de slot más completo del mercado: más de 9.600 modelos y 7.000 imágenes en 1:32, 1:43 y 1:24. Colección, cronometraje, ligas, clubes y Slot Database Lap Timer.';
 
 function setMeta(attrName, value, isProperty) {
   if (!value) return;
