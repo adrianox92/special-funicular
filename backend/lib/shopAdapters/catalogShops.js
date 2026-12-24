@@ -1148,6 +1148,99 @@ function parseCocheslotProduct(html, pageUrl) {
   return hit;
 }
 
+const ROCAFORT = 'https://rocafort.com';
+const ROCAFORT_MAX_PAGES = 60;
+
+/**
+ * Rocafort antepone la marca a la referencia (CARRERA-27846, SCALEXTRIC-U10453S300) y a las de
+ * Carrera les quita el 200 inicial, que el catálogo sí guarda: 20027846.
+ */
+function rocafortReference(sku) {
+  const [, brand, code] = String(sku || '').trim().match(/^([A-Z]+)-(.+)$/i) || [];
+  if (!code) return String(sku || '').trim();
+  return /^carrera$/i.test(brand) && /^\d{5}$/.test(code) ? `200${code}` : code;
+}
+
+/** La Store API de Rocafort da los precios sin IVA. El que paga el cliente solo sale en la web. */
+function rocafortPrices(html) {
+  const [, block = ''] = String(html || '').match(/class="price"[^>]*>([\s\S]*?)(?:<\/p>|<a\b|$)/i) || [];
+  const amount = (part) => parseEuroAmount((part.match(/<bdi>\s*([^<]+)/i) || [])[1]);
+  const [, sale] = block.match(/<ins\b[^>]*>([\s\S]*?)<\/ins>/i) || [];
+  if (!sale) return { price: amount(block) };
+  const price = amount(sale);
+  const regular = amount((block.match(/<del\b[^>]*>([\s\S]*?)<\/del>/i) || [])[1] || '');
+  return regular != null && price != null && regular > price ? { price, regularPrice: regular } : { price };
+}
+
+function rocafortListingHits(html) {
+  const hits = [];
+  for (const item of String(html || '').matchAll(/<li class="([^"]*\btype-product\b[^"]*)">([\s\S]*?)<\/li>/gi)) {
+    const [, classes, card] = item;
+    const url = card.match(/href="(https:\/\/rocafort\.com\/producto\/[^"?#]+)"/i);
+    const sku = card.match(/class=['"]muestra_sku['"]>\s*([^<]+)/i);
+    if (!url || !sku || !sku[1].trim()) continue;
+    const name = card.match(/woocommerce-loop-product__title">([^<]*)/i);
+    hits.push({
+      productUrl: ownText(url[1]),
+      sku: ownText(rocafortReference(sku[1])),
+      name: ownText(name ? name[1].trim() : ''),
+      ...rocafortPrices(card),
+      currency: 'EUR',
+      inStock: /(?:^|\s)instock(?:\s|$)/.test(classes),
+      // Circuitos y pistas comparten listado con los coches: se descartan por su categoría.
+      categorySlugs: [...classes.matchAll(/\bproduct_cat-([^\s"]+)/g)].map((match) => ownText(match[1])),
+    });
+  }
+  return hits;
+}
+
+/** Toda la sección de slot: una marca nueva entra sin tocar nada. */
+async function listRocafortCatalog(fetchPage) {
+  const products = [];
+  const seen = new Set();
+  for (let page = 1; page <= ROCAFORT_MAX_PAGES; page += 1) {
+    const path = page > 1 ? `page/${page}/` : '';
+    const raw = await fetchListPage(fetchPage, `${ROCAFORT}/categoria-modelismo/slot/${path}?orderby=date`);
+    const hits = rocafortListingHits(raw);
+    if (hits.length === 0) {
+      throw new Error(page === 1 ? 'Listado Rocafort vacío' : 'Listado Rocafort incompleto');
+    }
+    for (const hit of hits) {
+      if (seen.has(hit.productUrl)) continue;
+      seen.add(hit.productUrl);
+      products.push(hit);
+    }
+    if (!/class="next page-numbers"/i.test(raw)) return products;
+  }
+  throw new Error('Listado Rocafort incompleto');
+}
+
+/** La ficha no enseña la referencia: solo sirve para el precio y el stock. */
+function parseRocafortProduct(html, pageUrl) {
+  const source = String(html || '');
+  const product = source.match(/<div data-elementor-type="product"[^>]*class="([^"]*)"/i);
+  if (!product) return null;
+  return {
+    productUrl: String(pageUrl || '').split('?')[0],
+    ...rocafortPrices((source.match(/<p class="price"[\s\S]*?<\/p>/i) || [])[0]),
+    currency: 'EUR',
+    inStock: /(?:^|\s)instock(?:\s|$)/.test(product[1]),
+    sku: null,
+    categorySlugs: [...product[1].matchAll(/\bproduct_cat-([^\s"]+)/g)].map((match) => match[1]),
+  };
+}
+
+/** El buscador de la web no encuentra referencias. La API sí, y el precio se lee en la ficha. */
+async function rocafortLookup(fetchPage, query) {
+  const code = String(query || '').trim().replace(/^200(?=\d{5}$)/, '');
+  const raw = await fetchPage(`${ROCAFORT}/wp-json/wc/store/v1/products?search=${encodeURIComponent(code)}`);
+  if (!raw) return null;
+  const row = JSON.parse(raw).find((item) => sameSku(rocafortReference(item.sku), query));
+  if (!row) return null;
+  const hit = parseRocafortProduct(await fetchPage(row.permalink), row.permalink);
+  return hit && { ...hit, sku: rocafortReference(row.sku), name: row.name || '' };
+}
+
 const catalogShopAdapters = [
   withListProducts(createShopAdapter({
     key: 'evotec',
@@ -1270,6 +1363,15 @@ const catalogShopAdapters = [
     parse: parseCocheslotProduct,
     candidates: cocheslotCandidates,
   }), (fetchPage) => listCocheslotCatalog(fetchPage)),
+  withListProducts(createShopAdapter({
+    key: 'rocafort',
+    origin: ROCAFORT,
+    lookupOnly: true,
+    lookup: rocafortLookup,
+    searchUrl: () => `${ROCAFORT}/`,
+    parse: parseRocafortProduct,
+    candidates: () => [],
+  }), (fetchPage) => listRocafortCatalog(fetchPage), { confirmMissing: true }),
 ];
 
 module.exports = {
@@ -1309,4 +1411,7 @@ module.exports = {
   parseCocheslotProduct,
   parseAloyProduct,
   aloyCandidates,
+  rocafortListingHits,
+  listRocafortCatalog,
+  parseRocafortProduct,
 };

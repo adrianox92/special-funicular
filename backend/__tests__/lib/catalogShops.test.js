@@ -32,6 +32,10 @@ const {
   parseCocheslotProduct,
   parseAloyProduct,
   aloyCandidates,
+  rocafortListingHits,
+  listRocafortCatalog,
+  parseRocafortProduct,
+  catalogShopAdapters,
 } = require('../../lib/shopAdapters/catalogShops');
 const {
   sameSku,
@@ -988,5 +992,61 @@ describe('cocheslot', () => {
       productUrl: 'https://www.cocheslot.net/mercedes/6160-coche.html',
       categorySlugs: ['mercedes'],
     });
+  });
+});
+
+describe('rocafort', () => {
+  const euros = (value) => `<span class="amount"><bdi>${value}<span>&euro;</span></bdi></span>`;
+  const card = ({ sku, slug, price, stock = 'instock', category = 'coches-carrera' }) => `
+    <li class="ast-article-post product type-product post-1 ${stock} product_cat-${category} taxable">
+      <a href="https://rocafort.com/producto/${slug}/"><span class='muestra_sku'> ${sku}</span></a>
+      <h2 class="woocommerce-loop-product__title">${slug}</h2>
+      <span class="price">${price}</span>
+      <a href="https://rocafort.com/producto/${slug}/" class="button">Comprar</a>
+    </li>`;
+  const sale = `<del>${euros('49,99')}</del> <ins>${euros('39,95')}</ins>`;
+
+  test('quita la marca de la referencia y repone el 200 de Carrera', () => {
+    const hits = rocafortListingHits([
+      card({ sku: 'CARRERA-27846', slug: 'sf-26', price: euros('59,95') }),
+      card({ sku: 'SCALEXTRIC-U10453S300', slug: 'bmw-m1', price: sale, stock: 'outofstock', category: 'coches-scalextric' }),
+      card({ sku: 'CARRERA-20611', slug: 'recta', price: euros('19,95'), category: 'pistas-carrera' }),
+    ].join(''));
+
+    expect(hits[0]).toMatchObject({
+      sku: '20027846', productUrl: 'https://rocafort.com/producto/sf-26/', price: 59.95, inStock: true,
+    });
+    expect(hits[0]).not.toHaveProperty('regularPrice');
+    expect(hits[1]).toMatchObject({ sku: 'U10453S300', price: 39.95, regularPrice: 49.99, inStock: false });
+    expect(hits.map(isSpareProduct)).toEqual([false, false, true]);
+  });
+
+  test('recorre las páginas y no da por bueno un listado a medias', async () => {
+    const next = '<a class="next page-numbers" href="#">';
+    const one = card({ sku: 'CARRERA-27846', slug: 'a', price: euros('59,95') }) + next;
+    const two = card({ sku: 'SUPERSLOT-H4606', slug: 'b', price: euros('55,95') });
+    const fetchPage = jest.fn(async (url) => (url.includes('/page/2/') ? two : one));
+    const products = await listRocafortCatalog(fetchPage);
+    expect(products.map((hit) => hit.sku)).toEqual(['20027846', 'H4606']);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+
+    await expect(listRocafortCatalog(async (url) => (url.includes('/page/2/') ? '' : one)))
+      .rejects.toThrow('Listado Rocafort incompleto');
+  });
+
+  test('la ficha da el precio con IVA y el stock', () => {
+    const html = (stock) => `
+      <div data-elementor-type="product" class="elementor product type-product ${stock} product_cat-coches-carrera">
+      <p class="price">${sale}</p>${card({ sku: 'CARRERA-1', slug: 'otro', price: euros('1,00') })}`;
+    expect(parseRocafortProduct(html('instock'), 'https://rocafort.com/producto/a/')).toMatchObject({
+      price: 39.95, regularPrice: 49.99, inStock: true, categorySlugs: ['coches-carrera'],
+    });
+    expect(parseRocafortProduct(html('outofstock'), 'https://rocafort.com/producto/a/').inStock).toBe(false);
+    expect(parseRocafortProduct('<html></html>', 'https://rocafort.com/')).toBeNull();
+  });
+
+  test('está registrada con listado', () => {
+    const adapter = catalogShopAdapters.find((item) => item.key === 'rocafort');
+    expect(adapter).toMatchObject({ confirmMissing: true, listProducts: expect.any(Function) });
   });
 });
