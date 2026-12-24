@@ -985,11 +985,23 @@
           "id": "admin-metricas",
           "question": "Was gibt es in den Metriken?",
           "steps": [
-            "Vier Tabs: Übersicht, Nutzer, Katalog und System.",
+            "Fünf Tabs: Übersicht, Nutzer, Katalog, Angebote und System.",
             "Unter Katalog siehst du, welche Modelle der Nutzer noch keinen Eintrag haben, und kannst ihn dort anlegen."
           ],
           "linkTo": "/admin/dashboard",
           "linkLabel": "Zu den Metriken"
+        },
+        {
+          "id": "admin-inteligencia",
+          "question": "Was gibt es in der Intelligenz?",
+          "steps": [
+            "Übersicht: Autos im Aufwind, gesuchte Autos, die kein Shop hat, und wie viel bezahlt wird.",
+            "Autos: Suche ein Modell, filtere nach Marke und öffne es, um Besitzer, Preise und Angebote zu sehen.",
+            "Marken und Shops: welche Marken wachsen, welche Shops Klicks bekommen und wo die Nutzer laut eigener Angabe kaufen.",
+            "Die Aktivitätszahlen gelten für den oben gewählten Zeitraum. Besitzer, Preise und Angebote sind von heute."
+          ],
+          "linkTo": "/admin/slot-intelligence",
+          "linkLabel": "Zur Intelligenz"
         }
       ]
     }

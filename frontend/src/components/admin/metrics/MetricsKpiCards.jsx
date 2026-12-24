@@ -12,7 +12,8 @@ const KPIS = [
   { key: 'competitions_new', label: 'Competiciones creadas', icon: Trophy, total: 'competitions' },
 ];
 
-function Change({ values }) {
+/** Diferencia con el periodo anterior, con flecha y la cifra de antes. */
+export function MetricsChange({ values }) {
   const { direction, text } = describeChange(values);
   const Icon = direction > 0 ? ArrowUpRight : direction < 0 ? ArrowDownRight : Minus;
   return (
@@ -43,7 +44,7 @@ export default function MetricsKpiCards({ kpis = {}, totals = {} }) {
           </CardHeader>
           <CardContent className="space-y-1 p-4 pt-0">
             <p className="text-2xl font-bold tabular-nums">{formatNumber(kpis[key]?.current ?? 0)}</p>
-            <Change values={kpis[key]} />
+            <MetricsChange values={kpis[key]} />
             <p className="text-xs text-muted-foreground">{note || `${formatNumber(totals[total])} en total`}</p>
           </CardContent>
         </Card>

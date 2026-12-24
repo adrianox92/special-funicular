@@ -985,11 +985,23 @@
           "id": "admin-metricas",
           "question": "Cosa c'è in Metriche?",
           "steps": [
-            "Quattro schede: riepilogo, utenti, catalogo e sistema.",
+            "Cinque schede: riepilogo, utenti, catalogo, offerte e sistema.",
             "In catalogo vedi quali modelli degli utenti non hanno una scheda e puoi crearla da lì."
           ],
           "linkTo": "/admin/dashboard",
           "linkLabel": "Vai a Metriche"
+        },
+        {
+          "id": "admin-inteligencia",
+          "question": "Cosa c'è in Intelligenza?",
+          "steps": [
+            "Riepilogo: le auto in crescita, quelle cercate che nessun negozio ha e quanto si paga.",
+            "Auto: cerca un modello, filtra per marca e aprilo per vedere proprietari, prezzi e offerte.",
+            "Marche e negozi: quali marche crescono, quali negozi ricevono clic e dove gli utenti dicono di comprare.",
+            "I dati di attività sono del periodo scelto in alto. Proprietari, prezzi e offerte sono di oggi."
+          ],
+          "linkTo": "/admin/slot-intelligence",
+          "linkLabel": "Vai a Intelligenza"
         }
       ]
     }
