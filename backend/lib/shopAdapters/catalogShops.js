@@ -1149,7 +1149,9 @@ function parseCocheslotProduct(html, pageUrl) {
 }
 
 const ROCAFORT = 'https://rocafort.com';
-const ROCAFORT_MAX_PAGES = 60;
+/** Sección «Slot». Trae también circuitos y pistas, que se descartan por su categoría. */
+const ROCAFORT_SLOT = 35;
+const ROCAFORT_VAT = 1.21;
 
 /**
  * Rocafort antepone la marca a la referencia (CARRERA-27846, SCALEXTRIC-U10453S300) y a las de
@@ -1161,7 +1163,7 @@ function rocafortReference(sku) {
   return /^carrera$/i.test(brand) && /^\d{5}$/.test(code) ? `200${code}` : code;
 }
 
-/** La Store API de Rocafort da los precios sin IVA. El que paga el cliente solo sale en la web. */
+/** Precio que paga el cliente, leído en la ficha de la web. */
 function rocafortPrices(html) {
   const [, block = ''] = String(html || '').match(/class="price"[^>]*>([\s\S]*?)(?:<\/p>|<a\b|$)/i) || [];
   const amount = (part) => parseEuroAmount((part.match(/<bdi>\s*([^<]+)/i) || [])[1]);
@@ -1172,47 +1174,47 @@ function rocafortPrices(html) {
   return regular != null && price != null && regular > price ? { price, regularPrice: regular } : { price };
 }
 
-function rocafortListingHits(html) {
-  const hits = [];
-  for (const item of String(html || '').matchAll(/<li class="([^"]*\btype-product\b[^"]*)">([\s\S]*?)<\/li>/gi)) {
-    const [, classes, card] = item;
-    const url = card.match(/href="(https:\/\/rocafort\.com\/producto\/[^"?#]+)"/i);
-    const sku = card.match(/class=['"]muestra_sku['"]>\s*([^<]+)/i);
-    if (!url || !sku || !sku[1].trim()) continue;
-    const name = card.match(/woocommerce-loop-product__title">([^<]*)/i);
-    hits.push({
-      productUrl: ownText(url[1]),
-      sku: ownText(rocafortReference(sku[1])),
-      name: ownText(name ? name[1].trim() : ''),
-      ...rocafortPrices(card),
-      currency: 'EUR',
-      inStock: /(?:^|\s)instock(?:\s|$)/.test(classes),
-      // Circuitos y pistas comparten listado con los coches: se descartan por su categoría.
-      categorySlugs: [...classes.matchAll(/\bproduct_cat-([^\s"]+)/g)].map((match) => ownText(match[1])),
-    });
-  }
-  return hits;
+/**
+ * La Store API de Rocafort da los precios sin IVA y redondeados al céntimo, así que al sumarlo
+ * puede sobrar o faltar uno (49,55 € da 59,96 € y la tienda cobra 59,95 €). Casi todos sus
+ * precios acaban en 5: si el vecino en 5 da ese mismo importe sin IVA, es el bueno.
+ */
+function rocafortWithVat(net) {
+  if (net == null) return null;
+  const netCents = Math.round(net * 100);
+  const gross = Math.round(netCents * ROCAFORT_VAT);
+  const inFive = [gross - 1, gross + 1]
+    .find((cents) => cents % 10 === 5 && Math.round(cents / ROCAFORT_VAT) === netCents);
+  return (inFive ?? gross) / 100;
 }
 
-/** Toda la sección de slot: una marca nueva entra sin tocar nada. */
+function rocafortProductHit(row) {
+  const hit = wooProductHit(row);
+  return hit && { ...hit, sku: rocafortReference(hit.sku) };
+}
+
+/**
+ * Listado por la API, con el IVA sumado aquí. Antes se compara un coche con su ficha: si la
+ * tienda pasa a dar los precios con IVA, no se suma dos veces, y si no cuadra no se guarda nada.
+ */
 async function listRocafortCatalog(fetchPage) {
-  const products = [];
-  const seen = new Set();
-  for (let page = 1; page <= ROCAFORT_MAX_PAGES; page += 1) {
-    const path = page > 1 ? `page/${page}/` : '';
-    const raw = await fetchListPage(fetchPage, `${ROCAFORT}/categoria-modelismo/slot/${path}?orderby=date`);
-    const hits = rocafortListingHits(raw);
-    if (hits.length === 0) {
-      throw new Error(page === 1 ? 'Listado Rocafort vacío' : 'Listado Rocafort incompleto');
-    }
-    for (const hit of hits) {
-      if (seen.has(hit.productUrl)) continue;
-      seen.add(hit.productUrl);
-      products.push(hit);
-    }
-    if (!/class="next page-numbers"/i.test(raw)) return products;
+  const products = await listWooCatalog(ROCAFORT, fetchPage, {
+    category: ROCAFORT_SLOT,
+    productHit: rocafortProductHit,
+  });
+  const sample = products.find((hit) => hit.inStock && hit.price > 0);
+  if (!sample) throw new Error('Listado Rocafort sin stock');
+  const page = parseRocafortProduct(await fetchListPage(fetchPage, sample.productUrl), sample.productUrl);
+  const shown = page && page.price;
+  if (shown === sample.price) return products;
+  if (shown == null || Math.abs(shown - rocafortWithVat(sample.price)) > 0.011) {
+    throw new Error(`El precio de Rocafort no cuadra con el IVA: ${sample.price} € en la API y ${shown} € en ${sample.productUrl}`);
   }
-  throw new Error('Listado Rocafort incompleto');
+  return products.map((hit) => ({
+    ...hit,
+    price: rocafortWithVat(hit.price),
+    regularPrice: rocafortWithVat(hit.regularPrice),
+  }));
 }
 
 /** La ficha no enseña la referencia: solo sirve para el precio y el stock. */
@@ -1411,7 +1413,7 @@ module.exports = {
   parseCocheslotProduct,
   parseAloyProduct,
   aloyCandidates,
-  rocafortListingHits,
+  rocafortWithVat,
   listRocafortCatalog,
   parseRocafortProduct,
 };
