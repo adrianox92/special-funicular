@@ -32,6 +32,10 @@ const {
   parseCocheslotProduct,
   parseAloyProduct,
   aloyCandidates,
+  rocafortWithVat,
+  listRocafortCatalog,
+  parseRocafortProduct,
+  catalogShopAdapters,
 } = require('../../lib/shopAdapters/catalogShops');
 const {
   sameSku,
@@ -988,5 +992,66 @@ describe('cocheslot', () => {
       productUrl: 'https://www.cocheslot.net/mercedes/6160-coche.html',
       categorySlugs: ['mercedes'],
     });
+  });
+});
+
+describe('rocafort', () => {
+  const euros = (value) => `<span class="amount"><bdi>${value}<span>&euro;</span></bdi></span>`;
+  const row = (sku, slug, price, { regular = price, stock = true, category = 'coches-carrera' } = {}) => ({
+    sku,
+    permalink: `https://rocafort.com/producto/${slug}/`,
+    name: slug,
+    is_in_stock: stock,
+    categories: [{ slug: category }],
+    prices: { price, regular_price: regular, currency_code: 'EUR', currency_minor_unit: 2 },
+  });
+  const ficha = (price, stock = 'instock') => `
+    <div data-elementor-type="product" class="elementor product type-product ${stock} product_cat-coches-carrera">
+    <p class="price">${price}</p>`;
+  const shop = (rows, page) => jest.fn(async (url) => {
+    if (!url.includes('/wp-json/')) return page;
+    return new URL(url).searchParams.get('stock_status') ? '[]' : JSON.stringify(rows);
+  });
+  const sale = `<del>${euros('49,99')}</del> <ins>${euros('39,95')}</ins>`;
+
+  test('suma el 21 % y ajusta el céntimo que se pierde al redondear', () => {
+    const cases = [[33.02, 39.95], [41.31, 49.99], [49.55, 59.95], [66.07, 79.95], [14.83, 17.95], [61.98, 75]];
+    for (const [net, gross] of cases) expect(rocafortWithVat(net)).toBe(gross);
+    expect(rocafortWithVat(null)).toBeNull();
+  });
+
+  test('lista por la API con IVA, sin la marca en la referencia y con el 200 de Carrera', async () => {
+    const products = await listRocafortCatalog(shop([
+      row('CARRERA-27846', 'sf-26', '4955'),
+      row('SCALEXTRIC-U10453S300', 'bmw-m1', '3302', { regular: '4131', stock: false, category: 'coches-scalextric' }),
+      row('CARRERA-20611', 'recta', '1649', { category: 'pistas-carrera' }),
+    ], ficha(euros('59,95'))));
+
+    expect(products[0]).toMatchObject({
+      sku: '20027846', productUrl: 'https://rocafort.com/producto/sf-26/', price: 59.95, inStock: true,
+    });
+    expect(products[1]).toMatchObject({ sku: 'U10453S300', price: 39.95, regularPrice: 49.99, inStock: false });
+    expect(products.map(isSpareProduct)).toEqual([false, false, true]);
+  });
+
+  test('no suma el IVA dos veces ni guarda precios que no cuadran', async () => {
+    const rows = [row('CARRERA-27846', 'sf-26', '5995')];
+    await expect(listRocafortCatalog(shop(rows, ficha(euros('59,95'))))).resolves.toMatchObject([{ price: 59.95 }]);
+    await expect(listRocafortCatalog(shop(rows, ficha(euros('65,00'))))).rejects.toThrow('no cuadra con el IVA');
+    await expect(listRocafortCatalog(shop(rows, '<html></html>'))).rejects.toThrow('no cuadra con el IVA');
+  });
+
+  test('la ficha da el precio con IVA y el stock', () => {
+    const url = 'https://rocafort.com/producto/a/';
+    expect(parseRocafortProduct(ficha(sale), url)).toMatchObject({
+      price: 39.95, regularPrice: 49.99, inStock: true, categorySlugs: ['coches-carrera'],
+    });
+    expect(parseRocafortProduct(ficha(sale, 'outofstock'), url).inStock).toBe(false);
+    expect(parseRocafortProduct('<html></html>', url)).toBeNull();
+  });
+
+  test('está registrada con listado', () => {
+    const adapter = catalogShopAdapters.find((item) => item.key === 'rocafort');
+    expect(adapter).toMatchObject({ confirmMissing: true, listProducts: expect.any(Function) });
   });
 });

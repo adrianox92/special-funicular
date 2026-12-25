@@ -1148,6 +1148,101 @@ function parseCocheslotProduct(html, pageUrl) {
   return hit;
 }
 
+const ROCAFORT = 'https://rocafort.com';
+/** Sección «Slot». Trae también circuitos y pistas, que se descartan por su categoría. */
+const ROCAFORT_SLOT = 35;
+const ROCAFORT_VAT = 1.21;
+
+/**
+ * Rocafort antepone la marca a la referencia (CARRERA-27846, SCALEXTRIC-U10453S300) y a las de
+ * Carrera les quita el 200 inicial, que el catálogo sí guarda: 20027846.
+ */
+function rocafortReference(sku) {
+  const [, brand, code] = String(sku || '').trim().match(/^([A-Z]+)-(.+)$/i) || [];
+  if (!code) return String(sku || '').trim();
+  return /^carrera$/i.test(brand) && /^\d{5}$/.test(code) ? `200${code}` : code;
+}
+
+/** Precio que paga el cliente, leído en la ficha de la web. */
+function rocafortPrices(html) {
+  const [, block = ''] = String(html || '').match(/class="price"[^>]*>([\s\S]*?)(?:<\/p>|<a\b|$)/i) || [];
+  const amount = (part) => parseEuroAmount((part.match(/<bdi>\s*([^<]+)/i) || [])[1]);
+  const [, sale] = block.match(/<ins\b[^>]*>([\s\S]*?)<\/ins>/i) || [];
+  if (!sale) return { price: amount(block) };
+  const price = amount(sale);
+  const regular = amount((block.match(/<del\b[^>]*>([\s\S]*?)<\/del>/i) || [])[1] || '');
+  return regular != null && price != null && regular > price ? { price, regularPrice: regular } : { price };
+}
+
+/**
+ * La Store API de Rocafort da los precios sin IVA y redondeados al céntimo, así que al sumarlo
+ * puede sobrar o faltar uno (49,55 € da 59,96 € y la tienda cobra 59,95 €). Casi todos sus
+ * precios acaban en 5: si el vecino en 5 da ese mismo importe sin IVA, es el bueno.
+ */
+function rocafortWithVat(net) {
+  if (net == null) return null;
+  const netCents = Math.round(net * 100);
+  const gross = Math.round(netCents * ROCAFORT_VAT);
+  const inFive = [gross - 1, gross + 1]
+    .find((cents) => cents % 10 === 5 && Math.round(cents / ROCAFORT_VAT) === netCents);
+  return (inFive ?? gross) / 100;
+}
+
+function rocafortProductHit(row) {
+  const hit = wooProductHit(row);
+  return hit && { ...hit, sku: rocafortReference(hit.sku) };
+}
+
+/**
+ * Listado por la API, con el IVA sumado aquí. Antes se compara un coche con su ficha: si la
+ * tienda pasa a dar los precios con IVA, no se suma dos veces, y si no cuadra no se guarda nada.
+ */
+async function listRocafortCatalog(fetchPage) {
+  const products = await listWooCatalog(ROCAFORT, fetchPage, {
+    category: ROCAFORT_SLOT,
+    productHit: rocafortProductHit,
+  });
+  const sample = products.find((hit) => hit.inStock && hit.price > 0);
+  if (!sample) throw new Error('Listado Rocafort sin stock');
+  const page = parseRocafortProduct(await fetchListPage(fetchPage, sample.productUrl), sample.productUrl);
+  const shown = page && page.price;
+  if (shown === sample.price) return products;
+  if (shown == null || Math.abs(shown - rocafortWithVat(sample.price)) > 0.011) {
+    throw new Error(`El precio de Rocafort no cuadra con el IVA: ${sample.price} € en la API y ${shown} € en ${sample.productUrl}`);
+  }
+  return products.map((hit) => ({
+    ...hit,
+    price: rocafortWithVat(hit.price),
+    regularPrice: rocafortWithVat(hit.regularPrice),
+  }));
+}
+
+/** La ficha no enseña la referencia: solo sirve para el precio y el stock. */
+function parseRocafortProduct(html, pageUrl) {
+  const source = String(html || '');
+  const product = source.match(/<div data-elementor-type="product"[^>]*class="([^"]*)"/i);
+  if (!product) return null;
+  return {
+    productUrl: String(pageUrl || '').split('?')[0],
+    ...rocafortPrices((source.match(/<p class="price"[\s\S]*?<\/p>/i) || [])[0]),
+    currency: 'EUR',
+    inStock: /(?:^|\s)instock(?:\s|$)/.test(product[1]),
+    sku: null,
+    categorySlugs: [...product[1].matchAll(/\bproduct_cat-([^\s"]+)/g)].map((match) => match[1]),
+  };
+}
+
+/** El buscador de la web no encuentra referencias. La API sí, y el precio se lee en la ficha. */
+async function rocafortLookup(fetchPage, query) {
+  const code = String(query || '').trim().replace(/^200(?=\d{5}$)/, '');
+  const raw = await fetchPage(`${ROCAFORT}/wp-json/wc/store/v1/products?search=${encodeURIComponent(code)}`);
+  if (!raw) return null;
+  const row = JSON.parse(raw).find((item) => sameSku(rocafortReference(item.sku), query));
+  if (!row) return null;
+  const hit = parseRocafortProduct(await fetchPage(row.permalink), row.permalink);
+  return hit && { ...hit, sku: rocafortReference(row.sku), name: row.name || '' };
+}
+
 const catalogShopAdapters = [
   withListProducts(createShopAdapter({
     key: 'evotec',
@@ -1270,6 +1365,15 @@ const catalogShopAdapters = [
     parse: parseCocheslotProduct,
     candidates: cocheslotCandidates,
   }), (fetchPage) => listCocheslotCatalog(fetchPage)),
+  withListProducts(createShopAdapter({
+    key: 'rocafort',
+    origin: ROCAFORT,
+    lookupOnly: true,
+    lookup: rocafortLookup,
+    searchUrl: () => `${ROCAFORT}/`,
+    parse: parseRocafortProduct,
+    candidates: () => [],
+  }), (fetchPage) => listRocafortCatalog(fetchPage), { confirmMissing: true }),
 ];
 
 module.exports = {
@@ -1309,4 +1413,7 @@ module.exports = {
   parseCocheslotProduct,
   parseAloyProduct,
   aloyCandidates,
+  rocafortWithVat,
+  listRocafortCatalog,
+  parseRocafortProduct,
 };

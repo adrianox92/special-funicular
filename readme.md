@@ -104,7 +104,7 @@ Recomprueba las ofertas scrapeadas y busca referencias nuevas. La ficha solo ens
 
 Hay dos formas de leer una tienda:
 
-- **Con listado** (WooCommerce, Shopify, Slotmania, Cocheslot, HTYC, Cric Crac, Evotec, Ministry of Hobby y Slot Car Union): precio y stock de todos sus coches, cada día. En las cuatro últimas, una oferta que falta en el listado se comprueba en su ficha antes de retirarla. Slot Car Union pide 10 segundos entre peticiones en su `robots.txt`; se lee en paralelo a las demás.
+- **Con listado** (WooCommerce, Shopify, Slotmania, Cocheslot, HTYC, Cric Crac, Evotec, Ministry of Hobby, Slot Car Union y Rocafort): precio y stock de todos sus coches, cada día. En las cinco últimas, una oferta que falta en el listado se comprueba en su ficha antes de retirarla. Slot Car Union pide 10 segundos entre peticiones en su `robots.txt`; se lee en paralelo a las demás.
 - **Con listado sin stock fiable** (Aloyshop): el listado dice qué coches vende y cada ficha dice si queda stock. Lo que está en stock se repasa entero en unos 3 días.
 - **Sin listado** (Joaquimoslot): se revisan al menos 40 ofertas guardadas, primero las que están en stock (todas en unos 3 días, si da tiempo), y se buscan hasta 80 referencias que ya están en stock en otra tienda. Las recién aparecidas van delante y el resto avanza por turnos cada día.
 
