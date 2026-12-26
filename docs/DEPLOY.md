@@ -126,6 +126,7 @@ Servicio de producción: **`special-funicular-3q60`** (host `special-funicular-3
 2. **Settings → Build & Deploy**:
    - **Branch** = `master`.
    - **Auto-Deploy** = **Yes** (on).
+   - Slotmania exige Chrome. El runtime nativo de Node no lo incluye: **Runtime** = Docker, **Dockerfile Path** = `backend/Dockerfile`, **Docker Context** = `backend`. Esa imagen instala Chromium y `xvfb`. En 512 MB Chrome puede quedarse corto; si el cron de ofertas muere al leer Slotmania, sube el plan de RAM.
 3. Confirma que **no** hace auto-deploy desde `staging` (si el branch del servicio es `master`, un push a `staging` no toca prod).
 
 #### API de staging (opcional)

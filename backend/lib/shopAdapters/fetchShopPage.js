@@ -1,4 +1,5 @@
 const { execFile } = require('child_process');
+const { isSlotmaniaUrl, fetchSlotmaniaPage } = require('./fetchSlotmaniaPage');
 
 /** User-Agent identificable. Los adaptadores deben usarlo al pedir HTML de una tienda. */
 const SHOP_USER_AGENT = 'SlotDatabaseCatalogBot/1.0 (+https://www.slotdatabase.es)';
@@ -34,11 +35,16 @@ function curlShopPage(url, timeoutMs = 12000) {
  * 404 y 410 devuelven null (el producto ya no está). Otro estado HTTP lanza.
  * Un 403 de Node se reintenta con curl: Cloudflare deja pasar ese cliente
  * y bloquea el TLS de Node (Ministry of Hobby).
+ * Slotmania usa un desafío gestionado: curl también recibe 403 y hace falta
+ * Chrome para la primera página; las siguientes reutilizan la cookie.
  * @param {string} url
- * @param {{ fetchImpl?: typeof fetch, timeoutMs?: number, curlImpl?: typeof curlShopPage }} [opts]
+ * @param {{ fetchImpl?: typeof fetch, timeoutMs?: number, curlImpl?: typeof curlShopPage, browserImpl?: Function }} [opts]
  * @returns {Promise<string|null>}
  */
 async function fetchShopPage(url, opts = {}) {
+  if (isSlotmaniaUrl(url)) {
+    return fetchSlotmaniaPage(url, opts);
+  }
   const fetchImpl = opts.fetchImpl || global.fetch;
   const timeoutMs = opts.timeoutMs ?? 12000;
   const ctrl = new AbortController();
