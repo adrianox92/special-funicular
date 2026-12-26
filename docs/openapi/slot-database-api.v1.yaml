@@ -1154,6 +1154,17 @@ components:
         laps:
           type: integer
           nullable: true
+        average_time:
+          type: string
+          nullable: true
+        average_time_timestamp:
+          type: number
+          nullable: true
+          description: Average lap in seconds
+        session_type:
+          type: string
+          nullable: true
+          enum: [HEAT, TRAINING, null]
       additionalProperties: true
     TimingListMeta:
       type: object

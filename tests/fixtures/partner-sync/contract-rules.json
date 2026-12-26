@@ -34,7 +34,10 @@
         "circuit_id",
         "circuit",
         "timing_date",
-        "laps"
+        "laps",
+        "average_time",
+        "average_time_timestamp",
+        "session_type"
       ],
       "meta_keys": ["rawCount", "filteredCount", "laneFallback"]
     },
