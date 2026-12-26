@@ -43,6 +43,7 @@
     },
     "tabs": {
       "participantsCount": "Teilnehmer ({{count}})",
+      "grid": "Startaufstellung",
       "signupsCount": "Anmeldungen ({{count}})",
       "waitlistSuffix": " · Warteliste {{count}}",
       "stages": "Etappen",
@@ -119,9 +120,7 @@
       "vehicle": "Fahrzeug",
       "points": "Punkte",
       "actions": "Aktionen",
-      "pointsShort": "{{count}} Pkt.",
-      "moveUp": "In der Startreihenfolge nach oben",
-      "moveDown": "In der Startreihenfolge nach unten"
+      "pointsShort": "{{count}} Pkt."
     },
     "externalVehicle": "Extern",
     "noCategory": "Keine Kategorie",
@@ -144,10 +143,7 @@
       "deleteParticipantFailed": "Teilnehmer konnte nicht entfernt werden",
       "selectAtLeastOneFavorite": "Mindestens einen Favoriten auswählen",
       "selectCategoryForNew": "Kategorie für die neuen Teilnehmer auswählen",
-      "bulkFavoritesFailed": "Favoriten konnten nicht hinzugefügt werden",
-      "startOrderInvalid": "Startreihenfolge muss eine Zahl ≥ 1 sein",
-      "startOrderSaveFailed": "Startreihenfolge konnte nicht gespeichert werden",
-      "reorderFailed": "Neuordnung fehlgeschlagen"
+      "bulkFavoritesFailed": "Favoriten konnten nicht hinzugefügt werden"
     },
     "toasts": {
       "favoriteAdded": "Favorit als Teilnehmer hinzugefügt",
@@ -865,6 +861,11 @@
     "signups": {
       "title": "Zu prüfende Anmeldungen",
       "detail": "{{count}} warten auf Freigabe"
+    },
+    "grid": {
+      "title": "Startaufstellung",
+      "todo": "Startreihenfolge und Spuren festlegen",
+      "done": "Startreihenfolge festgelegt"
     }
   },
   "settings": {
@@ -1023,5 +1024,54 @@
     "saving": "Wird dupliziert…",
     "done": "Wettbewerb als Entwurf dupliziert",
     "error": "Wettbewerb konnte nicht dupliziert werden"
+  },
+  "grid": {
+    "lane": "Spur {{n}}",
+    "heat": "Lauf {{n}}",
+    "pilots_one": "{{count}} Fahrer",
+    "pilots_other": "{{count}} Fahrer",
+    "empty": "Füge Teilnehmer hinzu, um die Startaufstellung vorzubereiten.",
+    "locked": "Die Startaufstellung ist gesperrt, sobald das Rennen beginnt.",
+    "saveError": "Startaufstellung konnte nicht gespeichert werden",
+    "onTrack": "Jetzt auf der Strecke · Lauf {{heat}} von {{total}}",
+    "nextHeat": "Danach Lauf {{heat}} in Runde {{round}}",
+    "order": {
+      "title": "Startreihenfolge",
+      "description": "Lege fest, wer zuerst startet. Wird automatisch gespeichert und ist bis zum Rennstart änderbar.",
+      "mode": "Festlegung",
+      "manual": "Manuell",
+      "qualifying": "Qualifying",
+      "draw": "Auslosung",
+      "byCategory": "Nach Kategorie ordnen",
+      "byCategoryHint": "Jede Kategorie startet als Block mit eigener Reihenfolge.",
+      "whoFirst": "Wer startet zuerst",
+      "fastest": "Der Schnellste (normale Reihenfolge)",
+      "slowest": "Der Langsamste (umgekehrte Reihenfolge)",
+      "qualifyingHint": "Trage die Zeit jedes Fahrers ein und wende die Reihenfolge an. Wer keine Zeit hat, gilt als der Langsamste. Diese Zeiten geben keine Punkte.",
+      "applyQualifying": "Qualifying-Reihenfolge anwenden",
+      "timeAria": "Qualifying-Zeit von {{name}}",
+      "noTime": "Keine Zeit",
+      "pick": "Einzeln auswählen",
+      "pickHint": "Tippe die Fahrer in der Startreihenfolge an. Nicht angetippte kommen danach.",
+      "pickDone": "Fertig",
+      "pickCancel": "Abbrechen",
+      "drawButton": "Reihenfolge auslosen",
+      "moveUp": "{{name}} nach oben",
+      "moveDown": "{{name}} nach unten"
+    },
+    "heats": {
+      "title": "Läufe und Spuren",
+      "description": "Die Läufe folgen der Startreihenfolge und werden so aufgeteilt, dass möglichst niemand allein fährt.",
+      "notSimultaneous": "Läufe und Spuren gibt es bei Rennen, in denen alle gleichzeitig fahren. Das Format wählst du in den Einstellungen.",
+      "noLanes": "Gib in den Einstellungen an, wie viele Spuren genutzt werden.",
+      "openSettings": "Einstellungen öffnen",
+      "laneMode": "Spur jedes Fahrers",
+      "byOrder": "Reihenfolge",
+      "drawButton": "Spuren auslosen",
+      "mix": "Kategorien mischen",
+      "mixHint": "Füllt freie Spuren mit Fahrern der nächsten Kategorie.",
+      "rotationHint": "Das ist die Spur in Runde 1. In jeder Runde wechselt jeder Fahrer auf die nächste Spur.",
+      "laneAria": "Spur von {{name}}"
+    }
   }
 }

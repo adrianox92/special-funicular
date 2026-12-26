@@ -19,12 +19,13 @@ const COPIED_COMPETITION_FIELDS = [
   'num_lanes',
   'heat_mode',
   'lane_rotation',
+  'start_grid',
 ];
 
 /** Columnas que nunca se copian de las filas hijas. */
 const CHILD_OMIT = new Set(['id', 'competition_id', 'created_at', 'updated_at']);
 
-const PARTICIPANT_OMIT = new Set([...CHILD_OMIT, 'signup_id']);
+const PARTICIPANT_OMIT = new Set([...CHILD_OMIT, 'signup_id', 'qualifying_time_ms']);
 
 function stripRow(row, omit = CHILD_OMIT) {
   const out = {};

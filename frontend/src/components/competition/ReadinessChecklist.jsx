@@ -46,6 +46,13 @@ export function buildReadinessChecks(competition, t) {
       detail: circuit || t('readiness.circuit.todo'),
       target: { section: 'settings' },
     },
+    {
+      key: 'grid',
+      ok: Boolean(competition?.start_grid),
+      required: false,
+      detail: competition?.start_grid ? t('readiness.grid.done') : t('readiness.grid.todo'),
+      target: { tab: 'grid' },
+    },
   ];
   if (pendingSignups > 0) {
     checks.push({

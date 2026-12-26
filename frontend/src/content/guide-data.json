@@ -607,6 +607,25 @@
           "linkLabel": "Ir a Competiciones"
         },
         {
+          "id": "orden-salida-carriles",
+          "question": "¿Cómo decido el orden de salida y los carriles?",
+          "steps": [
+            "En «Preparación», abre «Parrilla». Se guarda sola con cada cambio.",
+            "Elige cómo se decide el orden: «Manual», «Clasificatoria» o «Sorteo». Activa «Ordenar por categoría» si cada categoría sale en bloque.",
+            "En «Clasificatoria», escribe los tiempos, elige si sale primero el más rápido o el más lento y pulsa «Aplicar orden de la clasificatoria».",
+            "Si corren todos a la vez, en «Mangas y carriles» el carril puede salir «Según orden», por «Sorteo» o elegirse en «Manual».",
+            "En «Carrera» verás la manga que está en pista, con el carril de cada piloto ya puesto al registrar su tiempo."
+          ],
+          "notes": [
+            "El número de carriles, el formato y la rotación se eligen en «Ajustes». Con rotación, el carril elegido es el de la ronda 1.",
+            "Los tiempos de la clasificatoria no puntúan.",
+            "La parrilla se bloquea al empezar la carrera."
+          ],
+          "keywords": "parrilla manga clasificatoria calificacion sorteo inverso categoria carril salida",
+          "linkTo": "/competitions",
+          "linkLabel": "Ir a Competiciones"
+        },
+        {
           "id": "competicion-tiempos-np-penalizacion",
           "question": "¿Cómo registro tiempos, NP y penalizaciones?",
           "steps": [
@@ -616,7 +635,7 @@
             "Para penalizar, edita la penalización e indica los segundos. Se suman a su tiempo total."
           ],
           "notes": [
-            "El orden de salida se cambia en Participantes."
+            "El orden de salida se cambia en «Parrilla», antes de empezar."
           ],
           "keywords": "no participo sancion editar",
           "linkTo": "/competitions",

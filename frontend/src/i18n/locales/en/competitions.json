@@ -43,6 +43,7 @@
     },
     "tabs": {
       "participantsCount": "Participants ({{count}})",
+      "grid": "Grid",
       "signupsCount": "Signups ({{count}})",
       "waitlistSuffix": " · waitlist {{count}}",
       "stages": "Stages",
@@ -119,9 +120,7 @@
       "vehicle": "Vehicle",
       "points": "Points",
       "actions": "Actions",
-      "pointsShort": "{{count}} pts",
-      "moveUp": "Move up the starting order",
-      "moveDown": "Move down the starting order"
+      "pointsShort": "{{count}} pts"
     },
     "externalVehicle": "External",
     "noCategory": "No category",
@@ -144,10 +143,7 @@
       "deleteParticipantFailed": "Could not remove participant",
       "selectAtLeastOneFavorite": "Select at least one favorite",
       "selectCategoryForNew": "Select a category for the new participants",
-      "bulkFavoritesFailed": "Could not add favorites",
-      "startOrderInvalid": "Start order must be a number ≥ 1",
-      "startOrderSaveFailed": "Could not save start order",
-      "reorderFailed": "Could not reorder"
+      "bulkFavoritesFailed": "Could not add favorites"
     },
     "toasts": {
       "favoriteAdded": "Favorite added as participant",
@@ -865,6 +861,11 @@
     "signups": {
       "title": "Sign-ups to review",
       "detail": "{{count}} awaiting approval"
+    },
+    "grid": {
+      "title": "Grid",
+      "todo": "Set the start order and lanes",
+      "done": "Start order set"
     }
   },
   "settings": {
@@ -1023,5 +1024,54 @@
     "saving": "Duplicating…",
     "done": "Competition duplicated as a draft",
     "error": "Could not duplicate the competition"
+  },
+  "grid": {
+    "lane": "Lane {{n}}",
+    "heat": "Heat {{n}}",
+    "pilots_one": "{{count}} driver",
+    "pilots_other": "{{count}} drivers",
+    "empty": "Add participants to set up the grid.",
+    "locked": "The grid is locked once the race starts.",
+    "saveError": "Could not save the grid",
+    "onTrack": "On track now · Heat {{heat}} of {{total}}",
+    "nextHeat": "Next, heat {{heat}} of round {{round}}",
+    "order": {
+      "title": "Start order",
+      "description": "Decide who starts first. It saves automatically and can be changed until the race starts.",
+      "mode": "How it is decided",
+      "manual": "Manual",
+      "qualifying": "Qualifying",
+      "draw": "Draw",
+      "byCategory": "Order by category",
+      "byCategoryHint": "Each category starts as a block, with its own order inside.",
+      "whoFirst": "Who starts first",
+      "fastest": "The fastest (normal order)",
+      "slowest": "The slowest (reverse order)",
+      "qualifyingHint": "Enter each driver's time and apply the order. Drivers without a time count as the slowest. These times score no points.",
+      "applyQualifying": "Apply qualifying order",
+      "timeAria": "Qualifying time for {{name}}",
+      "noTime": "No time",
+      "pick": "Pick one by one",
+      "pickHint": "Tap the drivers in the order they start. Any you leave out go last.",
+      "pickDone": "Done",
+      "pickCancel": "Cancel",
+      "drawButton": "Draw the order",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down"
+    },
+    "heats": {
+      "title": "Heats and lanes",
+      "description": "Heats follow the start order and are split so that nobody races alone, where possible.",
+      "notSimultaneous": "Heats and lanes are assigned in races where everyone runs at once. You can choose that format in Settings.",
+      "noLanes": "Set how many lanes are used in Settings to form the heats.",
+      "openSettings": "Open Settings",
+      "laneMode": "Lane for each driver",
+      "byOrder": "By order",
+      "drawButton": "Draw the lanes",
+      "mix": "Mix categories",
+      "mixHint": "Fills free lanes with drivers from the next category.",
+      "rotationHint": "This is the lane for round 1. Each round, every driver moves to the next lane.",
+      "laneAria": "Lane for {{name}}"
+    }
   }
 }

@@ -4,10 +4,11 @@ import { Ban, Timer } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent } from '../../ui/card';
 import { findNextPendingSlot } from './timingUtils';
+import HeatOnTrack from './HeatOnTrack';
 
 /**
  * Progreso de la carrera y "siguiente en pista": la ronda más baja con huecos y, dentro de ella,
- * el primer piloto por orden de salida que aún no tiene tiempo.
+ * el primer piloto por orden de salida que aún no tiene tiempo. En carreras simultáneas, su manga entera.
  */
 export default function NextPilotCard({ data, canEdit, onRegister, onMarkNp }) {
   const { t } = useTranslation('competitions');
@@ -18,6 +19,7 @@ export default function NextPilotCard({ data, canEdit, onRegister, onMarkNp }) {
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const next = useMemo(() => findNextPendingSlot(participants, timings, rounds), [participants, timings, rounds]);
   const currentRound = next?.round_number ?? rounds;
+  const inHeats = participants.length > 0 && participants.every((p) => p.start_heat != null);
 
   return (
     <Card>
@@ -29,7 +31,15 @@ export default function NextPilotCard({ data, canEdit, onRegister, onMarkNp }) {
         <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
         </div>
-        {next ? (
+        {next && inHeats ? (
+          <HeatOnTrack
+            data={data}
+            slot={next}
+            canEdit={canEdit && !isClosed}
+            onRegister={onRegister}
+            onMarkNp={onMarkNp}
+          />
+        ) : next ? (
           <>
             <div className="rounded-md bg-muted/50 p-3">
               <p className="text-xs text-muted-foreground">{t('race.nextOnTrack')}</p>

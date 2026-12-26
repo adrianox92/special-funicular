@@ -599,6 +599,25 @@
           "linkLabel": "Zu den Wettkämpfen"
         },
         {
+          "id": "orden-salida-carriles",
+          "question": "Wie lege ich Startreihenfolge und Spuren fest?",
+          "steps": [
+            "Öffne in „Vorbereitung“ den Tab „Startaufstellung“. Jede Änderung wird automatisch gespeichert.",
+            "Wähle, wie die Reihenfolge entsteht: „Manuell“, „Qualifying“ oder „Auslosung“. Aktiviere „Nach Kategorie ordnen“, wenn jede Kategorie als Block startet.",
+            "Trage bei „Qualifying“ die Zeiten ein, wähle, ob der Schnellste oder der Langsamste zuerst startet, und tippe auf „Qualifying-Reihenfolge anwenden“.",
+            "Fahren alle gleichzeitig, legst du unter „Läufe und Spuren“ fest, wie die Spur vergeben wird: „Reihenfolge“, „Auslosung“ oder „Manuell“.",
+            "Unter „Rennen“ siehst du den Lauf auf der Strecke. Beim Eintragen der Zeit ist die Spur jedes Fahrers schon ausgefüllt."
+          ],
+          "notes": [
+            "Anzahl der Spuren, Format und Rotation legst du in „Einstellungen“ fest. Mit Rotation gilt die gewählte Spur für Runde 1.",
+            "Qualifying-Zeiten geben keine Punkte.",
+            "Die Startaufstellung ist gesperrt, sobald das Rennen beginnt."
+          ],
+          "keywords": "startaufstellung lauf qualifying auslosung umgekehrt kategorie spur start",
+          "linkTo": "/competitions",
+          "linkLabel": "Zu den Wettkämpfen"
+        },
+        {
           "id": "competicion-tiempos-np-penalizacion",
           "question": "Wie erfasse ich Zeiten, Nichtantritte und Strafen?",
           "steps": [
@@ -608,7 +627,7 @@
             "Für eine Strafe bearbeite sie und gib die Sekunden an. Sie werden zur Gesamtzeit addiert."
           ],
           "notes": [
-            "Die Startreihenfolge änderst du unter Teilnehmer."
+            "Die Startreihenfolge änderst du unter „Startaufstellung“, bevor das Rennen beginnt."
           ],
           "linkTo": "/competitions",
           "linkLabel": "Zu den Wettkämpfen"

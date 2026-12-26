@@ -1,5 +1,6 @@
 'use strict';
 
+const { loadWithStartGrid } = require('./competitionStartGrid');
 const { calculateDistanceAndSpeed, updateVehicleOdometer, DEFAULT_SCALE_FACTOR } = require('./distanceCalculator');
 const { deriveCompetitionAverageFromTotalAndLaps } = require('./competitionTimingDerivation');
 const {
@@ -74,7 +75,8 @@ async function listCompetitionParticipants(supabase, competitionId) {
 
   if (error) return { error: { status: 500, message: error.message } };
   // El email de contacto es solo para avisos; no se envía al árbitro.
-  return { data: (data || []).map(({ contact_email: _omit, ...rest }) => rest) };
+  const visible = (data || []).map(({ contact_email: _omit, ...rest }) => rest);
+  return { data: await loadWithStartGrid(supabase, competitionId, visible) };
 }
 
 /**

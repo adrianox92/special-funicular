@@ -599,6 +599,25 @@
           "linkLabel": "Vai a Competizioni"
         },
         {
+          "id": "orden-salida-carriles",
+          "question": "Come decido l'ordine di partenza e le corsie?",
+          "steps": [
+            "In «Preparazione», apri «Griglia». Si salva da sola a ogni modifica.",
+            "Scegli come si decide l'ordine: «Manuale», «Qualifica» o «Sorteggio». Attiva «Ordina per categoria» se ogni categoria parte in blocco.",
+            "In «Qualifica», scrivi i tempi, scegli se parte per primo il più veloce o il più lento e premi «Applica l'ordine della qualifica».",
+            "Se corrono tutti insieme, in «Manche e corsie» scegli come si assegna la corsia: «Per ordine», «Sorteggio» o «Manuale».",
+            "In «Gara» vedrai la manche in pista, con la corsia di ogni pilota già inserita quando registri il tempo."
+          ],
+          "notes": [
+            "Numero di corsie, formato e rotazione si scelgono in «Impostazioni». Con la rotazione, la corsia scelta è quella del round 1.",
+            "I tempi della qualifica non danno punti.",
+            "La griglia si blocca all'inizio della gara."
+          ],
+          "keywords": "griglia manche qualifica sorteggio inverso categoria corsia partenza",
+          "linkTo": "/competitions",
+          "linkLabel": "Vai a Competizioni"
+        },
+        {
           "id": "competicion-tiempos-np-penalizacion",
           "question": "Come registro tempi, NP e penalità?",
           "steps": [
@@ -608,7 +627,7 @@
             "Per penalizzare, modifica la penalità e indica i secondi. Si sommano al tempo totale."
           ],
           "notes": [
-            "L'ordine di partenza si cambia in Partecipanti."
+            "L'ordine di partenza si cambia in «Griglia», prima dell'inizio."
           ],
           "linkTo": "/competitions",
           "linkLabel": "Vai a Competizioni"

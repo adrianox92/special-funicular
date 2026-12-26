@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { Users, Trash2, Pencil, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, ArrowUp, ArrowDown, Calendar, Flag, MoreVertical } from 'lucide-react';
+import { Users, Trash2, Pencil, Check, X, Trophy, AlertTriangle, Clock, Tags, Link2, Star, Plus, Calendar, Flag, ListOrdered, MoreVertical } from 'lucide-react';
 import axios from '../lib/axios';
 import CompetitionSignups from '../components/CompetitionSignups';
 import CompetitionCategories from '../components/CompetitionCategories';
+import StartGridPanel from '../components/competition/grid/StartGridPanel';
 import CompetitionRulesPanel from '../components/CompetitionRulesPanel';
 import CompetitionRoundStages from './CompetitionRoundStages';
 import { Button } from '../components/ui/button';
@@ -60,7 +61,7 @@ import {
 } from '../components/ui/alert-dialog';
 
 
-const SETUP_TABS = new Set(['participants', 'signups', 'stages', 'categories', 'rules']);
+const SETUP_TABS = new Set(['participants', 'grid', 'signups', 'stages', 'categories', 'rules']);
 
 const DATE_LOCALE_BY_LANG = { es: 'es-ES', en: 'en-US', de: 'de-DE' };
 
@@ -160,8 +161,6 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
   const [selectedGuestId, setSelectedGuestId] = useState('');
   const [bulkSaving, setBulkSaving] = useState(false);
   const [bulkError, setBulkError] = useState(null);
-  const [startOrderSavingId, setStartOrderSavingId] = useState(null);
-  const [startOrderDraft, setStartOrderDraft] = useState({});
 
   const canUseOrganizerTools = Boolean(
     (user?.id && competition?.organizer === user.id) || isLicenseAdminUser(user),
@@ -194,6 +193,16 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
           <>
             <Users className="size-4" />
             {participantsTabLabel}
+          </>
+        ),
+      },
+      {
+        value: 'grid',
+        label: t('manage.tabs.grid'),
+        trigger: (
+          <>
+            <ListOrdered className="size-4" />
+            {t('manage.tabs.grid')}
           </>
         ),
       },
@@ -292,7 +301,6 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
       const response = await axios.get(`/competitions/${competitionId}`);
       setCompetition(response.data);
       setParticipants(response.data.participants || []);
-      setStartOrderDraft({});
       setError(null);
       // Tras un cambio (no en la primera carga) avisa al detalle para refrescar la lista de comprobación.
       if (loadedOnceRef.current) onCompetitionChangeRef.current?.();
@@ -835,66 +843,34 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
     });
   }, [participants]);
 
-  const saveStartOrder = useCallback(async (participantId, value) => {
-    const trimmed = String(value ?? '').trim();
-    const parsed = trimmed === '' ? null : Number(trimmed);
-    if (parsed != null && (!Number.isFinite(parsed) || parsed < 1)) {
-      toast.error(t('manage.errors.startOrderInvalid'));
-      return;
-    }
+  /** Guarda la parrilla en segundo plano. Si llegan más cambios mientras guarda, envía solo el último. */
+  const gridPendingRef = useRef(null);
+  const gridSavingRef = useRef(false);
+  const saveStartGrid = useCallback(async (list, grid) => {
+    const ordered = list.map((p, i) => ({ ...p, start_order: i + 1 }));
+    setParticipants(ordered);
+    setCompetition((prev) => ({ ...prev, start_grid: grid }));
+    gridPendingRef.current = {
+      settings: grid,
+      participants: ordered.map(({ id, qualifying_time_ms, start_lane }) => ({ id, qualifying_time_ms, start_lane })),
+    };
+    if (gridSavingRef.current) return;
+    gridSavingRef.current = true;
     try {
-      setStartOrderSavingId(participantId);
-      await axios.put(`/competitions/${competitionId}/participants/${participantId}`, {
-        driver_name: participants.find((p) => p.id === participantId)?.driver_name,
-        category_id: participants.find((p) => p.id === participantId)?.category_id,
-        ...(participants.find((p) => p.id === participantId)?.vehicle_id
-          ? { vehicle_id: participants.find((p) => p.id === participantId)?.vehicle_id }
-          : { vehicle_model: participants.find((p) => p.id === participantId)?.vehicle_model }),
-        start_order: parsed,
-      });
-      await loadCompetition();
-      setStartOrderDraft((prev) => {
-        const next = { ...prev };
-        delete next[participantId];
-        return next;
-      });
+      while (gridPendingRef.current) {
+        const body = gridPendingRef.current;
+        gridPendingRef.current = null;
+        await axios.put(`/competitions/${competitionId}/start-grid`, body);
+      }
+      onCompetitionChangeRef.current?.();
     } catch (err) {
-      toast.error(err.response?.data?.error || t('manage.errors.startOrderSaveFailed'));
-      setStartOrderDraft((prev) => {
-        const next = { ...prev };
-        delete next[participantId];
-        return next;
-      });
+      gridPendingRef.current = null;
+      toast.error(err.response?.data?.error || t('grid.saveError'));
       await loadCompetition();
     } finally {
-      setStartOrderSavingId(null);
+      gridSavingRef.current = false;
     }
-  }, [competitionId, participants, loadCompetition, t]);
-
-  const moveParticipantOrder = useCallback(async (participantId, direction) => {
-    const list = [...sortedParticipants];
-    const idx = list.findIndex((p) => p.id === participantId);
-    if (idx < 0) return;
-    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= list.length) return;
-
-    [list[idx], list[swapIdx]] = [list[swapIdx], list[idx]];
-
-    try {
-      setStartOrderSavingId(participantId);
-      await axios.put(`/competitions/${competitionId}/participants/reorder`, {
-        ordered_ids: list.map((p) => p.id),
-      });
-      setStartOrderDraft({});
-      await loadCompetition();
-    } catch (err) {
-      toast.error(err.response?.data?.error || t('manage.errors.reorderFailed'));
-    } finally {
-      setStartOrderSavingId(null);
-    }
-  }, [competitionId, sortedParticipants, loadCompetition, t]);
-
-
+  }, [competitionId, loadCompetition, t]);
 
   const generatePublicLink = () => {
     if (competition?.public_slug && competition.categories && competition.categories.length > 0) {
@@ -1266,7 +1242,7 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
             </Card>
           ) : (
             <>
-            {/* Móvil: lista compacta; el orden se cambia con las flechas */}
+            {/* Móvil: lista compacta; el orden se cambia en la pestaña Parrilla */}
             <Card className="sm:hidden">
               <CardContent className="divide-y p-0">
                 {sortedParticipants.map((participant, idx) => {
@@ -1285,28 +1261,6 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
                       </div>
                       {canUseOrganizerTools && (
                         <>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 shrink-0"
-                            aria-label={t('manage.table.moveUp')}
-                            disabled={idx === 0 || startOrderSavingId != null}
-                            onClick={() => moveParticipantOrder(participant.id, 'up')}
-                          >
-                            <ArrowUp className="size-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 shrink-0"
-                            aria-label={t('manage.table.moveDown')}
-                            disabled={idx === sortedParticipants.length - 1 || startOrderSavingId != null}
-                            onClick={() => moveParticipantOrder(participant.id, 'down')}
-                          >
-                            <ArrowDown className="size-4" />
-                          </Button>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t('manage.table.actions')}>
@@ -1350,58 +1304,11 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
                 <TableBody>
                   {sortedParticipants.map((participant, idx) => {
                     const info = getVehicleInfo(participant);
-                    const draftValue = startOrderDraft[participant.id] ?? (
-                      participant.start_order != null ? String(participant.start_order) : ''
-                    );
                     return (
                       <TableRow key={participant.id}>
                         <TableCell>{idx + 1}</TableCell>
                         <TableCell>
-                          {canUseOrganizerTools ? (
-                            <div className="flex items-center gap-1">
-                              <Input
-                                type="number"
-                                min={1}
-                                className="h-8 w-16"
-                                value={draftValue}
-                                disabled={startOrderSavingId === participant.id}
-                                onChange={(e) => setStartOrderDraft((prev) => ({
-                                  ...prev,
-                                  [participant.id]: e.target.value,
-                                }))}
-                                onBlur={() => {
-                                  const original = participant.start_order != null
-                                    ? String(participant.start_order)
-                                    : '';
-                                  if (draftValue !== original) {
-                                    saveStartOrder(participant.id, draftValue);
-                                  }
-                                }}
-                              />
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8"
-                                disabled={idx === 0 || startOrderSavingId != null}
-                                onClick={() => moveParticipantOrder(participant.id, 'up')}
-                              >
-                                <ArrowUp className="size-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8"
-                                disabled={idx === sortedParticipants.length - 1 || startOrderSavingId != null}
-                                onClick={() => moveParticipantOrder(participant.id, 'down')}
-                              >
-                                <ArrowDown className="size-4" />
-                              </Button>
-                            </div>
-                          ) : (
-                            participant.start_order ?? idx + 1
-                          )}
+                          {participant.start_order ?? idx + 1}
                         </TableCell>
                         <TableCell>{participant.driver_name}</TableCell>
                         <TableCell>
@@ -1439,6 +1346,17 @@ const CompetitionParticipants = ({ onCompetitionChange, hideSummary = false }) =
             </div>
             </>
           )}
+        </TabsContent>
+
+        <TabsContent value="grid" className="mt-4">
+          <StartGridPanel
+            competition={competition}
+            participants={sortedParticipants}
+            categoryName={getCategoryName}
+            canManage={canUseOrganizerTools}
+            onChange={saveStartGrid}
+            onOpenSettings={() => setSearchParams({ section: 'settings' })}
+          />
         </TabsContent>
 
         {canUseOrganizerTools && (

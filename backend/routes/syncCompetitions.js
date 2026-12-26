@@ -4,6 +4,7 @@
  */
 const express = require('express');
 const { parseHeatFormat } = require('../lib/competitionHeatFormat');
+const { withStartGrid } = require('../lib/competitionStartGrid');
 const { notifyResultsPublished } = require('../lib/competitionNotices');
 const { getServiceClient } = require('../lib/supabaseClients');
 const { v4: uuidv4, validate: uuidValidate } = require('uuid');
@@ -80,17 +81,6 @@ async function assertClubMembership(userId, clubId) {
     .eq('user_id', userId)
     .maybeSingle();
   return Boolean(mem);
-}
-
-function sortParticipantsByStartOrder(participants) {
-  return [...(participants || [])].sort((a, b) => {
-    const ao = a.start_order;
-    const bo = b.start_order;
-    if (ao != null && bo != null) return ao - bo;
-    if (ao != null) return -1;
-    if (bo != null) return 1;
-    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-  });
 }
 
 /**
@@ -255,7 +245,7 @@ router.get('/competitions/:id', param('id').isUUID(), handleValidationErrors, as
       .from('competition_participants')
       .select(`*, vehicles(model, manufacturer)`)
       .eq('competition_id', id);
-    const participants = sortParticipantsByStartOrder(participantsRaw);
+    const participants = withStartGrid(competition, participantsRaw);
 
     const { data: categories } = await supabaseAdmin
       .from('competition_categories')

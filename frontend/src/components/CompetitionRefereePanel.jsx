@@ -23,6 +23,8 @@ import {
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { averageTimeFromTotalAndLaps } from './competition/timings/timingUtils';
+import LaneLabel from './competition/grid/LaneLabel';
+import { compareOnTrack, laneInRound } from '../utils/startGrid';
 
 
 /**
@@ -84,7 +86,7 @@ export default function CompetitionRefereePanel({
         best_lap_time: '',
         total_time: '',
         laps: '',
-        lane: '',
+        lane: String(laneInRound(participant, round) ?? ''),
       });
     }
     setTimingModal({ open: true, timing: existingTiming || null, participant });
@@ -233,7 +235,8 @@ export default function CompetitionRefereePanel({
       </Card>
 
       <ul className="space-y-3">
-        {participants.map((p) => {
+        {[...participants].sort(compareOnTrack).map((p) => {
+          const lane = laneInRound(p, round);
           const tm = getTimingForParticipant(p.id);
           const dnp = tm?.did_not_participate;
           const hasTime = tm && !dnp;
@@ -249,6 +252,12 @@ export default function CompetitionRefereePanel({
                           ? `${p.vehicles.manufacturer} ${p.vehicles.model}`
                           : p.vehicle_model || '—'}
                       </p>
+                      {lane ? (
+                        <p className="mt-1 flex items-center gap-2 text-sm">
+                          {t('grid.heat', { n: p.start_heat })}
+                          <LaneLabel lane={lane} />
+                        </p>
+                      ) : null}
                     </div>
                     {dnp ? (
                       <Badge variant="secondary">{t('timingsPage.np')}</Badge>

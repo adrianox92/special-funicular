@@ -1,0 +1,46 @@
+[
+  {
+    "name": "reparte 5 pilotos en 4 carriles sin dejar a nadie solo",
+    "lanes": 4,
+    "grid": {},
+    "participants": [{ "id": "a" }, { "id": "b" }, { "id": "c" }, { "id": "d" }, { "id": "e" }],
+    "heats": [[["a", 1], ["b", 2], ["c", 3]], [["d", 1], ["e", 2]]]
+  },
+  {
+    "name": "por categoría, cada una corre en sus mangas aunque lleguen intercaladas",
+    "lanes": 4,
+    "grid": { "by_category": true },
+    "participants": [
+      { "id": "a", "category_id": "x" }, { "id": "b", "category_id": "y" },
+      { "id": "c", "category_id": "x" }, { "id": "d", "category_id": "y" }
+    ],
+    "heats": [[["a", 1], ["c", 2]], [["b", 1], ["d", 2]]]
+  },
+  {
+    "name": "mezclar categorías llena los carriles",
+    "lanes": 4,
+    "grid": { "by_category": true, "mix_categories": true },
+    "participants": [
+      { "id": "a", "category_id": "x" }, { "id": "b", "category_id": "y" },
+      { "id": "c", "category_id": "x" }, { "id": "d", "category_id": "y" }
+    ],
+    "heats": [[["a", 1], ["c", 2], ["b", 3], ["d", 4]]]
+  },
+  {
+    "name": "carril manual: respeta el elegido y resuelve repetidos y fuera de rango",
+    "lanes": 4,
+    "grid": { "lane_mode": "manual" },
+    "participants": [
+      { "id": "a", "start_lane": 3 }, { "id": "b", "start_lane": 3 }, { "id": "c", "start_lane": 9 }, { "id": "d" }
+    ],
+    "heats": [[["a", 3], ["b", 1], ["c", 2], ["d", 4]]]
+  },
+  {
+    "name": "según orden ignora los carriles guardados",
+    "lanes": 2,
+    "grid": { "lane_mode": "order" },
+    "participants": [{ "id": "a", "start_lane": 2 }, { "id": "b", "start_lane": 1 }],
+    "heats": [[["a", 1], ["b", 2]]]
+  },
+  { "name": "sin carriles no hay mangas", "lanes": 0, "grid": {}, "participants": [{ "id": "a" }], "heats": [] }
+]

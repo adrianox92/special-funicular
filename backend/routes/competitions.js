@@ -31,6 +31,7 @@ const { buildCompetitionSocialSummary } = require('../lib/competitionSocialSumma
 const { loadClubBranding, clubLogoDataUrl } = require('../lib/clubLogo');
 const { duplicateCompetition, defaultCopyName } = require('../lib/competitionDuplicate');
 const { parseHeatFormat } = require('../lib/competitionHeatFormat');
+const { withStartGrid, loadWithStartGrid, parseStartGrid } = require('../lib/competitionStartGrid');
 const {
   getNextStartOrder,
   findStartOrderConflict,
@@ -661,14 +662,7 @@ router.get('/:id', async (req, res) => {
       return res.status(500).json({ error: partError.message });
     }
 
-    const participants = [...(participantsRaw || [])].sort((a, b) => {
-      const ao = a.start_order;
-      const bo = b.start_order;
-      if (ao != null && bo != null) return ao - bo;
-      if (ao != null) return -1;
-      if (bo != null) return 1;
-      return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-    });
+    const participants = withStartGrid(competition, participantsRaw);
 
     // Obtener las categorías
     const { data: categories, error: catError } = await supabase
@@ -1966,6 +1960,45 @@ router.put('/:id/participants/reorder', async (req, res) => {
   }
 });
 
+// Guardar la parrilla: ajustes, orden de salida, tiempos de clasificatoria y carriles
+router.put('/:id/start-grid', async (req, res) => {
+  try {
+    const { id: competitionId } = req.params;
+    const access = await requireManageCompetition(supabase, req.user, competitionId);
+    if (!access.ok) return access.respond(res);
+
+    if (participantMutationForbiddenReason(access.competition.status)) {
+      return res.status(400).json({ error: 'La parrilla se bloquea al empezar la carrera.' });
+    }
+
+    const { data: existing, error: listError } = await supabase
+      .from('competition_participants')
+      .select('id')
+      .eq('competition_id', competitionId);
+    if (listError) return res.status(500).json({ error: listError.message });
+
+    const parsed = parseStartGrid(req.body, (existing || []).map((p) => p.id));
+    if (parsed.error) return res.status(400).json({ error: parsed.error });
+
+    const results = await Promise.all([
+      supabase.from('competitions').update({ start_grid: parsed.grid }).eq('id', competitionId),
+      ...parsed.rows.map((row) =>
+        supabase
+          .from('competition_participants')
+          .update(row.values)
+          .eq('id', row.id)
+          .eq('competition_id', competitionId)),
+    ]);
+    const failed = results.find((r) => r.error);
+    if (failed) return res.status(500).json({ error: failed.error.message });
+
+    return res.json({ start_grid: parsed.grid });
+  } catch (error) {
+    console.error('Error en PUT /competitions/:id/start-grid:', error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 // Obtener participantes de una competición
 router.get('/:id/participants', async (req, res) => {
   try {
@@ -1988,16 +2021,7 @@ router.get('/:id/participants', async (req, res) => {
       return res.status(500).json({ error: error.message });
     }
 
-    const sorted = [...(data || [])].sort((a, b) => {
-      const ao = a.start_order;
-      const bo = b.start_order;
-      if (ao != null && bo != null) return ao - bo;
-      if (ao != null) return -1;
-      if (bo != null) return 1;
-      return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-    });
-
-    res.json(sorted);
+    res.json(await loadWithStartGrid(supabase, competitionId, data));
   } catch (error) {
     console.error('Error en GET /competitions/:id/participants:', error);
     res.status(500).json({ error: error.message });
