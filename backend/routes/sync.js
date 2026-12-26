@@ -300,7 +300,7 @@ router.get('/timings', async (req, res) => {
     const fetchLimit = circuit_id || lane ? 200 : limit;
     const { data: rawTimings, error } = await db
       .from('vehicle_timings')
-      .select('id, vehicle_id, best_lap_time, best_lap_timestamp, lane, circuit_id, circuit, timing_date, laps')
+      .select('id, vehicle_id, best_lap_time, best_lap_timestamp, lane, circuit_id, circuit, timing_date, laps, average_time, average_time_timestamp, session_type')
       .eq('vehicle_id', vehicle_id)
       .order('timing_date', { ascending: false })
       .limit(fetchLimit);
