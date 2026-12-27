@@ -140,6 +140,7 @@ function toPublicOffer(row) {
     shop_name: shop?.name ?? null,
     country_code: shop?.country_code ?? null,
     logo_url: shop?.logo_url ?? null,
+    is_brand_store: shop?.is_brand_store === true,
   };
 }
 
@@ -154,7 +155,7 @@ router.get('/catalog/:catalogItemId', async (req, res) => {
 
     const { data, error } = await db
       .from('catalog_shop_offers')
-      .select('id, price, previous_price, currency, short_code, in_stock, last_checked_at, catalog_shops!inner(name, country_code, logo_url, active)')
+      .select('id, price, previous_price, currency, short_code, in_stock, last_checked_at, catalog_shops!inner(name, country_code, logo_url, active, is_brand_store)')
       .eq('catalog_item_id', catalogItemId)
       .eq('in_stock', true)
       .gte('last_checked_at', publicOfferCutoff())
@@ -178,7 +179,7 @@ router.get('/admin/shops', authMiddleware, adminGuard, async (req, res) => {
     if (!db) return;
     const { data, error } = await db
       .from('catalog_shops')
-      .select('id, name, country_code, logo_url, site_url, adapter_key, currency, active, created_at, updated_at')
+      .select('id, name, country_code, logo_url, site_url, adapter_key, currency, active, is_brand_store, created_at, updated_at')
       .order('country_code', { ascending: true })
       .order('name', { ascending: true });
     if (error) return res.status(500).json({ error: error.message });

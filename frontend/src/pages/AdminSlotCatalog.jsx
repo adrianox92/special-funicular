@@ -492,6 +492,7 @@ function AdminSlotCatalog() {
     adapter_key: '',
     currency: 'EUR',
     active: true,
+    is_brand_store: false,
   };
   const [shops, setShops] = useState([]);
   const [shopsLoading, setShopsLoading] = useState(false);
@@ -734,6 +735,7 @@ function AdminSlotCatalog() {
         adapter_key: shop.adapter_key || '',
         currency: shop.currency || 'EUR',
         active: shop.active !== false,
+        is_brand_store: shop.is_brand_store === true,
       });
     } else {
       setShopEditId(null);
@@ -1960,6 +1962,9 @@ function AdminSlotCatalog() {
                               )}
                               <div>
                                 <p className="text-sm font-medium">{s.name}</p>
+                                {s.is_brand_store && (
+                                  <Badge variant="secondary" className="text-xs">Tienda de la marca</Badge>
+                                )}
                                 {s.site_url && (
                                   <a
                                     href={s.site_url}
@@ -2260,6 +2265,19 @@ function AdminSlotCatalog() {
                 onCheckedChange={(checked) => setShopForm((f) => ({ ...f, active: checked }))}
               />
               <Label htmlFor="shop_active">Activa</Label>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="shop_brand_store"
+                  checked={shopForm.is_brand_store}
+                  onCheckedChange={(checked) => setShopForm((f) => ({ ...f, is_brand_store: checked }))}
+                />
+                <Label htmlFor="shop_brand_store">Tienda de la marca</Label>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Es la tienda oficial del fabricante y solo vende sus coches. Se indica en la ficha pública.
+              </p>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setShopDialogOpen(false)}>

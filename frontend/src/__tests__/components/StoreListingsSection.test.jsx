@@ -57,6 +57,7 @@ describe('StoreListingsSection', () => {
           price: 55,
           currency: 'EUR',
           shop_name: 'Slot Sur',
+          is_brand_store: true,
           country_code: 'ES',
         },
         {
@@ -86,6 +87,8 @@ describe('StoreListingsSection', () => {
     expect(rows[0].querySelector('img')).toHaveAttribute('src', 'https://cdn.example/slot-norte.png');
     expect(rows[1].querySelector('img')).toBeNull();
     expect(rows[1]).toHaveTextContent('SS');
+    expect(rows[1]).toHaveTextContent('Tienda de la marca');
+    expect(rows[0]).not.toHaveTextContent('Tienda de la marca');
     expect(rows[0]).toHaveTextContent('42,50');
     expect(rows[0]).not.toHaveTextContent('50,00');
 

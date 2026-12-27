@@ -35,6 +35,9 @@ const {
   rocafortWithVat,
   listRocafortCatalog,
   parseRocafortProduct,
+  fetchScalextricPage,
+  listScalextricStock,
+  parseScalextricProduct,
   catalogShopAdapters,
 } = require('../../lib/shopAdapters/catalogShops');
 const {
@@ -1061,5 +1064,83 @@ describe('rocafort', () => {
   test('está registrada con listado', () => {
     const adapter = catalogShopAdapters.find((item) => item.key === 'rocafort');
     expect(adapter).toMatchObject({ confirmMissing: true, listProducts: expect.any(Function) });
+  });
+});
+
+describe('scalextric', () => {
+  const origin = 'https://scalextric.es';
+  const card = (path, name, units) => `
+    <article class="product-miniature js-product-miniature" data-id-product="1">
+      <h2 class="h3 product-title"><a href="${origin}/${path}" content="${origin}/${path}">${name}</a></h2>
+      <button data-button-action="add-to-cart">Comprar</button>
+      ${units == null ? '' : `<input name="qty" available-qty="${units}">`}
+    </article>`;
+  const ficha = (sku, price, availability = 'InStock', extra = '') => `<body id="product">${extra}
+    <script type="application/ld+json">${JSON.stringify({
+    '@type': 'Product',
+    name: 'Coche',
+    sku,
+    gtin13: '8436572915671',
+    offers: { price, priceCurrency: 'EUR', availability: `https://schema.org/${availability}` },
+  })}</script>`;
+  const advance = 'coches-advance/443-ford-puma-8436572916364.html';
+  const liqui = 'coches-classic/469-audi-liqui-moly-8436572915671.html';
+  const skoda = 'coches-classic/475-skoda-fabia-8436572915671.html';
+  const pages = {
+    '19-coches-advance': `${card(advance, 'Ford Puma', 159)}<a href="?page=2">2</a>`,
+    '19-coches-advance?page=2': card('coches-advance/837-audi-r8-8436572917347.html', 'Audi R8', -1),
+    '26-coches-classic': card(liqui, 'Audi Liqui Moly', 5)
+      + card(skoda, 'Skoda Fabia')
+      + card('coches-classic/969-neumatico-universal-8436572917897.html', 'Neumático universal', 229),
+    [advance]: ficha('E10582S300', '51.75', 'InStock', '<span class="regular-price">75,00 €</span>'),
+    [liqui]: ficha('U10556S300', '58'),
+  };
+  const shop = (over = {}) => jest.fn(async (url) => ({ ...pages, ...over }[url.slice(origin.length + 1)] ?? null));
+
+  test('lee la ficha de los coches con unidades y salta agotados, reservas y recambios', async () => {
+    const fetchPage = shop();
+    const products = await listScalextricStock(fetchPage, { delayMs: 0 });
+    expect(products).toEqual([
+      expect.objectContaining({
+        sku: 'E10582S300', gtin: '8436572916364', price: 51.75, regularPrice: 75, inStock: true,
+        productUrl: `${origin}/${advance}`,
+      }),
+      // Comparte código de barras con otro coche: solo vale su referencia.
+      expect.objectContaining({ sku: 'U10556S300', gtin: null, price: 58 }),
+    ]);
+    expect(fetchPage).toHaveBeenCalledTimes(6);
+  });
+
+  test('una ficha caída se salta y un listado cortado no se da por bueno', async () => {
+    const products = await listScalextricStock(shop({ [advance]: null }), { delayMs: 0 });
+    expect(products.map((hit) => hit.sku)).toEqual(['U10556S300']);
+    await expect(listScalextricStock(shop({ '19-coches-advance?page=2': null }), { delayMs: 0 }))
+      .rejects.toThrow('Listado Scalextric incompleto');
+    await expect(listScalextricStock(async () => null, { delayMs: 0 })).rejects.toThrow('vacío');
+  });
+
+  test('una reserva no es stock y no se confunde el precio de un recomendado', () => {
+    const other = '<span class="regular-price" aria-label="Precio base">75,00 €</span>';
+    const hit = parseScalextricProduct(ficha('U10617S300', '58', 'BackOrder', other), `${origin}/${liqui}`);
+    expect(hit).toMatchObject({ price: 58, inStock: false });
+    expect(hit).not.toHaveProperty('regularPrice');
+  });
+
+  test('un coche retirado redirige a su categoría y cuenta como desaparecido', async () => {
+    const realFetch = global.fetch;
+    const answer = (body) => { global.fetch = jest.fn(async () => ({ ok: true, status: 200, text: async () => body })); };
+    try {
+      answer('<body id="category" class="lang-es">');
+      await expect(fetchScalextricPage(`${origin}/${advance}`)).resolves.toBeNull();
+      answer(pages[advance]);
+      await expect(fetchScalextricPage(`${origin}/${advance}`)).resolves.toContain('E10582S300');
+    } finally {
+      global.fetch = realFetch;
+    }
+  });
+
+  test('está registrada con listado y va en paralelo', () => {
+    const adapter = catalogShopAdapters.find((item) => item.key === 'scalextric');
+    expect(adapter).toMatchObject({ confirmMissing: true, crawlDelayMs: 1000, listProducts: expect.any(Function) });
   });
 });

@@ -116,7 +116,8 @@ function createShopAdapter(config, deps = {}) {
 /**
  * confirmMissing: el listado puede no traer todos los coches de la tienda, así que una
  * oferta que falte se comprueba en su ficha antes de retirarla.
- * crawlDelayMs: pausa que pide el robots.txt de la tienda. Se lee en paralelo a las demás.
+ * crawlDelayMs: pausa entre páginas de una tienda lenta o que la pide en su robots.txt. Se lee
+ * en paralelo a las demás.
  * requiresChrome: el cron general omite la tienda si Chrome no está instalado
  * (Slotmania y Cloudflare en el runtime nativo de Render). El adaptador sigue
  * funcionando en una máquina con Chrome.
@@ -1251,6 +1252,113 @@ async function rocafortLookup(fetchPage, query) {
   return hit && { ...hit, sku: rocafortReference(row.sku), name: row.name || '' };
 }
 
+const SCALEXTRIC = 'https://scalextric.es';
+/** Las tres gamas a 1/32 y 1/43. El resto son circuitos, accesorios, recambios y regalos. */
+const SCALEXTRIC_CAR_CATEGORIES = ['19-coches-advance', '23-coches-compact', '26-coches-classic'];
+const SCALEXTRIC_MAX_PAGES = 30;
+const SCALEXTRIC_MAX_FAILURES = 5;
+/** Son unas cien páginas de la misma web: va sin prisa y en paralelo a las demás tiendas. */
+const SCALEXTRIC_DELAY_MS = 1000;
+
+/** Un coche retirado no da 404: la web redirige a su categoría. */
+async function fetchScalextricPage(url) {
+  const html = await fetchShopPage(url);
+  return html && /<body\b[^>]*\bid="category"/i.test(html) ? null : html;
+}
+
+/** El listado no enseña la referencia, pero sí las unidades que quedan. */
+function scalextricListingCards(html) {
+  const cards = [];
+  for (const card of String(html || '').split(/<article[^>]*\bproduct-miniature\b/i).slice(1)) {
+    const link = card.match(/product-title[^>]*>\s*<a[^>]*href="(https:\/\/scalextric\.es\/[^"?#]+\.html)"[^>]*>([^<]*)/i);
+    if (!link) continue;
+    const units = card.match(/\bavailable-qty="(-?\d+)"/i);
+    const ean = link[1].match(/-(\d{13})\.html$/);
+    cards.push({
+      productUrl: ownText(link[1]),
+      name: ownText(link[2].trim()),
+      gtin: ean ? ownText(ean[1]) : null,
+      // Los agotados no llevan unidades. Con -1 es una reserva.
+      inStock: Number(units ? units[1] : 0) > 0,
+    });
+  }
+  return cards;
+}
+
+function parseScalextricProduct(html, pageUrl) {
+  const hit = parseJsonLdProduct(html, pageUrl);
+  if (!hit) return null;
+  // Los productos recomendados llevan aria-label en su precio tachado; el de la ficha, no.
+  const regular = parseEuroAmount((html.match(/class="regular-price">\s*([^<]+)/i) || [])[1]);
+  if (regular != null && hit.price != null && regular > hit.price) hit.regularPrice = regular;
+  return hit;
+}
+
+async function listScalextricCards(fetchPage, pause) {
+  const cards = new Map();
+  for (const category of SCALEXTRIC_CAR_CATEGORIES) {
+    for (let page = 1; page <= SCALEXTRIC_MAX_PAGES; page += 1) {
+      if (page > 1 || cards.size > 0) await pause();
+      const raw = await fetchListPage(fetchPage, `${SCALEXTRIC}/${category}${page > 1 ? `?page=${page}` : ''}`);
+      const found = scalextricListingCards(raw);
+      if (found.length === 0) {
+        if (page > 1) throw new Error('Listado Scalextric incompleto');
+        break;
+      }
+      for (const card of found) {
+        if (!isSpareProduct(card)) cards.set(card.productUrl, card);
+      }
+      if (!new RegExp(`[?&;]page=${page + 1}(?!\\d)`).test(raw)) break;
+      if (page === SCALEXTRIC_MAX_PAGES) throw new Error('Listado Scalextric incompleto');
+    }
+  }
+  if (cards.size === 0) throw new Error('Listado Scalextric vacío');
+  // La tienda repite por error algún código de barras en dos coches distintos: ahí no vale.
+  const uses = new Map();
+  for (const { gtin } of cards.values()) uses.set(gtin, (uses.get(gtin) || 0) + 1);
+  return [...cards.values()].map((card) => (uses.get(card.gtin) > 1 ? { ...card, gtin: null } : card));
+}
+
+/**
+ * Coches en stock de la tienda oficial. La referencia, el precio y el stock salen de cada ficha.
+ * Una ficha que falla no tumba el listado: si ya tenía oferta, se vuelve a comprobar al final.
+ */
+async function listScalextricStock(fetchPage, {
+  delayMs = SCALEXTRIC_DELAY_MS,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+} = {}) {
+  const pause = () => (delayMs > 0 ? sleep(delayMs) : null);
+  const products = [];
+  let failures = 0;
+  for (const card of await listScalextricCards(fetchPage, pause)) {
+    if (!card.inStock) continue;
+    await pause();
+    let hit = null;
+    try {
+      hit = parseScalextricProduct(await fetchListPage(fetchPage, card.productUrl) || '', card.productUrl);
+    } catch {
+      /* se cuenta abajo como ficha sin leer */
+    }
+    if (!hit || !hit.sku) {
+      failures += 1;
+      if (failures >= SCALEXTRIC_MAX_FAILURES) throw new Error('No se han podido leer las fichas de Scalextric');
+      continue;
+    }
+    products.push({ ...hit, gtin: card.gtin });
+  }
+  if (products.length === 0) throw new Error('Listado Scalextric sin stock');
+  return products;
+}
+
+/** Su robots.txt no permite usar el buscador: se busca el código de barras en el listado. */
+async function scalextricLookup(fetchPage, query) {
+  if (!/^\d{13}$/.test(query)) return null;
+  const card = (await listScalextricCards(fetchPage, () => null)).find((item) => item.gtin === query);
+  if (!card) return null;
+  const html = await fetchPage(card.productUrl);
+  return html ? parseScalextricProduct(html, card.productUrl) : null;
+}
+
 const catalogShopAdapters = [
   withListProducts(createShopAdapter({
     key: 'evotec',
@@ -1382,6 +1490,18 @@ const catalogShopAdapters = [
     parse: parseRocafortProduct,
     candidates: () => [],
   }), (fetchPage) => listRocafortCatalog(fetchPage), { confirmMissing: true }),
+  withListProducts(createShopAdapter({
+    key: 'scalextric',
+    origin: SCALEXTRIC,
+    lookupOnly: true,
+    lookup: (_fetchPage, query) => scalextricLookup(fetchShopPage, query),
+    searchUrl: () => `${SCALEXTRIC}/`,
+    parse: parseScalextricProduct,
+    candidates: () => [],
+  }, { fetchPage: fetchScalextricPage }), (fetchPage) => listScalextricStock(fetchPage), {
+    confirmMissing: true,
+    crawlDelayMs: SCALEXTRIC_DELAY_MS,
+  }),
 ];
 
 module.exports = {
@@ -1424,4 +1544,7 @@ module.exports = {
   rocafortWithVat,
   listRocafortCatalog,
   parseRocafortProduct,
+  fetchScalextricPage,
+  listScalextricStock,
+  parseScalextricProduct,
 };
