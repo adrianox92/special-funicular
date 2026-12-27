@@ -5,9 +5,8 @@ import { cn } from '../lib/utils';
 import { useLocale } from '../hooks/useLocale';
 import { offerHref } from '../utils/offerHref';
 import { offerClickProps } from '../lib/offerClick';
-import { Badge } from './ui/badge';
 import { Button } from './ui/button';
-import { ExternalLink } from 'lucide-react';
+import { BadgeCheck, ExternalLink } from 'lucide-react';
 
 function formatPrice(price, currency, intlLocale) {
   if (price == null) return null;
@@ -143,9 +142,13 @@ export default function StoreListingsSection({ catalogItemId, highlightOfferIds 
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="min-w-0 break-words">{name}</p>
                     {offer.is_brand_store && (
-                      <Badge variant="secondary" className="font-medium">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                        <BadgeCheck
+                          aria-hidden
+                          className="size-4 shrink-0 fill-blue-500 text-white [&>path:first-child]:stroke-blue-500"
+                        />
                         {t('detail.storesBrandStore')}
-                      </Badge>
+                      </span>
                     )}
                   </div>
                   <span className="shrink-0 tabular-nums">
