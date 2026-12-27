@@ -1285,7 +1285,8 @@ function scalextricListingCards(html) {
   return cards;
 }
 
-function parseScalextricProduct(html, pageUrl) {
+/** Ficha PrestaShop con JSON-LD: la usan Scalextric y Avant Slot. */
+function parsePrestaProduct(html, pageUrl) {
   const hit = parseJsonLdProduct(html, pageUrl);
   if (!hit) return null;
   // Los productos recomendados llevan aria-label en su precio tachado; el de la ficha, no.
@@ -1335,7 +1336,7 @@ async function listScalextricStock(fetchPage, {
     await pause();
     let hit = null;
     try {
-      hit = parseScalextricProduct(await fetchListPage(fetchPage, card.productUrl) || '', card.productUrl);
+      hit = parsePrestaProduct(await fetchListPage(fetchPage, card.productUrl) || '', card.productUrl);
     } catch {
       /* se cuenta abajo como ficha sin leer */
     }
@@ -1356,7 +1357,75 @@ async function scalextricLookup(fetchPage, query) {
   const card = (await listScalextricCards(fetchPage, () => null)).find((item) => item.gtin === query);
   if (!card) return null;
   const html = await fetchPage(card.productUrl);
-  return html ? parseScalextricProduct(html, card.productUrl) : null;
+  return html ? parsePrestaProduct(html, card.productUrl) : null;
+}
+
+const AVANT_SLOT = 'https://avantslot.com';
+const AVANT_SLOT_CAR_CATEGORIES = ['54-coches-on-track', '55-coches-off-track', '37-exclusivos'];
+const AVANT_SLOT_MAX_PAGES = 20;
+/**
+ * HobbyClassic, Octane y otras marcas que distribuye llevan guion en la referencia (HCP-239);
+ * las suyas, no (AV52304A, WRC002). Aquí solo entra lo suyo: es la tienda de su marca.
+ */
+const AVANT_SLOT_REFERENCE = /-([a-z]{2,5}\d+[a-z]*)$/i;
+const AVANT_SLOT_OTHER_BRAND = /-(?:hcp|hsr|oc|cl)-\d+[a-z]*$/i;
+
+/** Un coche retirado da 403, no 404. Solo se consulta si el listado se acaba de leer bien. */
+async function fetchAvantSlotProduct(url) {
+  try {
+    return await fetchShopPage(url);
+  } catch (err) {
+    if (err && err.message === 'HTTP 403') return null;
+    throw err;
+  }
+}
+
+/** La referencia cierra la URL de cada coche. Los agotados no llevan botón de compra. */
+function avantSlotListingHits(html) {
+  const hits = [];
+  for (const card of String(html || '').split(/<article[^>]*\bproduct-miniature\b/i).slice(1)) {
+    const link = card.match(/product-title[^>]*>\s*<a[^>]*href="(https:\/\/avantslot\.com\/[^"?#]+)"[^>]*>([^<]*)/i);
+    if (!link || AVANT_SLOT_OTHER_BRAND.test(link[1])) continue;
+    const sku = link[1].match(AVANT_SLOT_REFERENCE);
+    if (!sku) continue;
+    const price = parseEuroAmount((card.match(/class="price\b[^"]*"[^>]*>\s*([^<]+)/i) || [])[1]);
+    const regular = parseEuroAmount((card.match(/class="regular-price[^"]*"[^>]*>\s*([^<]+)/i) || [])[1]);
+    const hit = {
+      productUrl: ownText(link[1]),
+      sku: ownText(sku[1].toUpperCase()),
+      name: ownText(link[2].trim()),
+      price,
+      currency: 'EUR',
+      inStock: /data-button-action="add-to-cart"/i.test(card) && !/product-flag out_of_stock/i.test(card),
+    };
+    if (regular != null && price != null && regular > price) hit.regularPrice = regular;
+    hits.push(hit);
+  }
+  return hits;
+}
+
+async function listAvantSlotCatalog(fetchPage) {
+  const products = new Map();
+  for (const category of AVANT_SLOT_CAR_CATEGORIES) {
+    for (let page = 1; page <= AVANT_SLOT_MAX_PAGES; page += 1) {
+      const raw = await fetchListPage(fetchPage, `${AVANT_SLOT}/catalogo/${category}${page > 1 ? `?page=${page}` : ''}`);
+      const hits = avantSlotListingHits(raw);
+      if (hits.length === 0) {
+        if (page > 1) throw new Error('Listado Avant Slot incompleto');
+        break;
+      }
+      for (const hit of hits) products.set(hit.productUrl, hit);
+      if (!new RegExp(`[?&;]page=${page + 1}(?!\\d)`).test(raw)) break;
+      if (page === AVANT_SLOT_MAX_PAGES) throw new Error('Listado Avant Slot incompleto');
+    }
+  }
+  if (products.size === 0) throw new Error('Listado Avant Slot vacío');
+  return [...products.values()];
+}
+
+/** Su robots.txt no permite usar el buscador: la referencia se busca en el listado. */
+async function avantSlotLookup(fetchPage, query) {
+  return (await listAvantSlotCatalog(fetchPage)).find((hit) => sameSku(hit.sku, query)) || null;
 }
 
 const catalogShopAdapters = [
@@ -1496,12 +1565,21 @@ const catalogShopAdapters = [
     lookupOnly: true,
     lookup: (_fetchPage, query) => scalextricLookup(fetchShopPage, query),
     searchUrl: () => `${SCALEXTRIC}/`,
-    parse: parseScalextricProduct,
+    parse: parsePrestaProduct,
     candidates: () => [],
   }, { fetchPage: fetchScalextricPage }), (fetchPage) => listScalextricStock(fetchPage), {
     confirmMissing: true,
     crawlDelayMs: SCALEXTRIC_DELAY_MS,
   }),
+  withListProducts(createShopAdapter({
+    key: 'avantslot',
+    origin: AVANT_SLOT,
+    lookupOnly: true,
+    lookup: (_fetchPage, query) => avantSlotLookup(fetchShopPage, query),
+    searchUrl: () => `${AVANT_SLOT}/`,
+    parse: parsePrestaProduct,
+    candidates: () => [],
+  }, { fetchPage: fetchAvantSlotProduct }), (fetchPage) => listAvantSlotCatalog(fetchPage), { confirmMissing: true }),
 ];
 
 module.exports = {
@@ -1546,5 +1624,8 @@ module.exports = {
   parseRocafortProduct,
   fetchScalextricPage,
   listScalextricStock,
-  parseScalextricProduct,
+  parsePrestaProduct,
+  avantSlotListingHits,
+  fetchAvantSlotProduct,
+  listAvantSlotCatalog,
 };
