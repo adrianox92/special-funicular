@@ -37,7 +37,10 @@ const {
   parseRocafortProduct,
   fetchScalextricPage,
   listScalextricStock,
-  parseScalextricProduct,
+  parsePrestaProduct,
+  avantSlotListingHits,
+  fetchAvantSlotProduct,
+  listAvantSlotCatalog,
   catalogShopAdapters,
 } = require('../../lib/shopAdapters/catalogShops');
 const {
@@ -1121,7 +1124,7 @@ describe('scalextric', () => {
 
   test('una reserva no es stock y no se confunde el precio de un recomendado', () => {
     const other = '<span class="regular-price" aria-label="Precio base">75,00 €</span>';
-    const hit = parseScalextricProduct(ficha('U10617S300', '58', 'BackOrder', other), `${origin}/${liqui}`);
+    const hit = parsePrestaProduct(ficha('U10617S300', '58', 'BackOrder', other), `${origin}/${liqui}`);
     expect(hit).toMatchObject({ price: 58, inStock: false });
     expect(hit).not.toHaveProperty('regularPrice');
   });
@@ -1142,5 +1145,68 @@ describe('scalextric', () => {
   test('está registrada con listado y va en paralelo', () => {
     const adapter = catalogShopAdapters.find((item) => item.key === 'scalextric');
     expect(adapter).toMatchObject({ confirmMissing: true, crawlDelayMs: 1000, listProducts: expect.any(Function) });
+  });
+});
+
+describe('avantslot', () => {
+  const origin = 'https://avantslot.com';
+  const card = (slug, { price = '79,95 €', buy = true, regular = '' } = {}) => `
+    <article class="product-miniature js-product-miniature" data-id-product="1">
+      <ul class="product-flags">${buy ? '' : '<li class="product-flag out_of_stock">Agotado</li>'}</ul>
+      ${buy ? '<button data-button-action="add-to-cart">Añadir</button>' : ''}
+      <div class="product-title"><a href="${origin}/${slug}" content="${origin}/${slug}">Coche</a></div>
+      ${regular && `<span class="regular-price" aria-label="Precio base">${regular}</span>`}
+      <span class="price" aria-label="Precio">
+        ${price}
+      </span>
+    </article>`;
+
+  test('saca la referencia de la URL y deja fuera las marcas que solo distribuye', () => {
+    const hits = avantSlotListingHits([
+      card('1155-296-gt3-24h-spa-2024-51-slot-car-av52304b'),
+      card('1223-renault-5-alpine-no16-wrc002b', { price: '99,95 €', regular: '139,95 €' }),
+      card('1934-296-gt3-kessen-lm025-av52313', { buy: false }),
+      card('1931-fiat-abarth-1000sp-yellow-clas0101'),
+      card('1915-opel-manta-400-paris-dakar-1985-hcp-239'),
+      card('1513-ferrari-testarossa-oc-22'),
+      card('1675-suscripcion-anual-club'),
+    ].join(''));
+    expect(hits.map((hit) => [hit.sku, hit.price, hit.inStock])).toEqual([
+      ['AV52304B', 79.95, true],
+      ['WRC002B', 99.95, true],
+      ['AV52313', 79.95, false],
+      ['CLAS0101', 79.95, true],
+    ]);
+    expect(hits[1].regularPrice).toBe(139.95);
+  });
+
+  test('recorre las categorías sin repetir coches y no acepta un listado cortado', async () => {
+    const pages = {
+      '54-coches-on-track': `${card('1-a-av1001')}<a href="?page=2">2</a>`,
+      '54-coches-on-track?page=2': card('2-b-av1002'),
+      '55-coches-off-track': card('1-a-av1001') + card('3-c-av1003'),
+    };
+    const fetchPage = (over = {}) => async (url) => ({ ...pages, ...over }[url.split('/catalogo/')[1]] ?? null);
+    const products = await listAvantSlotCatalog(fetchPage());
+    expect(products.map((hit) => hit.sku)).toEqual(['AV1001', 'AV1002', 'AV1003']);
+    await expect(listAvantSlotCatalog(fetchPage({ '54-coches-on-track?page=2': '' }))).rejects.toThrow('incompleto');
+    await expect(listAvantSlotCatalog(async () => null)).rejects.toThrow('vacío');
+  });
+
+  test('un coche retirado da 403 y cuenta como desaparecido; otro fallo, no', async () => {
+    const realFetch = global.fetch;
+    try {
+      global.fetch = jest.fn(async () => ({ ok: false, status: 500 }));
+      await expect(fetchAvantSlotProduct(`${origin}/1-a-av1001`)).rejects.toThrow('HTTP 500');
+      global.fetch = jest.fn(async () => { throw new Error('HTTP 403'); });
+      await expect(fetchAvantSlotProduct(`${origin}/1-a-av1001`)).resolves.toBeNull();
+    } finally {
+      global.fetch = realFetch;
+    }
+  });
+
+  test('está registrada con listado', () => {
+    const adapter = catalogShopAdapters.find((item) => item.key === 'avantslot');
+    expect(adapter).toMatchObject({ confirmMissing: true, listProducts: expect.any(Function) });
   });
 });
