@@ -308,6 +308,122 @@ describe('runShopOfferBatch', () => {
     })]);
     expect(summary.withdrawn.map((row) => row.reference).sort()).toEqual(['GONE1', 'OOS1']);
   });
+
+  test('omite una tienda que necesita Chrome si no está instalado, sin contarlo como error', async () => {
+    const listProducts = jest.fn(async () => {
+      throw new Error('Slotmania pide Chrome para pasar Cloudflare');
+    });
+    registerAdapter({
+      key: 'slotmania',
+      requiresChrome: true,
+      findByReference: async () => {
+        throw new Error('Slotmania pide Chrome para pasar Cloudflare');
+      },
+      checkProduct: async () => {
+        throw new Error('no debería llamarse');
+      },
+      listProducts,
+    });
+    const io = {
+      listActiveShops: async () => ([
+        {
+          id: 'shop-slotmania',
+          name: 'Slotmania',
+          adapter_key: 'slotmania',
+          currency: 'EUR',
+          active: true,
+        },
+        {
+          id: 'shop-1',
+          name: 'Evotec',
+          adapter_key: 'test',
+          currency: 'EUR',
+          active: true,
+        },
+      ]),
+      listStockedOffers: async () => [],
+      listShopOffers: async () => [],
+      listCatalogReferences: async () => [],
+      updateOffer: async () => {},
+      insertOffer: async () => {},
+      setDiscoverCursor: async () => {},
+    };
+
+    const summary = await runShopOfferBatch({
+      io,
+      getAdapter,
+      chromeAvailable: () => false,
+      pauseMs: 0,
+    });
+
+    expect(listProducts).not.toHaveBeenCalled();
+    expect(summary.shops).toBe(1);
+    expect(summary.skipped_shops).toBe(1);
+    expect(summary.errors).toBe(0);
+    expect(summary.error_details).toEqual([]);
+    expect(summary.skipped).toEqual([{
+      name: 'Slotmania',
+      adapter_key: 'slotmania',
+      reason: 'Esta tienda necesita Chrome y no está instalado',
+    }]);
+  });
+
+  test('sincroniza la tienda que necesita Chrome cuando sí está instalado', async () => {
+    const listProducts = jest.fn(async () => ([
+      {
+        sku: 'SC6455',
+        productUrl: 'https://slotmania.es/es/coches/11632-ford-rs200.html',
+        price: 60.8,
+        currency: 'EUR',
+        inStock: true,
+      },
+    ]));
+    registerAdapter({
+      key: 'slotmania',
+      requiresChrome: true,
+      findByReference: async () => null,
+      checkProduct: async () => null,
+      listProducts,
+    });
+    const inserts = [];
+    const io = {
+      listActiveShops: async () => ([{
+        id: 'shop-slotmania',
+        name: 'Slotmania',
+        adapter_key: 'slotmania',
+        currency: 'EUR',
+        active: true,
+      }]),
+      listStockedOffers: async () => [],
+      listShopOffers: async () => [],
+      listCatalogReferences: async () => ([
+        { id: 'item-1', reference: 'SC6455', ean: null, manufacturer: 'Scalextric' },
+      ]),
+      updateOffer: async () => {},
+      insertOffer: async (row) => { inserts.push(row); },
+      setDiscoverCursor: async () => {},
+    };
+
+    const summary = await runShopOfferBatch({
+      io,
+      getAdapter,
+      chromeAvailable: () => true,
+      pauseMs: 0,
+      newShortCode: () => 'Ab3kX9p',
+    });
+
+    expect(listProducts).toHaveBeenCalled();
+    expect(summary.shops).toBe(1);
+    expect(summary.skipped_shops).toBe(0);
+    expect(summary.skipped).toEqual([]);
+    expect(summary.errors).toBe(0);
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]).toMatchObject({
+      shop_id: 'shop-slotmania',
+      catalog_item_id: 'item-1',
+      in_stock: true,
+    });
+  });
 });
 
 describe('nextOfferPrices', () => {
@@ -1010,6 +1126,12 @@ describe('offerFieldsChanged', () => {
 });
 
 describe('runShopOfferLookup', () => {
+  beforeEach(() => {
+    clearAdapters();
+  });
+
+  afterEach(() => clearAdapters());
+
   test('un coche descatalogado no se busca en las tiendas', async () => {
     const io = {
       findCatalogItemByReference: async () => ({
@@ -1034,6 +1156,49 @@ describe('runShopOfferLookup', () => {
       found: true,
       discontinued: true,
       shops: 0,
+      matched: 0,
+    });
+  });
+
+  test('omite Slotmania si no hay Chrome y no lo cuenta como error', async () => {
+    const findByReference = jest.fn(async () => {
+      throw new Error('Slotmania pide Chrome para pasar Cloudflare');
+    });
+    registerAdapter({
+      key: 'slotmania',
+      requiresChrome: true,
+      findByReference,
+      checkProduct: async () => null,
+    });
+    const io = {
+      findCatalogItemByReference: async () => ({
+        id: 'item-1',
+        reference: 'C4555',
+        ean: null,
+        brand: null,
+        discontinued: false,
+      }),
+      listActiveShops: async () => ([{
+        id: 'shop-slotmania',
+        name: 'Slotmania',
+        adapter_key: 'slotmania',
+        active: true,
+      }]),
+    };
+
+    const summary = await runShopOfferLookup({
+      io,
+      getAdapter,
+      reference: 'C4555',
+      chromeAvailable: () => false,
+    });
+
+    expect(findByReference).not.toHaveBeenCalled();
+    expect(summary).toMatchObject({
+      found: true,
+      shops: 0,
+      skipped_shops: 1,
+      errors: 0,
       matched: 0,
     });
   });

@@ -96,6 +96,27 @@ describe('shopOfferReport', () => {
     expect(body.skipped[0].adapter_key).toBe('slot-norte');
   });
 
+  test('una tienda omitida por Chrome no aparece como error', () => {
+    const mail = buildShopOfferReport({
+      summary: {
+        ...summary,
+        skipped: [{
+          name: 'Slotmania',
+          adapter_key: 'slotmania',
+          reason: 'Esta tienda necesita Chrome y no está instalado',
+        }],
+        errors: 0,
+        error_details: [],
+      },
+      now,
+    });
+    expect(mail.subject).toContain('1 tienda omitida');
+    expect(mail.html).toContain('Slotmania');
+    expect(mail.html).toContain('Esta tienda necesita Chrome y no está instalado');
+    expect(mail.html).not.toContain('Errores (');
+    expect(mail.text).toContain('Errores: 0');
+  });
+
   test('si el correo sale, la respuesta no repite los listados', () => {
     const body = publicShopOfferResult(summary, { ok: true, to: ['adrianpalomera17@gmail.com'] });
     expect(body.email_sent).toBe(true);

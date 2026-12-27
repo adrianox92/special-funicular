@@ -76,6 +76,8 @@ router.post('/catalog-gap-report', cronAuth, async (req, res) => {
  * Render Cron diario `0 6 * * *` (06:00 UTC). Las tiendas con listado se
  * sincronizan enteras. Las demás recomprueban sus ofertas y buscan las
  * referencias que ya están en stock en otra tienda, con un tope de tiempo.
+ * Slotmania se omite si Chrome no está instalado (runtime nativo de Render);
+ * la tienda sigue activa y un cron externo con Chrome actualiza sus ofertas.
  *
  * El lote responde 202 enseguida. El proxy de Render corta a los 100 segundos
  * y, con varias tiendas, el trabajo pasa de ese límite. El resumen llega por correo.
