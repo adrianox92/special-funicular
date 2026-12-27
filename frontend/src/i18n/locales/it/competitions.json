@@ -43,6 +43,7 @@
     },
     "tabs": {
       "participantsCount": "Partecipanti ({{count}})",
+      "grid": "Griglia",
       "signupsCount": "Iscrizioni ({{count}})",
       "waitlistSuffix": " · attesa {{count}}",
       "stages": "Tappe",
@@ -119,9 +120,7 @@
       "vehicle": "Veicolo",
       "points": "Punti",
       "actions": "Azioni",
-      "pointsShort": "{{count}} pt",
-      "moveUp": "Sposta su nell’ordine di partenza",
-      "moveDown": "Sposta giù nell’ordine di partenza"
+      "pointsShort": "{{count}} pt"
     },
     "externalVehicle": "Esterno",
     "noCategory": "Senza categoria",
@@ -144,10 +143,7 @@
       "deleteParticipantFailed": "Errore nell'eliminazione del partecipante",
       "selectAtLeastOneFavorite": "Seleziona almeno un preferito",
       "selectCategoryForNew": "Seleziona una categoria per i nuovi partecipanti",
-      "bulkFavoritesFailed": "Impossibile aggiungere i preferiti",
-      "startOrderInvalid": "L'ordine di partenza deve essere un numero ≥ 1",
-      "startOrderSaveFailed": "Impossibile salvare l'ordine di partenza",
-      "reorderFailed": "Impossibile riordinare"
+      "bulkFavoritesFailed": "Impossibile aggiungere i preferiti"
     },
     "toasts": {
       "favoriteAdded": "Preferito aggiunto come partecipante",
@@ -865,6 +861,11 @@
     "signups": {
       "title": "Iscrizioni da rivedere",
       "detail": "{{count}} in attesa di approvazione"
+    },
+    "grid": {
+      "title": "Griglia",
+      "todo": "Decidi l'ordine di partenza e le corsie",
+      "done": "Ordine di partenza deciso"
     }
   },
   "settings": {
@@ -1023,5 +1024,54 @@
     "saving": "Duplicazione…",
     "done": "Competizione duplicata come bozza",
     "error": "Impossibile duplicare la competizione"
+  },
+  "grid": {
+    "lane": "Corsia {{n}}",
+    "heat": "Manche {{n}}",
+    "pilots_one": "{{count}} pilota",
+    "pilots_other": "{{count}} piloti",
+    "empty": "Aggiungi partecipanti per preparare la griglia.",
+    "locked": "La griglia si blocca all'inizio della gara.",
+    "saveError": "Impossibile salvare la griglia",
+    "onTrack": "In pista ora · Manche {{heat}} di {{total}}",
+    "nextHeat": "Poi, manche {{heat}} del round {{round}}",
+    "order": {
+      "title": "Ordine di partenza",
+      "description": "Decidi chi parte prima. Si salva da solo e si può cambiare fino all'inizio della gara.",
+      "mode": "Come si decide",
+      "manual": "Manuale",
+      "qualifying": "Qualifica",
+      "draw": "Sorteggio",
+      "byCategory": "Ordina per categoria",
+      "byCategoryHint": "Ogni categoria parte in blocco, con il proprio ordine interno.",
+      "whoFirst": "Chi parte per primo",
+      "fastest": "Il più veloce (ordine normale)",
+      "slowest": "Il più lento (ordine inverso)",
+      "qualifyingHint": "Scrivi il tempo di ogni pilota e applica l'ordine. Chi non ha tempo conta come il più lento. Questi tempi non danno punti.",
+      "applyQualifying": "Applica l'ordine della qualifica",
+      "timeAria": "Tempo di qualifica di {{name}}",
+      "noTime": "Senza tempo",
+      "pick": "Scegli uno alla volta",
+      "pickHint": "Tocca i piloti nell'ordine di partenza. Quelli non toccati vanno in fondo.",
+      "pickDone": "Fatto",
+      "pickCancel": "Annulla",
+      "drawButton": "Sorteggia l'ordine",
+      "moveUp": "Sposta su {{name}}",
+      "moveDown": "Sposta giù {{name}}"
+    },
+    "heats": {
+      "title": "Manche e corsie",
+      "description": "Le manche seguono l'ordine di partenza e si dividono in modo che nessuno corra da solo, se possibile.",
+      "notSimultaneous": "Manche e corsie si assegnano nelle gare in cui corrono tutti insieme. Puoi scegliere il formato nelle Impostazioni.",
+      "noLanes": "Indica nelle Impostazioni quante corsie si usano per formare le manche.",
+      "openSettings": "Apri Impostazioni",
+      "laneMode": "Corsia di ogni pilota",
+      "byOrder": "Per ordine",
+      "drawButton": "Sorteggia le corsie",
+      "mix": "Mescola categorie",
+      "mixHint": "Riempie le corsie libere con piloti della categoria successiva.",
+      "rotationHint": "Questa è la corsia del round 1. A ogni round ogni pilota passa alla corsia successiva.",
+      "laneAria": "Corsia di {{name}}"
+    }
   }
 }

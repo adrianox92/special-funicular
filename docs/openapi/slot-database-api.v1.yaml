@@ -1519,6 +1519,18 @@ components:
         start_order:
           type: integer
           nullable: true
+        start_heat:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Manga del piloto en cada ronda, calculada con el orden de salida. Null si la carrera no es SIMULTANEOUS o no se sabe el número de carriles.
+        round_lanes:
+          type: array
+          nullable: true
+          readOnly: true
+          items:
+            type: integer
+          description: Carril del piloto en cada ronda (posición 0 = ronda 1), con la rotación ya aplicada.
         category_id:
           type: string
           format: uuid

@@ -43,6 +43,7 @@
     },
     "tabs": {
       "participantsCount": "Participantes ({{count}})",
+      "grid": "Parrilla",
       "signupsCount": "Inscripciones ({{count}})",
       "waitlistSuffix": " · espera {{count}}",
       "stages": "Tramos",
@@ -119,9 +120,7 @@
       "vehicle": "Vehículo",
       "points": "Puntos",
       "actions": "Acciones",
-      "pointsShort": "{{count}} pts",
-      "moveUp": "Subir en el orden de salida",
-      "moveDown": "Bajar en el orden de salida"
+      "pointsShort": "{{count}} pts"
     },
     "externalVehicle": "Externo",
     "noCategory": "Sin categoría",
@@ -144,10 +143,7 @@
       "deleteParticipantFailed": "Error al eliminar el participante",
       "selectAtLeastOneFavorite": "Selecciona al menos un favorito",
       "selectCategoryForNew": "Selecciona una categoría para los nuevos participantes",
-      "bulkFavoritesFailed": "No se pudieron añadir los favoritos",
-      "startOrderInvalid": "El orden de salida debe ser un número ≥ 1",
-      "startOrderSaveFailed": "No se pudo guardar el orden de salida",
-      "reorderFailed": "No se pudo reordenar"
+      "bulkFavoritesFailed": "No se pudieron añadir los favoritos"
     },
     "toasts": {
       "favoriteAdded": "Favorito añadido como participante",
@@ -865,6 +861,11 @@
     "signups": {
       "title": "Inscripciones por revisar",
       "detail": "{{count}} pendientes de aprobar"
+    },
+    "grid": {
+      "title": "Parrilla",
+      "todo": "Decide el orden de salida y los carriles",
+      "done": "Orden de salida decidido"
     }
   },
   "settings": {
@@ -1023,5 +1024,54 @@
     "saving": "Duplicando…",
     "done": "Competición duplicada como borrador",
     "error": "No se pudo duplicar la competición"
+  },
+  "grid": {
+    "lane": "Carril {{n}}",
+    "heat": "Manga {{n}}",
+    "pilots_one": "{{count}} piloto",
+    "pilots_other": "{{count}} pilotos",
+    "empty": "Añade participantes para preparar la parrilla.",
+    "locked": "La parrilla se bloquea al empezar la carrera.",
+    "saveError": "No se pudo guardar la parrilla",
+    "onTrack": "En pista ahora · Manga {{heat}} de {{total}}",
+    "nextHeat": "Después, manga {{heat}} de la ronda {{round}}",
+    "order": {
+      "title": "Orden de salida",
+      "description": "Decide quién sale antes. Se guarda solo y se puede cambiar hasta que empiece la carrera.",
+      "mode": "Cómo se decide",
+      "manual": "Manual",
+      "qualifying": "Clasificatoria",
+      "draw": "Sorteo",
+      "byCategory": "Ordenar por categoría",
+      "byCategoryHint": "Cada categoría sale en bloque, con su propio orden dentro.",
+      "whoFirst": "Quién sale primero",
+      "fastest": "El más rápido (orden normal)",
+      "slowest": "El más lento (orden inverso)",
+      "qualifyingHint": "Escribe el tiempo de cada piloto y aplica el orden. Quien no tenga tiempo cuenta como el más lento. Estos tiempos no puntúan.",
+      "applyQualifying": "Aplicar orden de la clasificatoria",
+      "timeAria": "Tiempo de clasificatoria de {{name}}",
+      "noTime": "Sin tiempo",
+      "pick": "Elegir uno a uno",
+      "pickHint": "Toca los pilotos en el orden en que salen. Los que no toques quedan detrás.",
+      "pickDone": "Listo",
+      "pickCancel": "Cancelar",
+      "drawButton": "Sortear el orden",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}"
+    },
+    "heats": {
+      "title": "Mangas y carriles",
+      "description": "Las mangas siguen el orden de salida y se reparten para que nadie corra solo, si se puede.",
+      "notSimultaneous": "Las mangas y los carriles se asignan en las carreras con el formato «Todos a la vez». Puedes elegirlo en Ajustes.",
+      "noLanes": "Indica cuántos carriles se usan en Ajustes para formar las mangas.",
+      "openSettings": "Abrir Ajustes",
+      "laneMode": "Carril de cada piloto",
+      "byOrder": "Según orden",
+      "drawButton": "Sortear los carriles",
+      "mix": "Mezclar categorías",
+      "mixHint": "Llena los carriles libres con pilotos de la categoría siguiente.",
+      "rotationHint": "Este es el carril de la ronda 1. En cada ronda, cada piloto pasa al carril siguiente.",
+      "laneAria": "Carril de {{name}}"
+    }
   }
 }

@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '../../ui/alert';
 import { TimeInput, TimeInputHint } from '../../ui/TimeInput';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
+import { laneInRound } from '../../../utils/startGrid';
 import { averageTimeFromTotalAndLaps } from './timingUtils';
 
 const EMPTY_FORM = {
@@ -51,6 +52,9 @@ export default function TimingFormDialog({ open, onOpenChange, target, data, onS
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
+  /** Carril que le toca en la parrilla ('' si no hay). */
+  const plannedLane = (participantId, round) => String(laneInRound(participantsMap[participantId], round) ?? '');
+
   useEffect(() => {
     if (!open) return;
     if (editingTiming) setForm(formFromTiming(editingTiming));
@@ -59,8 +63,11 @@ export default function TimingFormDialog({ open, onOpenChange, target, data, onS
         ...EMPTY_FORM,
         participant_id: String(target.preset.participant_id),
         round_number: String(target.preset.round_number),
+        lane: plannedLane(target.preset.participant_id, target.preset.round_number),
       });
     } else setForm(EMPTY_FORM);
+    // Solo al abrir: una recarga de datos en segundo plano no debe borrar lo escrito.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editingTiming, target]);
 
   useEffect(() => {
@@ -161,7 +168,7 @@ export default function TimingFormDialog({ open, onOpenChange, target, data, onS
                 <Label htmlFor="participant_id">{t('timingsPage.form.participant')} *</Label>
                 <Select
                   value={form.participant_id ? String(form.participant_id) : undefined}
-                  onValueChange={(value) => set({ participant_id: value })}
+                  onValueChange={(value) => set({ participant_id: value, lane: plannedLane(value, form.round_number) })}
                   disabled={!form.round_number || Boolean(editingTiming)}
                 >
                   <SelectTrigger id="participant_id">

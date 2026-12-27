@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Plus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
+import { compareOnTrack } from '../../../utils/startGrid';
 import { findNextPendingSlot } from './timingUtils';
 
 /**
@@ -13,10 +14,7 @@ export default function RoundGrid({ data, canEdit, onRegister, onEdit }) {
   const { competition, participants, timings, isClosed } = data;
   const rounds = Array.from({ length: competition?.rounds || 0 }, (_, i) => i + 1);
   const ordered = useMemo(
-    () =>
-      [...participants].sort(
-        (a, b) => (a.start_order ?? Number.MAX_SAFE_INTEGER) - (b.start_order ?? Number.MAX_SAFE_INTEGER),
-      ),
+    () => [...participants].sort(compareOnTrack),
     [participants],
   );
   const bySlot = useMemo(() => {

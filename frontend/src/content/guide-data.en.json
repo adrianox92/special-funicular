@@ -602,6 +602,25 @@
           "linkLabel": "Go to Competitions"
         },
         {
+          "id": "orden-salida-carriles",
+          "question": "How do I set the start order and lanes?",
+          "steps": [
+            "In “Setup”, open “Grid”. It saves automatically with every change.",
+            "Choose how the order is decided: “Manual”, “Qualifying” or “Draw”. Turn on “Order by category” if each category starts as a block.",
+            "In “Qualifying”, enter the times, choose whether the fastest or the slowest starts first and press “Apply qualifying order”.",
+            "If everyone runs at once, in “Heats and lanes” the lane can be set “By order”, by “Draw” or chosen in “Manual”.",
+            "In “Race” you will see the heat on track, with each driver's lane already filled in when you record their time."
+          ],
+          "notes": [
+            "The number of lanes, the format and the rotation are set in “Settings”. With rotation, the lane you choose is the one for round 1.",
+            "Qualifying times score no points.",
+            "The grid is locked once the race starts."
+          ],
+          "keywords": "grid heat qualifying draw reverse category lane start",
+          "linkTo": "/competitions",
+          "linkLabel": "Go to Competitions"
+        },
+        {
           "id": "competicion-tiempos-np-penalizacion",
           "question": "How do I record times, no-shows and penalties?",
           "steps": [
@@ -611,7 +630,7 @@
             "To penalise, edit the penalty and enter the seconds. They are added to the total time."
           ],
           "notes": [
-            "The starting order is changed in Participants."
+            "The start order is changed in “Grid”, before the race starts."
           ],
           "keywords": "dns np edit",
           "linkTo": "/competitions",

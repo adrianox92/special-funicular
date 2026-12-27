@@ -3,6 +3,8 @@
  * Mantener alineado con backend/routes/competitions.js.
  */
 
+import { compareOnTrack } from '../../../utils/startGrid';
+
 /** mm:ss.mmm → segundos (0 si el formato no es válido). */
 export function timeStringToSeconds(str) {
   if (!str) return 0;
@@ -161,16 +163,12 @@ export function sortRoundTimings(roundTimings) {
 }
 
 /**
- * Siguiente hueco pendiente (ronda más baja con huecos, y dentro de ella el orden de salida).
+ * Siguiente hueco pendiente (ronda más baja con huecos, y dentro de ella manga y orden de salida).
  * @returns {{ participant_id: string, round_number: number } | null}
  */
 export function findNextPendingSlot(participants, timings, rounds) {
   if (!participants?.length || !rounds) return null;
-  const ordered = [...participants].sort((a, b) => {
-    const ao = a.start_order ?? Number.MAX_SAFE_INTEGER;
-    const bo = b.start_order ?? Number.MAX_SAFE_INTEGER;
-    return ao - bo;
-  });
+  const ordered = [...participants].sort(compareOnTrack);
   const done = new Set(timings.map((t) => `${t.round_number}:${t.participant_id}`));
   for (let r = 1; r <= rounds; r += 1) {
     for (const p of ordered) {
