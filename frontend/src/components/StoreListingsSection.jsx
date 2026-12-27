@@ -5,6 +5,7 @@ import { cn } from '../lib/utils';
 import { useLocale } from '../hooks/useLocale';
 import { offerHref } from '../utils/offerHref';
 import { offerClickProps } from '../lib/offerClick';
+import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { ExternalLink } from 'lucide-react';
 
@@ -139,7 +140,14 @@ export default function StoreListingsSection({ catalogItemId, highlightOfferIds 
                   )}
                 >
                   <StoreLogo name={name} src={offer.logo_url} />
-                  <p className="min-w-0 flex-1 break-words">{name}</p>
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                    <p className="min-w-0 break-words">{name}</p>
+                    {offer.is_brand_store && (
+                      <Badge variant="secondary" className="font-medium">
+                        {t('detail.storesBrandStore')}
+                      </Badge>
+                    )}
+                  </div>
                   <span className="shrink-0 tabular-nums">
                     {formatPrice(offer.price, offer.currency, intlLocale) || '—'}
                   </span>

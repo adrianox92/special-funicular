@@ -63,6 +63,11 @@ function validateShopInput(body, { partial = false } = {}) {
     value.active = true;
   }
 
+  // Sin el campo no se toca: una pestaña del admin abierta de antes no lo envía.
+  if (Object.prototype.hasOwnProperty.call(src, 'is_brand_store')) {
+    value.is_brand_store = src.is_brand_store === true || src.is_brand_store === 'true';
+  }
+
   return { ok: errors.length === 0, errors, value };
 }
 

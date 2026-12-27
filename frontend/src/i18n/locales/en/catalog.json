@@ -151,7 +151,8 @@
     "storesView": "View",
     "storesViewAria": "View at {{name}}",
     "storesOtherCountries": "Other countries",
-    "storesFallbackName": "Shop"
+    "storesFallbackName": "Shop",
+    "storesBrandStore": "Official brand store"
   },
   "aliases": {
     "tab": "Alternative references",

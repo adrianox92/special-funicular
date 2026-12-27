@@ -84,6 +84,13 @@ describe('resolveGoTarget', () => {
 });
 
 describe('validateShopInput', () => {
+  test('la marca de tienda oficial solo cambia si se envía', () => {
+    const shop = { name: 'Scalextric', country_code: 'ES', adapter_key: 'scalextric' };
+    expect(validateShopInput(shop).value).not.toHaveProperty('is_brand_store');
+    expect(validateShopInput({ ...shop, is_brand_store: true }).value.is_brand_store).toBe(true);
+    expect(validateShopInput({ ...shop, is_brand_store: false }).value.is_brand_store).toBe(false);
+  });
+
   test('exige nombre, país y adaptador', () => {
     const bad = validateShopInput({ name: '  ', country_code: 'es', adapter_key: '' });
     expect(bad.ok).toBe(false);
