@@ -20,6 +20,7 @@ const adapters = new Map();
  * @property {(productUrl: string) => Promise<ShopProductHit|null>} checkProduct
  * @property {() => Promise<Object[]>} [listProducts] Listado con precio y stock.
  * @property {() => Promise<Object[]>} [listReferences] Listado sin stock fiable: solo sku y URL.
+ * @property {boolean} [requiresChrome] El cron omite la tienda si Chrome no está instalado.
  */
 
 function registerAdapter(adapter) {

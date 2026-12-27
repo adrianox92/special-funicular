@@ -117,13 +117,21 @@ function createShopAdapter(config, deps = {}) {
  * confirmMissing: el listado puede no traer todos los coches de la tienda, así que una
  * oferta que falte se comprueba en su ficha antes de retirarla.
  * crawlDelayMs: pausa que pide el robots.txt de la tienda. Se lee en paralelo a las demás.
+ * requiresChrome: el cron general omite la tienda si Chrome no está instalado
+ * (Slotmania y Cloudflare en el runtime nativo de Render). El adaptador sigue
+ * funcionando en una máquina con Chrome.
  */
-function withListProducts(adapter, listProducts, { confirmMissing = false, crawlDelayMs = 0 } = {}) {
+function withListProducts(adapter, listProducts, {
+  confirmMissing = false,
+  crawlDelayMs = 0,
+  requiresChrome = false,
+} = {}) {
   if (!listProducts) return adapter;
   return {
     ...adapter,
     confirmMissing,
     crawlDelayMs,
+    requiresChrome,
     listProducts: () => listProducts(fetchShopPage),
   };
 }
@@ -1318,7 +1326,7 @@ const catalogShopAdapters = [
     searchUrl: (query) => `https://slotmania.es/es/busqueda?search_query=${encodeURIComponent(query)}`,
     parse: parseSlotmaniaProduct,
     candidates: slotmaniaCandidates,
-  }), (fetchPage) => listSlotmaniaCatalog(fetchPage)),
+  }), (fetchPage) => listSlotmaniaCatalog(fetchPage), { requiresChrome: true }),
   withListProducts(createShopAdapter({
     key: 'trofeslot',
     origin: 'https://trofeslot.com',

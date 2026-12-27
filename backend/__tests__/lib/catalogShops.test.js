@@ -704,6 +704,14 @@ describe('htyc-slotshop', () => {
 });
 
 describe('slotmania', () => {
+  test('declara que necesita Chrome para que el cron de Render la omita', () => {
+    const adapter = catalogShopAdapters.find((item) => item.key === 'slotmania');
+    expect(adapter).toMatchObject({
+      requiresChrome: true,
+      listProducts: expect.any(Function),
+    });
+  });
+
   const search = `
     <article class="product-miniature">
       <a href="https://slotmania.es/es/coches/1-otro.html">Otro</a>

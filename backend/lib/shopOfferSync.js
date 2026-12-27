@@ -1,6 +1,7 @@
 const { createShortCode: defaultShortCode } = require('./shortCode');
 const { normalizeCode, isSpareProduct } = require('./shopAdapters/productParse');
 const { POSTGREST_IN_FILTER_CHUNK, chunkArray } = require('./postgrestInFilter');
+const { findChrome } = require('./shopAdapters/fetchSlotmaniaPage');
 
 const STOCK_FRESH_MS = 8 * 24 * 60 * 60 * 1000;
 /** Mínimo de ofertas guardadas que se revisan por tienda. Sube si hay muchas en stock. */
@@ -151,10 +152,16 @@ function pushError(summary, shop, step, err) {
   });
 }
 
-function skipReason(shop) {
-  const key = String(shop?.adapter_key || '').trim();
-  if (!key) return 'La tienda no tiene adaptador';
-  return `No hay adaptador registrado para «${key}»`;
+function skipReason(shop, adapter = null, hasChrome = true) {
+  if (!adapter) {
+    const key = String(shop?.adapter_key || '').trim();
+    if (!key) return 'La tienda no tiene adaptador';
+    return `No hay adaptador registrado para «${key}»`;
+  }
+  if (adapter.requiresChrome && !hasChrome) {
+    return 'Esta tienda necesita Chrome y no está instalado';
+  }
+  return null;
 }
 
 function indexCatalog(items) {
@@ -593,6 +600,7 @@ async function runShopOfferBatch({
   pauseMs = 0,
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   newShortCode = defaultShortCode,
+  chromeAvailable = () => Boolean(findChrome()),
 }) {
   const summary = emptyOfferSummary();
   const catalogMemo = { rows: null, pending: null };
@@ -611,15 +619,19 @@ async function runShopOfferBatch({
   };
 
   const shops = await ioCached.listActiveShops();
+  const hasChrome = Boolean(chromeAvailable());
   const runnable = [];
   for (const shop of shops) {
-    if (getAdapter(shop.adapter_key)) runnable.push(shop);
-    else {
+    const adapter = getAdapter(shop.adapter_key);
+    const reason = skipReason(shop, adapter, hasChrome);
+    if (reason) {
       summary.skipped.push({
         name: shop.name || null,
         adapter_key: shop.adapter_key || null,
-        reason: skipReason(shop),
+        reason,
       });
+    } else {
+      runnable.push(shop);
     }
   }
   summary.skipped_shops = summary.skipped.length;
@@ -709,6 +721,7 @@ async function runShopOfferLookup({
   pauseMs = 0,
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   newShortCode = defaultShortCode,
+  chromeAvailable = () => Boolean(findChrome()),
 }) {
   const item = await io.findCatalogItemByReference(reference);
   const summary = {
@@ -726,9 +739,10 @@ async function runShopOfferLookup({
 
   const shops = await io.listActiveShops();
   const nowIso = now.toISOString();
+  const hasChrome = Boolean(chromeAvailable());
   for (const shop of shops) {
     const adapter = getAdapter(shop.adapter_key);
-    if (!adapter) {
+    if (skipReason(shop, adapter, hasChrome)) {
       summary.skipped_shops += 1;
       continue;
     }
