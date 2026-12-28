@@ -1222,9 +1222,40 @@ describe('fetchShopPage', () => {
     expect(fetchImpl.mock.calls[0][1].headers['user-agent']).toBe(SHOP_USER_AGENT);
   });
 
-  test('un 500 es un fallo, no un sin stock', async () => {
+  test('un 500 que no se pasa es un fallo, no un sin stock', async () => {
     const fetchImpl = jest.fn().mockResolvedValue({ status: 500, ok: false, text: async () => '' });
-    await expect(fetchShopPage('https://shop.example/p', { fetchImpl })).rejects.toThrow('HTTP 500');
+    const sleep = jest.fn(async () => {});
+    await expect(fetchShopPage('https://shop.example/p', { fetchImpl, sleep })).rejects.toThrow('HTTP 500');
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    expect(sleep.mock.calls).toEqual([[3000], [10000]]);
+  });
+
+  test('una página que tarda demasiado se vuelve a pedir tras una pausa', async () => {
+    const fetchImpl = jest.fn()
+      .mockImplementationOnce((_url, { signal }) => new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason));
+      }))
+      .mockResolvedValueOnce({ status: 200, ok: true, text: async () => '[]' });
+    const sleep = jest.fn(async () => {});
+    await expect(fetchShopPage('https://shop.example/p', { fetchImpl, sleep, timeoutMs: 20 })).resolves.toBe('[]');
+    expect(sleep.mock.calls).toEqual([[3000]]);
+  });
+
+  test('si nunca responde, el error dice que la tienda no ha respondido', async () => {
+    const fetchImpl = jest.fn((_url, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason));
+    }));
+    await expect(fetchShopPage('https://shop.example/p', { fetchImpl, retryDelaysMs: [], timeoutMs: 1000 }))
+      .rejects.toThrow('La tienda no ha respondido en 1 s');
+  });
+
+  test.each([403, 429])('con un %i no se insiste', async (status) => {
+    const fetchImpl = jest.fn().mockResolvedValue({ status, ok: false, text: async () => '' });
+    const curlImpl = jest.fn().mockResolvedValue({ status, body: '' });
+    const sleep = jest.fn(async () => {});
+    await expect(fetchShopPage('https://shop.example/p', { fetchImpl, curlImpl, sleep })).rejects.toThrow(`HTTP ${status}`);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
   });
 
   test('un 403 de Node se reintenta con curl', async () => {
