@@ -569,18 +569,16 @@ describe('listado en stock de criccrac', () => {
     sku, price: '50,00 €', url: `https://www.criccrac.com/p/${sku.toLowerCase()}`, name: 'Coche',
   }) + (next ? '<a rel="next" href="#">Siguiente</a>' : '');
 
-  test('pide solo coches en stock y sigue hasta la última página, con un reintento', async () => {
-    let failed = false;
+  test('pide solo coches en stock y sigue hasta la última página', async () => {
     const fetchPage = jest.fn(async (url) => {
       const params = new URL(url).searchParams;
       expect(params.get('stock')).toBe('1');
       if (params.get('page') !== '2') return page('NSR-0674', true);
-      if (!failed) { failed = true; throw new Error('timeout'); }
       return page('BRM-220', false);
     });
     const products = await listCriccracStock(fetchPage);
     expect(products.map((hit) => [hit.sku, hit.inStock])).toEqual([['NSR-0674', true], ['BRM-220', true]]);
-    expect(fetchPage).toHaveBeenCalledTimes(3);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
   });
 
   test('una página vacía a medias no se da por buena', async () => {
@@ -1196,9 +1194,9 @@ describe('avantslot', () => {
   test('un coche retirado da 403 y cuenta como desaparecido; otro fallo, no', async () => {
     const realFetch = global.fetch;
     try {
-      global.fetch = jest.fn(async () => ({ ok: false, status: 500 }));
-      await expect(fetchAvantSlotProduct(`${origin}/1-a-av1001`)).rejects.toThrow('HTTP 500');
-      global.fetch = jest.fn(async () => { throw new Error('HTTP 403'); });
+      global.fetch = jest.fn(async () => ({ ok: false, status: 429 }));
+      await expect(fetchAvantSlotProduct(`${origin}/1-a-av1001`)).rejects.toThrow('HTTP 429');
+      global.fetch = jest.fn(async () => { throw Object.assign(new Error('HTTP 403'), { status: 403 }); });
       await expect(fetchAvantSlotProduct(`${origin}/1-a-av1001`)).resolves.toBeNull();
     } finally {
       global.fetch = realFetch;

@@ -189,7 +189,7 @@ async function listEvotecCatalog(fetchPage) {
   for (const category of EVOTEC_CAR_CATEGORIES) {
     for (let page = 1; page <= EVOTEC_MAX_PAGES; page += 1) {
       const url = `https://evotecshop.com/en/${category}?n=${EVOTEC_PAGE_SIZE}${page > 1 ? `&p=${page}` : ''}`;
-      const raw = await fetchListPage(fetchPage, url);
+      const raw = await fetchPage(url);
       // Una categoría retirada no invalida las demás: lo que falte se confirma en su ficha.
       if (!raw) break;
       const hits = evotecListingHits(raw);
@@ -241,7 +241,7 @@ async function listMinistryCatalog(fetchPage) {
   for (const category of MINISTRY_CAR_CATEGORIES) {
     for (let page = 1; page <= MINISTRY_MAX_PAGES; page += 1) {
       const url = `https://www.ministryofhobby.com/es/${category}${page > 1 ? `?page=${page}` : ''}`;
-      const raw = await fetchListPage(fetchPage, url);
+      const raw = await fetchPage(url);
       if (!raw) break;
       const hits = ministryListingHits(raw);
       if (hits.length === 0 && page > 1) throw new Error('Listado Ministry of Hobby incompleto');
@@ -299,7 +299,7 @@ async function listSlotCarUnionStock(fetchPage, {
   const seen = new Set();
   for (let page = 1; page <= SLOT_CAR_UNION_MAX_PAGES; page += 1) {
     if (page > 1 && delayMs > 0) await sleep(delayMs);
-    const raw = await fetchListPage(fetchPage, page > 1 ? `${SLOT_CAR_UNION_CARS}?page=${page}` : SLOT_CAR_UNION_CARS);
+    const raw = await fetchPage(page > 1 ? `${SLOT_CAR_UNION_CARS}?page=${page}` : SLOT_CAR_UNION_CARS);
     const hits = slotCarUnionListingHits(raw);
     if (hits.length === 0) {
       throw new Error(page === 1 ? 'Listado Slot Car Union vacío' : 'Listado Slot Car Union incompleto');
@@ -329,7 +329,7 @@ async function listAloyReferences(fetchPage) {
   const products = [];
   const seen = new Set();
   for (let page = 1; page <= ALOY_MAX_PAGES; page += 1) {
-    const raw = await fetchListPage(fetchPage, page > 1 ? `${ALOY_CARS}?p=${page}` : ALOY_CARS);
+    const raw = await fetchPage(page > 1 ? `${ALOY_CARS}?p=${page}` : ALOY_CARS);
     const cards = String(raw || '').split('<li class="ajax_block_product').slice(1);
     if (cards.length === 0) {
       throw new Error(page === 1 ? 'Listado Aloyshop vacío' : 'Listado Aloyshop incompleto');
@@ -623,15 +623,6 @@ function criccracCards(html) {
   return String(html || '').split('<article').slice(1).map(criccracCard).filter(Boolean);
 }
 
-/** Un corte suelto no debe tirar el listado entero de la tienda. */
-async function fetchListPage(fetchPage, url) {
-  try {
-    return await fetchPage(url);
-  } catch {
-    return fetchPage(url);
-  }
-}
-
 const CRICCRAC_CARS = 'https://www.criccrac.com/categoria/112-coches';
 /** El mayor tamaño que ofrece la tienda. Con uno desconocido vuelve a 24. */
 const CRICCRAC_PAGE_SIZE = 48;
@@ -644,7 +635,7 @@ async function listCriccracStock(fetchPage) {
   for (let page = 1; page <= CRICCRAC_MAX_PAGES; page += 1) {
     const params = new URLSearchParams({ stock: '1', pp: String(CRICCRAC_PAGE_SIZE) });
     if (page > 1) params.set('page', String(page));
-    const raw = await fetchListPage(fetchPage, `${CRICCRAC_CARS}?${params}`);
+    const raw = await fetchPage(`${CRICCRAC_CARS}?${params}`);
     const hits = criccracCards(raw);
     if (hits.length === 0) {
       throw new Error(page === 1 ? 'Listado Cric Crac vacío' : 'Listado Cric Crac incompleto');
@@ -1213,7 +1204,7 @@ async function listRocafortCatalog(fetchPage) {
   });
   const sample = products.find((hit) => hit.inStock && hit.price > 0);
   if (!sample) throw new Error('Listado Rocafort sin stock');
-  const page = parseRocafortProduct(await fetchListPage(fetchPage, sample.productUrl), sample.productUrl);
+  const page = parseRocafortProduct(await fetchPage(sample.productUrl), sample.productUrl);
   const shown = page && page.price;
   if (shown === sample.price) return products;
   if (shown == null || Math.abs(shown - rocafortWithVat(sample.price)) > 0.011) {
@@ -1300,7 +1291,7 @@ async function listScalextricCards(fetchPage, pause) {
   for (const category of SCALEXTRIC_CAR_CATEGORIES) {
     for (let page = 1; page <= SCALEXTRIC_MAX_PAGES; page += 1) {
       if (page > 1 || cards.size > 0) await pause();
-      const raw = await fetchListPage(fetchPage, `${SCALEXTRIC}/${category}${page > 1 ? `?page=${page}` : ''}`);
+      const raw = await fetchPage(`${SCALEXTRIC}/${category}${page > 1 ? `?page=${page}` : ''}`);
       const found = scalextricListingCards(raw);
       if (found.length === 0) {
         if (page > 1) throw new Error('Listado Scalextric incompleto');
@@ -1336,7 +1327,7 @@ async function listScalextricStock(fetchPage, {
     await pause();
     let hit = null;
     try {
-      hit = parsePrestaProduct(await fetchListPage(fetchPage, card.productUrl) || '', card.productUrl);
+      hit = parsePrestaProduct(await fetchPage(card.productUrl) || '', card.productUrl);
     } catch {
       /* se cuenta abajo como ficha sin leer */
     }
@@ -1408,7 +1399,7 @@ async function listAvantSlotCatalog(fetchPage) {
   const products = new Map();
   for (const category of AVANT_SLOT_CAR_CATEGORIES) {
     for (let page = 1; page <= AVANT_SLOT_MAX_PAGES; page += 1) {
-      const raw = await fetchListPage(fetchPage, `${AVANT_SLOT}/catalogo/${category}${page > 1 ? `?page=${page}` : ''}`);
+      const raw = await fetchPage(`${AVANT_SLOT}/catalogo/${category}${page > 1 ? `?page=${page}` : ''}`);
       const hits = avantSlotListingHits(raw);
       if (hits.length === 0) {
         if (page > 1) throw new Error('Listado Avant Slot incompleto');
