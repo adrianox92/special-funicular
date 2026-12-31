@@ -32,10 +32,15 @@ import { Switch } from '../ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import CatalogCreateItemDialog from './CatalogCreateItemDialog';
 import { CatalogPhoto, GaragePhotos } from './PhotoThumb';
+import VehiclePicker from './VehiclePicker';
 
 const PAGE_SIZE = 25;
 const SEARCH_MAX = 100;
 const SEARCH_DELAY_MS = 300;
+/** Fotos del visor de una fila; al elegir coches cada uno enseña las suyas. */
+const MAX_ROW_PHOTOS = 24;
+
+const REFERENCE_REASONS = ['ref_exact', 'ref_alias', 'ref_prefix', 'ref_in_name', 'ean'];
 
 const TABS = [
   { value: 'all', label: 'Todas' },
@@ -102,6 +107,30 @@ function errorText(err, fallback) {
 
 function groupName(group) {
   return [group.manufacturer, group.model].filter(Boolean).join(' · ') || 'Sin marca ni modelo';
+}
+
+/** Sin mirar las fotos solo se enlaza un coche suelto cuya referencia es la de la ficha. */
+function canLinkUnseen(group) {
+  return (
+    group.confidence === 'high' &&
+    group.vehicle_count === 1 &&
+    (group.candidates[0]?.reasons || []).some((r) => REFERENCE_REASONS.includes(r))
+  );
+}
+
+/** Lo que queda del grupo tras enlazar parte; null si no queda nada. */
+function remainingGroup(group, linkedIds, item) {
+  const vehicles = (group.vehicles || []).filter((v) => !linkedIds.includes(v.id));
+  if (vehicles.length === 0) return null;
+  return {
+    ...group,
+    vehicles,
+    vehicle_ids: vehicles.map((v) => v.id),
+    vehicle_count: vehicles.length,
+    user_count: new Set(vehicles.map((v) => v.owner).filter(Boolean)).size,
+    candidates: group.candidates.filter((c) => c.id !== item.id),
+    partial: true,
+  };
 }
 
 function ConfidenceBadge({ confidence }) {
@@ -189,13 +218,14 @@ function QueueRow({ group, busy, onLink, onChoose, onCreate }) {
   const missing = !!group.missing_in_catalog;
   const best = group.candidates[0];
   const others = group.candidates.length - 1;
+  const several = group.vehicle_count > 1;
   return (
     <li
       aria-label={[group.reference || 'Sin referencia', groupName(group)].join(' ')}
       className="grid gap-3 p-4 md:grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)_auto] md:items-center"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <GaragePhotos photos={group.photos} name={groupName(group)} />
+        <GaragePhotos photos={group.photos?.slice(0, MAX_ROW_PHOTOS)} name={groupName(group)} />
         <GarageSummary group={group} />
       </div>
       <ArrowRight className="hidden size-4 text-muted-foreground md:block" aria-hidden />
@@ -227,15 +257,17 @@ function QueueRow({ group, busy, onLink, onChoose, onCreate }) {
             size="sm"
             variant={group.confidence === 'high' ? 'default' : 'outline'}
             disabled={busy}
-            onClick={() => onLink(group, best)}
+            onClick={() => (several ? onChoose(group) : onLink(group, best))}
           >
             <Check className="size-4" aria-hidden />
-            Enlazar
+            {several ? 'Elegir coches' : 'Enlazar'}
           </Button>
         )}
-        <Button type="button" size="sm" variant={best || missing ? 'ghost' : 'outline'} disabled={busy} onClick={() => onChoose(group)}>
-          {!best || missing ? 'Buscar ficha' : others > 0 ? `Ver ${others} más` : 'Elegir otra'}
-        </Button>
+        {(missing || !best || !several) && (
+          <Button type="button" size="sm" variant={best || missing ? 'ghost' : 'outline'} disabled={busy} onClick={() => onChoose(group)}>
+            {!best || missing ? 'Buscar ficha' : others > 0 ? `Ver ${others} más` : 'Elegir otra'}
+          </Button>
+        )}
       </div>
     </li>
   );
@@ -247,10 +279,13 @@ function ChooseItemDialog({ group, busy, onClose, onLink }) {
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [vehicleIds, setVehicleIds] = useState([]);
 
   useEffect(() => {
     setQuery('');
-    setSelected(group?.candidates[0] ?? null);
+    // Tras enlazar una parte, el resto era otro coche: que la ficha se elija a propósito.
+    setSelected(group?.partial ? null : (group?.candidates[0] ?? null));
+    setVehicleIds(group?.vehicle_ids ?? []);
   }, [group]);
 
   useEffect(() => {
@@ -288,15 +323,24 @@ function ChooseItemDialog({ group, busy, onClose, onLink }) {
         <DialogHeader>
           <DialogTitle>Elegir ficha del catálogo</DialogTitle>
           <DialogDescription>
+            {group?.vehicle_count > 1
+              ? 'Marca solo los coches que son el de la ficha. El resto sigue pendiente. '
+              : ''}
             Los datos técnicos vacíos de cada vehículo se rellenan con los de la ficha.
           </DialogDescription>
         </DialogHeader>
         {group && (
           <div className="min-w-0 space-y-4">
             <div className="flex items-center gap-3 rounded-md border bg-muted/30 p-3">
-              <GaragePhotos photos={group.photos} name={groupName(group)} />
+              {group.vehicle_count === 1 && (
+                <GaragePhotos
+                  photos={group.photos?.filter((p) => group.vehicle_ids.includes(p.vehicle_id))}
+                  name={groupName(group)}
+                />
+              )}
               <GarageSummary group={group} />
             </div>
+            <VehiclePicker group={group} selected={vehicleIds} onChange={setVehicleIds} />
             <div className="space-y-2">
               <Label htmlFor="catalog-link-search">Buscar en el catálogo</Label>
               <Input
@@ -360,8 +404,8 @@ function ChooseItemDialog({ group, busy, onClose, onLink }) {
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="button" disabled={!selected || busy} onClick={() => onLink(group, selected)}>
-            {busy ? 'Enlazando…' : `Enlazar ${plural(group?.vehicle_count ?? 0, 'vehículo', 'vehículos')}`}
+          <Button type="button" disabled={!selected || vehicleIds.length === 0 || busy} onClick={() => onLink(group, selected, vehicleIds)}>
+            {busy ? 'Enlazando…' : `Enlazar ${plural(vehicleIds.length, 'vehículo', 'vehículos')}`}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -435,12 +479,12 @@ export default function CatalogLinkQueue({ onLinked }) {
     changeFilters({ q });
   };
 
-  const link = async (pairs) => {
+  const link = async (pairs, { next = null } = {}) => {
     setBusy(true);
     try {
       const { data: res } = await api.post('/admin/catalog-link-queue/link', {
-        links: pairs.map(({ group, item }) => ({
-          vehicle_ids: group.vehicle_ids,
+        links: pairs.map(({ group, item, vehicleIds }) => ({
+          vehicle_ids: vehicleIds ?? group.vehicle_ids,
           catalog_item_id: item.id,
         })),
       });
@@ -452,7 +496,7 @@ export default function CatalogLinkQueue({ onLinked }) {
       } else {
         toast.success(`${linked}.`);
       }
-      setChoosing(null);
+      setChoosing(next);
       setCreating(null);
       setConfirmingBulk(false);
       onLinked?.();
@@ -464,11 +508,11 @@ export default function CatalogLinkQueue({ onLinked }) {
     }
   };
 
-  const linkOne = (group, item) => void link([{ group, item }]);
+  const linkOne = (group, item, vehicleIds = group.vehicle_ids) =>
+    void link([{ group, item, vehicleIds }], { next: remainingGroup(group, vehicleIds, item) });
 
   const rows = data?.rows || [];
-  const sure = rows.filter((g) => g.confidence === 'high');
-  const sureVehicles = sure.reduce((acc, g) => acc + g.vehicle_count, 0);
+  const sure = rows.filter(canLinkUnseen);
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const filtered = !!filters.q || filters.missingReference;
 
@@ -548,7 +592,7 @@ export default function CatalogLinkQueue({ onLinked }) {
           {sure.length > 1 && (
             <Button type="button" size="sm" disabled={busy || loading} onClick={() => setConfirmingBulk(true)}>
               <Check className="size-4" aria-hidden />
-              Enlazar las {sure.length} seguras de esta página
+              Enlazar las {sure.length} con la misma referencia
             </Button>
           )}
         </div>
@@ -618,16 +662,17 @@ export default function CatalogLinkQueue({ onLinked }) {
         group={creating}
         busy={busy}
         onClose={() => setCreating(null)}
-        onCreated={(group, item) => link([{ group, item }])}
+        onCreated={(group, item, vehicleIds) => link([{ group, item, vehicleIds }])}
       />
 
       <AlertDialog open={confirmingBulk} onOpenChange={setConfirmingBulk}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Enlazar {plural(sureVehicles, 'vehículo', 'vehículos')}?</AlertDialogTitle>
+            <AlertDialogTitle>¿Enlazar {plural(sure.length, 'vehículo', 'vehículos')}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Cada uno de los {sure.length} grupos seguros de esta página se enlaza con la ficha que tiene
-              propuesta. No se puede deshacer en bloque.
+              Son los que tienen la misma referencia que su ficha propuesta. Los grupos de varios coches y los
+              que solo coinciden por el nombre no se incluyen: revísalos con su foto. No se puede deshacer en
+              bloque.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

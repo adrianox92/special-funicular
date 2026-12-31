@@ -86,6 +86,7 @@ describe('groupVehicles', () => {
     ]);
     expect(groups).toHaveLength(2);
     expect(groups[0]).toMatchObject({ missing_reference: true, reference: null, user_count: 2, vehicle_ids: ['1', '2', '3'] });
+    expect(groups[0].vehicles.map((v) => [v.id, v.owner])).toEqual([['1', 1], ['2', 2], ['3', 2]]);
     expect(groups[1]).toMatchObject({ missing_reference: false, vehicle_ids: ['4', '5'] });
   });
 

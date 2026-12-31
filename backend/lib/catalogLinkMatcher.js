@@ -434,8 +434,8 @@ function groupVehicles(vehicles) {
         manufacturers: new Map(),
         models: new Map(),
         dorsals: new Map(),
-        users: new Set(),
-        vehicle_ids: [],
+        users: new Map(),
+        vehicles: [],
       };
       groups.set(key, group);
     }
@@ -443,8 +443,14 @@ function groupVehicles(vehicles) {
     countValue(group.manufacturers, text(row.manufacturer));
     countValue(group.models, model);
     countValue(group.dorsals, text(row.dorsal));
-    if (row.user_id) group.users.add(row.user_id);
-    group.vehicle_ids.push(row.id);
+    if (row.user_id && !group.users.has(row.user_id)) group.users.set(row.user_id, group.users.size + 1);
+    group.vehicles.push({
+      id: row.id,
+      model: model || null,
+      reference: reference || null,
+      dorsal: text(row.dorsal) || null,
+      owner: group.users.get(row.user_id) ?? null,
+    });
   }
 
   return [...groups.values()].map((g) => {
@@ -458,7 +464,8 @@ function groupVehicles(vehicles) {
       other_models: models.slice(1, 6),
       dorsal: g.dorsals.size === 1 ? [...g.dorsals.keys()][0] : null,
       user_count: g.users.size,
-      vehicle_ids: g.vehicle_ids,
+      vehicles: g.vehicles,
+      vehicle_ids: g.vehicles.map((v) => v.id),
     };
   });
 }

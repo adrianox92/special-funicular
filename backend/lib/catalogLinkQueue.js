@@ -19,9 +19,8 @@ const CACHE_MS = 5 * 60 * 1000;
 const YIELD_EVERY = 100;
 /** Los ids viajan en la URL de PostgREST; en lotes para no pasarse de longitud. */
 const ID_CHUNK = 100;
-/** Fotos de garaje por grupo: suficientes para reconocer el coche sin mandar listas enormes. */
-const MAX_PHOTO_VEHICLES = 20;
-const MAX_PHOTOS = 24;
+/** Vehículos con foto por grupo: suficientes para elegir sin mandar listas enormes. */
+const MAX_PHOTO_VEHICLES = 50;
 const CONFIDENCES = ['high', 'review', 'none'];
 
 const CATALOG_SELECT =
@@ -106,7 +105,6 @@ function groupPhotos(vehicleIds, rowsByVehicle) {
       const main = pickPreferredVehicleImageUrl(rows);
       return [...rows].sort((a, b) => (b.image_url === main) - (a.image_url === main));
     })
-    .slice(0, MAX_PHOTOS)
     .map((row) => ({ url: row.image_url, view_type: row.view_type ?? null, vehicle_id: row.vehicle_id }));
 }
 
@@ -202,13 +200,19 @@ async function searchCatalog(admin, query) {
   return withPhoto(items, await photosOrEmpty(catalogPhotos(admin, items)));
 }
 
-/** Quita de la cola en memoria lo recién enlazado, sin recalcular todo. */
+/**
+ * Quita de la cola en memoria lo recién enlazado, sin recalcular todo.
+ * Lo que queda de un grupo enlazado a medias se dejó fuera a propósito: ya no es una propuesta segura.
+ */
 function forgetVehicles(ids) {
   if (!cache) return;
   const gone = new Set(ids);
   for (const group of cache.groups) {
     if (group.vehicle_ids.some((id) => gone.has(id))) {
-      group.vehicle_ids = group.vehicle_ids.filter((id) => !gone.has(id));
+      group.vehicles = group.vehicles.filter((v) => !gone.has(v.id));
+      group.vehicle_ids = group.vehicles.map((v) => v.id);
+      group.user_count = new Set(group.vehicles.map((v) => v.owner).filter(Boolean)).size;
+      if (group.confidence === 'high') group.confidence = 'review';
     }
   }
   cache.groups = cache.groups.filter((g) => g.vehicle_ids.length > 0);
