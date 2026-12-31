@@ -940,14 +940,16 @@ function parseShopifyProduct(html, pageUrl) {
 }
 
 /**
+ * `country` fija el país: si la tienda vende a varios, sin él da el precio y la moneda del
+ * lugar desde el que se lee, y el listado no dice cuál es.
  * Colección pública de Shopify. Sin clave: /collections/{handle}/products.json.
  * Click Slot guarda los coches en `coches` (rally, GT y F1 incluidos).
  */
-async function listShopifyCollection(origin, handle, fetchPage) {
+async function listShopifyCollection(origin, handle, fetchPage, { country = null } = {}) {
   const products = [];
   const seen = new Set();
   for (let page = 1; page <= SHOPIFY_MAX_PAGES; page += 1) {
-    const raw = await fetchPage(`${origin}/collections/${handle}/products.json?limit=${SHOPIFY_PAGE_SIZE}&page=${page}`);
+    const raw = await fetchPage(`${origin}/collections/${handle}/products.json?limit=${SHOPIFY_PAGE_SIZE}&page=${page}${country ? `&country=${country}` : ''}`);
     if (!raw) throw new Error('Listado Shopify vacío');
     let json;
     try {
@@ -1419,6 +1421,41 @@ async function avantSlotLookup(fetchPage, query) {
   return (await listAvantSlotCatalog(fetchPage)).find((hit) => sameSku(hit.sku, query)) || null;
 }
 
+const SRC = 'https://src.es';
+/** Todos sus coches, también los agotados. A «coches» le faltan algunos que sí están en stock. */
+const SRC_CARS = 'coches-por-marca';
+/**
+ * Sus referencias son solo cinco cifras (50007), como las de Ninco y otras marcas:
+ * se buscan únicamente entre las fichas de SRC, lleven o no el prefijo.
+ */
+const SRC_BRAND = {
+  name: /\bSRC\b|slot racing company/i,
+  prefix: /^SRC[\s.-]*/i,
+};
+
+/** Una «Reserva» cobra solo la señal: ni su precio ni su stock son los del coche. */
+async function listSrcCatalog(fetchPage) {
+  const products = await listShopifyCollection(SRC, SRC_CARS, fetchPage, { country: 'ES' });
+  return products.filter((hit) => !/^\s*(?:reserva|preventa)\b/i.test(hit.name));
+}
+
+/** La ficha con el precio de España. */
+function fetchSrcProduct(url) {
+  return fetchShopPage(`${url.split('?')[0]}?country=ES`);
+}
+
+/** Busca por referencia solo si la ficha es de la marca de la tienda. */
+function onlyOwnBrand(adapter, brand) {
+  return {
+    ...adapter,
+    ownBrand: brand,
+    findByReference: async (item) => {
+      if (!brand.name.test(item.brand || '')) return null;
+      return adapter.findByReference({ ...item, reference: String(item.reference || '').replace(brand.prefix, '') });
+    },
+  };
+}
+
 const catalogShopAdapters = [
   withListProducts(createShopAdapter({
     key: 'evotec',
@@ -1571,6 +1608,15 @@ const catalogShopAdapters = [
     parse: parsePrestaProduct,
     candidates: () => [],
   }, { fetchPage: fetchAvantSlotProduct }), (fetchPage) => listAvantSlotCatalog(fetchPage), { confirmMissing: true }),
+  onlyOwnBrand(withListProducts(createShopAdapter({
+    key: 'src',
+    origin: SRC,
+    lookupOnly: true,
+    lookup: async (_fetchPage, query) => (await listSrcCatalog(fetchShopPage)).find((hit) => sameSku(hit.sku, query)) || null,
+    searchUrl: () => `${SRC}/`,
+    parse: parseShopifyProduct,
+    candidates: () => [],
+  }, { fetchPage: fetchSrcProduct }), (fetchPage) => listSrcCatalog(fetchPage)), SRC_BRAND),
 ];
 
 module.exports = {
@@ -1619,4 +1665,5 @@ module.exports = {
   avantSlotListingHits,
   fetchAvantSlotProduct,
   listAvantSlotCatalog,
+  listSrcCatalog,
 };

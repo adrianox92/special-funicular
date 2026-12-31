@@ -922,6 +922,46 @@ describe('runShopOfferBatch listing', () => {
   });
 });
 
+describe('tienda que solo se cruza con su marca', () => {
+  const run = async (catalog) => {
+    const inserts = [];
+    const adapter = {
+      key: 'src',
+      ownBrand: { name: /\bSRC\b/i, prefix: /^SRC[\s.-]*/i },
+      listProducts: async () => ['50002', '50007', '00408'].map((sku) => ({
+        sku, productUrl: `https://src.example/${sku}`, price: 88, currency: 'EUR', inStock: true,
+      })),
+    };
+    const summary = await runShopOfferBatch({
+      io: {
+        listActiveShops: async () => [{ id: 's', name: 'SRC', adapter_key: 'src', active: true }],
+        listCatalogReferences: async () => catalog,
+        listShopOffers: async () => [],
+        insertOffer: async (row) => { inserts.push(row.catalog_item_id); },
+        updateOffer: async () => {},
+      },
+      getAdapter: () => adapter,
+    });
+    return { inserts, summary };
+  };
+
+  test('no pone la oferta en un coche de otra marca con la misma referencia', async () => {
+    const { inserts, summary } = await run([
+      { id: 'ninco', reference: '50002', manufacturer: 'Ninco' },
+      { id: 'sin-prefijo', reference: '50007', manufacturer: 'SRC' },
+      { id: 'con-prefijo', reference: 'SRC-00408', manufacturer: 'SRC' },
+    ]);
+    expect(inserts).toEqual(['sin-prefijo', 'con-prefijo']);
+    expect(summary.errors).toBe(0);
+  });
+
+  test('avisa si el catálogo no tiene la marca', async () => {
+    const { inserts, summary } = await run([{ id: 'ninco', reference: '50002', manufacturer: 'Ninco' }]);
+    expect(inserts).toEqual([]);
+    expect(summary.error_details[0].reason).toBe('No hay fichas de la marca de esta tienda');
+  });
+});
+
 describe('tiendas sin listado', () => {
   const now = new Date('2026-12-22T06:00:00.000Z');
   const catalog = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, reference: `REF${id}` }));

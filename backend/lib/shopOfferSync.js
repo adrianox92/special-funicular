@@ -164,6 +164,18 @@ function skipReason(shop, adapter = null, hasChrome = true) {
   return null;
 }
 
+/** Fichas con las que se cruza una tienda: todas, o solo las de su marca si el adaptador lo pide. */
+function catalogForShop(rows, ownBrand) {
+  if (!ownBrand) return rows;
+  return (rows || [])
+    .filter((row) => ownBrand.name.test(row.manufacturer || ''))
+    .map((row) => ({
+      ...row,
+      aliases: [row.reference, ...(row.aliases || [])]
+        .flatMap((code) => [code, String(code || '').replace(ownBrand.prefix, '')]),
+    }));
+}
+
 function indexCatalog(items) {
   const byCode = new Map();
   const put = (key, item) => {
@@ -278,6 +290,12 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
     catalogRows = await io.listCatalogReferences();
   } catch (err) {
     pushError(summary, shop, 'Lectura del catálogo', err);
+    return;
+  }
+
+  catalogRows = catalogForShop(catalogRows, adapter.ownBrand);
+  if (adapter.ownBrand && catalogRows.length === 0) {
+    pushError(summary, shop, 'Lectura del catálogo', new Error('No hay fichas de la marca de esta tienda'));
     return;
   }
 
