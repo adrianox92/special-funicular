@@ -2,6 +2,30 @@
 
 const COPY = {
   es: {
+    priceWatch: {
+      greetingNamed: 'Hola, {{name}}.',
+      greeting: 'Hola.',
+      subject: {
+        oneShop: '{{car}}: en {{shop}} por {{price}}',
+        oneManyShops: '{{car}}: en {{count}} tiendas desde {{price}}',
+        many: 'Hemos encontrado {{count}} coches que buscas',
+      },
+      titleOne: 'Hemos encontrado el coche que buscas',
+      titleMany: 'Hemos encontrado {{count}} coches que buscas',
+      intro: {
+        oneShop: '{{shop}} lo tiene en stock a tu precio máximo o por menos.',
+        oneManyShops: 'Hay {{count}} tiendas que lo tienen en stock a tu precio máximo o por menos.',
+        many: 'Están en stock a tu precio máximo o por menos.',
+      },
+      maxPrice: 'Tu precio máximo: {{price}}',
+      cheapest: 'El más barato',
+      cta: 'Ver en tienda',
+      disclaimer: 'Son los precios de nuestra última revisión. El precio y el stock finales son los que veas en la tienda.',
+      reasonOne: 'Recibes este email porque marcaste este coche con «Lo busco» en Slot Database.',
+      reasonMany: 'Recibes este email porque marcaste estos coches con «Lo busco» en Slot Database.',
+      manage: 'Gestionar mis alertas',
+      unsubscribe: 'No recibir más estos emails',
+    },
     competitionNotices: {
       fallbackCompetition: 'la competición',
       greetingNamed: 'Hola {{name}},',
@@ -48,6 +72,30 @@ const COPY = {
     },
   },
   en: {
+    priceWatch: {
+      greetingNamed: 'Hi {{name}}.',
+      greeting: 'Hi.',
+      subject: {
+        oneShop: '{{car}}: at {{shop}} for {{price}}',
+        oneManyShops: '{{car}}: at {{count}} shops from {{price}}',
+        many: "We've found {{count}} cars you're looking for",
+      },
+      titleOne: "We've found the car you're looking for",
+      titleMany: "We've found {{count}} cars you're looking for",
+      intro: {
+        oneShop: '{{shop}} has it in stock at your maximum price or less.',
+        oneManyShops: '{{count}} shops have it in stock at your maximum price or less.',
+        many: 'They are in stock at your maximum price or less.',
+      },
+      maxPrice: 'Your maximum price: {{price}}',
+      cheapest: 'Cheapest',
+      cta: 'View in shop',
+      disclaimer: 'These are the prices from our last check. The final price and stock are the ones shown in the shop.',
+      reasonOne: "You are receiving this email because you marked this car with “I'm looking for it” on Slot Database.",
+      reasonMany: "You are receiving this email because you marked these cars with “I'm looking for it” on Slot Database.",
+      manage: 'Manage my alerts',
+      unsubscribe: 'Stop receiving these emails',
+    },
     competitionNotices: {
       fallbackCompetition: 'the competition',
       greetingNamed: 'Hi {{name}},',
@@ -94,6 +142,30 @@ const COPY = {
     },
   },
   de: {
+    priceWatch: {
+      greetingNamed: 'Hallo {{name}}.',
+      greeting: 'Hallo.',
+      subject: {
+        oneShop: '{{car}}: bei {{shop}} für {{price}}',
+        oneManyShops: '{{car}}: in {{count}} Shops ab {{price}}',
+        many: 'Wir haben {{count}} gesuchte Autos gefunden',
+      },
+      titleOne: 'Wir haben dein gesuchtes Auto gefunden',
+      titleMany: 'Wir haben {{count}} gesuchte Autos gefunden',
+      intro: {
+        oneShop: '{{shop}} hat es zu deinem Höchstpreis oder günstiger auf Lager.',
+        oneManyShops: '{{count}} Shops haben es zu deinem Höchstpreis oder günstiger auf Lager.',
+        many: 'Sie sind zu deinem Höchstpreis oder günstiger auf Lager.',
+      },
+      maxPrice: 'Dein Höchstpreis: {{price}}',
+      cheapest: 'Am günstigsten',
+      cta: 'Zum Shop',
+      disclaimer: 'Das sind die Preise unserer letzten Prüfung. Es gelten Preis und Verfügbarkeit im Shop.',
+      reasonOne: 'Du erhältst diese E-Mail, weil du dieses Auto bei Slot Database mit „Ich suche es“ markiert hast.',
+      reasonMany: 'Du erhältst diese E-Mail, weil du diese Autos bei Slot Database mit „Ich suche es“ markiert hast.',
+      manage: 'Meine Hinweise verwalten',
+      unsubscribe: 'Diese E-Mails nicht mehr erhalten',
+    },
     competitionNotices: {
       fallbackCompetition: 'dem Wettbewerb',
       greetingNamed: 'Hallo {{name}},',
@@ -139,6 +211,33 @@ const COPY = {
       vehicleFallback: 'Fahrzeug',
     },
   },
+  // El resto de correos aún no está en italiano: getEmailCopy completa con el español.
+  it: {
+    priceWatch: {
+      greetingNamed: 'Ciao {{name}}.',
+      greeting: 'Ciao.',
+      subject: {
+        oneShop: '{{car}}: da {{shop}} a {{price}}',
+        oneManyShops: '{{car}}: in {{count}} negozi da {{price}}',
+        many: 'Abbiamo trovato {{count}} auto che cerchi',
+      },
+      titleOne: "Abbiamo trovato l'auto che cerchi",
+      titleMany: 'Abbiamo trovato {{count}} auto che cerchi',
+      intro: {
+        oneShop: "{{shop}} ce l'ha in stock al tuo prezzo massimo o meno.",
+        oneManyShops: "{{count}} negozi ce l'hanno in stock al tuo prezzo massimo o meno.",
+        many: 'Sono in stock al tuo prezzo massimo o meno.',
+      },
+      maxPrice: 'Il tuo prezzo massimo: {{price}}',
+      cheapest: 'Il più economico',
+      cta: 'Vedi nel negozio',
+      disclaimer: 'Sono i prezzi del nostro ultimo controllo. Il prezzo e lo stock finali sono quelli indicati dal negozio.',
+      reasonOne: "Ricevi questa email perché hai segnato quest'auto con «Lo cerco» su Slot Database.",
+      reasonMany: 'Ricevi questa email perché hai segnato queste auto con «Lo cerco» su Slot Database.',
+      manage: 'Gestisci i miei avvisi',
+      unsubscribe: 'Non ricevere più queste email',
+    },
+  },
 };
 
 function interpolate(template, vars = {}) {
@@ -153,7 +252,7 @@ function normalizeEmailLocale(locale) {
 }
 
 function getEmailCopy(locale) {
-  return COPY[normalizeEmailLocale(locale)];
+  return { ...COPY.es, ...COPY[normalizeEmailLocale(locale)] };
 }
 
 module.exports = { COPY, interpolate, normalizeEmailLocale, getEmailCopy };

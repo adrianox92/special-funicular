@@ -85,6 +85,7 @@ import OnboardingWelcomeDialog from './components/onboarding/OnboardingWelcomeDi
 import { OnboardingProvider } from './hooks/useOnboardingStatus';
 import MarketingConsentSync from './components/MarketingConsentSync';
 import MarketingUnsubscribe from './pages/MarketingUnsubscribe';
+import PriceWatchUnsubscribe from './pages/PriceWatchUnsubscribe';
 import DeleteAccount from './pages/DeleteAccount';
 
 const PageLayout = ({ children }) => (
@@ -185,6 +186,7 @@ const AppContent = () => {
         <Route path="/privacidad" element={<PrivacyPolicy />} />
         <Route path="/eliminar-cuenta" element={<DeleteAccount />} />
         <Route path="/baja-novedades" element={<MarketingUnsubscribe />} />
+        <Route path="/baja-lo-busco" element={<PriceWatchUnsubscribe />} />
         <Route path="/terminos" element={<TermsOfService />} />
         <Route path="/contacto" element={<Contact />} />
         <Route path="/developers" element={<DevelopersPage />} />

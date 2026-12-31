@@ -8,6 +8,7 @@ const { runShopOfferBatch, runShopOfferLookup, createSupabaseShopOfferIo } = req
 const { sendShopOfferReport, publicShopOfferResult } = require('../lib/shopOfferReport');
 const { syncSpareParts } = require('../lib/sparePartsSync');
 const { createShortCode } = require('../lib/shortCode');
+const { sendPriceWatchEmails } = require('../lib/priceWatchMailer');
 const { getServiceClient } = require('../lib/supabaseClients');
 const { captureCatalogSpecCoverage } = require('../lib/catalogSpecCoverage');
 const { sendWeeklyDigestNotification } = require('../lib/notifier');
@@ -137,9 +138,18 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
   } finally {
     shopOfferBatchRunning = false;
   }
-  // Con las ofertas ya guardadas y el correo enviado: si falla, no les afecta.
+  // Con las ofertas ya guardadas y el informe enviado: si algo falla, no les afecta.
+  await emailPriceWatches(admin);
   await refreshSpareParts(admin);
 });
+
+async function emailPriceWatches(admin) {
+  try {
+    console.log('[cron] price-watch-emails done', await sendPriceWatchEmails(admin));
+  } catch (e) {
+    console.error('[cron] price-watch-emails:', e);
+  }
+}
 
 let sparePartsRunning = false;
 

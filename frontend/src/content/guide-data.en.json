@@ -310,10 +310,10 @@
           "steps": [
             "On the catalog entry, click “I'm looking for it”.",
             "Enter the most you would pay and save.",
-            "When a shop has it in stock at that price or less, you will get a notice in the bell."
+            "When a shop has it in stock at that price or less, you will get a notice in the bell and an email with the link to the shop."
           ],
           "notes": [
-            "Prices are checked once a day. We do not send an email.",
+            "Prices are checked once a day and you get one email a day at most. You can turn it off in “My alerts”; the bell will still notify you.",
             "Remove the alert from “My alerts”, with “Stop looking”, or it goes away by itself when you add the car to your garage."
           ],
           "keywords": "offer cheap shop buy",

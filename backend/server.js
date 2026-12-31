@@ -280,6 +280,7 @@ app.use('/api/public/vehicles', publicCatalogReadLimiter, publicVehicleRoute);
 app.use('/api/public/contact', contactLimiter, contactRoute);
 const { marketingConsentRoute, marketingUnsubscribeRoute } = require('./routes/marketingConsent');
 app.use('/api/public/marketing-consent', publicSignupLimiter, marketingUnsubscribeRoute);
+app.use('/api/public/price-watch-email', publicSignupLimiter, require('./routes/priceWatchEmail'));
 const publicClubCalendarRoute = require('./routes/publicClubCalendar');
 app.use('/api/public/clubs', publicClubIcsFeedLimiter, publicClubCalendarRoute);
 const publicRefereeRoute = require('./routes/publicReferee');

@@ -308,10 +308,10 @@
           "steps": [
             "Klicke im Katalogeintrag auf „Ich suche es“.",
             "Gib deinen Höchstpreis an und speichere.",
-            "Hat ein Geschäft es zu diesem Preis oder günstiger auf Lager, bekommst du einen Hinweis in der Glocke."
+            "Hat ein Geschäft es zu diesem Preis oder günstiger auf Lager, bekommst du einen Hinweis in der Glocke und eine E-Mail mit dem Link zum Geschäft."
           ],
           "notes": [
-            "Die Preise werden einmal täglich geprüft. Wir senden keine E-Mail.",
+            "Die Preise werden einmal täglich geprüft und du bekommst höchstens eine E-Mail am Tag. Du kannst sie unter „Meine Hinweise“ ausschalten; die Glocke meldet sich trotzdem.",
             "Den Alarm entfernst du unter „Meine Hinweise“, mit „Suche beenden“, oder er verschwindet, wenn du das Auto in die Garage aufnimmst."
           ],
           "keywords": "angebot günstig kaufen",
