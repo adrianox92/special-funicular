@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CatalogLinkQueue from '../../../components/admin/CatalogLinkQueue';
 import api from '../../../lib/axios';
@@ -99,6 +99,28 @@ describe('CatalogLinkQueue', () => {
     expect(viewer).toHaveTextContent('Ninco · Porsche 911 GT3 Repsol · vehículo 2 de 2');
     expect(within(item).getByRole('button', { name: 'Ver la foto de la ficha 50615' })).toBeInTheDocument();
     expect(within(await row(/ZZ9/)).queryByRole('button', { name: /foto/ })).not.toBeInTheDocument();
+  });
+
+  it('carga la miniatura, la pide si falta y solo al final usa el original', async () => {
+    const photos = [{ url: 'https://img/1.webp', view_type: 'left', vehicle_id: 'v1' }];
+    api.get.mockResolvedValue({ data: { counts: {}, vehicles_pending: 2, total: 1, rows: [{ ...SURE, photos }] } });
+    render(<CatalogLinkQueue />);
+    const button = await screen.findByRole('button', { name: /Ver la foto del garaje/ });
+    const img = () => within(button).queryByAltText('');
+    expect(img()).toHaveAttribute('src', 'https://img/1-thumb.webp');
+
+    fireEvent.error(img());
+    await waitFor(() => expect(img()).toHaveAttribute('src', 'https://img/1-thumb.webp?v=1'));
+    expect(api.post).toHaveBeenCalledWith('/admin/catalog-link-queue/photo-thumb', {
+      vehicle_id: 'v1',
+      url: 'https://img/1.webp',
+    });
+
+    fireEvent.error(img());
+    expect(img()).toHaveAttribute('src', 'https://img/1.webp');
+    fireEvent.error(img());
+    expect(img()).toBeNull();
+    expect(api.post).toHaveBeenCalledTimes(1);
   });
 
   it('sin propuesta permite buscar la ficha a mano', async () => {

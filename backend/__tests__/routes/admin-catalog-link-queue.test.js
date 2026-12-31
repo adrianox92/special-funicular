@@ -15,6 +15,7 @@ jest.mock('../../lib/supabaseClients', () => {
 });
 
 const request = require('supertest');
+const sharp = require('sharp');
 const app = require('../../server');
 const { mockSupabase } = require('../mocks/supabase');
 const { resetQueueCache } = require('../../lib/catalogLinkQueue');
@@ -44,6 +45,7 @@ function fakeFrom(name) {
     eq: (col, v) => { filters.push((r) => r[col] === v); return builder; },
     is: (col, v) => { filters.push((r) => (r[col] ?? null) === v); return builder; },
     in: (col, list) => { filters.push((r) => list.includes(r[col])); return builder; },
+    limit: (n) => { range = [0, n - 1]; return builder; },
     range: (a, b) => { range = [a, b]; return builder; },
     update: (p) => { patch = p; return builder; },
     maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
@@ -92,6 +94,33 @@ describe('cola de asignación al catálogo', () => {
     expect((await get('/catalog-link-queue')).status).toBe(403);
     expect((await get('/catalog-link-queue/search?q=ninco')).status).toBe(403);
     expect((await post('/catalog-link-queue/link', { links: [] })).status).toBe(403);
+    expect((await post('/catalog-link-queue/photo-thumb', {})).status).toBe(403);
+  });
+
+  test('crea la miniatura solo de fotos que están en el garaje', async () => {
+    const url = `https://abcd.supabase.co/storage/v1/object/public/vehicle-images/vehicles/${V1}/1-left.webp`;
+    tables.vehicle_images = [{ vehicle_id: V1, image_url: url }];
+    const png = await sharp({ create: { width: 900, height: 600, channels: 3, background: 'red' } }).png().toBuffer();
+    const upload = jest.fn(async () => ({ error: null }));
+    const download = jest.fn(async () => ({ data: new Blob([png], { type: 'image/png' }), error: null }));
+    const previousStorage = mockSupabase.storage;
+    mockSupabase.storage = { from: () => ({ upload, download, getPublicUrl: () => ({ data: { publicUrl: 'x' } }) }) };
+    try {
+      const path = '/catalog-link-queue/photo-thumb';
+      expect((await post(path, { vehicle_id: V1 })).status).toBe(400);
+      expect((await post(path, { vehicle_id: V2, url })).status).toBe(404);
+      expect(download).not.toHaveBeenCalled();
+
+      const both = await Promise.all([post(path, { vehicle_id: V1, url }), post(path, { vehicle_id: V1, url })]);
+      expect(both.map((r) => r.status)).toEqual([200, 200]);
+      expect(upload.mock.calls[0][0]).toBe(`vehicles/${V1}/1-left-thumb.webp`);
+      expect((await sharp(upload.mock.calls[0][1]).metadata()).width).toBe(400);
+
+      download.mockResolvedValue({ data: null, error: { message: 'no' } });
+      expect((await post(path, { vehicle_id: V1, url })).status).toBe(404);
+    } finally {
+      mockSupabase.storage = previousStorage;
+    }
   });
 
   test('lista también los vehículos sin referencia, con su propuesta', async () => {

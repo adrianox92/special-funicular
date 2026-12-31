@@ -8,6 +8,7 @@
  */
 
 const { removeObjects, removePrefix, providerForUrl } = require('./imageObjectStorage');
+const { thumbStoragePathFromDetailPath } = require('./catalogImageStorage');
 
 const VEHICLE_IMAGES_BUCKET = 'vehicle-images';
 
@@ -28,7 +29,7 @@ function storagePathFromPublicUrl(publicUrl) {
 }
 
 /**
- * Elimina un objeto usando la URL pública almacenada en BD.
+ * Elimina un objeto y su miniatura `-thumb` usando la URL pública almacenada en BD.
  * @param {import('@supabase/supabase-js').SupabaseClient} storageClient
  * @param {string} publicUrl
  * @returns {Promise<{ error: Error | null }>}
@@ -36,7 +37,8 @@ function storagePathFromPublicUrl(publicUrl) {
 async function removeObjectByPublicUrl(storageClient, publicUrl) {
   const storagePath = storagePathFromPublicUrl(publicUrl);
   if (!storagePath) return { error: new Error('URL de imagen inválida') };
-  return removeObjects(storageClient, providerForUrl(publicUrl), VEHICLE_IMAGES_BUCKET, [storagePath]);
+  const paths = [storagePath, thumbStoragePathFromDetailPath(storagePath)].filter(Boolean);
+  return removeObjects(storageClient, providerForUrl(publicUrl), VEHICLE_IMAGES_BUCKET, paths);
 }
 
 /**

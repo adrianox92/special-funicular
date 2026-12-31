@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Car } from 'lucide-react';
 import CatalogListingImage from '../CatalogListingImage';
 import VehicleImageCarouselDialog from '../VehicleImageCarouselDialog';
+import api from '../../lib/axios';
 import { cachedStorageImageUrl } from '../../utils/cachedStorageImageUrl';
+import { catalogThumbUrl } from '../../utils/catalogImageVariants';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -40,6 +42,36 @@ function PhotoThumb({ slides, label, children }) {
   );
 }
 
+/**
+ * Miniatura `-thumb` de una foto de garaje. Las fotos antiguas no la tienen: la primera vez que
+ * falta se le pide al servidor que la cree, y solo si no puede se carga el original.
+ */
+function GarageThumbImage({ photo }) {
+  const thumb = cachedStorageImageUrl(catalogThumbUrl(photo.url));
+  const [src, setSrc] = useState(thumb);
+
+  const handleError = async () => {
+    const original = cachedStorageImageUrl(photo.url);
+    if (src !== thumb) {
+      setSrc(src === original ? null : original);
+      return;
+    }
+    setSrc(null);
+    try {
+      await api.post('/admin/catalog-link-queue/photo-thumb', { vehicle_id: photo.vehicle_id, url: photo.url });
+      // Otra URL: el 404 anterior queda 60 s en caché.
+      setSrc(`${thumb}?v=1`);
+    } catch {
+      setSrc(original);
+    }
+  };
+
+  if (!src) return <Car className="text-muted-foreground" aria-hidden />;
+  return (
+    <img src={src} alt="" loading="lazy" decoding="async" className={IMAGE_CLASS} onError={handleError} />
+  );
+}
+
 /** Fotos que los usuarios han subido de los vehículos del grupo. */
 export function GaragePhotos({ photos = [], name }) {
   const { t } = useTranslation('vehicles');
@@ -55,13 +87,7 @@ export function GaragePhotos({ photos = [], name }) {
       slides={slides}
       label={`Ver ${slides.length === 1 ? 'la foto' : `las ${slides.length} fotos`} del garaje de ${name}`}
     >
-      <img
-        src={cachedStorageImageUrl(photos[0]?.url)}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className={IMAGE_CLASS}
-      />
+      {photos.length > 0 && <GarageThumbImage key={photos[0].url} photo={photos[0]} />}
     </PhotoThumb>
   );
 }
