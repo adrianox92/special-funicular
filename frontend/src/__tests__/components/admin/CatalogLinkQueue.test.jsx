@@ -26,15 +26,23 @@ jest.mock('../../../components/VehicleImageCarouselDialog', () => ({
     open ? <div data-testid="visor">{slides.map((s) => <p key={s.name}>{s.label}</p>)}</div> : null,
 }));
 
+// Radix Checkbox mide su tamaño dentro de un formulario; jsdom no trae ResizeObserver.
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 const ITEM = { id: 'item-1', reference: '50615', manufacturer: 'Ninco', model_name: 'Porsche 911 GT3 Repsol', score: 95, reasons: ['brand_same', 'name_same'] };
-const OTHER = { id: 'item-2', reference: '50700', manufacturer: 'Ninco', model_name: 'Seat León', score: null, reasons: [] };
+const OTHER = { id: 'item-2', reference: '50700', manufacturer: 'Ninco', model_name: 'Seat León', score: null, reasons: ['ref_exact'] };
 
 const SURE = {
   key: 'g1', reference: null, missing_reference: true, manufacturer: 'Ninco', model: 'Porsche 911 GT3 Repsol',
-  other_models: [], user_count: 2, vehicle_count: 2, vehicle_ids: ['v1', 'v2'], confidence: 'high', candidates: [ITEM],
+  other_models: [], user_count: 2, vehicle_count: 2, vehicle_ids: ['v1', 'v2'],
+  vehicles: [{ id: 'v1', model: 'Porsche 911 Repsol', reference: null, owner: 1 }, { id: 'v2', model: 'Porsche 911 azul', reference: null, owner: 2 }], confidence: 'high', candidates: [ITEM],
 };
-const SURE_2 = { ...SURE, key: 'g2', reference: '50700', missing_reference: false, model: 'Seat León', vehicle_ids: ['v3'], vehicle_count: 1, user_count: 1, candidates: [OTHER] };
-const NONE = { ...SURE, key: 'g3', reference: 'ZZ9', missing_reference: false, model: 'Tractor', vehicle_ids: ['v4'], vehicle_count: 1, user_count: 1, confidence: 'none', candidates: [] };
+const SURE_2 = { ...SURE, key: 'g2', reference: '50700', missing_reference: false, model: 'Seat León', vehicle_ids: ['v3'], vehicles: [{ id: 'v3', model: 'Seat León' }], vehicle_count: 1, user_count: 1, candidates: [OTHER] };
+const NONE = { ...SURE, key: 'g3', reference: 'ZZ9', missing_reference: false, model: 'Tractor', vehicle_ids: ['v4'], vehicles: [{ id: 'v4', model: 'Tractor' }], vehicle_count: 1, user_count: 1, confidence: 'none', candidates: [] };
 
 const listCalls = () => api.get.mock.calls.filter(([url]) => url === '/admin/catalog-link-queue');
 const row = (name) => screen.findByRole('listitem', { name });
@@ -53,18 +61,41 @@ describe('CatalogLinkQueue', () => {
     api.post.mockResolvedValue({ data: { updated_count: 2, failed_count: 0 } });
   });
 
-  it('muestra los vehículos sin referencia y enlaza la propuesta con un clic', async () => {
+  it('enlaza un coche suelto con un clic', async () => {
     const onLinked = jest.fn();
     render(<CatalogLinkQueue onLinked={onLinked} />);
-    const item = await row(/Sin referencia Ninco · Porsche/);
-    expect(within(item).getByText('2 vehículos de 2 usuarios')).toBeInTheDocument();
+    expect(within(await row(/Sin referencia Ninco · Porsche/)).getByText('2 vehículos de 2 usuarios')).toBeInTheDocument();
+    const item = await row(/50700/);
 
     await userEvent.click(within(item).getByRole('button', { name: 'Enlazar' }));
     await waitFor(() => expect(onLinked).toHaveBeenCalled());
     expect(api.post).toHaveBeenCalledWith('/admin/catalog-link-queue/link', {
-      links: [{ vehicle_ids: ['v1', 'v2'], catalog_item_id: 'item-1' }],
+      links: [{ vehicle_ids: ['v3'], catalog_item_id: 'item-2' }],
     });
     await waitFor(() => expect(listCalls()).toHaveLength(2));
+  });
+
+  it('con varios coches enlaza solo los marcados y sigue con el resto', async () => {
+    render(<CatalogLinkQueue />);
+    const item = await row(/Sin referencia Ninco · Porsche/);
+    expect(within(item).queryByRole('button', { name: 'Enlazar' })).not.toBeInTheDocument();
+    await userEvent.click(within(item).getByRole('button', { name: 'Elegir coches' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getAllByRole('checkbox')).toHaveLength(2);
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Desmarcar todos' }));
+    expect(within(dialog).getByRole('button', { name: 'Enlazar 0 vehículos' })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: /Porsche 911 Repsol/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Enlazar 1 vehículo' }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith('/admin/catalog-link-queue/link', {
+        links: [{ vehicle_ids: ['v1'], catalog_item_id: 'item-1' }],
+      }),
+    );
+
+    await waitFor(() => expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument());
+    expect(within(dialog).getByText('1 vehículo de 1 usuario')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Enlazar 1 vehículo' })).toBeDisabled();
   });
 
   it('filtra por confianza y por falta de referencia', async () => {
@@ -140,15 +171,18 @@ describe('CatalogLinkQueue', () => {
     );
   });
 
-  it('enlaza en bloque solo las seguras, tras confirmar', async () => {
+  it('en bloque solo enlaza coches sueltos con la misma referencia, tras confirmar', async () => {
+    const single = { ...SURE_2, key: 'g5', vehicle_ids: ['v5'], vehicles: [{ id: 'v5' }] };
+    const byName = { ...single, key: 'g6', vehicle_ids: ['v6'], vehicles: [{ id: 'v6' }], candidates: [ITEM] };
+    api.get.mockResolvedValue({ data: { counts: {}, vehicles_pending: 5, total: 4, rows: [SURE, SURE_2, single, byName] } });
     render(<CatalogLinkQueue />);
-    await userEvent.click(await screen.findByRole('button', { name: /Enlazar las 2 seguras/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Enlazar las 2 con la misma referencia/ }));
     expect(api.post).not.toHaveBeenCalled();
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Enlazar' }));
     await waitFor(() => expect(api.post).toHaveBeenCalled());
     expect(api.post.mock.calls[0][1].links).toEqual([
-      { vehicle_ids: ['v1', 'v2'], catalog_item_id: 'item-1' },
       { vehicle_ids: ['v3'], catalog_item_id: 'item-2' },
+      { vehicle_ids: ['v5'], catalog_item_id: 'item-2' },
     ]);
   });
 
@@ -178,11 +212,12 @@ describe('CatalogLinkQueue', () => {
     await userEvent.click(within(item).getByRole('button', { name: 'Crear ficha' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ibiza Cup' }));
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Crear y enlazar 2 vehículos' }));
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: /Porsche 911 azul/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Crear y enlazar 1 vehículo' }));
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/admin/catalog-link-queue/link', {
-        links: [{ vehicle_ids: ['v1', 'v2'], catalog_item_id: 'item-new' }],
+        links: [{ vehicle_ids: ['v1'], catalog_item_id: 'item-new' }],
       }),
     );
     const [url, body] = api.post.mock.calls[0];

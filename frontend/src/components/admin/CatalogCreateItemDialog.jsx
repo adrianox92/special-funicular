@@ -16,6 +16,7 @@ import {
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import VehiclePicker from './VehiclePicker';
 
 const NO_TYPE = '__none__';
 
@@ -33,11 +34,13 @@ function formFromGroup(group) {
 /** Crea la ficha de una referencia que falta, con lo que ya han escrito los usuarios. */
 export default function CatalogCreateItemDialog({ group, busy, onClose, onCreated }) {
   const [form, setForm] = useState(() => formFromGroup(group));
+  const [vehicleIds, setVehicleIds] = useState(() => group?.vehicle_ids ?? []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     setForm(formFromGroup(group));
+    setVehicleIds(group?.vehicle_ids ?? []);
     setError(null);
   }, [group]);
 
@@ -45,7 +48,7 @@ export default function CatalogCreateItemDialog({ group, busy, onClose, onCreate
   const setFromInput = (key) => (e) => set(key)(e.target.value);
   const ready = form.reference.trim() && form.manufacturer_id && form.model_name.trim();
   const names = group ? [group.model, ...(group.other_models || [])].filter(Boolean) : [];
-  const count = group?.vehicle_count ?? 0;
+  const count = vehicleIds.length;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -57,7 +60,7 @@ export default function CatalogCreateItemDialog({ group, busy, onClose, onCreate
         if (value.trim()) body.append(key, value.trim());
       });
       const { data: item } = await api.post('/catalog/items', body);
-      await onCreated(group, item);
+      await onCreated(group, item, vehicleIds);
       onClose();
     } catch (err) {
       setError(err.response?.data?.error || err.message || 'No se pudo crear la ficha');
@@ -166,6 +169,7 @@ export default function CatalogCreateItemDialog({ group, busy, onClose, onCreate
               />
             </div>
           </div>
+          {group && <VehiclePicker group={group} selected={vehicleIds} onChange={setVehicleIds} />}
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
@@ -175,7 +179,7 @@ export default function CatalogCreateItemDialog({ group, busy, onClose, onCreate
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={!ready || saving || busy}>
+            <Button type="submit" disabled={!ready || count === 0 || saving || busy}>
               {saving || busy ? 'Creando…' : `Crear y enlazar ${count} ${count === 1 ? 'vehículo' : 'vehículos'}`}
             </Button>
           </DialogFooter>

@@ -147,6 +147,17 @@ describe('cola de asignación al catálogo', () => {
     expect((await get('/catalog-link-queue')).body.counts.all).toBe(1);
   });
 
+  test('si se enlaza solo parte del grupo, el resto sigue pendiente y deja de ser seguro', async () => {
+    const V4 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4';
+    tables.vehicles.push({ id: V4, user_id: 'u3', manufacturer: 'Ninco', model: 'Porsche', reference: '50615' });
+    const find = async () => (await get('/catalog-link-queue')).body.rows.find((r) => r.reference === '50615');
+    expect(await find()).toMatchObject({ vehicle_ids: [V2, V4], user_count: 2, confidence: 'high' });
+    await post('/catalog-link-queue/link', { links: [{ vehicle_ids: [V2], catalog_item_id: ITEM_ID }] });
+    expect(await find()).toMatchObject({
+      vehicle_ids: [V4], vehicles: [{ id: V4 }], vehicle_count: 1, user_count: 1, confidence: 'review',
+    });
+  });
+
   test('no pisa un vehículo que ya se enlazó entretanto', async () => {
     tables.vehicles[0].catalog_item_id = 'otra';
     const { body } = await post('/catalog-link-queue/link', { links: [{ vehicle_ids: [V1], catalog_item_id: ITEM_ID }] });
