@@ -20,6 +20,8 @@ const adapters = new Map();
  * @property {(productUrl: string) => Promise<ShopProductHit|null>} checkProduct
  * @property {() => Promise<Object[]>} [listProducts] Listado con precio y stock.
  * @property {() => Promise<Object[]>} [listReferences] Listado sin stock fiable: solo sku y URL.
+ * @property {{ name: RegExp, prefix: RegExp }} [ownBrand] Tienda de una marca con referencias que
+ *   otras marcas repiten: solo se cruza con las fichas de esa marca, con o sin prefijo.
  * @property {boolean} [requiresChrome] El cron omite la tienda si Chrome no está instalado.
  */
 

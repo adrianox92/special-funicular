@@ -41,6 +41,7 @@ const {
   avantSlotListingHits,
   fetchAvantSlotProduct,
   listAvantSlotCatalog,
+  listSrcCatalog,
   catalogShopAdapters,
 } = require('../../lib/shopAdapters/catalogShops');
 const {
@@ -1206,5 +1207,41 @@ describe('avantslot', () => {
   test('está registrada con listado', () => {
     const adapter = catalogShopAdapters.find((item) => item.key === 'avantslot');
     expect(adapter).toMatchObject({ confirmMissing: true, listProducts: expect.any(Function) });
+  });
+});
+
+describe('src', () => {
+  const row = (handle, title, sku, available = true) => ({
+    handle, title, variants: [{ id: 1, sku, price: '88.00', compare_at_price: null, available }],
+  });
+  const page = JSON.stringify({ products: [
+    row('toyota-2020', 'TOYOTA 2020 LMP1', '50007'),
+    row('reserva-audi', 'Reserva Audi Sport Quattro S1', 'R05001'),
+    row('preventa-porsche-919', 'PORSCHE 919 HYBRID', '11002'),
+    row('lancia', 'LANCIA DELTA S4', '04003', false),
+  ] });
+
+  test('lista coches con y sin stock y descarta las reservas', async () => {
+    const fetchPage = jest.fn(async () => page);
+    const products = await listSrcCatalog(fetchPage);
+    expect(fetchPage.mock.calls[0][0]).toContain('https://src.es/collections/coches-por-marca/products.json');
+    // Sin país, la tienda da dólares a un servidor de fuera de España.
+    expect(fetchPage.mock.calls[0][0]).toContain('country=ES');
+    // El Porsche fue preventa y conserva la URL, pero ya se vende.
+    expect(products.map((hit) => [hit.sku, hit.inStock])).toEqual([['50007', true], ['11002', true], ['04003', false]]);
+  });
+
+  test('una referencia de otra marca no se busca en la tienda', async () => {
+    const adapter = catalogShopAdapters.find((item) => item.key === 'src');
+    const realFetch = global.fetch;
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200, text: async () => page }));
+    try {
+      await expect(adapter.findByReference({ reference: '50007', brand: 'Ninco' })).resolves.toBeNull();
+      expect(global.fetch).not.toHaveBeenCalled();
+      await expect(adapter.findByReference({ reference: 'SRC-50007', brand: 'SRC' }))
+        .resolves.toMatchObject({ productUrl: 'https://src.es/products/toyota-2020', price: 88 });
+    } finally {
+      global.fetch = realFetch;
+    }
   });
 });
