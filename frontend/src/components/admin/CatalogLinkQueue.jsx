@@ -31,6 +31,7 @@ import { Skeleton } from '../ui/skeleton';
 import { Switch } from '../ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import CatalogCreateItemDialog from './CatalogCreateItemDialog';
+import { CatalogPhoto, GaragePhotos } from './PhotoThumb';
 
 const PAGE_SIZE = 25;
 const SEARCH_MAX = 100;
@@ -193,16 +194,22 @@ function QueueRow({ group, busy, onLink, onChoose, onCreate }) {
       aria-label={[group.reference || 'Sin referencia', groupName(group)].join(' ')}
       className="grid gap-3 p-4 md:grid-cols-[minmax(0,2fr)_auto_minmax(0,3fr)_auto] md:items-center"
     >
-      <GarageSummary group={group} />
+      <div className="flex min-w-0 items-center gap-3">
+        <GaragePhotos photos={group.photos} name={groupName(group)} />
+        <GarageSummary group={group} />
+      </div>
       <ArrowRight className="hidden size-4 text-muted-foreground md:block" aria-hidden />
       {missing && <MissingSummary group={group} />}
       {!missing && best && (
-        <CatalogItemSummary item={best}>
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <ConfidenceBadge confidence={group.confidence} />
-            <Reasons reasons={best.reasons} />
-          </div>
-        </CatalogItemSummary>
+        <div className="flex min-w-0 items-center gap-3">
+          <CatalogPhoto item={best} />
+          <CatalogItemSummary item={best}>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <ConfidenceBadge confidence={group.confidence} />
+              <Reasons reasons={best.reasons} />
+            </div>
+          </CatalogItemSummary>
+        </div>
       )}
       {!missing && !best && (
         <p className="text-sm text-muted-foreground">Ninguna ficha del catálogo se parece.</p>
@@ -286,7 +293,8 @@ function ChooseItemDialog({ group, busy, onClose, onLink }) {
         </DialogHeader>
         {group && (
           <div className="min-w-0 space-y-4">
-            <div className="rounded-md border bg-muted/30 p-3">
+            <div className="flex items-center gap-3 rounded-md border bg-muted/30 p-3">
+              <GaragePhotos photos={group.photos} name={groupName(group)} />
               <GarageSummary group={group} />
             </div>
             <div className="space-y-2">
@@ -320,21 +328,23 @@ function ChooseItemDialog({ group, busy, onClose, onLink }) {
                 {options.map((item) => {
                   const active = selected?.id === item.id;
                   return (
-                    <Button
-                      key={item.id}
-                      type="button"
-                      variant="outline"
-                      aria-pressed={active}
-                      className={cn(
-                        'h-auto w-full justify-start whitespace-normal p-3 font-normal',
-                        active && 'border-primary bg-accent',
-                      )}
-                      onClick={() => setSelected(item)}
-                    >
-                      <CatalogItemSummary item={item}>
-                        <Reasons reasons={item.reasons} />
-                      </CatalogItemSummary>
-                    </Button>
+                    <div key={item.id} className="flex items-center gap-3">
+                      <CatalogPhoto item={item} />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        aria-pressed={active}
+                        className={cn(
+                          'h-auto min-w-0 flex-1 justify-start whitespace-normal p-3 font-normal',
+                          active && 'border-primary bg-accent',
+                        )}
+                        onClick={() => setSelected(item)}
+                      >
+                        <CatalogItemSummary item={item}>
+                          <Reasons reasons={item.reasons} />
+                        </CatalogItemSummary>
+                      </Button>
+                    </div>
                   );
                 })}
               </div>

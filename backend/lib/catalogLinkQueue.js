@@ -9,6 +9,8 @@ const {
   matchVehicle,
   searchCatalogIndex,
 } = require('./catalogLinkMatcher');
+const { fetchVehicleImagesForVehicleIds } = require('./fetchVehicleImagesForVehicleIds');
+const { pickPreferredVehicleImageUrl } = require('./vehicleImagePick');
 const { buildBrandProfiles, detectMissingReference } = require('./catalogMissingRefs');
 
 const PAGE_SIZE = 1000;
@@ -17,6 +19,9 @@ const CACHE_MS = 5 * 60 * 1000;
 const YIELD_EVERY = 100;
 /** Los ids viajan en la URL de PostgREST; en lotes para no pasarse de longitud. */
 const ID_CHUNK = 100;
+/** Fotos de garaje por grupo: suficientes para reconocer el coche sin mandar listas enormes. */
+const MAX_PHOTO_VEHICLES = 20;
+const MAX_PHOTOS = 24;
 const CONFIDENCES = ['high', 'review', 'none'];
 
 const CATALOG_SELECT =
@@ -93,6 +98,72 @@ function publicGroup(group) {
   return { ...rest, vehicle_ids: vehicleIds, vehicle_count: vehicleIds.length };
 }
 
+/** Fotos de cada vehículo seguidas, con la mejor vista de cada uno por delante. */
+function groupPhotos(vehicleIds, rowsByVehicle) {
+  return vehicleIds
+    .flatMap((id) => {
+      const rows = rowsByVehicle.get(id) || [];
+      const main = pickPreferredVehicleImageUrl(rows);
+      return [...rows].sort((a, b) => (b.image_url === main) - (a.image_url === main));
+    })
+    .slice(0, MAX_PHOTOS)
+    .map((row) => ({ url: row.image_url, view_type: row.view_type ?? null, vehicle_id: row.vehicle_id }));
+}
+
+async function garagePhotos(admin, groups) {
+  const ids = groups.flatMap((g) => g.vehicle_ids.slice(0, MAX_PHOTO_VEHICLES));
+  const { data, error } = await fetchVehicleImagesForVehicleIds(admin, ids);
+  if (error) throw error;
+  const rowsByVehicle = new Map();
+  for (const row of data || []) {
+    if (!row.image_url) continue;
+    if (!rowsByVehicle.has(row.vehicle_id)) rowsByVehicle.set(row.vehicle_id, []);
+    rowsByVehicle.get(row.vehicle_id).push(row);
+  }
+  return new Map(groups.map((g) => [g.key, groupPhotos(g.vehicle_ids, rowsByVehicle)]));
+}
+
+async function catalogPhotos(admin, candidates) {
+  const ids = [...new Set(candidates.map((c) => c.id))];
+  const urls = new Map();
+  for (let i = 0; i < ids.length; i += ID_CHUNK) {
+    const { data, error } = await admin
+      .from('slot_catalog_items')
+      .select('id, image_url')
+      .in('id', ids.slice(i, i + ID_CHUNK));
+    if (error) throw error;
+    for (const row of data || []) urls.set(row.id, row.image_url ?? null);
+  }
+  return urls;
+}
+
+/** Las fotos son una ayuda: si fallan, el listado sale sin ellas. */
+async function photosOrEmpty(promise) {
+  try {
+    return await promise;
+  } catch (err) {
+    console.error('catalog-link-queue fotos:', err);
+    return new Map();
+  }
+}
+
+function withPhoto(candidates, urls) {
+  return candidates.map((c) => ({ ...c, image_url: urls.get(c.id) ?? null }));
+}
+
+/** Solo se piden las fotos de la página que se va a ver. */
+async function withPhotos(admin, groups) {
+  const [garage, catalog] = await Promise.all([
+    photosOrEmpty(garagePhotos(admin, groups)),
+    photosOrEmpty(catalogPhotos(admin, groups.flatMap((g) => g.candidates))),
+  ]);
+  return groups.map((g) => ({
+    ...publicGroup(g),
+    photos: garage.get(g.key) || [],
+    candidates: withPhoto(g.candidates, catalog),
+  }));
+}
+
 /** Primero las que tiene más gente: son las fichas que más falta hacen. */
 function compareMissing(a, b) {
   return (
@@ -121,13 +192,14 @@ async function listQueue(admin, { confidence, missingReference, q, limit, offset
     total: selected.length,
     limit,
     offset,
-    rows: selected.slice(offset, offset + limit).map(publicGroup),
+    rows: await withPhotos(admin, selected.slice(offset, offset + limit)),
   };
 }
 
 async function searchCatalog(admin, query) {
   const { index } = await getQueue(admin);
-  return searchCatalogIndex(index, query);
+  const items = searchCatalogIndex(index, query);
+  return withPhoto(items, await photosOrEmpty(catalogPhotos(admin, items)));
 }
 
 /** Quita de la cola en memoria lo recién enlazado, sin recalcular todo. */
