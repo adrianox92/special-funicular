@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '../components/ui/alert-dialog';
+import PriceWatchEmailSwitch from '../components/PriceWatchEmailSwitch';
 import { catalogSlugify } from '../utils/catalogSlug';
 import { offerHref } from '../utils/offerHref';
 import { offerClickProps } from '../lib/offerClick';
@@ -81,6 +82,8 @@ export default function PriceWatchList() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t('alerts.title')}</h1>
+
+      <PriceWatchEmailSwitch />
 
       {loading ? (
         <p className="text-sm text-muted-foreground">{t('alerts.loading')}</p>

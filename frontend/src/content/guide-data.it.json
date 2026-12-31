@@ -308,10 +308,10 @@
           "steps": [
             "Nella scheda del catalogo, premi «Lo cerco».",
             "Indica il massimo che pagheresti e salva.",
-            "Quando un negozio l'avrà disponibile a quel prezzo o meno, riceverai un avviso nella campanella."
+            "Quando un negozio l'avrà disponibile a quel prezzo o meno, riceverai un avviso nella campanella e un'email con il link al negozio."
           ],
           "notes": [
-            "I prezzi si controllano una volta al giorno. Non inviamo email.",
+            "I prezzi si controllano una volta al giorno e ricevi al massimo un'email al giorno. Puoi disattivarla in «I miei avvisi»; la campanella ti avviserà comunque.",
             "L'avviso si toglie da «I miei alert», con «Smetti di cercare», o da solo quando aggiungi l'auto al garage."
           ],
           "keywords": "offerta negozio comprare",

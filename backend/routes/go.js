@@ -10,6 +10,7 @@ const express = require('express');
 const { getAnonClient, getServiceClient } = require('../lib/supabaseClients');
 const { resolveGoTarget } = require('../lib/goTarget');
 const { resolveAuthUser } = require('../lib/resolveAuthUser');
+const { decodeNoticeToken } = require('../lib/noticeToken');
 
 const router = express.Router();
 
@@ -45,6 +46,23 @@ async function clickUserId(headers) {
   }
 }
 
+/** Usuario de un enlace del email de «Lo busco» (?u=), si el aviso es de esta misma oferta. */
+async function noticeUserId(db, offerId, token) {
+  const noticeId = decodeNoticeToken(token);
+  if (!noticeId) return null;
+  const { data, error } = await db
+    .from('catalog_price_watch_notices')
+    .select('user_id')
+    .eq('id', noticeId)
+    .eq('offer_id', offerId)
+    .maybeSingle();
+  if (error) {
+    console.warn('[go] notice lookup error:', error.message);
+    return null;
+  }
+  return data?.user_id || null;
+}
+
 async function recordClick(db, offerId, req) {
   const rawIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim()
     || req.socket?.remoteAddress
@@ -55,7 +73,7 @@ async function recordClick(db, offerId, req) {
     : null;
   const { error } = await db.from('catalog_shop_offer_clicks').insert([{
     offer_id: offerId,
-    user_id: await clickUserId(req.headers),
+    user_id: await clickUserId(req.headers) || await noticeUserId(db, offerId, req.query.u),
     referer: req.headers.referer ? String(req.headers.referer).slice(0, 512) : null,
     user_agent: req.headers['user-agent'] ? String(req.headers['user-agent']).slice(0, 512) : null,
     ip_hash: ipHash,
@@ -88,7 +106,8 @@ router.get('/:code', async (req, res) => {
       : offer?.catalog_shops;
     const target = resolveGoTarget({ offer, shop, frontendBase: base });
 
-    if (target.recordClick && offer) {
+    // HEAD lo usan los filtros de correo para revisar enlaces: no es un clic.
+    if (target.recordClick && offer && req.method === 'GET') {
       // Sin await: identificar al usuario no debe retrasar el salto a la tienda.
       recordClick(db, offer.id, req).catch((clickError) => {
         console.warn('[go] click insert error:', clickError.message);

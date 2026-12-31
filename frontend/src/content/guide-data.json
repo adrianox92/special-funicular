@@ -313,10 +313,10 @@
           "steps": [
             "En la ficha del catálogo, pulsa «Lo busco».",
             "Indica el máximo que pagarías y guarda.",
-            "Cuando una tienda lo tenga en stock a ese precio o menos, te llegará un aviso a la campana."
+            "Cuando una tienda lo tenga en stock a ese precio o menos, te llegará un aviso a la campana y un email con el enlace a la tienda."
           ],
           "notes": [
-            "Los precios se revisan una vez al día. No enviamos email.",
+            "Los precios se revisan una vez al día y, como mucho, recibes un email al día. Puedes desactivarlo en «Mis alertas»; la campana te avisará igual.",
             "La alerta se quita desde «Mis alertas», con «Dejar de buscar», o sola al añadir el coche a tu garaje."
           ],
           "keywords": "oferta barato tienda wallapop comprar",
