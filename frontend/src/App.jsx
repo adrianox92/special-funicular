@@ -84,6 +84,7 @@ import OnboardingChecklistBanner from './components/OnboardingChecklistBanner';
 import OnboardingWelcomeDialog from './components/onboarding/OnboardingWelcomeDialog';
 import { OnboardingProvider } from './hooks/useOnboardingStatus';
 import MarketingConsentSync from './components/MarketingConsentSync';
+import AccountLocaleSync from './components/AccountLocaleSync';
 import MarketingUnsubscribe from './pages/MarketingUnsubscribe';
 import PriceWatchUnsubscribe from './pages/PriceWatchUnsubscribe';
 import DeleteAccount from './pages/DeleteAccount';
@@ -643,6 +644,7 @@ function App() {
               <CookieBanner />
               <CookieSettingsDialog />
               <MarketingConsentSync />
+              <AccountLocaleSync />
               <InstallPWAButton />
               <AppContent />
               <Toaster richColors position="top-right" />
