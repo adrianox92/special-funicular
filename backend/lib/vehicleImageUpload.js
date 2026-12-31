@@ -1,6 +1,7 @@
 const { removeObjectByPublicUrl } = require('./vehicleImageStorage');
 const { processVehicleImageBuffer } = require('./processVehicleImageBuffer');
 const { uploadObject } = require('./imageObjectStorage');
+const { tryCreateThumb } = require('./vehicleImageThumbs');
 
 const VEHICLE_IMAGES_BUCKET = 'vehicle-images';
 
@@ -78,6 +79,7 @@ async function saveVehicleImagesFromMultipart(supabase, vehicleId, files, option
       .from('vehicle_images')
       .insert([{ vehicle_id: vehicleId, image_url: imageUrl, view_type }]);
     if (imgError) throw new Error(imgError.message);
+    await tryCreateThumb(supabase, imageUrl, processed.buffer, processed.contentType);
   }
 }
 
@@ -105,6 +107,7 @@ async function saveVehicleViewProcessed(supabase, vehicleId, viewType, processed
     .from('vehicle_images')
     .insert([{ vehicle_id: vehicleId, image_url: imageUrl, view_type: viewType }]);
   if (imgError) throw new Error(imgError.message);
+  await tryCreateThumb(supabase, imageUrl, processed.buffer, processed.contentType);
 }
 
 module.exports = {

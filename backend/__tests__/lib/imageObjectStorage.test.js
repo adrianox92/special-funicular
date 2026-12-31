@@ -1,3 +1,5 @@
+const sharp = require('sharp');
+const { backfillThumb } = require('../../lib/vehicleImageThumbs');
 const {
   uploadProvider,
   uploadObject,
@@ -181,9 +183,38 @@ describe('imageObjectStorage', () => {
     );
     expect(error).toBeNull();
     expect(supabase.storageCalls).toEqual([
-      { op: 'remove', bucket: 'vehicle-images', paths: ['vehicles/v1/a.webp'] },
+      { op: 'remove', bucket: 'vehicle-images', paths: ['vehicles/v1/a.webp', 'vehicles/v1/a-thumb.webp'] },
     ]);
     expect(r2.calls).toHaveLength(0);
+  });
+
+  test('la miniatura de una foto existente se guarda donde está el original', async () => {
+    Object.assign(process.env, R2_ENV);
+    const png = await sharp({ create: { width: 800, height: 400, channels: 3, background: 'red' } }).png().toBuffer();
+    const r2 = fakeR2();
+    setR2ClientForTests({
+      send: async (command) => {
+        await r2.send(command);
+        return { Body: { transformToByteArray: async () => png }, ContentType: 'image/png' };
+      },
+    });
+    const supabase = fakeSupabase();
+    const from = supabase.storage.from;
+    supabase.storage.from = (bucket) => ({
+      ...from(bucket),
+      download: async () => ({ data: new Blob([png], { type: 'image/png' }), error: null }),
+    });
+
+    await backfillThumb(supabase, 'https://abcd.supabase.co/storage/v1/object/public/vehicle-images/vehicles/v1/a.webp');
+    expect(supabase.storageCalls.map((c) => c.path)).toEqual(['vehicles/v1/a-thumb.webp']);
+    expect(r2.calls).toHaveLength(0);
+
+    await backfillThumb(supabase, `${R2_URL_PREFIX}/vehicle-images/vehicles/v1/b.webp`);
+    expect(r2.calls.map((c) => [c.name, c.input.Key])).toEqual([
+      ['GetObjectCommand', 'vehicle-images/vehicles/v1/b.webp'],
+      ['PutObjectCommand', 'vehicle-images/vehicles/v1/b-thumb.webp'],
+    ]);
+    expect(supabase.storageCalls).toHaveLength(1);
   });
 
   test('removeAllObjectsInVehicleFolder vacía Supabase y el prefijo en R2 (paginado)', async () => {

@@ -90,6 +90,8 @@ async function uploadBrandLogoBuffer(supabase, buffer, mimetype) {
 }
 
 module.exports = {
+  isThumbPath,
+  withThumbSuffix,
   CATALOG_IMAGES_BUCKET,
   uploadCatalogImageBuffer,
   uploadBrandLogoBuffer,

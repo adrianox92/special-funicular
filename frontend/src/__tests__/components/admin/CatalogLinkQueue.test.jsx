@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CatalogLinkQueue from '../../../components/admin/CatalogLinkQueue';
 import api from '../../../lib/axios';
@@ -13,6 +13,17 @@ jest.mock('../../../components/ui/switch', () => ({
   Switch: ({ id, checked, onCheckedChange }) => (
     <input id={id} type="checkbox" checked={checked} onChange={(e) => onCheckedChange(e.target.checked)} />
   ),
+}));
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key) => key }),
+  initReactI18next: { type: '3rdParty', init: () => {} },
+}));
+
+jest.mock('../../../components/VehicleImageCarouselDialog', () => ({
+  __esModule: true,
+  default: ({ open, slides }) =>
+    open ? <div data-testid="visor">{slides.map((s) => <p key={s.name}>{s.label}</p>)}</div> : null,
 }));
 
 const ITEM = { id: 'item-1', reference: '50615', manufacturer: 'Ninco', model_name: 'Porsche 911 GT3 Repsol', score: 95, reasons: ['brand_same', 'name_same'] };
@@ -72,6 +83,46 @@ describe('CatalogLinkQueue', () => {
     expect(listCalls()[0][1].params.q).toBe('Ninco 50615');
   });
 
+  it('abre en grande las fotos del garaje y la de la ficha', async () => {
+    const photos = [
+      { url: 'https://img/1.webp', view_type: 'left', vehicle_id: 'v1' },
+      { url: 'https://img/2.webp', view_type: null, vehicle_id: 'v2' },
+    ];
+    const group = { ...SURE, photos, candidates: [{ ...ITEM, image_url: 'https://img/f.webp' }] };
+    api.get.mockResolvedValue({ data: { counts: {}, vehicles_pending: 3, total: 2, rows: [group, NONE] } });
+    render(<CatalogLinkQueue />);
+
+    const item = await row(/Sin referencia Ninco · Porsche/);
+    await userEvent.click(within(item).getByRole('button', { name: /Ver las 2 fotos del garaje/ }));
+    const viewer = await screen.findByTestId('visor');
+    expect(viewer).toHaveTextContent('edit.images.left · vehículo 1 de 2');
+    expect(viewer).toHaveTextContent('Ninco · Porsche 911 GT3 Repsol · vehículo 2 de 2');
+    expect(within(item).getByRole('button', { name: 'Ver la foto de la ficha 50615' })).toBeInTheDocument();
+    expect(within(await row(/ZZ9/)).queryByRole('button', { name: /foto/ })).not.toBeInTheDocument();
+  });
+
+  it('carga la miniatura, la pide si falta y solo al final usa el original', async () => {
+    const photos = [{ url: 'https://img/1.webp', view_type: 'left', vehicle_id: 'v1' }];
+    api.get.mockResolvedValue({ data: { counts: {}, vehicles_pending: 2, total: 1, rows: [{ ...SURE, photos }] } });
+    render(<CatalogLinkQueue />);
+    const button = await screen.findByRole('button', { name: /Ver la foto del garaje/ });
+    const img = () => within(button).queryByAltText('');
+    expect(img()).toHaveAttribute('src', 'https://img/1-thumb.webp');
+
+    fireEvent.error(img());
+    await waitFor(() => expect(img()).toHaveAttribute('src', 'https://img/1-thumb.webp?v=1'));
+    expect(api.post).toHaveBeenCalledWith('/admin/catalog-link-queue/photo-thumb', {
+      vehicle_id: 'v1',
+      url: 'https://img/1.webp',
+    });
+
+    fireEvent.error(img());
+    expect(img()).toHaveAttribute('src', 'https://img/1.webp');
+    fireEvent.error(img());
+    expect(img()).toBeNull();
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+
   it('sin propuesta permite buscar la ficha a mano', async () => {
     render(<CatalogLinkQueue />);
     await userEvent.click(within(await row(/ZZ9/)).getByRole('button', { name: 'Buscar ficha' }));
@@ -80,7 +131,7 @@ describe('CatalogLinkQueue', () => {
     expect(confirm).toBeDisabled();
 
     await userEvent.type(within(dialog).getByLabelText('Buscar en el catálogo'), 'leon');
-    await userEvent.click(await within(dialog).findByRole('button', { name: /50700/ }));
+    await userEvent.click(await within(dialog).findByRole('button', { name: /^50700/ }));
     await userEvent.click(confirm);
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/admin/catalog-link-queue/link', {

@@ -11,6 +11,7 @@ const {
   buildMissingCatalogRpcParams,
 } = require('../lib/adminVehicleRefsQuery');
 const { listQueue, searchCatalog, linkVehicles } = require('../lib/catalogLinkQueue');
+const { backfillThumb } = require('../lib/vehicleImageThumbs');
 
 const router = express.Router();
 
@@ -441,6 +442,35 @@ router.get('/catalog-link-queue/search', async (req, res) => {
     res.json({ items: await searchCatalog(admin, String(req.query.q ?? '').slice(0, 100)) });
   } catch (err) {
     console.error('catalog-link-queue search:', err);
+    res.status(500).json({ error: err?.message || 'Error interno' });
+  }
+});
+
+/**
+ * POST /catalog-link-queue/photo-thumb — body: { vehicle_id, url }
+ * Crea la miniatura de una foto de garaje que aún no la tiene.
+ */
+router.post('/catalog-link-queue/photo-thumb', async (req, res) => {
+  try {
+    const admin = requireAdminClient(req, res);
+    if (!admin) return;
+    const { vehicle_id: vehicleId, url } = req.body || {};
+    if (!isUuid(vehicleId) || typeof url !== 'string' || !url) {
+      return res.status(400).json({ error: 'vehicle_id y url son obligatorios.' });
+    }
+    const { data, error } = await admin
+      .from('vehicle_images')
+      .select('image_url')
+      .eq('vehicle_id', vehicleId)
+      .eq('image_url', url)
+      .limit(1);
+    if (error) throw new Error(error.message);
+    if (!data?.length || !(await backfillThumb(admin, url))) {
+      return res.status(404).json({ error: 'Foto no encontrada.' });
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('catalog-link-queue photo-thumb:', err);
     res.status(500).json({ error: err?.message || 'Error interno' });
   }
 });

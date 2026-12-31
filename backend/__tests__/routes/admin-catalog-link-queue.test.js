@@ -15,6 +15,7 @@ jest.mock('../../lib/supabaseClients', () => {
 });
 
 const request = require('supertest');
+const sharp = require('sharp');
 const app = require('../../server');
 const { mockSupabase } = require('../mocks/supabase');
 const { resetQueueCache } = require('../../lib/catalogLinkQueue');
@@ -44,6 +45,7 @@ function fakeFrom(name) {
     eq: (col, v) => { filters.push((r) => r[col] === v); return builder; },
     is: (col, v) => { filters.push((r) => (r[col] ?? null) === v); return builder; },
     in: (col, list) => { filters.push((r) => list.includes(r[col])); return builder; },
+    limit: (n) => { range = [0, n - 1]; return builder; },
     range: (a, b) => { range = [a, b]; return builder; },
     update: (p) => { patch = p; return builder; },
     maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
@@ -92,6 +94,33 @@ describe('cola de asignación al catálogo', () => {
     expect((await get('/catalog-link-queue')).status).toBe(403);
     expect((await get('/catalog-link-queue/search?q=ninco')).status).toBe(403);
     expect((await post('/catalog-link-queue/link', { links: [] })).status).toBe(403);
+    expect((await post('/catalog-link-queue/photo-thumb', {})).status).toBe(403);
+  });
+
+  test('crea la miniatura solo de fotos que están en el garaje', async () => {
+    const url = `https://abcd.supabase.co/storage/v1/object/public/vehicle-images/vehicles/${V1}/1-left.webp`;
+    tables.vehicle_images = [{ vehicle_id: V1, image_url: url }];
+    const png = await sharp({ create: { width: 900, height: 600, channels: 3, background: 'red' } }).png().toBuffer();
+    const upload = jest.fn(async () => ({ error: null }));
+    const download = jest.fn(async () => ({ data: new Blob([png], { type: 'image/png' }), error: null }));
+    const previousStorage = mockSupabase.storage;
+    mockSupabase.storage = { from: () => ({ upload, download, getPublicUrl: () => ({ data: { publicUrl: 'x' } }) }) };
+    try {
+      const path = '/catalog-link-queue/photo-thumb';
+      expect((await post(path, { vehicle_id: V1 })).status).toBe(400);
+      expect((await post(path, { vehicle_id: V2, url })).status).toBe(404);
+      expect(download).not.toHaveBeenCalled();
+
+      const both = await Promise.all([post(path, { vehicle_id: V1, url }), post(path, { vehicle_id: V1, url })]);
+      expect(both.map((r) => r.status)).toEqual([200, 200]);
+      expect(upload.mock.calls[0][0]).toBe(`vehicles/${V1}/1-left-thumb.webp`);
+      expect((await sharp(upload.mock.calls[0][1]).metadata()).width).toBe(400);
+
+      download.mockResolvedValue({ data: null, error: { message: 'no' } });
+      expect((await post(path, { vehicle_id: V1, url })).status).toBe(404);
+    } finally {
+      mockSupabase.storage = previousStorage;
+    }
   });
 
   test('lista también los vehículos sin referencia, con su propuesta', async () => {
@@ -145,6 +174,36 @@ describe('cola de asignación al catálogo', () => {
       vehicle_ids: ['n1', 'n2'],
       missing_in_catalog: { manufacturer_id: 'b', reasons: ['several_users'] },
     });
+  });
+
+  test('añade las fotos del garaje, con la mejor vista primero, y la de la ficha', async () => {
+    tables.slot_catalog_items[0].image_url = 'https://img/ficha.webp';
+    tables.vehicle_images = [
+      { vehicle_id: V1, image_url: 'https://img/chasis.webp', view_type: 'chassis' },
+      { vehicle_id: V1, image_url: 'https://img/34.webp', view_type: 'three_quarters' },
+      { vehicle_id: 'ya', image_url: 'https://img/otro.webp', view_type: 'left' },
+    ];
+    const { body } = await get('/catalog-link-queue');
+    const byId = (id) => body.rows.find((r) => r.vehicle_ids.includes(id));
+    expect(byId(V1).photos).toEqual([
+      { url: 'https://img/34.webp', view_type: 'three_quarters', vehicle_id: V1 },
+      { url: 'https://img/chasis.webp', view_type: 'chassis', vehicle_id: V1 },
+    ]);
+    expect(byId(V1).candidates[0].image_url).toBe('https://img/ficha.webp');
+    expect(byId(V3).photos).toEqual([]);
+    const search = await get('/catalog-link-queue/search?q=repsol');
+    expect(search.body.items[0].image_url).toBe('https://img/ficha.webp');
+  });
+
+  test('si fallan las fotos, el listado sale igual', async () => {
+    mockSupabase.from.mockImplementation((name) => {
+      if (name === 'vehicle_images') throw new Error('sin fotos');
+      return fakeFrom(name);
+    });
+    const { status, body } = await get('/catalog-link-queue');
+    expect(status).toBe(200);
+    expect(body.counts.all).toBe(3);
+    expect(body.rows[0].photos).toEqual([]);
   });
 
   test('busca fichas a mano', async () => {

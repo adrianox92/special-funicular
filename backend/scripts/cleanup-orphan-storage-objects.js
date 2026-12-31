@@ -6,7 +6,7 @@
  *   node scripts/cleanup-orphan-storage-objects.js           # dry-run
  *   node scripts/cleanup-orphan-storage-objects.js --apply
  *
- * La miniatura `-thumb` de una imagen de catálogo referenciada cuenta como referenciada.
+ * La miniatura `-thumb` de una imagen referenciada cuenta como referenciada.
  * Se respetan los objetos de las últimas 24 h: una subida puede estar a medias de guardar su fila.
  */
 const path = require('path');
@@ -77,7 +77,7 @@ async function fetchColumnValues(supabase, table, column) {
   return values;
 }
 
-async function referencedPaths(supabase, columns, toPath, withThumb) {
+async function referencedPaths(supabase, columns, toPath) {
   const refs = new Set();
   for (const [table, column] of columns) {
     const urls = await fetchColumnValues(supabase, table, column);
@@ -85,10 +85,8 @@ async function referencedPaths(supabase, columns, toPath, withThumb) {
       const p = toPath(url);
       if (!p) continue;
       refs.add(p);
-      if (withThumb) {
-        const thumb = thumbStoragePathFromDetailPath(p);
-        if (thumb) refs.add(thumb);
-      }
+      const thumb = thumbStoragePathFromDetailPath(p);
+      if (thumb) refs.add(thumb);
     }
   }
   return refs;
@@ -150,8 +148,8 @@ async function main() {
   }
   console.log(`[orphans] apply=${APPLY}`);
 
-  const catalogRefs = await referencedPaths(supabase, CATALOG_URL_COLUMNS, catalogStoragePathFromPublicUrl, true);
-  const vehicleRefs = await referencedPaths(supabase, VEHICLE_URL_COLUMNS, storagePathFromPublicUrl, false);
+  const catalogRefs = await referencedPaths(supabase, CATALOG_URL_COLUMNS, catalogStoragePathFromPublicUrl);
+  const vehicleRefs = await referencedPaths(supabase, VEHICLE_URL_COLUMNS, storagePathFromPublicUrl);
 
   const results = [];
   results.push(await scanBucket(supabase, CATALOG_IMAGES_BUCKET, catalogRefs));

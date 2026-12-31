@@ -119,11 +119,12 @@ function providerForUrl(publicUrl) {
  * @param {string} objectPath
  * @param {Buffer} buffer
  * @param {string} contentType
- * @param {{ upsert?: boolean, env?: NodeJS.ProcessEnv }} [opts]
+ * @param {{ upsert?: boolean, env?: NodeJS.ProcessEnv, provider?: 'r2'|'supabase' }} [opts]
+ *   provider: fuerza el proveedor (p. ej. el de la imagen original); por defecto, el de subidas nuevas
  */
 async function uploadObject(supabase, bucket, objectPath, buffer, contentType, opts = {}) {
   const env = opts.env || process.env;
-  if (uploadProvider(env) === PROVIDER_R2) {
+  if ((opts.provider || uploadProvider(env)) === PROVIDER_R2) {
     const { PutObjectCommand } = require('@aws-sdk/client-s3');
     await r2Send(
       new PutObjectCommand({
