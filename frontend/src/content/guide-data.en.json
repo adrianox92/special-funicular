@@ -1003,7 +1003,8 @@
             "In Slot catalog (admin), create or edit entries under items, with their alternative references and technical data.",
             "Import in bulk from CSV or Excel. A duplicate is the same reference with the same brand.",
             "Review user proposals in the queues: you can approve or reject individual fields.",
-            "Check the barcodes nobody found to see what is missing."
+            "Check the barcodes nobody found to see what is missing.",
+            "In the technical coverage tab, the color by photo block fills in the color of entries that have a photo but no color. You can try it on 12 photos without saving anything before applying it. After that, new entries are checked every day."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Go to the catalog (admin)"

@@ -1014,7 +1014,8 @@
             "En Catálogo slot (admin), crea o edita fichas en «Ítems», con sus referencias alternativas e información técnica.",
             "Importa en bloque desde CSV o Excel. Un duplicado es la misma referencia con la misma marca.",
             "Revisa las propuestas de usuarios en las colas: puedes aprobar o rechazar campos sueltos.",
-            "Consulta los códigos de barras que nadie encontró para saber qué falta."
+            "Consulta los códigos de barras que nadie encontró para saber qué falta.",
+            "En la pestaña de cobertura técnica, el bloque de color por foto rellena el color de las fichas que tienen foto y no lo tienen puesto. Puedes hacer una prueba con 12 fotos sin guardar nada antes de aplicarlo. Después, las fichas nuevas se revisan solas cada día."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Ir al catálogo (admin)"

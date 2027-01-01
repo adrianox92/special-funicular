@@ -997,7 +997,8 @@
             "In Catalogo slot (admin), crea o modifica schede, con riferimenti alternativi e informazioni tecniche.",
             "Importa in blocco da CSV o Excel. Un duplicato è lo stesso riferimento con la stessa marca.",
             "Controlla le proposte degli utenti nelle code: puoi approvare o rifiutare singoli campi.",
-            "Consulta i codici a barre non trovati per sapere cosa manca."
+            "Consulta i codici a barre non trovati per sapere cosa manca.",
+            "Nella scheda della copertura tecnica, il blocco del colore da foto completa il colore delle schede che hanno una foto ma non il colore. Puoi provarlo su 12 foto senza salvare nulla prima di applicarlo. Poi le schede nuove vengono controllate ogni giorno."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Vai al catalogo (admin)"

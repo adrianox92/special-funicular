@@ -58,6 +58,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, Activity, Barcode } from 'lucide-react';
+import AdminCatalogColors from '../components/AdminCatalogColors';
 import AdminCatalogSpecCoverage from '../components/AdminCatalogSpecCoverage';
 import { catalogSlugify } from '../utils/catalogSlug';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
@@ -1261,8 +1262,13 @@ function AdminSlotCatalog() {
           mobileLabel="Sección del catálogo"
         />
 
-        <TabsContent value="coverage" className="mt-4">
-          {tab === 'coverage' ? <AdminCatalogSpecCoverage /> : null}
+        <TabsContent value="coverage" className="mt-4 space-y-6">
+          {tab === 'coverage' ? (
+            <>
+              <AdminCatalogColors />
+              <AdminCatalogSpecCoverage />
+            </>
+          ) : null}
         </TabsContent>
 
         <TabsContent value="barcodeMisses" className="mt-4">

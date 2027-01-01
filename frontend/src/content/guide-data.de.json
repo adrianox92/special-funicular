@@ -997,7 +997,8 @@
             "Lege im Slot-Katalog (Admin) Einträge an oder bearbeite sie, samt alternativer Referenzen und technischer Daten.",
             "Importiere gesammelt aus CSV oder Excel. Ein Duplikat ist dieselbe Referenz mit derselben Marke.",
             "Prüfe Vorschläge der Nutzer in den Warteschlangen: Einzelne Felder lassen sich annehmen oder ablehnen.",
-            "Sieh dir die nicht gefundenen Barcodes an, um Lücken zu erkennen."
+            "Sieh dir die nicht gefundenen Barcodes an, um Lücken zu erkennen.",
+            "Im Tab zur technischen Abdeckung ergänzt der Block für Farbe per Foto die Farbe bei Einträgen mit Foto, aber ohne Farbe. Vor dem Übernehmen kannst du es mit 12 Fotos testen, ohne etwas zu speichern. Danach werden neue Einträge täglich geprüft."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Zum Katalog (Admin)"

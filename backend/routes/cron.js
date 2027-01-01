@@ -7,6 +7,7 @@ const { getAdapter } = require('../lib/shopAdapters');
 const { runShopOfferBatch, runShopOfferLookup, createSupabaseShopOfferIo } = require('../lib/shopOfferSync');
 const { sendShopOfferReport, publicShopOfferResult } = require('../lib/shopOfferReport');
 const { syncSpareParts } = require('../lib/sparePartsSync');
+const { runDailyColorFill } = require('../lib/catalogColorFill');
 const { createShortCode } = require('../lib/shortCode');
 const { sendPriceWatchEmails } = require('../lib/priceWatchMailer');
 const { getServiceClient } = require('../lib/supabaseClients');
@@ -80,6 +81,8 @@ router.post('/catalog-gap-report', cronAuth, async (req, res) => {
  * Slotmania se omite si Chrome no está instalado (runtime nativo de Render);
  * la tienda sigue activa y un cron externo con Chrome actualiza sus ofertas.
  *
+ * Al acabar se rellena el color de las fichas nuevas con foto (ver catalogColorFill.js).
+ *
  * El lote responde 202 enseguida. El proxy de Render corta a los 100 segundos
  * y, con varias tiendas, el trabajo pasa de ese límite. El resumen llega por correo.
  */
@@ -141,7 +144,16 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
   // Con las ofertas ya guardadas y el informe enviado: si algo falla, no les afecta.
   await emailPriceWatches(admin);
   await refreshSpareParts(admin);
+  await fillCatalogColors(admin);
 });
+
+async function fillCatalogColors(admin) {
+  try {
+    console.log('[cron] catalog-colors done', await runDailyColorFill(admin));
+  } catch (e) {
+    console.error('[cron] catalog-colors:', e);
+  }
+}
 
 async function emailPriceWatches(admin) {
   try {
