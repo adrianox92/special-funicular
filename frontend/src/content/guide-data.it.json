@@ -77,13 +77,14 @@
           "question": "Come aggiungo un'auto?",
           "steps": [
             "In Veicoli › Garage, premi «Aggiungi veicolo».",
-            "In «Cerca nel catalogo», scrivi riferimento, marca o nome, oppure premi «Scansiona codice» e inquadra la scatola.",
+            "In «Cerca nel catalogo», scrivi il riferimento (C1234), la marca e il modello (Renault 5) o aggiungi il produttore (Ninco Renault 5). Puoi anche premere «Scansiona codice» e inquadra la scatola.",
             "Scegli la scheda giusta: nome, marca, tipo e foto si compilano da soli. Se non c'è, inserisci i dati a mano.",
             "Aggiungi ciò che è solo tuo (prezzo, data e luogo di acquisto, numero di unità, note) e salva."
           ],
           "notes": [
             "Un'auto collegata al catalogo prende da lì i dati di serie. Ciò che cambi sulla tua va in Modifiche.",
-            "Se scrivi il modello a mano, l'app suggerisce le corrispondenze del catalogo mentre digiti."
+            "Se scrivi il modello a mano, l'app suggerisce le corrispondenze del catalogo mentre digiti.",
+            "Non contano l'ordine delle parole, gli accenti o una lettera sbagliata. Se escono molte schede, aggiungi una parola o usa il pulsante in fondo all'elenco per caricarne altre."
           ],
           "keywords": "nuova macchina ean",
           "linkTo": "/vehicles/new",
@@ -291,7 +292,7 @@
           "id": "buscar-catalogo",
           "question": "Come trovo un modello?",
           "steps": [
-            "Apri il catalogo e cerca per riferimento, codice a barre, modello o marca.",
+            "Apri il catalogo e cerca per riferimento, codice a barre, marca e modello (Renault 5) o produttore, marca e modello (Ninco Renault 5).",
             "Usa i filtri per restringere per marca, tipo o anno.",
             "La scheda mostra foto, dati tecnici, negozi raggruppati per paese, valutazioni e modelli simili."
           ],

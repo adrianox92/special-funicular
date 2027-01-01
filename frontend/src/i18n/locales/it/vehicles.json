@@ -353,10 +353,15 @@
     "catalogImageHint": "Immagine del catalogo (verrà usata come anteriore se non ne carichi una)",
     "tabManual": "Inserisci a mano",
     "tabCatalog": "Cerca nel catalogo",
-    "catalogSearchTitle": "Cerca per riferimento, marca o nome",
-    "catalogSearchPlaceholder": "Es. C1234",
+    "catalogSearchTitle": "Cerca per riferimento, marca e modello o produttore",
+    "catalogSearchPlaceholder": "Es. Renault 5, Ninco Porsche 911 o C1234",
     "catalogSearching": "Ricerca…",
-    "catalogNoResults": "Nessun risultato",
+    "catalogNoResults": "Nessun risultato. Prova con meno parole o solo con il riferimento.",
+    "catalogResultCount_one": "{{count}} scheda trovata",
+    "catalogResultCount_other": "{{count}} schede trovate",
+    "catalogPartial": "Nessuna scheda contiene tutto ciò che hai scritto. Queste sono le più simili:",
+    "catalogLoadMore": "Carica altre {{count}} ({{shown}} di {{total}})",
+    "catalogSearchError": "La ricerca non è riuscita. Riprova.",
     "catalogSelectedHint": "Articolo di catalogo selezionato. Puoi sistemare i campi sotto prima di salvare.",
     "scanButton": "Scansiona codice",
     "scanTitle": "Scansiona il codice a barre",
@@ -383,7 +388,8 @@
     "openCatalogToSuggest": "Suggerisci una correzione nella scheda del catalogo",
     "searching": "Ricerca corrispondenze…",
     "variantsTitle": "Varianti simili — scegli quella giusta",
-    "noImage": "Senza foto"
+    "noImage": "Senza foto",
+    "seeAll": "Vedi tutte le {{total}} corrispondenze"
   },
   "fieldSwap": {
     "title": "Hai scambiato modello e riferimento?",

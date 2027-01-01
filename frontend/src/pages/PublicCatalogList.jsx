@@ -60,14 +60,15 @@ function PublicCatalogList() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { locale }     = useLocale();
   const { t }          = useTranslation('catalog');
+  const qParam         = searchParams.get('q') || '';
   const sortOptions = useMemo(
     () => [
-      { value: 'manufacturer', label: t('list.sortManufacturer') },
+      { value: 'manufacturer', label: qParam ? t('list.sortRelevance') : t('list.sortManufacturer') },
       { value: 'year_desc',    label: t('list.sortYearDesc') },
       { value: 'rating_desc',  label: t('list.sortRatingDesc') },
       { value: 'newest',       label: t('list.sortNewest') },
     ],
-    [t],
+    [t, qParam],
   );
 
   // --- Parseo del path SEO ---
@@ -79,7 +80,6 @@ function PublicCatalogList() {
   const pathFilters = useMemo(() => parseCatalogPath(pathSegments), [pathSegments]);
 
   // --- Filtros extra (query string) ---
-  const qParam           = searchParams.get('q')              || '';
   const motorParam       = searchParams.get('motor_position') || '';
   const discontinuedParam = searchParams.get('discontinued')  || '';
   const upcomingParam    = searchParams.get('upcoming_release') || '';
@@ -110,6 +110,7 @@ function PublicCatalogList() {
   const [items,      setItems]      = useState([]);
   const [totalPages, setTotalPages] = useState(1);
   const [total,      setTotal]      = useState(0);
+  const [partial,    setPartial]    = useState(false);
   const [loading,    setLoading]    = useState(true);
   const [error,      setError]      = useState(null);
   const [facets,     setFacets]     = useState({ manufacturers: [], vehicle_types: [], tractions: [], motor_positions: [], years: [] });
@@ -171,6 +172,7 @@ function PublicCatalogList() {
       setItems(data.items ?? []);
       setTotalPages(data.totalPages ?? 1);
       setTotal(data.total ?? 0);
+      setPartial(Boolean(data.partial));
     } catch (e) {
       setError(e.response?.data?.error || e.message || t('list.loadError'));
       setItems([]);
@@ -576,7 +578,8 @@ function PublicCatalogList() {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              {total === 0 ? t('list.noResults') : t('list.results', { count: total })}
+              {total === 0 && t('list.noResults')}
+              {total > 0 && (partial ? t('list.partialResults') : t('list.results', { count: total }))}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

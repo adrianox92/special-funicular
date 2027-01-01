@@ -1,6 +1,8 @@
 'use strict';
 
-const { findCatalogItemIdsByAliasOrEan, escapeIlikePattern } = require('./catalogAliases');
+const { looksLikeCatalogReference, fieldsForCatalogSearch } = require('./vehicleFieldSwap');
+const { searchIndex } = require('./catalogSearch');
+const { fetchRowsInOrder, getCatalogSearchIndex } = require('./catalogSearchStore');
 const { CATALOG_TECH_SPEC_SELECT } = require('./catalogTechSpecs');
 
 const SUGGEST_SELECT = [
@@ -25,6 +27,9 @@ const SUGGEST_SELECT = [
   'car_model',
   CATALOG_TECH_SPEC_SELECT,
 ].join(', ');
+
+const MAX_SUGGESTIONS = 12;
+const MIN_MODEL_LENGTH = 2;
 
 const VARIANT_TOKENS = new Set([
   'aw',
@@ -56,52 +61,6 @@ function normalize(value) {
   return trimStr(value).toLowerCase();
 }
 
-function looksLikeCatalogReference(value) {
-  const t = trimStr(value);
-  if (t.length < 3 || t.length > 28) return false;
-  if (/\s/.test(t)) return false;
-  return /^[A-Za-z0-9][A-Za-z0-9._\-/]*$/.test(t) && /\d/.test(t);
-}
-
-function looksLikeVehicleName(value) {
-  const t = trimStr(value);
-  if (t.length < 8) return false;
-  const words = t.split(/\s+/).filter(Boolean);
-  return words.length >= 2 && /[A-Za-zÀ-ÿ]/.test(t);
-}
-
-function detectSwappedVehicleFields({ model, reference } = {}) {
-  return looksLikeCatalogReference(model) && looksLikeVehicleName(reference);
-}
-
-function fieldsForCatalogSearch({ manufacturer, model, reference } = {}) {
-  const mfg = trimStr(manufacturer);
-  const modelTrim = trimStr(model);
-  const refTrim = trimStr(reference);
-  if (detectSwappedVehicleFields({ model, reference })) {
-    return {
-      manufacturer: mfg,
-      model: refTrim,
-      reference: modelTrim,
-      swapped: true,
-    };
-  }
-  if (looksLikeCatalogReference(modelTrim) && !refTrim) {
-    return {
-      manufacturer: mfg,
-      model: '',
-      reference: modelTrim,
-      swapped: false,
-    };
-  }
-  return {
-    manufacturer: mfg,
-    model: modelTrim,
-    reference: refTrim,
-    swapped: false,
-  };
-}
-
 function isSearchableReference(ref) {
   const t = trimStr(ref);
   if (t.length >= 4) return true;
@@ -110,7 +69,7 @@ function isSearchableReference(ref) {
 
 function shouldSearchCatalog(raw) {
   const fields = fieldsForCatalogSearch(raw);
-  return isSearchableReference(fields.reference) || fields.model.length >= 3;
+  return isSearchableReference(fields.reference) || fields.model.length >= MIN_MODEL_LENGTH;
 }
 
 function tokenize(value) {
@@ -118,39 +77,6 @@ function tokenize(value) {
     .split(/[^a-z0-9áéíóúüñ]+/i)
     .map((t) => t.trim())
     .filter((t) => t.length >= 2);
-}
-
-function scoreCatalogSuggestion(item, query) {
-  let score = 0;
-  const ref = normalize(item.reference);
-  const qRef = normalize(query.reference);
-  const mfg = normalize(item.manufacturer);
-  const qMfg = normalize(query.manufacturer);
-  const name = normalize(item.model_name);
-  const qModel = normalize(query.model);
-  const car = `${normalize(item.car_make)} ${normalize(item.car_model)}`.trim();
-
-  if (qRef) {
-    if (ref === qRef) score += 100;
-    else if (normalize(item.ean) === qRef) score += 90;
-    else if (ref.endsWith(qRef) || qRef.endsWith(ref)) score += 70;
-    else if (ref.includes(qRef) || qRef.includes(ref)) score += 50;
-  }
-  if (qMfg) {
-    if (mfg === qMfg) score += 40;
-    else if (mfg.includes(qMfg) || qMfg.includes(mfg)) score += 22;
-  }
-  if (qModel) {
-    if (name === qModel || car === qModel) score += 50;
-    else if (name.includes(qModel) || qModel.includes(name) || car.includes(qModel)) score += 32;
-    else {
-      const qTokens = tokenize(qModel);
-      const nameTokens = new Set([...tokenize(name), ...tokenize(car)]);
-      const overlap = qTokens.filter((t) => nameTokens.has(t)).length;
-      score += overlap * 8;
-    }
-  }
-  return score;
 }
 
 function variantBits(item) {
@@ -223,84 +149,39 @@ function groupCatalogVariants(items) {
   return { groups, items: flat };
 }
 
-async function fetchRows(sb, apply) {
-  let query = sb.from('slot_catalog_items_with_ratings').select(SUGGEST_SELECT);
-  query = apply(query);
-  const { data, error } = await query.limit(20);
-  if (error) throw error;
-  return data || [];
+/** Fabricante y modelo juntos; si el fabricante no encaja, solo el modelo. */
+function searchByName(index, { manufacturer, model }) {
+  const both = searchIndex(index, `${manufacturer} ${model}`);
+  if (!manufacturer || (both.hits.length && !both.partial)) return both.hits;
+  const onlyModel = searchIndex(index, model);
+  return onlyModel.hits.length && !onlyModel.partial ? onlyModel.hits : both.hits;
 }
 
 async function suggestCatalogItemsForVehicle(sb, rawFields = {}) {
   const fields = fieldsForCatalogSearch(rawFields);
   if (!shouldSearchCatalog(fields)) {
-    return { items: [], groups: [], swapped: fields.swapped };
+    return { items: [], groups: [], total: 0, swapped: fields.swapped };
   }
 
-  const queries = [];
-  const { manufacturer: mfg, model, reference: ref } = fields;
-
-  if (isSearchableReference(ref)) {
-    const pattern = `%${escapeIlikePattern(ref)}%`;
-    queries.push(fetchRows(sb, (q) => q.ilike('reference', pattern)));
-    queries.push(
-      findCatalogItemIdsByAliasOrEan(sb, ref, { limit: 20 }).then(async (ids) => {
-        if (!ids.length) return [];
-        return fetchRows(sb, (q) => q.in('id', ids));
-      }),
-    );
-    if (mfg.length >= 2) {
-      queries.push(
-        fetchRows(sb, (q) =>
-          q.ilike('manufacturer', `%${escapeIlikePattern(mfg)}%`).ilike('reference', pattern),
-        ),
-      );
+  const index = await getCatalogSearchIndex(sb);
+  const scores = new Map();
+  const add = (hits) => {
+    for (const { doc, score } of hits) {
+      scores.set(doc.item.id, (scores.get(doc.item.id) || 0) + score);
     }
-  }
+  };
+  if (isSearchableReference(fields.reference)) add(searchIndex(index, fields.reference).hits);
+  if (fields.model.length >= MIN_MODEL_LENGTH) add(searchByName(index, fields));
 
-  if (model.length >= 3) {
-    const modelPattern = `%${escapeIlikePattern(model)}%`;
-    const modelOr = `model_name.ilike.${modelPattern},car_make.ilike.${modelPattern},car_model.ilike.${modelPattern}`;
-    if (mfg.length >= 2) {
-      queries.push(
-        fetchRows(sb, (q) => q.ilike('manufacturer', `%${escapeIlikePattern(mfg)}%`).or(modelOr)),
-      );
-    } else {
-      queries.push(fetchRows(sb, (q) => q.or(modelOr)));
-    }
-  }
-
-  const settled = await Promise.allSettled(queries);
-  const byId = new Map();
-  for (const result of settled) {
-    if (result.status !== 'fulfilled') continue;
-    for (const row of result.value || []) {
-      if (row?.id) byId.set(row.id, row);
-    }
-  }
-
-  const scored = Array.from(byId.values())
-    .map((item) => ({
-      ...item,
-      score: scoreCatalogSuggestion(item, fields),
-      variant_bits: variantBits(item),
-    }))
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score || String(a.reference || '').localeCompare(String(b.reference || '')))
-    .slice(0, 12);
-
-  const grouped = groupCatalogVariants(scored);
-  return { ...grouped, swapped: fields.swapped };
+  const top = [...scores].sort((a, b) => b[1] - a[1]).slice(0, MAX_SUGGESTIONS);
+  const rows = await fetchRowsInOrder(sb, SUGGEST_SELECT, top.map(([id]) => id));
+  const grouped = groupCatalogVariants(rows.map((row) => ({ ...row, score: scores.get(row.id) })));
+  return { ...grouped, total: scores.size, swapped: fields.swapped };
 }
 
 module.exports = {
   SUGGEST_SELECT,
-  looksLikeCatalogReference,
-  looksLikeVehicleName,
-  detectSwappedVehicleFields,
-  fieldsForCatalogSearch,
   shouldSearchCatalog,
-  scoreCatalogSuggestion,
   variantBits,
   groupCatalogVariants,
   suggestCatalogItemsForVehicle,

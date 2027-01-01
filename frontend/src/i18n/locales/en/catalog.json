@@ -46,6 +46,8 @@
     "yearTo": "To",
     "sortBy": "Sort by",
     "sortManufacturer": "Brand / Reference",
+    "sortRelevance": "Relevance",
+    "partialResults": "No entry matches everything you typed. These are the closest.",
     "sortYearDesc": "Year (newest)",
     "sortRatingDesc": "Top rated",
     "sortNewest": "Recently added",

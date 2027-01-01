@@ -68,9 +68,10 @@ function SuggestionGroup({ group, onSelect, t }) {
   );
 }
 
-export function VehicleCatalogSuggestionList({ groups, onSelect, loading = false }) {
+export function VehicleCatalogSuggestionList({ groups, total = 0, onSelect, onSeeAll, loading = false }) {
   const { t } = useTranslation('vehicles');
-  const hasGroups = (groups || []).some((g) => (g.items || []).length > 0);
+  const shown = (groups || []).reduce((n, g) => n + (g.items || []).length, 0);
+  const hasGroups = shown > 0;
   if (!loading && !hasGroups) return null;
   return (
     <div className="space-y-2">
@@ -82,6 +83,11 @@ export function VehicleCatalogSuggestionList({ groups, onSelect, loading = false
       {(groups || []).map((group) => (
         <SuggestionGroup key={group.key} group={group} onSelect={onSelect} t={t} />
       ))}
+      {total > shown && onSeeAll && (
+        <Button type="button" variant="outline" size="sm" className="w-full" onClick={onSeeAll}>
+          {t('catalogSuggest.seeAll', { total })}
+        </Button>
+      )}
     </div>
   );
 }
@@ -96,12 +102,13 @@ export default function VehicleCatalogAssist({
   catalogItemId,
   onSwapFields,
   onSelect,
+  onSeeAll,
   enabled = true,
 }) {
   const { t } = useTranslation('vehicles');
   const { pathname } = useLocation();
   const locale = detectLocaleFromPath(pathname);
-  const { groups, loading } = useCatalogVehicleSuggestions({
+  const { groups, total, loading } = useCatalogVehicleSuggestions({
     manufacturer,
     model,
     reference,
@@ -112,6 +119,11 @@ export default function VehicleCatalogAssist({
   const handleSwap = () => {
     if (typeof onSwapFields !== 'function') return;
     onSwapFields(swapModelAndReference({ manufacturer, model, reference }));
+  };
+
+  const handleSeeAll = () => {
+    const name = [manufacturer, model].map((v) => String(v || '').trim()).filter(Boolean).join(' ');
+    onSeeAll(String(model || '').trim() ? name : String(reference || '').trim());
   };
 
   if (catalogItemId) {
@@ -132,7 +144,13 @@ export default function VehicleCatalogAssist({
   return (
     <div className="space-y-3">
       <VehicleFieldSwapHint model={model} reference={reference} onSwap={handleSwap} />
-      <VehicleCatalogSuggestionList groups={groups} loading={loading} onSelect={onSelect} />
+      <VehicleCatalogSuggestionList
+        groups={groups}
+        total={total}
+        loading={loading}
+        onSelect={onSelect}
+        onSeeAll={onSeeAll ? handleSeeAll : undefined}
+      />
     </div>
   );
 }

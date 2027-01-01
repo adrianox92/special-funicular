@@ -1,8 +1,6 @@
+const { detectSwappedVehicleFields, fieldsForCatalogSearch } = require('../../lib/vehicleFieldSwap');
 const {
-  detectSwappedVehicleFields,
-  fieldsForCatalogSearch,
   shouldSearchCatalog,
-  scoreCatalogSuggestion,
   groupCatalogVariants,
   variantBits,
 } = require('../../lib/catalogVehicleSuggest');
@@ -27,20 +25,6 @@ describe('catalogVehicleSuggest', () => {
 
   test('no busca solo con la marca', () => {
     expect(shouldSearchCatalog({ manufacturer: 'NSR', model: '', reference: '' })).toBe(false);
-  });
-
-  test('prioriza coincidencia exacta de referencia y marca', () => {
-    const query = { manufacturer: 'NSR', model: 'Audi R8', reference: '0135AW' };
-    const exact = scoreCatalogSuggestion(
-      { reference: '0135AW', manufacturer: 'NSR', model_name: 'Audi R8 LMS AW' },
-      query,
-    );
-    const other = scoreCatalogSuggestion(
-      { reference: '9999', manufacturer: 'Carrera', model_name: 'Porsche' },
-      query,
-    );
-    expect(exact).toBeGreaterThan(other);
-    expect(exact).toBeGreaterThan(100);
   });
 
   test('agrupa variantes AW/SW para mostrarlas juntas', () => {

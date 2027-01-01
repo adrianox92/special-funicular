@@ -248,20 +248,6 @@ async function findCatalogItemIdsByAliasOrEan(sb, q, { limit = 40, manufacturerI
   return [...new Set((data || []).map((r) => r.catalog_item_id).filter(Boolean))];
 }
 
-function catalogSearchOrClause(q, extraIds = []) {
-  const escaped = escapeIlikePattern(q);
-  const parts = [
-    `reference.ilike.%${escaped}%`,
-    `model_name.ilike.%${escaped}%`,
-    `manufacturer.ilike.%${escaped}%`,
-    `ean.ilike.%${escaped}%`,
-  ];
-  if (extraIds.length) {
-    parts.push(`id.in.(${extraIds.join(',')})`);
-  }
-  return parts.join(',');
-}
-
 function catalogReferenceOrClause(q, extraIds = []) {
   const escaped = escapeIlikePattern(q);
   const parts = [`reference.ilike.%${escaped}%`, `ean.ilike.%${escaped}%`];
@@ -375,7 +361,6 @@ module.exports = {
   attachAliasesToCatalogItems,
   fetchAliasesForCatalogItems,
   findCatalogItemIdsByAliasOrEan,
-  catalogSearchOrClause,
   catalogReferenceOrClause,
   replaceCatalogItemAliases,
   upsertCatalogItemAliases,

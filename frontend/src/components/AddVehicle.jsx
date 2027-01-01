@@ -24,6 +24,8 @@ import CatalogListingImage from './CatalogListingImage';
 import BarcodeScanButton from './BarcodeScanButton';
 import CatalogTechSpecsFields from './CatalogTechSpecsFields';
 import VehicleCatalogAssist from './VehicleCatalogSuggestions';
+import CatalogSearchResults from './CatalogSearchResults';
+import { useCatalogSearch } from '../hooks/useCatalogSearch';
 import { applyCatalogItemToVehicleForm } from '../utils/catalogVehiclePrefill';
 import {
   buildCreateVehicleFormData,
@@ -53,8 +55,9 @@ const AddVehicle = () => {
 
   const [entryMode, setEntryMode] = useState('manual');
   const [catalogQuery, setCatalogQuery] = useState('');
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [catalogResults, setCatalogResults] = useState([]);
+  const [eanLoading, setEanLoading] = useState(false);
+  const catalogSearch = useCatalogSearch();
+  const { search: searchCatalog, clear: clearCatalogSearch } = catalogSearch;
   const [catalogItemId, setCatalogItemId] = useState(null);
   const [catalogThumb, setCatalogThumb] = useState(null);
   const [catalogLinkSource, setCatalogLinkSource] = useState(null);
@@ -62,6 +65,7 @@ const AddVehicle = () => {
   const [eanMiss, setEanMiss] = useState(false);
   const scanSessionId = useRef(createScanSessionId());
   const skipTypedLookup = useRef(false);
+  const catalogCardRef = useRef(null);
 
   const [vehicle, setVehicle] = useState({
     model: '',
@@ -92,25 +96,8 @@ const AddVehicle = () => {
   const [saving, setSaving] = useState(false);
   const [draggingOver, setDraggingOver] = useState(null);
 
-  const searchCatalog = useCallback(async (q) => {
-    const trimmed = q.trim();
-    if (trimmed.length < 1) {
-      setCatalogResults([]);
-      return;
-    }
-    setCatalogLoading(true);
-    try {
-      const { data } = await api.get('/catalog/search', { params: { q: trimmed } });
-      setCatalogResults(data.items ?? []);
-    } catch {
-      setCatalogResults([]);
-    } finally {
-      setCatalogLoading(false);
-    }
-  }, []);
-
   const runEanLookup = useCallback(async (code, source) => {
-    setCatalogLoading(true);
+    setEanLoading(true);
     setEanMiss(false);
     try {
       const { data } = await api.get('/catalog/lookup-ean', {
@@ -123,7 +110,7 @@ const AddVehicle = () => {
       });
       if (data?.status === 'single' || data?.status === 'multiple') {
         setEanLookup({ status: data.status, items: data.items || [] });
-        setCatalogResults([]);
+        clearCatalogSearch();
         return;
       }
       setEanLookup(null);
@@ -134,9 +121,9 @@ const AddVehicle = () => {
       setEanMiss(false);
       await searchCatalog(code);
     } finally {
-      setCatalogLoading(false);
+      setEanLoading(false);
     }
-  }, [searchCatalog]);
+  }, [searchCatalog, clearCatalogSearch]);
 
   useEffect(() => {
     if (!user || entryMode !== 'catalog') return undefined;
@@ -360,6 +347,11 @@ const AddVehicle = () => {
               model={vehicle.model}
               reference={vehicle.reference}
               catalogItemId={catalogItemId}
+              onSeeAll={(query) => {
+                setEntryMode('catalog');
+                setCatalogQuery(query);
+                catalogCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+              }}
               onSwapFields={({ model, reference }) =>
                 setVehicle((prev) => ({ ...prev, model, reference }))
               }
@@ -601,7 +593,7 @@ const AddVehicle = () => {
       <h2 className="text-2xl font-bold">{t('addPage.title')}</h2>
 
       {user && (
-        <Tabs value={entryMode} onValueChange={setEntryMode}>
+        <Tabs ref={catalogCardRef} value={entryMode} onValueChange={setEntryMode}>
           <TabsList>
             <TabsTrigger value="manual">{t('addPage.tabManual')}</TabsTrigger>
             <TabsTrigger value="catalog">{t('addPage.tabCatalog')}</TabsTrigger>
@@ -623,7 +615,7 @@ const AddVehicle = () => {
                   />
                   <BarcodeScanButton onDetect={onBarcodeDetect} />
                 </div>
-                {catalogLoading && <p className="text-sm text-muted-foreground">{t('addPage.catalogSearching')}</p>}
+                {(eanLoading || catalogSearch.loading) && <p className="text-sm text-muted-foreground">{t('addPage.catalogSearching')}</p>}
                 {eanMiss && (
                   <p className="text-sm text-muted-foreground">{t('addPage.scanMiss')}</p>
                 )}
@@ -655,28 +647,12 @@ const AddVehicle = () => {
                     </Button>
                   </div>
                 )}
-                {(catalogResults.length > 0 || (!eanLookup && !eanMiss && catalogQuery.trim().length >= 1 && !catalogLoading)) && (
-                <ul className="max-h-56 overflow-auto border rounded-md divide-y">
-                  {catalogResults.length === 0 && !eanLookup && !eanMiss && catalogQuery.trim().length >= 1 && !catalogLoading && (
-                    <li className="p-3 text-sm text-muted-foreground">{t('addPage.catalogNoResults')}</li>
-                  )}
-                  {catalogResults.map(item => (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        className="w-full text-left p-3 hover:bg-muted/50 text-sm"
-                        onClick={() => applyCatalogItem(item)}
-                      >
-                        <span className="font-medium">{item.reference}</span>
-                        {' — '}
-                        {item.manufacturer} {item.model_name}
-                        {item.vehicle_type ? (
-                          <span className="text-muted-foreground"> · {item.vehicle_type}</span>
-                        ) : null}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {!eanLookup && !eanLoading && !catalogSearch.loading && (!eanMiss || catalogSearch.items.length > 0) && (
+                  <CatalogSearchResults
+                    results={catalogSearch}
+                    selectedId={catalogItemId}
+                    onSelect={applyCatalogItem}
+                  />
                 )}
                 {catalogItemId && (
                   <p className="text-xs text-muted-foreground">{t('addPage.catalogSelectedHint')}</p>

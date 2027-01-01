@@ -46,6 +46,8 @@
     "yearTo": "Hasta",
     "sortBy": "Ordenar por",
     "sortManufacturer": "Marca / Referencia",
+    "sortRelevance": "Relevancia",
+    "partialResults": "No hay ninguna ficha con todo lo que has escrito. Estas son las más parecidas.",
     "sortYearDesc": "Año (más reciente)",
     "sortRatingDesc": "Mejor valorado",
     "sortNewest": "Añadido recientemente",
