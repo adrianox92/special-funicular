@@ -77,13 +77,14 @@
           "question": "How do I add a car?",
           "steps": [
             "In Vehicles › Garage, click “Add vehicle”.",
-            "Under “Search catalog”, type the reference, brand or name, or click “Scan barcode” and point at the box.",
+            "Under “Search catalog”, type the reference (C1234), the make and model (Renault 5) or add the slot brand (Ninco Renault 5). You can also click “Scan barcode” and point at the box.",
             "Choose the right entry: name, brand, type and photo fill themselves in. If it is not there, enter the details by hand.",
             "Add what is yours alone (price, purchase date and place, unit number, notes) and save."
           ],
           "notes": [
             "A car linked to the catalog takes its stock data from there. Whatever you change on yours goes under Modifications.",
-            "If you type the model by hand, the app suggests catalog matches as you type."
+            "If you type the model by hand, the app suggests catalog matches as you type.",
+            "Word order, accents and a wrong letter don't matter. If you get many entries, add another word or use the button at the end of the list to load more."
           ],
           "keywords": "new register ean",
           "linkTo": "/vehicles/new",
@@ -293,7 +294,7 @@
           "id": "buscar-catalogo",
           "question": "How do I find a model?",
           "steps": [
-            "Open the catalog and search by reference, barcode, model or brand.",
+            "Open the catalog and search by reference, barcode, make and model (Renault 5) or slot brand, make and model (Ninco Renault 5).",
             "Use the filters to narrow by brand, type or year.",
             "Each entry shows photos, technical data, shops grouped by country, ratings and similar models."
           ],

@@ -1,7 +1,6 @@
 const {
   parseAliasesFromBody,
   parseEanFromBody,
-  catalogSearchOrClause,
   catalogReferenceOrClause,
   parseImportAliases,
 } = require('../../lib/catalogAliases');
@@ -64,10 +63,10 @@ describe('catalogAliases parsers', () => {
     );
   });
 
-  test('or-clauses de búsqueda incluyen ean e ids de alias', () => {
+  test('el filtro por referencia incluye ean e ids de alias', () => {
     const id = '11111111-1111-4111-8111-111111111111';
-    expect(catalogSearchOrClause('U10521', [id])).toContain('ean.ilike.%U10521%');
-    expect(catalogSearchOrClause('U10521', [id])).toContain(`id.in.(${id})`);
+    expect(catalogReferenceOrClause('U10521', [id])).toContain('ean.ilike.%U10521%');
+    expect(catalogReferenceOrClause('U10521', [id])).toContain(`id.in.(${id})`);
     expect(catalogReferenceOrClause('U10521X300')).toContain('reference.ilike.%U10521X300%');
   });
 });

@@ -25,6 +25,7 @@ jest.mock('react-i18next', () => ({
         'catalogSuggest.searching': 'Buscando coincidencias…',
         'catalogSuggest.variantsTitle': 'Variantes parecidas — elige la correcta',
         'catalogSuggest.noImage': 'Sin foto',
+        'catalogSuggest.seeAll': 'Ver las {{total}} coincidencias',
         'fieldSwap.title': '¿Has intercambiado modelo y referencia?',
         'fieldSwap.body': 'El modelo parece un código ({{model}}) y la referencia un nombre ({{reference}}).',
         'fieldSwap.action': 'Intercambiar',
@@ -113,6 +114,14 @@ describe('VehicleCatalogAssist', () => {
     expect(screen.getByText('0135SW')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Es este' })[0]);
     expect(onSelect).toHaveBeenCalledWith(aw);
+  });
+
+  test('si hay más de las que caben, lleva al buscador con lo escrito', async () => {
+    api.get.mockResolvedValue({ data: { total: 241, groups: [{ key: 'g', items: [aw, sw] }] } });
+    const onSeeAll = jest.fn();
+    renderAssist({ manufacturer: 'NSR', model: 'Audi R8', reference: '', onSelect: jest.fn(), onSeeAll });
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver las 241 coincidencias' }));
+    expect(onSeeAll).toHaveBeenCalledWith('NSR Audi R8');
   });
 
   test('si ya hay enlace de catálogo no busca', () => {

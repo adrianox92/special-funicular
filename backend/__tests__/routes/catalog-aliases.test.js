@@ -173,42 +173,4 @@ describe('admin catalog aliases + EAN', () => {
     expect(aliases.delete).not.toHaveBeenCalled();
     expect(aliases.insert).not.toHaveBeenCalled();
   });
-
-  test('GET /search incluye matches por alias y EAN', async () => {
-    const item = {
-      id: ITEM_ID,
-      reference: 'A10068S300',
-      ean: '8436572913332',
-      manufacturer_id: MFG_ID,
-      model_name: 'Ford Puma',
-    };
-    const empty = thenable({ data: [], error: null });
-    const byEan = thenable({ data: [item], error: null });
-    const byAlias = thenable({ data: [{ catalog_item_id: ITEM_ID }], error: null });
-    const byId = thenable({ data: [item], error: null });
-
-    mockSupabase.from.mockImplementation((table) => {
-      if (table === 'slot_catalog_item_aliases') return byAlias;
-      if (table === 'slot_catalog_items_with_ratings') {
-        return {
-          select: jest.fn(() => ({
-            ilike: jest.fn((col) => {
-              if (col === 'ean') return byEan;
-              return empty;
-            }),
-            in: jest.fn(() => byId),
-          })),
-        };
-      }
-      return empty;
-    });
-
-    const response = await request(app)
-      .get('/api/catalog/search')
-      .query({ q: 'A10068X300' })
-      .set('Authorization', 'Bearer test-token');
-
-    expect(response.status).toBe(200);
-    expect(response.body.items).toEqual([expect.objectContaining({ id: ITEM_ID })]);
-  });
 });

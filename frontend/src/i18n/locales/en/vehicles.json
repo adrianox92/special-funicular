@@ -353,10 +353,15 @@
     "catalogImageHint": "Catalog image (used as front photo if you don't upload one)",
     "tabManual": "Enter manually",
     "tabCatalog": "Search catalog",
-    "catalogSearchTitle": "Search by reference, brand or name",
-    "catalogSearchPlaceholder": "e.g. C1234",
+    "catalogSearchTitle": "Search by reference, make and model, or brand",
+    "catalogSearchPlaceholder": "e.g. Renault 5, Ninco Porsche 911 or C1234",
     "catalogSearching": "Searching…",
-    "catalogNoResults": "No results",
+    "catalogNoResults": "No results. Try fewer words or just the reference.",
+    "catalogResultCount_one": "{{count}} entry found",
+    "catalogResultCount_other": "{{count}} entries found",
+    "catalogPartial": "No entry matches everything you typed. These are the closest:",
+    "catalogLoadMore": "Load {{count}} more ({{shown}} of {{total}})",
+    "catalogSearchError": "The search failed. Please try again.",
     "catalogSelectedHint": "Catalog item selected. You can adjust the fields below before saving.",
     "scanButton": "Scan barcode",
     "scanTitle": "Scan barcode",
@@ -383,7 +388,8 @@
     "openCatalogToSuggest": "Suggest a correction on the catalog sheet",
     "searching": "Looking for matches…",
     "variantsTitle": "Close variants — pick the right one",
-    "noImage": "No photo"
+    "noImage": "No photo",
+    "seeAll": "See all {{total}} matches"
   },
   "fieldSwap": {
     "title": "Did you swap model and reference?",

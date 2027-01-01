@@ -46,6 +46,8 @@
     "yearTo": "Bis",
     "sortBy": "Sortieren nach",
     "sortManufacturer": "Marke / Referenz",
+    "sortRelevance": "Relevanz",
+    "partialResults": "Kein Eintrag enthält alles, was du eingegeben hast. Das sind die ähnlichsten.",
     "sortYearDesc": "Jahr (neueste)",
     "sortRatingDesc": "Bestbewertet",
     "sortNewest": "Kürzlich hinzugefügt",

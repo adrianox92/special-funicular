@@ -77,13 +77,14 @@
           "question": "Wie füge ich ein Auto hinzu?",
           "steps": [
             "Klicke unter Fahrzeuge › Garage auf „Fahrzeug hinzufügen“.",
-            "Gib unter „Im Katalog suchen“ Referenz, Marke oder Namen ein, oder klicke auf „Barcode scannen“ und ziele auf die Schachtel.",
+            "Gib unter „Im Katalog suchen“ die Referenz (C1234), Marke und Modell (Renault 5) oder zusätzlich den Hersteller (Ninco Renault 5) ein. Du kannst auch auf „Barcode scannen“ klicken und auf die Schachtel zielen.",
             "Wähle den richtigen Eintrag: Name, Marke, Typ und Foto füllen sich von selbst. Fehlt er, gib die Daten von Hand ein.",
             "Ergänze, was nur für dein Exemplar gilt (Preis, Kaufdatum und -ort, Stücknummer, Notizen), und speichere."
           ],
           "notes": [
             "Ein mit dem Katalog verknüpftes Auto übernimmt seine Seriendaten von dort. Was du an deinem änderst, gehört zu den Modifikationen.",
-            "Wenn du das Modell von Hand eingibst, schlägt die App beim Tippen Treffer aus dem Katalog vor."
+            "Wenn du das Modell von Hand eingibst, schlägt die App beim Tippen Treffer aus dem Katalog vor.",
+            "Wortreihenfolge, Akzente und ein falscher Buchstabe spielen keine Rolle. Bei vielen Einträgen füge ein weiteres Wort hinzu oder lade mit der Schaltfläche am Ende der Liste weitere."
           ],
           "keywords": "anlegen neu ean",
           "linkTo": "/vehicles/new",
@@ -291,7 +292,7 @@
           "id": "buscar-catalogo",
           "question": "Wie finde ich ein Modell?",
           "steps": [
-            "Öffne den Katalog und suche nach Referenz, Barcode, Modell oder Marke.",
+            "Öffne den Katalog und suche nach Referenz, Barcode, Marke und Modell (Renault 5) oder Hersteller, Marke und Modell (Ninco Renault 5).",
             "Grenze mit den Filtern nach Marke, Typ oder Jahr ein.",
             "Jeder Eintrag zeigt Fotos, technische Daten, Geschäfte nach Land, Bewertungen und ähnliche Modelle."
           ],

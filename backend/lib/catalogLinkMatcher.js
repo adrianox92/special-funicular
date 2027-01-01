@@ -6,7 +6,7 @@
  */
 
 const { normalizeIdentityText } = require('./catalogCarIdentity');
-const { detectSwappedVehicleFields } = require('./catalogVehicleSuggest');
+const { detectSwappedVehicleFields } = require('./vehicleFieldSwap');
 
 const HIGH_SCORE = 80;
 const REVIEW_SCORE = 45;
@@ -491,9 +491,12 @@ function searchCatalogIndex(index, query, limit = 20) {
 }
 
 module.exports = {
+  SIMILAR_BRANDS,
+  TOKEN_SYNONYMS,
   buildCatalogIndex,
   cleanReference,
   compact,
+  extractDorsal,
   groupVehicles,
   matchVehicle,
   searchCatalogIndex,

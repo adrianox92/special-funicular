@@ -11,11 +11,9 @@ const router = express.Router();
 const supabase = getAnonClient();
 
 const { CATALOG_TECH_SPEC_SELECT } = require('../lib/catalogTechSpecs');
-const {
-  attachAliasesToCatalogItems,
-  findCatalogItemIdsByAliasOrEan,
-  catalogSearchOrClause,
-} = require('../lib/catalogAliases');
+const { attachAliasesToCatalogItems } = require('../lib/catalogAliases');
+const { searchIndex } = require('../lib/catalogSearch');
+const { fetchRowsInOrder, getCatalogSearchIndex } = require('../lib/catalogSearchStore');
 const { rewritePublicCatalogResponse } = require('../lib/publicCatalogImageUrls');
 const { fetchCatalogCompleteHighlights } = require('../lib/catalogHighlights');
 const { fetchCatalogStats } = require('../lib/catalogStats');
@@ -33,6 +31,7 @@ const detailCache = createTtlCache({ ttlMs: DETAIL_TTL_MS, maxEntries: 500 });
 
 /** Techo del listado público: la UI usa 24; 48 cubre grids densos sin dump masivo. */
 const PUBLIC_ITEMS_MAX_LIMIT = 48;
+const RATINGS_PAGE = 1000;
 
 const PUBLIC_LIST_SELECT =
   'id, reference, ean, manufacturer_id, manufacturer, manufacturer_slug, manufacturer_logo_url, model_name, vehicle_type, traction, motor_position, commercial_release_year, discontinued, upcoming_release, dorsal, limited_edition, limited_edition_total, real_race_results_url, real_race_photos_url, image_url, updated_at, rating_avg, rating_count';
@@ -171,6 +170,71 @@ router.get('/stats', async (req, res) => {
   }
 });
 
+/** Los mismos filtros del listado, sobre las fichas del índice de búsqueda. */
+function matchesPublicFilters(doc, f) {
+  const { item } = doc;
+  const itemYear = item.commercial_release_year;
+  if (f.manufacturerId) {
+    if (item.manufacturer_id !== f.manufacturerId) return false;
+  } else if (f.manufacturerText) {
+    if (!doc.manufacturer.toLowerCase().includes(f.manufacturerText.toLowerCase())) return false;
+  }
+  if (f.vehicleType && item.vehicle_type !== f.vehicleType) return false;
+  if (f.traction && item.traction !== f.traction) return false;
+  if (f.motorPosition && item.motor_position !== f.motorPosition) return false;
+  if (Number.isFinite(f.year) && itemYear !== f.year) return false;
+  if (Number.isFinite(f.yearFrom) && !(itemYear != null && itemYear >= f.yearFrom)) return false;
+  if (Number.isFinite(f.yearTo) && !(itemYear != null && itemYear <= f.yearTo)) return false;
+  if (['true', 'false'].includes(f.discontinued) && String(item.discontinued) !== f.discontinued) return false;
+  if (['true', 'false'].includes(f.upcoming) && String(item.upcoming_release) !== f.upcoming) return false;
+  return true;
+}
+
+async function fetchRatingAverages() {
+  const sums = new Map();
+  for (let from = 0; ; from += RATINGS_PAGE) {
+    const { data, error } = await supabase
+      .from('slot_catalog_ratings')
+      .select('catalog_item_id, rating')
+      .order('catalog_item_id', { ascending: true })
+      .order('user_id', { ascending: true })
+      .range(from, from + RATINGS_PAGE - 1);
+    if (error) throw new Error(error.message);
+    for (const row of data || []) {
+      const entry = sums.get(row.catalog_item_id) || { sum: 0, n: 0 };
+      entry.sum += Number(row.rating);
+      entry.n += 1;
+      sums.set(row.catalog_item_id, entry);
+    }
+    if ((data || []).length < RATINGS_PAGE) break;
+  }
+  return new Map([...sums].map(([id, { sum, n }]) => [id, sum / n]));
+}
+
+/** Con texto escrito, el orden por defecto es la relevancia. */
+async function searchPublicItems({ q, page, limit, sort, filters }) {
+  const index = await getCatalogSearchIndex(supabase);
+  const { hits, partial } = searchIndex(index, q, {
+    filter: (doc) => matchesPublicFilters(doc, filters),
+  });
+  // `sort` es estable: a igualdad se conserva el orden por relevancia.
+  if (sort === 'year_desc') {
+    const yearOf = (hit) => hit.doc.item.commercial_release_year ?? -Infinity;
+    hits.sort((a, b) => (yearOf(b) === yearOf(a) ? 0 : yearOf(b) - yearOf(a)));
+  } else if (sort === 'newest') {
+    hits.sort((a, b) => String(b.doc.item.created_at || '').localeCompare(String(a.doc.item.created_at || '')));
+  } else if (sort === 'rating_desc') {
+    const averages = await fetchRatingAverages();
+    const ratingOf = (hit) => averages.get(hit.doc.item.id) ?? 0;
+    hits.sort((a, b) => ratingOf(b) - ratingOf(a));
+  }
+  return {
+    ids: hits.slice((page - 1) * limit, page * limit).map((hit) => hit.doc.item.id),
+    total: hits.length,
+    partial,
+  };
+}
+
 /**
  * GET /items — listado paginado con filtros avanzados
  *
@@ -183,13 +247,13 @@ router.get('/stats', async (req, res) => {
  *   year               — año exacto (legacy)
  *
  * Filtros extra (query string):
- *   q                  — búsqueda libre (reference, alias, ean, model_name, manufacturer)
+ *   q                  — búsqueda libre (referencia, alias, EAN, fabricante, marca y modelo), ver lib/catalogSearch.js
  *   motor_position     — posición de motor exacta
  *   discontinued       — "true" | "false"
  *   upcoming_release   — "true" | "false"
  *   year_from          — año >= n
  *   year_to            — año <= n
- *   sort               — "manufacturer" (default) | "year_desc" | "rating_desc" | "newest"
+ *   sort               — "manufacturer" (default; con q, relevancia) | "year_desc" | "rating_desc" | "newest"
  *   page, limit
  */
 router.get('/items', async (req, res) => {
@@ -240,10 +304,6 @@ router.get('/items', async (req, res) => {
     const listHit = itemsCache.get(listKey);
     if (listHit) return res.json(listHit);
 
-    const aliasIds = q
-      ? await findCatalogItemIdsByAliasOrEan(supabase, q, { limit: 80 })
-      : [];
-
     let resolvedManufacturerId = null;
 
     // Resolver manufacturer_slug → manufacturer_id
@@ -264,6 +324,37 @@ router.get('/items', async (req, res) => {
     // manufacturer_id explícito (prioridad si no hay slug)
     if (!resolvedManufacturerId && manufacturerId && isUuid(manufacturerId)) {
       resolvedManufacturerId = manufacturerId;
+    }
+
+    if (q) {
+      const { ids, total, partial } = await searchPublicItems({
+        q,
+        page,
+        limit,
+        sort,
+        filters: {
+          manufacturerId: resolvedManufacturerId,
+          manufacturerText,
+          vehicleType,
+          traction: tractionFilter,
+          motorPosition,
+          year,
+          yearFrom,
+          yearTo,
+          discontinued: discontinuedRaw,
+          upcoming: upcomingReleaseRaw,
+        },
+      });
+      const body = rewritePublicCatalogResponse({
+        items: await fetchRowsInOrder(supabase, PUBLIC_SELECT, ids),
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        partial,
+      });
+      itemsCache.set(listKey, body);
+      return res.json(body);
     }
 
     const buildPublicCatalogItemsQuery = (opts = {}) => {
@@ -289,10 +380,6 @@ router.get('/items', async (req, res) => {
 
       if (year != null && Number.isFinite(year)) {
         q_builder = q_builder.eq('commercial_release_year', year);
-      }
-
-      if (q) {
-        q_builder = q_builder.or(catalogSearchOrClause(q, aliasIds));
       }
 
       if (motorPosition) {

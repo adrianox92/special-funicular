@@ -77,13 +77,14 @@
           "question": "¿Cómo añado un coche?",
           "steps": [
             "En Vehículos › Garaje, pulsa «Añadir vehículo».",
-            "En «Buscar en catálogo», escribe la referencia, la marca o el nombre, o pulsa «Escanear código» y apunta a la caja.",
+            "En «Buscar en catálogo», escribe la referencia (C1234), la marca y el modelo (Renault 5) o añade el fabricante (Ninco Renault 5). También puedes pulsar «Escanear código» y apunta a la caja.",
             "Elige la ficha correcta: nombre, marca, tipo y foto se rellenan solos. Si no aparece, usa «Introducir a mano».",
             "Añade lo que es solo tuyo (precio, fecha y lugar de compra, número de unidad, notas) y guarda."
           ],
           "notes": [
             "Un coche enlazado al catálogo toma de allí sus datos de serie. Lo que cambies en el tuyo se apunta en Modificaciones.",
-            "Si escribes el modelo a mano, la app te sugiere coincidencias del catálogo mientras tecleas."
+            "Si escribes el modelo a mano, la app te sugiere coincidencias del catálogo mientras tecleas.",
+            "Da igual el orden de las palabras, las tildes o una letra equivocada. Si salen muchas fichas, añade otra palabra o pulsa el botón del final de la lista para cargar más."
           ],
           "keywords": "coche alta nuevo dar de alta ean codigo de barras",
           "linkTo": "/vehicles/new",
@@ -296,7 +297,7 @@
           "id": "buscar-catalogo",
           "question": "¿Cómo encuentro un modelo?",
           "steps": [
-            "Abre el catálogo y busca por referencia, código de barras, modelo o marca.",
+            "Abre el catálogo y busca por referencia, código de barras, marca y modelo (Renault 5) o fabricante, marca y modelo (Ninco Renault 5).",
             "Usa los filtros para acotar por marca, tipo o año.",
             "En la ficha verás fotos, datos técnicos, tiendas agrupadas por país, valoraciones y modelos similares."
           ],

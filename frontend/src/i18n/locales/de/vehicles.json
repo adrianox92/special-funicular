@@ -353,10 +353,15 @@
     "catalogImageHint": "Katalogbild (wird als Frontfoto verwendet, wenn du keins hochlädst)",
     "tabManual": "Manuell eingeben",
     "tabCatalog": "Im Katalog suchen",
-    "catalogSearchTitle": "Suche nach Referenz, Marke oder Name",
-    "catalogSearchPlaceholder": "z. B. C1234",
+    "catalogSearchTitle": "Suche nach Referenz, Marke und Modell oder Hersteller",
+    "catalogSearchPlaceholder": "z. B. Renault 5, Ninco Porsche 911 oder C1234",
     "catalogSearching": "Suche…",
-    "catalogNoResults": "Keine Ergebnisse",
+    "catalogNoResults": "Keine Ergebnisse. Versuche es mit weniger Wörtern oder nur mit der Referenz.",
+    "catalogResultCount_one": "{{count}} Eintrag gefunden",
+    "catalogResultCount_other": "{{count}} Einträge gefunden",
+    "catalogPartial": "Kein Eintrag enthält alles, was du eingegeben hast. Das sind die ähnlichsten:",
+    "catalogLoadMore": "{{count}} weitere laden ({{shown}} von {{total}})",
+    "catalogSearchError": "Die Suche ist fehlgeschlagen. Bitte versuche es erneut.",
     "catalogSelectedHint": "Katalogeintrag ausgewählt. Du kannst die Felder unten vor dem Speichern anpassen.",
     "scanButton": "Barcode scannen",
     "scanTitle": "Barcode scannen",
@@ -383,7 +388,8 @@
     "openCatalogToSuggest": "Korrektur im Katalogdatenblatt vorschlagen",
     "searching": "Suche nach Treffern…",
     "variantsTitle": "Ähnliche Varianten — bitte die richtige wählen",
-    "noImage": "Kein Foto"
+    "noImage": "Kein Foto",
+    "seeAll": "Alle {{total}} Treffer ansehen"
   },
   "fieldSwap": {
     "title": "Modell und Referenz vertauscht?",

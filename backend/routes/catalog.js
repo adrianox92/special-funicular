@@ -48,6 +48,12 @@ const {
   normalizeEan,
 } = require('../lib/catalogAliases');
 const { suggestCatalogItemsForVehicle } = require('../lib/catalogVehicleSuggest');
+const { searchIndex } = require('../lib/catalogSearch');
+const {
+  fetchRowsInOrder,
+  getCatalogSearchIndex,
+  markCatalogSearchStale,
+} = require('../lib/catalogSearchStore');
 const { parseGtin } = require('../lib/barcodeGtin');
 const {
   normalizeEnum,
@@ -64,6 +70,10 @@ const {
 } = require('../lib/barcodeAdmin');
 
 const router = express.Router();
+
+const SEARCH_DEFAULT_LIMIT = 20;
+const SEARCH_MAX_LIMIT = 50;
+const SEARCH_SELECT = `id, reference, ean, manufacturer_id, manufacturer, manufacturer_logo_url, model_name, vehicle_type, traction, motor_position, commercial_release_year, discontinued, upcoming_release, dorsal, limited_edition, limited_edition_total, real_race_results_url, real_race_photos_url, image_url, ${CATALOG_TECH_SPEC_SELECT}`;
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -878,6 +888,7 @@ router.use(authMiddleware);
 
 router.use((req, res, next) => {
   req.supabase = createUserScopedClient(req.headers.authorization);
+  if (req.method !== 'GET') res.on('finish', markCatalogSearchStale);
   next();
 });
 
@@ -895,47 +906,33 @@ router.get('/stats', adminGuard, adminCatalogServiceDb, async (req, res) => {
 });
 
 /**
- * GET /search?q=
+ * GET /search?q=&page=&limit=
+ * Texto libre: referencia, marca y modelo, o fabricante + marca + modelo.
+ * `partial` avisa de que ninguna ficha cumple todo lo escrito y van las más parecidas.
  */
 router.get('/search', async (req, res) => {
   try {
     const q = String(req.query.q ?? '').trim();
-    if (q.length < 1) {
-      return res.json({ items: [] });
+    const page = Math.max(1, parseInt(String(req.query.page ?? '1'), 10) || 1);
+    const limit = Math.min(
+      SEARCH_MAX_LIMIT,
+      Math.max(1, parseInt(String(req.query.limit ?? SEARCH_DEFAULT_LIMIT), 10) || SEARCH_DEFAULT_LIMIT),
+    );
+    if (!q) {
+      return res.json({ items: [], total: 0, page, limit, totalPages: 0, partial: false });
     }
-    const pattern = `%${escapeIlikePattern(q)}%`;
-    const sel =
-      `id, reference, ean, manufacturer_id, manufacturer, manufacturer_logo_url, model_name, vehicle_type, traction, motor_position, commercial_release_year, discontinued, upcoming_release, dorsal, limited_edition, limited_edition_total, real_race_results_url, real_race_photos_url, image_url, ${CATALOG_TECH_SPEC_SELECT}`;
-    const aliasIds = await findCatalogItemIdsByAliasOrEan(req.supabase, q, { limit: 20 });
-    const [r1, r2, r3, r4, r5, r6] = await Promise.all([
-      req.supabase.from('slot_catalog_items_with_ratings').select(sel).ilike('reference', pattern).limit(20),
-      req.supabase.from('slot_catalog_items_with_ratings').select(sel).ilike('manufacturer', pattern).limit(20),
-      req.supabase.from('slot_catalog_items_with_ratings').select(sel).ilike('model_name', pattern).limit(20),
-      req.supabase.from('slot_catalog_items_with_ratings').select(sel).ilike('vehicle_type', pattern).limit(20),
-      req.supabase.from('slot_catalog_items_with_ratings').select(sel).ilike('ean', pattern).limit(20),
-      aliasIds.length
-        ? req.supabase.from('slot_catalog_items_with_ratings').select(sel).in('id', aliasIds).limit(20)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-    if (r1.error) return res.status(500).json({ error: r1.error.message });
-    if (r2.error) return res.status(500).json({ error: r2.error.message });
-    if (r3.error) return res.status(500).json({ error: r3.error.message });
-    if (r4.error) return res.status(500).json({ error: r4.error.message });
-    if (r5.error) return res.status(500).json({ error: r5.error.message });
-    if (r6.error) return res.status(500).json({ error: r6.error.message });
-    const byId = new Map();
-    for (const row of [
-      ...(r1.data || []),
-      ...(r2.data || []),
-      ...(r3.data || []),
-      ...(r4.data || []),
-      ...(r5.data || []),
-      ...(r6.data || []),
-    ]) {
-      byId.set(row.id, row);
-    }
-    const items = Array.from(byId.values()).slice(0, 20);
-    res.json({ items });
+    const index = await getCatalogSearchIndex(req.supabase);
+    const { hits, partial } = searchIndex(index, q);
+    const ids = hits.slice((page - 1) * limit, page * limit).map((hit) => hit.doc.item.id);
+    const items = await fetchRowsInOrder(req.supabase, SEARCH_SELECT, ids);
+    res.json({
+      items,
+      total: hits.length,
+      page,
+      limit,
+      totalPages: Math.ceil(hits.length / limit),
+      partial,
+    });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
