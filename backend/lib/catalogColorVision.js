@@ -6,7 +6,6 @@ const OPENAI_URL = 'https://api.openai.com/v1/responses';
 const DEFAULT_MODEL = 'gpt-6-luna';
 const TIMEOUT_MS = 45 * 1000;
 const RETRY_WAITS_MS = [2000, 10000];
-const MAX_COLORS = 3;
 
 const COLORS = [
   'Blanco', 'Negro', 'Gris', 'Plata', 'Rojo', 'Granate', 'Naranja', 'Amarillo', 'Dorado', 'Verde',
@@ -14,22 +13,19 @@ const COLORS = [
 ];
 
 const PROMPT = `Eres el documentalista de un catálogo de coches de slot (miniaturas a escala).
-Mira la foto e indica el color de la carrocería del coche.
+Mira la foto e indica el color predominante de la carrocería del coche.
 
-- "colors": de 1 a ${MAX_COLORS} colores de la lista, empezando por el que más superficie ocupa. Añade un segundo o un tercero solo si cubre una parte grande de la carrocería (franjas anchas, mitades, techo y capó).
+- "color": un único color de la lista, el que más superficie de carrocería ocupa en la foto. Si el coche lleva varios colores, elige solo el predominante; si dos ocupan lo mismo, el color base sobre el que va la decoración.
 - No cuentes dorsales, patrocinadores, logotipos, cristales, llantas, neumáticos, pilotos, faros, peana, caja ni fondo.
 - Ten en cuenta la luz: un coche blanco en sombra sigue siendo blanco, y un reflejo no es un color.
-- "clear": true solo si se ve un coche y su color se distingue sin dudas. Ponlo en false, con "colors" vacío, si no hay coche, si solo se ve la caja, un logotipo, un dibujo o un chasis, si la foto es en blanco y negro o si aparecen varios coches de colores distintos.
+- Pon null si no hay coche, si solo se ve la caja, un logotipo, un dibujo o un chasis, si la foto es en blanco y negro o si aparecen varios coches de colores distintos.
 
 El nombre de la ficha solo sirve para saber qué coche es. Decide el color por la foto, nunca por el nombre.`;
 
 const SCHEMA = {
   type: 'object',
-  properties: {
-    clear: { type: 'boolean' },
-    colors: { type: 'array', items: { type: 'string', enum: COLORS } },
-  },
-  required: ['clear', 'colors'],
+  properties: { color: { type: ['string', 'null'], enum: [...COLORS, null] } },
+  required: ['color'],
   additionalProperties: false,
 };
 
@@ -58,11 +54,9 @@ async function errorFromResponse(res) {
   });
 }
 
-/** @returns {string|null} «Rojo / Negro», o null si la foto no deja claro el color */
+/** @returns {string|null} el color predominante, o null si la foto no lo deja claro */
 function colorFromAnswer(answer) {
-  if (!answer?.clear || !Array.isArray(answer.colors)) return null;
-  const colors = [...new Set(answer.colors)].filter((c) => COLORS.includes(c)).slice(0, MAX_COLORS);
-  return colors.length ? colors.join(' / ') : null;
+  return COLORS.includes(answer?.color) ? answer.color : null;
 }
 
 function parseResponse(data) {

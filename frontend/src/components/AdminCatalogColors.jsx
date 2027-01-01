@@ -140,7 +140,7 @@ export default function AdminCatalogColors() {
           Color por foto
         </CardTitle>
         <CardDescription>
-          Mira la foto de cada ficha sin color y se lo pone. No cambia los colores que ya están puestos.
+          Mira la foto de cada ficha sin color y le pone el predominante. No cambia los colores que ya están puestos.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

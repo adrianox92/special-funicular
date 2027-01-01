@@ -14,19 +14,15 @@ const answer = (value) => reply(200, {
 const ask = (fetchImpl, sleep = jest.fn()) => detectCarColor(photo, { fetchImpl, env, sleep });
 
 describe('catalogColorVision', () => {
-  test('une los colores sin repetir, hasta tres y solo de la lista', () => {
-    expect(colorFromAnswer({ clear: true, colors: ['Rojo', 'Rojo', 'Fucsia', 'Negro'] })).toBe('Rojo / Negro');
-    expect(colorFromAnswer({ clear: true, colors: ['Rojo', 'Negro', 'Azul', 'Gris'] })).toBe('Rojo / Negro / Azul');
-  });
-
-  test('sin color claro no devuelve nada', () => {
-    expect(colorFromAnswer({ clear: false, colors: ['Rojo'] })).toBeNull();
-    expect(colorFromAnswer({ clear: true, colors: [] })).toBeNull();
+  test('guarda un solo color, y solo si es de la lista', () => {
+    expect(colorFromAnswer({ color: 'Rojo' })).toBe('Rojo');
+    expect(colorFromAnswer({ color: 'Rojo / Negro' })).toBeNull();
+    expect(colorFromAnswer({ color: null })).toBeNull();
   });
 
   test('envía la foto y lee la respuesta', async () => {
-    const fetchImpl = jest.fn().mockResolvedValue(answer({ clear: true, colors: ['Azul claro', 'Naranja'] }));
-    await expect(ask(fetchImpl)).resolves.toBe('Azul claro / Naranja');
+    const fetchImpl = jest.fn().mockResolvedValue(answer({ color: 'Azul claro' }));
+    await expect(ask(fetchImpl)).resolves.toBe('Azul claro');
     const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
     expect(body.input[0].content[1]).toMatchObject({ type: 'input_image', image_url: photo.imageUrl });
   });
@@ -35,7 +31,7 @@ describe('catalogColorVision', () => {
     const sleep = jest.fn();
     const fetchImpl = jest.fn()
       .mockResolvedValueOnce(reply(429, { error: { code: 'rate_limit_exceeded' } }, { 'retry-after': '7' }))
-      .mockResolvedValueOnce(answer({ clear: true, colors: ['Verde'] }));
+      .mockResolvedValueOnce(answer({ color: 'Verde' }));
     await expect(ask(fetchImpl, sleep)).resolves.toBe('Verde');
     expect(sleep).toHaveBeenCalledWith(7000);
   });
