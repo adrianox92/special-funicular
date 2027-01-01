@@ -6,6 +6,7 @@ const { helpAskLimiter } = require('../middleware/rateLimits');
 const { handleValidationErrors } = require('../middleware/validateRequest');
 const { buildHelpGuidePlainText } = require('../lib/helpGuideText');
 const { getHelpCopy, normalizeHelpLocale } = require('../lib/helpCopy');
+const { openaiConfigured, outputText, requestOpenai } = require('../lib/openaiResponses');
 const { isLicenseAdminUser } = require('../lib/licenseAdminAuth');
 
 const router = express.Router();
@@ -37,7 +38,7 @@ function loadGuideData(locale) {
 }
 
 router.get('/status', authMiddleware, (req, res) => {
-  res.json({ available: Boolean(process.env.OPENAI_API_KEY?.trim()) });
+  res.json({ available: openaiConfigured() });
 });
 
 router.post(
@@ -54,7 +55,7 @@ router.post(
     const locale = normalizeHelpLocale(req.body.locale);
     const copy = getHelpCopy(locale);
     const question = req.body.question;
-    if (!process.env.OPENAI_API_KEY?.trim()) {
+    if (!openaiConfigured()) {
       return res.status(200).json({
         available: false,
         answer: null,
@@ -76,21 +77,10 @@ ${context}
 --- FIN CONTEXTO ---`;
 
     try {
-      const r = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: process.env.OPENAI_HELP_MODEL || 'gpt-4o-mini',
-          temperature: 0.3,
-          max_tokens: 800,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: question },
-          ],
-        }),
+      const r = await requestOpenai({
+        model: process.env.OPENAI_HELP_MODEL,
+        instructions: systemPrompt,
+        input: question,
       });
 
       if (!r.ok) {
@@ -100,7 +90,7 @@ ${context}
       }
 
       const data = await r.json();
-      const answer = data?.choices?.[0]?.message?.content?.trim();
+      const answer = outputText(data).trim();
       if (!answer) {
         return res.status(502).json({ error: copy.emptyAnswer });
       }

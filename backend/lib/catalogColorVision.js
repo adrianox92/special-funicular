@@ -2,9 +2,8 @@
 
 /** Pregunta a un modelo con visión de qué color es el coche de una foto. */
 
-const OPENAI_URL = 'https://api.openai.com/v1/responses';
-const DEFAULT_MODEL = 'gpt-6-luna';
-const TIMEOUT_MS = 45 * 1000;
+const { openaiConfigured, outputText, requestOpenai } = require('./openaiResponses');
+
 const RETRY_WAITS_MS = [2000, 10000];
 
 const COLORS = [
@@ -28,10 +27,6 @@ const SCHEMA = {
   required: ['color'],
   additionalProperties: false,
 };
-
-function colorVisionConfigured(env = process.env) {
-  return Boolean(env.OPENAI_API_KEY?.trim());
-}
 
 /** `fatal`: fallará igual con cualquier otra foto (clave, saldo o modelo). */
 function visionError(message, { fatal = false, retryAfterMs = null, retryable = false } = {}) {
@@ -60,13 +55,8 @@ function colorFromAnswer(answer) {
 }
 
 function parseResponse(data) {
-  const text = (data?.output || [])
-    .flatMap((item) => item.content || [])
-    .filter((part) => part.type === 'output_text')
-    .map((part) => part.text)
-    .join('');
   try {
-    return colorFromAnswer(JSON.parse(text));
+    return colorFromAnswer(JSON.parse(outputText(data)));
   } catch {
     throw visionError('OpenAI no ha devuelto una respuesta válida');
   }
@@ -75,29 +65,18 @@ function parseResponse(data) {
 async function askOnce({ imageUrl, name, fetchImpl, env }) {
   let res;
   try {
-    res = await fetchImpl(OPENAI_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${env.OPENAI_API_KEY.trim()}`,
-      },
-      body: JSON.stringify({
-        model: env.OPENAI_COLOR_MODEL || DEFAULT_MODEL,
-        store: false,
-        reasoning: { effort: 'low' },
-        max_output_tokens: 2000,
-        instructions: PROMPT,
-        input: [{
-          role: 'user',
-          content: [
-            { type: 'input_text', text: `Ficha: ${name}` },
-            { type: 'input_image', image_url: imageUrl, detail: 'low' },
-          ],
-        }],
-        text: { format: { type: 'json_schema', name: 'car_color', strict: true, schema: SCHEMA } },
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    res = await requestOpenai({
+      model: env.OPENAI_COLOR_MODEL,
+      instructions: PROMPT,
+      input: [{
+        role: 'user',
+        content: [
+          { type: 'input_text', text: `Ficha: ${name}` },
+          { type: 'input_image', image_url: imageUrl, detail: 'low' },
+        ],
+      }],
+      text: { format: { type: 'json_schema', name: 'car_color', strict: true, schema: SCHEMA } },
+    }, { fetchImpl, env });
   } catch (e) {
     throw visionError(`OpenAI no responde (${e.message})`, { retryable: true });
   }
@@ -122,4 +101,4 @@ async function detectCarColor({ imageUrl, name }, { fetchImpl = fetch, env = pro
   }
 }
 
-module.exports = { COLORS, colorFromAnswer, colorVisionConfigured, detectCarColor };
+module.exports = { colorFromAnswer, colorVisionConfigured: openaiConfigured, detectCarColor };
