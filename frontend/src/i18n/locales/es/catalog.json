@@ -62,6 +62,12 @@
     "latestTitle": "Últimas referencias añadidas",
     "latestAria": "Carrusel de últimas referencias añadidas"
   },
+  "ownPhoto": {
+    "label": "La foto la he hecho yo y quiero que salga mi nombre",
+    "name": "Nombre que se mostrará",
+    "hint": "Debajo de la foto pondrá: «Imagen proporcionada por {{name}}».",
+    "noEmail": "Escribe un nombre, no un correo."
+  },
   "detail": {
     "breadcrumbAria": "Migas de pan",
     "home": "Inicio",
@@ -72,6 +78,7 @@
     "noRatings": "Sin valoraciones aún",
     "suggestCorrection": "Sugerir corrección",
     "imageZoomAria": "Vista ampliada de la imagen",
+    "imageCredit": "Imagen proporcionada por {{name}}",
     "noImage": "Sin imagen en catálogo",
     "fieldReference": "Referencia",
     "fieldEan": "EAN",

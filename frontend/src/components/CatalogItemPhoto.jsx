@@ -11,8 +11,8 @@ import {
   DialogTrigger,
 } from './ui/dialog';
 
-/** Foto de la ficha. Se amplía al pulsar, nunca al pasar el ratón. */
-export default function CatalogItemPhoto({ src, alt, title }) {
+/** Foto de la ficha. Se amplía al pulsar, nunca al pasar el ratón. `credit`: usuario que hizo la foto. */
+export default function CatalogItemPhoto({ src, alt, title, credit }) {
   const { t } = useTranslation('catalog');
 
   if (!src) {
@@ -23,7 +23,7 @@ export default function CatalogItemPhoto({ src, alt, title }) {
     );
   }
 
-  return (
+  const photo = (
     <Dialog>
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-border bg-muted p-3 sm:p-6">
         <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
@@ -47,5 +47,16 @@ export default function CatalogItemPhoto({ src, alt, title }) {
         <img src={src} alt={alt} className="mx-auto max-h-[80dvh] max-w-full object-contain" />
       </DialogContent>
     </Dialog>
+  );
+
+  if (!credit) return photo;
+
+  return (
+    <figure className="min-w-0">
+      {photo}
+      <figcaption className="mt-2 break-words text-xs text-muted-foreground">
+        {t('detail.imageCredit', { name: credit })}
+      </figcaption>
+    </figure>
   );
 }

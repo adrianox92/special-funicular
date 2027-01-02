@@ -35,6 +35,12 @@ const {
   computeReviewOutcome,
 } = require('../lib/catalogChangeRequestReview');
 const {
+  parseCreditName,
+  suggestedCreditName,
+  fetchPilotNames,
+  saveImageCredit,
+} = require('../lib/catalogImageCredit');
+const {
   parseEanFromBody,
   parseAliasesFromBody,
   parseImportAliases,
@@ -856,23 +862,22 @@ async function enrichChangeRequestsForAdmin(sb, rows) {
 }
 
 /**
- * Email del usuario que envió la solicitud (requiere SUPABASE_SERVICE_ROLE_KEY).
+ * Email y nombre público del usuario que envió la solicitud (requiere SUPABASE_SERVICE_ROLE_KEY).
  */
-async function attachSubmitterEmails(rows) {
+async function attachSubmitters(rows) {
   if (!rows?.length) return rows || [];
   const adminClient = getServiceClient();
   if (!adminClient) {
-    return rows.map((r) => ({ ...r, submitter_email: null }));
+    return rows.map((r) => ({ ...r, submitter_email: null, submitter_name: null }));
   }
   const ids = [...new Set(rows.map((r) => r.submitted_by).filter(Boolean))];
-  const emailById = new Map();
+  const userById = new Map();
+  const pilotNames = await fetchPilotNames(adminClient, ids);
   await Promise.all(
     ids.map(async (uid) => {
       try {
         const { data, error } = await adminClient.auth.admin.getUserById(uid);
-        if (!error && data?.user?.email) {
-          emailById.set(uid, data.user.email);
-        }
+        if (!error && data?.user) userById.set(uid, data.user);
       } catch (err) {
         console.warn('[catalog] submitter email', uid, err.message);
       }
@@ -880,7 +885,8 @@ async function attachSubmitterEmails(rows) {
   );
   return rows.map((r) => ({
     ...r,
-    submitter_email: r.submitted_by ? emailById.get(r.submitted_by) ?? null : null,
+    submitter_email: userById.get(r.submitted_by)?.email || null,
+    submitter_name: suggestedCreditName(pilotNames.get(r.submitted_by), userById.get(r.submitted_by)),
   }));
 }
 
@@ -1022,6 +1028,18 @@ router.get('/my-requests', async (req, res) => {
       change_requests: changeRows,
       insert_requests: insertRows,
     });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/**
+ * GET /image-credit-name — nombre que proponemos al usuario como autor de su foto
+ */
+router.get('/image-credit-name', async (req, res) => {
+  try {
+    const names = await fetchPilotNames(getServiceClient() || req.supabase, [req.user.id]);
+    res.json({ name: suggestedCreditName(names.get(req.user.id), req.user) });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -1596,6 +1614,8 @@ router.post('/items/:catalogItemId/change-requests', catalogContributionsLimiter
     Object.assign(proposed_patch, techSpecsParsed.specs);
 
     const img = req.files?.image?.[0];
+    const credit = parseCreditName(img ? req.body.image_credit_name : null);
+    if (!credit.ok) return res.status(400).json({ error: credit.error });
     if (img) {
       try {
         proposed_patch.image_url = await uploadCatalogImageBuffer(req.supabase, img.buffer, img.mimetype);
@@ -1615,6 +1635,7 @@ router.post('/items/:catalogItemId/change-requests', catalogContributionsLimiter
           proposed_patch,
           submitted_by: req.user.id,
           status: 'pending',
+          ...(credit.name ? { image_credit_name: credit.name } : {}),
         },
       ])
       .select()
@@ -1651,7 +1672,7 @@ router.get('/change-requests', adminGuard, adminCatalogServiceDb, async (req, re
     const { data, error } = await q;
     if (error) return res.status(500).json({ error: error.message });
     const enriched = await enrichChangeRequestsForAdmin(req.supabase, data ?? []);
-    const withEmail = await attachSubmitterEmails(enriched);
+    const withEmail = await attachSubmitters(enriched);
     res.json({ requests: withEmail });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -1662,6 +1683,7 @@ router.get('/change-requests', adminGuard, adminCatalogServiceDb, async (req, re
  * POST /change-requests/:requestId/approve
  * Body opcional: { fields: string[] } — subconjunto de claves de proposed_patch a aplicar.
  * Sin `fields` se aplica toda la propuesta (mismo resultado que antes).
+ * `image_credit_name`: autor que saldrá bajo la foto; vacío, sin autor. Si no llega, el de la propuesta.
  */
 router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServiceDb, async (req, res) => {
   try {
@@ -1681,6 +1703,9 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
     if (!parsedFields.ok) {
       return res.status(400).json({ error: parsedFields.error });
     }
+
+    const credit = parseCreditName(req.body?.image_credit_name ?? row.image_credit_name);
+    if (!credit.ok) return res.status(400).json({ error: credit.error });
 
     const { data: item, error: iErr } = await req.supabase.from('slot_catalog_items').select('*').eq('id', row.catalog_item_id).maybeSingle();
     if (iErr) return res.status(500).json({ error: iErr.message });
@@ -1716,6 +1741,16 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
 
     if (upErr) return res.status(500).json({ error: upErr.message });
 
+    let creditErr = null;
+    if (credit.name && applyImage && patch.image_url && patch.image_url !== item.image_url) {
+      creditErr = await saveImageCredit(req.supabase, {
+        catalogItemId: row.catalog_item_id,
+        imageUrl: patch.image_url,
+        userId: row.submitted_by,
+        name: credit.name,
+      });
+    }
+
     const { error: finErr } = await req.supabase
       .from('slot_catalog_change_requests')
       .update({
@@ -1733,6 +1768,7 @@ router.post('/change-requests/:requestId/approve', adminGuard, adminCatalogServi
       status: outcome.status,
       applied_fields: outcome.applied_fields,
       rejected_fields: outcome.rejected_fields,
+      ...(creditErr ? { image_credit_error: creditErr.message } : {}),
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -1855,6 +1891,8 @@ router.post('/insert-requests', catalogContributionsLimiter, insertUpload, async
 
     let proposed_image_url = null;
     const img = req.files?.image?.[0];
+    const credit = parseCreditName(img ? req.body.image_credit_name : null);
+    if (!credit.ok) return res.status(400).json({ error: credit.error });
     if (img) {
       try {
         proposed_image_url = await uploadCatalogImageBuffer(writeDb, img.buffer, img.mimetype);
@@ -1882,6 +1920,7 @@ router.post('/insert-requests', catalogContributionsLimiter, insertUpload, async
           proposed_image_url,
           submitted_by: req.user.id,
           status: 'pending',
+          ...(credit.name ? { image_credit_name: credit.name } : {}),
         },
       ])
       .select()
@@ -1916,7 +1955,7 @@ router.get('/insert-requests', adminGuard, adminCatalogServiceDb, async (req, re
     const { data, error } = await q;
     if (error) return res.status(500).json({ error: error.message });
     const rows = await enrichInsertRequestsWithBrandNames(req.supabase, data ?? []);
-    const withEmail = await attachSubmitterEmails(rows);
+    const withEmail = await attachSubmitters(rows);
     res.json({ requests: withEmail });
   } catch (e) {
     res.status(500).json({ error: e.message });
@@ -1938,6 +1977,9 @@ router.post('/insert-requests/:requestId/approve', adminGuard, adminCatalogServi
     if (!row || row.status !== 'pending') {
       return res.status(400).json({ error: 'Solicitud no válida o ya procesada' });
     }
+
+    const credit = parseCreditName(req.body?.image_credit_name ?? row.image_credit_name);
+    if (!credit.ok) return res.status(400).json({ error: credit.error });
 
     const { data: created, error: cErr } = await req.supabase
       .from('slot_catalog_items')
@@ -1974,6 +2016,16 @@ router.post('/insert-requests/:requestId/approve', adminGuard, adminCatalogServi
       return res.status(500).json({ error: cErr.message });
     }
 
+    let creditErr = null;
+    if (credit.name && row.proposed_image_url) {
+      creditErr = await saveImageCredit(req.supabase, {
+        catalogItemId: created.id,
+        imageUrl: row.proposed_image_url,
+        userId: row.submitted_by,
+        name: credit.name,
+      });
+    }
+
     const { error: uErr } = await req.supabase
       .from('slot_catalog_insert_requests')
       .update({
@@ -1985,7 +2037,11 @@ router.post('/insert-requests/:requestId/approve', adminGuard, adminCatalogServi
       .eq('id', requestId);
 
     if (uErr) return res.status(500).json({ error: uErr.message });
-    res.json({ ok: true, catalog_item: created });
+    res.json({
+      ok: true,
+      catalog_item: created,
+      ...(creditErr ? { image_credit_error: creditErr.message } : {}),
+    });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

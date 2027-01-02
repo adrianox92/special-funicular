@@ -328,7 +328,8 @@
             "Segui lo stato in «I miei suggerimenti»."
           ],
           "notes": [
-            "Un amministratore controlla ogni proposta e può approvarla tutta o solo in parte."
+            "Un amministratore controlla ogni proposta e può approvarla tutta o solo in parte.",
+            "Se invii una foto fatta da te, seleziona «La foto l'ho fatta io e voglio che compaia il mio nome». Una volta approvata, il tuo nome comparirà sotto la foto; la tua email non viene mai mostrata."
           ],
           "linkTo": "/proponer-alta-catalogo",
           "linkLabel": "Proponi un modello"

@@ -330,7 +330,8 @@
             "Follow the status in “My suggestions”."
           ],
           "notes": [
-            "An administrator reviews every proposal and can approve all of it or only part."
+            "An administrator reviews every proposal and can approve all of it or only part.",
+            "If you send a photo you took yourself, tick “I took this photo and want my name shown”. Once approved, your name appears below the photo; your email is never shown."
           ],
           "linkTo": "/proponer-alta-catalogo",
           "linkLabel": "Propose a model"

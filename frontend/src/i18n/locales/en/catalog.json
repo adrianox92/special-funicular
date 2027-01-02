@@ -62,6 +62,12 @@
     "latestTitle": "Latest additions",
     "latestAria": "Latest additions carousel"
   },
+  "ownPhoto": {
+    "label": "I took this photo and want my name shown",
+    "name": "Name to display",
+    "hint": "Below the photo it will say: “Image provided by {{name}}”.",
+    "noEmail": "Enter a name, not an email address."
+  },
   "detail": {
     "breadcrumbAria": "Breadcrumb",
     "home": "Home",
@@ -72,6 +78,7 @@
     "noRatings": "No ratings yet",
     "suggestCorrection": "Suggest a correction",
     "imageZoomAria": "Enlarged image view",
+    "imageCredit": "Image provided by {{name}}",
     "noImage": "No catalog image",
     "fieldReference": "Reference",
     "fieldEan": "EAN",

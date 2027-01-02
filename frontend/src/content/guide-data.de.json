@@ -328,7 +328,8 @@
             "Den Stand siehst du unter „Meine Vorschläge“."
           ],
           "notes": [
-            "Ein Administrator prüft jeden Vorschlag und kann ihn ganz oder teilweise annehmen."
+            "Ein Administrator prüft jeden Vorschlag und kann ihn ganz oder teilweise annehmen.",
+            "Wenn du ein eigenes Foto schickst, markiere „Ich habe das Foto selbst gemacht und möchte genannt werden“. Nach der Freigabe steht dein Name unter dem Foto; deine E-Mail-Adresse wird nie angezeigt."
           ],
           "linkTo": "/proponer-alta-catalogo",
           "linkLabel": "Modell vorschlagen"

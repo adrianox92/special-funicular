@@ -180,4 +180,37 @@ describe('AdminSlotCatalog — ediciones propuestas por campo', () => {
       });
     });
   });
+
+  it('propone el nombre del usuario como autor de la foto y lo envía al marcarlo', async () => {
+    const defaultGet = api.get.getMockImplementation();
+    api.get.mockImplementation((url) =>
+      url === '/catalog/change-requests'
+        ? Promise.resolve({
+            data: {
+              requests: [
+                {
+                  ...CHANGE_REQUEST,
+                  submitter_name: 'Ana Slot',
+                  field_diffs: [{ field: 'image_url', label: 'Imagen', kind: 'image', before: null, after: '/a.webp' }],
+                },
+              ],
+            },
+          })
+        : defaultGet(url),
+    );
+    await openQueues();
+
+    const credit = screen.getByRole('checkbox', { name: /Imagen proporcionada por/ });
+    expect(credit).not.toBeChecked();
+    await userEvent.click(credit);
+    expect(screen.getByLabelText('Autor de la foto')).toHaveValue('Ana Slot');
+    await userEvent.click(screen.getByRole('button', { name: 'Aprobar' }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith('/catalog/change-requests/chg-1/approve', {
+        fields: ['image_url'],
+        image_credit_name: 'Ana Slot',
+      });
+    });
+  });
 });
