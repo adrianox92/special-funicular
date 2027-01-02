@@ -1004,7 +1004,9 @@
             "Import in bulk from CSV or Excel. A duplicate is the same reference with the same brand.",
             "Review user proposals in the queues: you can approve or reject individual fields.",
             "Check the barcodes nobody found to see what is missing.",
-            "In the technical coverage tab, the color by photo block fills in the color of entries that have a photo but no color. You can try it on 12 photos without saving anything before applying it. After that, new entries are checked every day."
+            "In the technical coverage tab, the color by photo block fills in the color of entries that have a photo but no color. You can try it on 12 photos without saving anything before applying it. After that, new entries are checked every day.",
+            "The new arrivals tab lists cars that shops sell and that have no entry yet. You can create the entry, dismiss them or link them to an existing entry with another reference. The list updates itself every day.",
+            "The review tab shows warnings about photos that don't match, repeated entries and impossible data. They are only warnings: an entry doesn't change until you edit it. You start the first photo review; after that, new or changed entries are checked automatically."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Go to the catalog (admin)"

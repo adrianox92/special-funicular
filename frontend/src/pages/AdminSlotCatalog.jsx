@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../lib/axios';
@@ -57,8 +57,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, Activity, Barcode } from 'lucide-react';
+import { Database, ExternalLink, LayoutDashboard, Upload, GitPullRequest, PlusCircle, Tag, Store, Activity, Barcode, ShieldCheck, Sparkles } from 'lucide-react';
 import AdminCatalogColors from '../components/AdminCatalogColors';
+import AdminCatalogNews from '../components/AdminCatalogNews';
+import AdminCatalogQuality from '../components/AdminCatalogQuality';
 import AdminCatalogSpecCoverage from '../components/AdminCatalogSpecCoverage';
 import { catalogSlugify } from '../utils/catalogSlug';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
@@ -347,9 +349,13 @@ function AdminSlotCatalog() {
   const { t } = useTranslation('catalog');
   const isAdmin = isLicenseAdminUser(user);
 
-  const [tab, setTab] = useState('dashboard');
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(() => searchParams.get('tab') || 'dashboard');
   const [pendingBarcodeEan, setPendingBarcodeEan] = useState(null);
   const [barcodeRefresh, setBarcodeRefresh] = useState(0);
+  /** Qué hacer al guardar una ficha abierta desde Novedades o Revisión. Recibe la ficha si es nueva. */
+  const afterSaveRef = useRef(null);
+  const [maintenanceRefresh, setMaintenanceRefresh] = useState(0);
 
   const [catalogStats, setCatalogStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -427,6 +433,26 @@ function AdminSlotCatalog() {
           <>
             <Activity className="size-4 mr-1 inline" />
             Cobertura técnica
+          </>
+        ),
+      },
+      {
+        value: 'news',
+        label: 'Novedades',
+        trigger: (
+          <>
+            <Sparkles className="size-4 mr-1 inline" />
+            Novedades
+          </>
+        ),
+      },
+      {
+        value: 'quality',
+        label: 'Revisión',
+        trigger: (
+          <>
+            <ShieldCheck className="size-4 mr-1 inline" />
+            Revisión
           </>
         ),
       },
@@ -899,6 +925,7 @@ function AdminSlotCatalog() {
 
   const openCreate = () => {
     setPendingBarcodeEan(null);
+    afterSaveRef.current = null;
     setEditMode('create');
     setEditingId(null);
     setForm(emptyItem);
@@ -910,7 +937,24 @@ function AdminSlotCatalog() {
     setEditOpen(true);
   };
 
+  const openCreateFromNews = (news) => {
+    openCreate();
+    setForm({
+      ...emptyItem,
+      reference: news.reference,
+      ean: news.ean ?? '',
+      manufacturer_id: news.manufacturer_id ?? '',
+      model_name: news.model_name || news.shop_name,
+      vehicle_type: news.vehicle_type ?? '',
+      dorsal: news.dorsal ?? '',
+    });
+    afterSaveRef.current = (created) => (
+      api.post(`/admin/catalog-news/${news.id}/created`, { catalog_item_id: created.id })
+    );
+  };
+
   const openCreateWithEan = (storedEan, normalizedEan) => {
+    afterSaveRef.current = null;
     setEditMode('create');
     setEditingId(null);
     setForm({ ...emptyItem, ean: storedEan || '' });
@@ -925,6 +969,7 @@ function AdminSlotCatalog() {
 
   const openEdit = (row) => {
     setPendingBarcodeEan(null);
+    afterSaveRef.current = null;
     setEditMode('edit');
     setEditingId(row.id);
     setForm({
@@ -961,8 +1006,14 @@ function AdminSlotCatalog() {
     setEditOpen(true);
   };
 
+  const openEditFromIssue = (row, issueId) => {
+    openEdit(row);
+    afterSaveRef.current = () => api.delete(`/admin/catalog-quality/issues/${issueId}`);
+  };
+
   const openDuplicate = (row) => {
     setPendingBarcodeEan(null);
+    afterSaveRef.current = null;
     setEditMode('duplicate');
     setEditingId(null);
     setForm({
@@ -1055,6 +1106,15 @@ function AdminSlotCatalog() {
           toast.error(err.response?.data?.error || 'La ficha se creó, pero el código sigue pendiente');
         }
         setPendingBarcodeEan(null);
+      }
+      if (afterSaveRef.current) {
+        try {
+          await afterSaveRef.current(createdItem);
+        } catch (err) {
+          toast.error(err.response?.data?.error || 'La ficha se guardó, pero sigue en la lista de pendientes');
+        }
+        afterSaveRef.current = null;
+        setMaintenanceRefresh((n) => n + 1);
       }
       setEditOpen(false);
       fetchItems();
@@ -1258,7 +1318,7 @@ function AdminSlotCatalog() {
           value={tab}
           onValueChange={setTab}
           options={catalogTabOptions}
-          listClassName="sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8"
+          listClassName="sm:grid-cols-3 md:grid-cols-5"
           mobileLabel="Sección del catálogo"
         />
 
@@ -1268,6 +1328,18 @@ function AdminSlotCatalog() {
               <AdminCatalogColors />
               <AdminCatalogSpecCoverage />
             </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="news" className="mt-4">
+          {tab === 'news' ? (
+            <AdminCatalogNews onCreate={openCreateFromNews} refreshKey={maintenanceRefresh} />
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="quality" className="mt-4">
+          {tab === 'quality' ? (
+            <AdminCatalogQuality onEdit={openEditFromIssue} refreshKey={maintenanceRefresh} />
           ) : null}
         </TabsContent>
 

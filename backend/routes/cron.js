@@ -8,6 +8,10 @@ const { runShopOfferBatch, runShopOfferLookup, createSupabaseShopOfferIo } = req
 const { sendShopOfferReport, publicShopOfferResult } = require('../lib/shopOfferReport');
 const { syncSpareParts } = require('../lib/sparePartsSync');
 const { runDailyColorFill } = require('../lib/catalogColorFill');
+const { pendingCount, refreshCatalogNews } = require('../lib/catalogNews');
+const { createQuery } = require('../lib/catalogPhotoRun');
+const { refreshDataIssues, runDailyPhotoCheck } = require('../lib/catalogQuality');
+const { loadCatalogSnapshot } = require('../lib/catalogSnapshot');
 const { createShortCode } = require('../lib/shortCode');
 const { sendPriceWatchEmails } = require('../lib/priceWatchMailer');
 const { getServiceClient } = require('../lib/supabaseClients');
@@ -81,7 +85,8 @@ router.post('/catalog-gap-report', cronAuth, async (req, res) => {
  * Slotmania se omite si Chrome no está instalado (runtime nativo de Render);
  * la tienda sigue activa y un cron externo con Chrome actualiza sus ofertas.
  *
- * Al acabar se rellena el color de las fichas nuevas con foto (ver catalogColorFill.js).
+ * Con los mismos listados se buscan coches sin ficha (catalogNews.js). Al acabar se revisan los
+ * datos del catálogo (catalogQuality.js) y se miran las fotos nuevas: color y si corresponden.
  *
  * El lote responde 202 enseguida. El proxy de Render corta a los 100 segundos
  * y, con varias tiendas, el trabajo pasa de ese límite. El resumen llega por correo.
@@ -123,6 +128,7 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
   }
 
   const now = new Date();
+  const unmatched = [];
   try {
     const result = await runShopOfferBatch({
       io: createSupabaseShopOfferIo(admin, { createShortCode }),
@@ -130,7 +136,11 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
       now,
       newShortCode: createShortCode,
       pauseMs: 200,
+      onUnmatched: (shop, adapter, hit) => {
+        unmatched.push({ shop: shop.name, brandCode: adapter.ownBrand?.code, hit });
+      },
     });
+    result.news = await maintainCatalog(admin, unmatched);
     const email = await sendShopOfferReport({ summary: result, now });
     console.log('[cron] shop-offers done', {
       seconds: Math.round((Date.now() - now.getTime()) / 1000),
@@ -144,15 +154,30 @@ router.post('/shop-offers', cronAuth, async (req, res) => {
   // Con las ofertas ya guardadas y el informe enviado: si algo falla, no les afecta.
   await emailPriceWatches(admin);
   await refreshSpareParts(admin);
-  await fillCatalogColors(admin);
+  await logged('catalog-colors', () => runDailyColorFill(admin));
+  await logged('catalog-photos', () => runDailyPhotoCheck(admin));
 });
 
-async function fillCatalogColors(admin) {
+/** Ejecuta un paso del cron sin que su fallo afecte a los demás. */
+async function logged(name, step) {
   try {
-    console.log('[cron] catalog-colors done', await runDailyColorFill(admin));
+    const result = await step();
+    console.log(`[cron] ${name} done`, result);
+    return result;
   } catch (e) {
-    console.error('[cron] catalog-colors:', e);
+    console.error(`[cron] ${name}:`, e);
+    return null;
   }
+}
+
+/** Novedades y avisos de datos. @returns {Promise<{ added: number, pending: number }|null>} para el correo */
+async function maintainCatalog(admin, unmatched) {
+  return logged('catalog-news', async () => {
+    const catalog = await loadCatalogSnapshot(admin, createQuery().query);
+    await logged('catalog-issues', () => refreshDataIssues(admin, catalog));
+    const news = await refreshCatalogNews(admin, unmatched, catalog);
+    return { ...news, pending: await pendingCount(admin) };
+  });
 }
 
 async function emailPriceWatches(admin) {

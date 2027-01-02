@@ -2,9 +2,8 @@
 
 /** Pregunta a un modelo con visión de qué color es el coche de una foto. */
 
-const { openaiConfigured, outputText, requestOpenai } = require('./openaiResponses');
-
-const RETRY_WAITS_MS = [2000, 10000];
+const { askOpenaiJson } = require('./openaiJson');
+const { openaiConfigured } = require('./openaiResponses');
 
 const COLORS = [
   'Blanco', 'Negro', 'Gris', 'Plata', 'Rojo', 'Granate', 'Naranja', 'Amarillo', 'Dorado', 'Verde',
@@ -28,77 +27,26 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-/** `fatal`: fallará igual con cualquier otra foto (clave, saldo o modelo). */
-function visionError(message, { fatal = false, retryAfterMs = null, retryable = false } = {}) {
-  return Object.assign(new Error(message), { fatal, retryAfterMs, retryable });
-}
-
-async function errorFromResponse(res) {
-  const body = await res.json().catch(() => null);
-  const code = body?.error?.code || body?.error?.type || '';
-  const detail = body?.error?.message || `HTTP ${res.status}`;
-  if (code === 'insufficient_quota') return visionError('La cuenta de OpenAI no tiene saldo', { fatal: true });
-  if (res.status === 401 || res.status === 403) {
-    return visionError('OpenAI no acepta la clave OPENAI_API_KEY', { fatal: true });
-  }
-  if (res.status === 404) return visionError(`OpenAI: ${detail}`, { fatal: true });
-  const seconds = Number(res.headers?.get?.('retry-after'));
-  return visionError(`OpenAI: ${detail}`, {
-    retryable: res.status === 429 || res.status >= 500,
-    retryAfterMs: seconds > 0 ? Math.min(seconds, 60) * 1000 : null,
-  });
-}
-
 /** @returns {string|null} el color predominante, o null si la foto no lo deja claro */
 function colorFromAnswer(answer) {
   return COLORS.includes(answer?.color) ? answer.color : null;
 }
 
-function parseResponse(data) {
-  try {
-    return colorFromAnswer(JSON.parse(outputText(data)));
-  } catch {
-    throw visionError('OpenAI no ha devuelto una respuesta válida');
-  }
-}
-
-async function askOnce({ imageUrl, name, fetchImpl, env }) {
-  let res;
-  try {
-    res = await requestOpenai({
-      model: env.OPENAI_COLOR_MODEL,
-      instructions: PROMPT,
-      input: [{
-        role: 'user',
-        content: [
-          { type: 'input_text', text: `Ficha: ${name}` },
-          { type: 'input_image', image_url: imageUrl, detail: 'low' },
-        ],
-      }],
-      text: { format: { type: 'json_schema', name: 'car_color', strict: true, schema: SCHEMA } },
-    }, { fetchImpl, env });
-  } catch (e) {
-    throw visionError(`OpenAI no responde (${e.message})`, { retryable: true });
-  }
-  if (!res.ok) throw await errorFromResponse(res);
-  return parseResponse(await res.json());
-}
-
-const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
-
 /**
  * @param {{ imageUrl: string, name: string }} photo `imageUrl`: URL https o data URL
  * @returns {Promise<string|null>}
  */
-async function detectCarColor({ imageUrl, name }, { fetchImpl = fetch, env = process.env, sleep = wait } = {}) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await askOnce({ imageUrl, name, fetchImpl, env });
-    } catch (e) {
-      if (!e.retryable || attempt >= RETRY_WAITS_MS.length) throw e;
-      await sleep(e.retryAfterMs || RETRY_WAITS_MS[attempt]);
-    }
-  }
+async function detectCarColor({ imageUrl, name }, { env = process.env, ...options } = {}) {
+  return colorFromAnswer(await askOpenaiJson({
+    model: env.OPENAI_COLOR_MODEL,
+    instructions: PROMPT,
+    content: [
+      { type: 'input_text', text: `Ficha: ${name}` },
+      { type: 'input_image', image_url: imageUrl, detail: 'low' },
+    ],
+    name: 'car_color',
+    schema: SCHEMA,
+  }, { env, ...options }));
 }
 
 module.exports = { colorFromAnswer, colorVisionConfigured: openaiConfigured, detectCarColor };

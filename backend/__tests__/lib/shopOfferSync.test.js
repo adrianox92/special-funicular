@@ -962,6 +962,34 @@ describe('tienda que solo se cruza con su marca', () => {
   });
 });
 
+describe('productos que no casan con ninguna ficha', () => {
+  test('se avisan los coches, no los recambios, tanto en un listado como en un índice', async () => {
+    const hits = [
+      { sku: 'AV1000', name: 'Peugeot 205', productUrl: 'https://s.example/1' },
+      { sku: 'AV2000', name: 'Alpine A110', productUrl: 'https://s.example/2' },
+      { sku: 'AV3000', name: 'Chasis Alpine A110', productUrl: 'https://s.example/3' },
+    ].map((hit) => ({ price: 60, currency: 'EUR', inStock: true, ...hit }));
+    const adapters = {
+      listado: { listProducts: async () => hits },
+      indice: { listReferences: async () => hits, checkProduct: async () => hits[0] },
+    };
+    const unmatched = [];
+    await runShopOfferBatch({
+      io: {
+        listActiveShops: async () => Object.keys(adapters).map((key) => ({ id: key, name: key, adapter_key: key, active: true })),
+        listCatalogReferences: async () => [{ id: 'a', reference: 'AV1000', manufacturer: 'Avant Slot' }],
+        listShopOffers: async () => [],
+        listStockedOffers: async () => [],
+        insertOffer: async () => {},
+        updateOffer: async () => {},
+      },
+      getAdapter: (key) => adapters[key],
+      onUnmatched: (shop, adapter, hit) => unmatched.push([shop.name, hit.sku]),
+    });
+    expect(unmatched).toEqual([['listado', 'AV2000'], ['indice', 'AV2000']]);
+  });
+});
+
 describe('tiendas sin listado', () => {
   const now = new Date('2026-12-22T06:00:00.000Z');
   const catalog = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, reference: `REF${id}` }));
