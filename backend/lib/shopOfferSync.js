@@ -272,7 +272,9 @@ async function flushOfferWrites(io, { inserts, updates, touchIds, nowIso, notify
   }
 }
 
-async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summary, pauseMs, sleep }) {
+async function syncShopListing({
+  shop, adapter, io, nowIso, newShortCode, summary, pauseMs, sleep, onUnmatched,
+}) {
   let products;
   try {
     products = await adapter.listProducts();
@@ -323,6 +325,7 @@ async function syncShopListing({ shop, adapter, io, nowIso, newShortCode, summar
   for (const hit of products) {
     if (isSpareProduct(hit)) continue;
     const item = catalogItemForHit(byCode, byEan, hit);
+    if (!item) onUnmatched?.(shop, adapter, hit);
     if (!item || seen.has(item.id) || !normalizeProductUrl(hit.productUrl)) continue;
     seen.add(item.id);
     const existing = offerByItem.get(item.id) || null;
@@ -514,7 +517,7 @@ async function discoverOffer({ item, productUrl, shop, adapter, io, nowIso, newS
 }
 
 /** Coches del catálogo que la tienda lista y aún no tienen oferta en ella, con su URL. */
-async function pickListed({ adapter, catalog, knownIds }) {
+async function pickListed({ shop, adapter, catalog, knownIds, onUnmatched }) {
   const byCode = indexCatalog(catalog);
   const byEan = indexEans(catalog);
   const taken = new Set(knownIds);
@@ -522,6 +525,7 @@ async function pickListed({ adapter, catalog, knownIds }) {
   for (const hit of await adapter.listReferences()) {
     if (isSpareProduct(hit)) continue;
     const item = catalogItemForHit(byCode, byEan, hit);
+    if (!item) onUnmatched?.(shop, adapter, hit);
     if (!item || taken.has(item.id)) continue;
     taken.add(item.id);
     queue.push({ item, productUrl: hit.productUrl, movesCursor: false });
@@ -532,7 +536,7 @@ async function pickListed({ adapter, catalog, knownIds }) {
 /** Tienda sin listado: revisa lo guardado y busca referencias nuevas hasta agotar su tiempo. */
 async function syncSearchShop({
   shop, adapter, io, now, nowIso, stockedIds, recentIds, recheckPerShop, discoverPerShop,
-  blindPerShop, shopBudgetMs, clock, pauseMs, sleep, newShortCode, summary,
+  blindPerShop, shopBudgetMs, clock, pauseMs, sleep, newShortCode, summary, onUnmatched,
 }) {
   const deadline = clock() + shopBudgetMs;
   const [offers, catalog] = await Promise.all([
@@ -556,7 +560,7 @@ async function syncSearchShop({
   let queue = null;
   if (typeof adapter.listReferences === 'function') {
     try {
-      queue = await pickListed({ adapter, catalog, knownIds });
+      queue = await pickListed({ shop, adapter, catalog, knownIds, onUnmatched });
     } catch (err) {
       // Sin el índice se sigue por búsqueda, como en las demás.
       pushError(summary, shop, 'Listado de referencias (se ha seguido por búsqueda)', err);
@@ -605,6 +609,8 @@ async function syncSearchShop({
  * sabemos en stock en otra tienda.
  * Un fallo de red no pone in_stock en true ni mueve last_checked_at.
  * Si un listado falla a medias, no se marcan como agotadas las ofertas que faltan.
+ * `onUnmatched(shop, adapter, hit)` recibe los productos que no son recambios y no casan con
+ * ninguna ficha, para buscar novedades (ver catalogNews.js).
  */
 async function runShopOfferBatch({
   io,
@@ -619,6 +625,7 @@ async function runShopOfferBatch({
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   newShortCode = defaultShortCode,
   chromeAvailable = () => Boolean(findChrome()),
+  onUnmatched = null,
 }) {
   const summary = emptyOfferSummary();
   const catalogMemo = { rows: null, pending: null };
@@ -674,6 +681,7 @@ async function runShopOfferBatch({
     summary,
     pauseMs,
     sleep,
+    onUnmatched,
   });
   // Una tienda que pide pausas largas pasa casi todo el rato esperando: va aparte.
   const isSlow = (shop) => (getAdapter(shop.adapter_key).crawlDelayMs || 0) > 0;
@@ -717,6 +725,7 @@ async function runShopOfferBatch({
         sleep,
         newShortCode,
         summary,
+        onUnmatched,
       });
     } catch (err) {
       pushError(summary, shop, 'Tienda entera', err);

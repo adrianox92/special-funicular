@@ -998,7 +998,9 @@
             "Importiere gesammelt aus CSV oder Excel. Ein Duplikat ist dieselbe Referenz mit derselben Marke.",
             "Prüfe Vorschläge der Nutzer in den Warteschlangen: Einzelne Felder lassen sich annehmen oder ablehnen.",
             "Sieh dir die nicht gefundenen Barcodes an, um Lücken zu erkennen.",
-            "Im Tab zur technischen Abdeckung ergänzt der Block für Farbe per Foto die Farbe bei Einträgen mit Foto, aber ohne Farbe. Vor dem Übernehmen kannst du es mit 12 Fotos testen, ohne etwas zu speichern. Danach werden neue Einträge täglich geprüft."
+            "Im Tab zur technischen Abdeckung ergänzt der Block für Farbe per Foto die Farbe bei Einträgen mit Foto, aber ohne Farbe. Vor dem Übernehmen kannst du es mit 12 Fotos testen, ohne etwas zu speichern. Danach werden neue Einträge täglich geprüft.",
+            "Im Tab für Neuheiten stehen Autos, die Shops verkaufen und die noch keinen Eintrag haben. Du kannst den Eintrag anlegen, sie verwerfen oder sie mit einem vorhandenen Eintrag mit anderer Referenz verknüpfen. Die Liste aktualisiert sich täglich von selbst.",
+            "Im Prüfungs-Tab stehen Hinweise auf unpassende Fotos, doppelte Einträge und unmögliche Daten. Es sind nur Hinweise: Ein Eintrag ändert sich erst, wenn du ihn bearbeitest. Die erste Fotoprüfung startest du selbst; danach werden neue oder geänderte Einträge automatisch geprüft."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Zum Katalog (Admin)"

@@ -125,4 +125,11 @@ describe('shopOfferReport', () => {
     expect(body.created_items).toBeUndefined();
     expect(body.skipped[0].reason).toContain('slot-norte');
   });
+
+  test('cuenta los coches nuevos sin ficha y enlaza la lista', () => {
+    const { html, text } = buildShopOfferReport({ summary: { ...summary, news: { added: 3, pending: 40 } }, now });
+    expect(html).toContain('/admin/slot-catalog?tab=news');
+    expect(text).toContain('3 coches nuevos en las tiendas sin ficha en el catálogo. Pendientes de revisar: 40.');
+    expect(buildShopOfferReport({ summary: { ...summary, news: null }, now }).html).not.toContain('Novedades');
+  });
 });

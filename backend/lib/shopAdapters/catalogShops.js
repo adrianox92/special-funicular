@@ -1431,6 +1431,7 @@ const SRC_CARS = 'coches-por-marca';
 const SRC_BRAND = {
   name: /\bSRC\b|slot racing company/i,
   prefix: /^SRC[\s.-]*/i,
+  code: 'SRC',
 };
 
 /** Una «Reserva» cobra solo la señal: ni su precio ni su stock son los del coche. */

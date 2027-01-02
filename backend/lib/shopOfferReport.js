@@ -140,6 +140,15 @@ function buildShopOfferReport({ summary, now = new Date() }) {
     <ul>${errors.map((row) => `<li>${escapeHtml(errorLine(row))}</li>`).join('')}</ul>`
     : '';
 
+  const news = summary.news?.added ? summary.news : null;
+  const newsLine = news
+    ? `${noun(news.added, 'coche nuevo', 'coches nuevos')} en las tiendas sin ficha en el catálogo. Pendientes de revisar: ${news.pending}.`
+    : '';
+  const newsHtml = news
+    ? `<h2 style="font-size:16px;">Novedades para el catálogo</h2>
+    <p>${escapeHtml(newsLine)} ${linkCell(`${siteOrigin()}/admin/slot-catalog?tab=news`, 'Revisar novedades')}</p>`
+    : '';
+
   const hiddenNote = (block) => (
     block.hidden
       ? `<p>Se muestran ${block.shown.length} de ${block.total}.</p>`
@@ -167,6 +176,7 @@ function buildShopOfferReport({ summary, now = new Date() }) {
     <h2 style="font-size:16px;">Tiendas omitidas</h2>
     ${skippedHtml}
     ${errorsHtml}
+    ${newsHtml}
     <h2 style="font-size:16px;">Ofertas nuevas (${created.total})</h2>
     ${table(created.shown, { stock: true, empty: 'No se ha creado ninguna oferta en esta ejecución.' })}
     ${hiddenNote(created)}
@@ -193,6 +203,7 @@ function buildShopOfferReport({ summary, now = new Date() }) {
     skippedText,
     '',
     ...(errors.length ? ['Detalle de errores', ...errors.map((row) => `- ${errorLine(row)}`), ''] : []),
+    ...(news ? ['Novedades para el catálogo', newsLine, ''] : []),
     `Ofertas nuevas (${created.total})`,
     created.shown.length ? created.shown.map((row) => textEvent(row, { stock: true })).join('\n') : '- Ninguna',
     created.hidden ? `… y ${created.hidden} más` : null,
