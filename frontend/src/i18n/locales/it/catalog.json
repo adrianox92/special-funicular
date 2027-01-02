@@ -54,6 +54,12 @@
     "latestTitle": "Ultimi riferimenti aggiunti",
     "latestAria": "Carosello degli ultimi riferimenti aggiunti"
   },
+  "ownPhoto": {
+    "label": "La foto l'ho fatta io e voglio che compaia il mio nome",
+    "name": "Nome da mostrare",
+    "hint": "Sotto la foto ci sarà scritto: «Immagine fornita da {{name}}».",
+    "noEmail": "Scrivi un nome, non un'email."
+  },
   "detail": {
     "breadcrumbAria": "Percorso di navigazione",
     "home": "Home",
@@ -64,6 +70,7 @@
     "noRatings": "Ancora nessuna valutazione",
     "suggestCorrection": "Suggerisci una correzione",
     "imageZoomAria": "Vista ingrandita dell'immagine",
+    "imageCredit": "Immagine fornita da {{name}}",
     "noImage": "Nessuna immagine nel catalogo",
     "fieldReference": "Riferimento",
     "fieldEan": "EAN",

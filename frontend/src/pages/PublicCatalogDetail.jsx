@@ -53,6 +53,7 @@ import CatalogBreadcrumbs from '../components/CatalogBreadcrumbs';
 import CatalogPrevNext from '../components/CatalogPrevNext';
 import CatalogDatasheet from '../components/CatalogDatasheet';
 import CatalogItemPhoto from '../components/CatalogItemPhoto';
+import CatalogOwnPhotoField from '../components/CatalogOwnPhotoField';
 import { buildCatalogDatasheet, pickDatasheetHighlights } from '../utils/catalogDatasheet';
 import { useLocale } from '../hooks/useLocale';
 import { localizePath } from '../i18n/localeUtils';
@@ -95,6 +96,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
   const [suggestSaving, setSuggestSaving] = useState(false);
   const [suggestForm, setSuggestForm] = useState({});
   const [suggestImage, setSuggestImage] = useState(null);
+  const [suggestCredit, setSuggestCredit] = useState(null);
   const [matchedOfferIds, setMatchedOfferIds] = useState([]);
 
   useEffect(() => {
@@ -270,11 +272,15 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
       fd.append('real_race_results_url', suggestForm.real_race_results_url?.trim() ?? '');
       fd.append('real_race_photos_url', suggestForm.real_race_photos_url?.trim() ?? '');
       appendTechSpecsToFormData(fd, suggestForm);
-      if (suggestImage) fd.append('image', suggestImage);
+      if (suggestImage) {
+        fd.append('image', suggestImage);
+        if (suggestCredit) fd.append('image_credit_name', suggestCredit);
+      }
       await api.post(`/catalog/items/${encodeURIComponent(id)}/change-requests`, fd);
       toast.success(t('detail.suggestSent'));
       setSuggestOpen(false);
       setSuggestImage(null);
+      setSuggestCredit(null);
     } catch (err) {
       toast.error(err.response?.data?.error || err.message || t('detail.suggestSendError'));
     } finally {
@@ -346,6 +352,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
             src={item.image_url ? cachedStorageImageUrl(item.image_url) : ''}
             alt={imageAlt}
             title={item.model_name || item.reference}
+            credit={item.image_credit}
           />
 
           <div className="min-w-0 space-y-5">
@@ -682,6 +689,9 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
                 onChange={(e) => setSuggestImage(e.target.files?.[0] || null)}
               />
             </div>
+            {suggestImage ? (
+              <CatalogOwnPhotoField value={suggestCredit} onChange={setSuggestCredit} />
+            ) : null}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setSuggestOpen(false)}>
                 {t('detail.cancel')}

@@ -62,6 +62,12 @@
     "latestTitle": "Zuletzt hinzugefügte Referenzen",
     "latestAria": "Karussell der zuletzt hinzugefügten Referenzen"
   },
+  "ownPhoto": {
+    "label": "Ich habe das Foto selbst gemacht und möchte genannt werden",
+    "name": "Angezeigter Name",
+    "hint": "Unter dem Foto steht dann: „Bild bereitgestellt von {{name}}“.",
+    "noEmail": "Gib einen Namen ein, keine E-Mail-Adresse."
+  },
   "detail": {
     "breadcrumbAria": "Brotkrumen",
     "home": "Start",
@@ -72,6 +78,7 @@
     "noRatings": "Noch keine Bewertungen",
     "suggestCorrection": "Korrektur vorschlagen",
     "imageZoomAria": "Vergrößerte Bildansicht",
+    "imageCredit": "Bild bereitgestellt von {{name}}",
     "noImage": "Kein Katalogbild",
     "fieldReference": "Referenz",
     "fieldEan": "EAN",

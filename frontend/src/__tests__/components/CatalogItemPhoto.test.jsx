@@ -27,4 +27,11 @@ describe('CatalogItemPhoto', () => {
     expect(screen.getByAltText('detail.noImage')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  test('muestra el autor solo cuando lo hay', () => {
+    const { rerender } = render(<CatalogItemPhoto src="/foto.webp" alt="Coche" title="GT40" />);
+    expect(screen.queryByText('detail.imageCredit')).not.toBeInTheDocument();
+    rerender(<CatalogItemPhoto src="/foto.webp" alt="Coche" title="GT40" credit="Ana" />);
+    expect(screen.getByText('detail.imageCredit')).toBeInTheDocument();
+  });
 });

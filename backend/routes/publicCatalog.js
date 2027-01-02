@@ -16,6 +16,7 @@ const { searchIndex } = require('../lib/catalogSearch');
 const { fetchRowsInOrder, getCatalogSearchIndex } = require('../lib/catalogSearchStore');
 const { rewritePublicCatalogResponse } = require('../lib/publicCatalogImageUrls');
 const { fetchCatalogCompleteHighlights } = require('../lib/catalogHighlights');
+const { fetchImageCredit } = require('../lib/catalogImageCredit');
 const { fetchCatalogStats } = require('../lib/catalogStats');
 const { createTtlCache } = require('../lib/ttlCache');
 
@@ -498,10 +499,13 @@ router.get('/items/:id', async (req, res) => {
       similar = [];
     }
 
+    const image_credit = await fetchImageCredit(countClient, data);
+
     const withAliases = await attachAliasesToCatalogItems(supabase, data);
     const body = rewritePublicCatalogResponse({
       ...withAliases,
       registered_user_count,
+      image_credit,
       neighbors,
       similar,
     });

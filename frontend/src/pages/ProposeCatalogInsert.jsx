@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import CatalogBrandSelect from '../components/CatalogBrandSelect';
+import CatalogOwnPhotoField from '../components/CatalogOwnPhotoField';
 import CatalogTractionSelect from '../components/CatalogTractionSelect';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/axios';
@@ -39,6 +40,7 @@ export default function ProposeCatalogInsert() {
   const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState(null);
+  const [imageCredit, setImageCredit] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -71,7 +73,10 @@ export default function ProposeCatalogInsert() {
       );
       fd.append('proposed_discontinued', form.proposed_discontinued ? 'true' : 'false');
       fd.append('proposed_upcoming_release', form.proposed_upcoming_release ? 'true' : 'false');
-      if (imageFile) fd.append('image', imageFile);
+      if (imageFile) {
+        fd.append('image', imageFile);
+        if (imageCredit) fd.append('image_credit_name', imageCredit);
+      }
 
       await api.post('/catalog/insert-requests', fd);
       navigate('/mis-sugerencias-catalogo');
@@ -255,6 +260,7 @@ export default function ProposeCatalogInsert() {
               <Label>Imagen (opcional)</Label>
               <Input type="file" accept={CATALOG_IMAGE_ACCEPT} onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
             </div>
+            {imageFile ? <CatalogOwnPhotoField value={imageCredit} onChange={setImageCredit} /> : null}
             {error && (
               <Alert variant="destructive">
                 <AlertDescription>{error}</AlertDescription>

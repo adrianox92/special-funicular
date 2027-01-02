@@ -189,4 +189,83 @@ describe('POST /api/catalog/change-requests/:id/approve — campos parciales', (
     expect(itemUpdate).toBeNull();
     expect(requestUpdate).toBeNull();
   });
+
+  describe('autor de la foto', () => {
+    const PHOTO = 'https://x.supabase.co/storage/v1/object/public/catalog-images/nueva.webp';
+    let credits;
+
+    const withPhoto = (row, creditError = null) => {
+      credits = [];
+      mockSupabase.from.mockImplementation((table) => {
+        if (table === 'slot_catalog_change_requests') {
+          const data = { ...PENDING, proposed_patch: { ...PATCH, image_url: PHOTO }, ...row };
+          return thenable({ data, error: null }, (payload) => {
+            requestUpdate = payload;
+          });
+        }
+        if (table === 'slot_catalog_items') return thenable({ data: ITEM, error: null });
+        if (table === 'slot_catalog_image_credits') {
+          return {
+            upsert: jest.fn((payload) => {
+              credits.push(payload);
+              return Promise.resolve({ error: creditError });
+            }),
+          };
+        }
+        return thenable({ data: null, error: null });
+      });
+    };
+    const approve = (body) =>
+      request(app)
+        .post(`/api/catalog/change-requests/${REQ_ID}/approve`)
+        .set('Authorization', 'Bearer test-token')
+        .send(body);
+
+    test('guarda el nombre que indicó el usuario, ligado a esa foto', async () => {
+      withPhoto({ image_credit_name: 'Ana Slot' });
+      expect((await approve({ fields: ['image_url'] })).status).toBe(200);
+      expect(credits).toEqual([
+        expect.objectContaining({
+          catalog_item_id: ITEM_ID,
+          image_url: PHOTO,
+          user_id: 'user-1',
+          credit_name: 'Ana Slot',
+        }),
+      ]);
+    });
+
+    test('el administrador puede corregirlo o quitarlo', async () => {
+      withPhoto({ image_credit_name: 'Ana Slot' });
+      await approve({ image_credit_name: 'Ana' });
+      expect(credits[0].credit_name).toBe('Ana');
+
+      withPhoto({ image_credit_name: 'Ana Slot' });
+      await approve({ image_credit_name: '' });
+      expect(credits).toEqual([]);
+    });
+
+    test('sin autor si el usuario no lo pidió o si no se aprueba la foto', async () => {
+      withPhoto({});
+      await approve({});
+      expect(credits).toEqual([]);
+
+      withPhoto({ image_credit_name: 'Ana Slot' });
+      await approve({ fields: ['spec_motor'] });
+      expect(credits).toEqual([]);
+    });
+
+    test('no admite un correo como autor', async () => {
+      withPhoto({});
+      expect((await approve({ image_credit_name: 'ana@example.com' })).status).toBe(400);
+      expect(credits).toEqual([]);
+      expect(requestUpdate).toBeNull();
+    });
+
+    test('avisa si el autor no se ha podido guardar', async () => {
+      withPhoto({ image_credit_name: 'Ana Slot' }, { message: 'sin tabla' });
+      const response = await approve({});
+      expect(response.status).toBe(200);
+      expect(response.body.image_credit_error).toBe('sin tabla');
+    });
+  });
 });

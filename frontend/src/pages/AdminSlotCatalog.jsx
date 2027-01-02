@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { Checkbox } from '../components/ui/checkbox';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { Spinner } from '../components/ui/spinner';
 import PageRangePagination from '../components/PageRangePagination';
@@ -82,6 +83,7 @@ import {
   validateTechSpecForm,
 } from '../data/catalogTechSpecs';
 import { aliasesFormFromItem, aliasesPayloadFromForm } from '../data/catalogAliases';
+import { CREDIT_NAME_MAX } from '../components/CatalogOwnPhotoField';
 import { CATALOG_IMAGE_ACCEPT } from '../constants/catalogImageAccept';
 
 const emptyItem = {
@@ -344,6 +346,55 @@ function ProposedFieldDiffs({ diffs, selected, onToggle, onSelectAll, onSelectNo
   );
 }
 
+function proposesImage(request) {
+  return (request.field_diffs || []).some((d) => d.field === 'image_url' && d.after);
+}
+
+/** Autor de la foto propuesta: lo que dijo el usuario, editable antes de aprobar. */
+function imageCreditOf(request, edited) {
+  return (
+    edited || {
+      show: Boolean(request.image_credit_name),
+      name: request.image_credit_name || request.submitter_name || '',
+    }
+  );
+}
+
+function ImageCreditControl({ request, edited, onChange }) {
+  const credit = imageCreditOf(request, edited);
+  const id = `image-credit-${request.id}`;
+  return (
+    <div className="mt-2 min-w-[14rem] space-y-2 rounded-md border p-2 text-left">
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id={id}
+          className="mt-0.5"
+          checked={credit.show}
+          onCheckedChange={(checked) => onChange({ ...credit, show: checked === true })}
+        />
+        <Label htmlFor={id} className="cursor-pointer text-xs leading-snug">
+          Mostrar «Imagen proporcionada por»
+        </Label>
+      </div>
+      {credit.show ? (
+        <Input
+          aria-label="Autor de la foto"
+          className="h-8 text-xs"
+          maxLength={CREDIT_NAME_MAX}
+          placeholder="Nombre público, no su correo"
+          value={credit.name}
+          onChange={(e) => onChange({ ...credit, name: e.target.value })}
+        />
+      ) : null}
+      <p className="text-xs text-muted-foreground">
+        {request.image_credit_name
+          ? 'El usuario dice que la foto es suya.'
+          : 'El usuario no ha dicho que la foto sea suya.'}
+      </p>
+    </div>
+  );
+}
+
 function AdminSlotCatalog() {
   const { user } = useAuth();
   const { t } = useTranslation('catalog');
@@ -412,6 +463,7 @@ function AdminSlotCatalog() {
   const [queuesLoading, setQueuesLoading] = useState(false);
   /** Por solicitud: { [field]: true } para los cambios que el admin quiere aplicar. */
   const [selectedChangeFields, setSelectedChangeFields] = useState({});
+  const [imageCredits, setImageCredits] = useState({});
 
   const catalogTabOptions = useMemo(() => {
     const queueCount = chgReq.length + insReq.length;
@@ -1245,6 +1297,25 @@ function AdminSlotCatalog() {
     }));
   };
 
+  const setImageCredit = (requestId, credit) =>
+    setImageCredits((prev) => ({ ...prev, [requestId]: credit }));
+
+  /** Cuerpo con el autor de la foto, o null si falta el nombre. */
+  const imageCreditBody = (request) => {
+    const credit = imageCreditOf(request, imageCredits[request.id]);
+    if (credit.show && !credit.name.trim()) {
+      alert('Escribe el autor de la foto o desmarca la casilla para no mostrarlo.');
+      return null;
+    }
+    return { image_credit_name: credit.show ? credit.name.trim() : '' };
+  };
+
+  const warnImageCreditError = (data) => {
+    if (data?.image_credit_error) {
+      alert(`Propuesta aprobada, pero no se ha guardado el autor de la foto: ${data.image_credit_error}`);
+    }
+  };
+
   const approveChg = async (id) => {
     const request = chgReq.find((r) => r.id === id);
     const diffs = request?.field_diffs || [];
@@ -1255,7 +1326,13 @@ function AdminSlotCatalog() {
     }
     try {
       const body = diffs.length > 0 ? { fields } : {};
-      await api.post(`/catalog/change-requests/${id}/approve`, body);
+      if (fields.includes('image_url') && proposesImage(request)) {
+        const credit = imageCreditBody(request);
+        if (!credit) return;
+        Object.assign(body, credit);
+      }
+      const { data } = await api.post(`/catalog/change-requests/${id}/approve`, body);
+      warnImageCreditError(data);
       fetchQueues();
       fetchItems();
     } catch (e) {
@@ -1275,7 +1352,11 @@ function AdminSlotCatalog() {
 
   const approveIns = async (id) => {
     try {
-      await api.post(`/catalog/insert-requests/${id}/approve`);
+      const request = insReq.find((r) => r.id === id);
+      const body = request?.proposed_image_url ? imageCreditBody(request) : {};
+      if (!body) return;
+      const { data } = await api.post(`/catalog/insert-requests/${id}/approve`, body);
+      warnImageCreditError(data);
       fetchQueues();
       fetchItems();
     } catch (e) {
@@ -1857,6 +1938,13 @@ function AdminSlotCatalog() {
                                 onSelectAll={() => setChangeFieldsSelected(r.id, r.field_diffs, true)}
                                 onSelectNone={() => setChangeFieldsSelected(r.id, r.field_diffs, false)}
                               />
+                              {proposesImage(r) && selectedChangeFields[r.id]?.image_url ? (
+                                <ImageCreditControl
+                                  request={r}
+                                  edited={imageCredits[r.id]}
+                                  onChange={(credit) => setImageCredit(r.id, credit)}
+                                />
+                              ) : null}
                             </TableCell>
                             <TableCell className="align-top text-xs break-all max-w-[14rem]">
                               {r.submitter_email ?? '—'}
@@ -1937,11 +2025,18 @@ function AdminSlotCatalog() {
                             </TableCell>
                             <TableCell>
                               {r.proposed_image_url ? (
-                                <img
-                                  src={cachedStorageImageUrl(r.proposed_image_url)}
-                                  alt=""
-                                  className="h-11 w-11 rounded border object-contain bg-muted/30"
-                                />
+                                <>
+                                  <img
+                                    src={cachedStorageImageUrl(r.proposed_image_url)}
+                                    alt=""
+                                    className="h-11 w-11 rounded border object-contain bg-muted/30"
+                                  />
+                                  <ImageCreditControl
+                                    request={r}
+                                    edited={imageCredits[r.id]}
+                                    onChange={(credit) => setImageCredit(r.id, credit)}
+                                  />
+                                </>
                               ) : (
                                 <span className="text-xs text-muted-foreground">—</span>
                               )}

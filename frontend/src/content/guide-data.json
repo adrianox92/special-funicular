@@ -333,7 +333,8 @@
             "Sigue el estado en «Mis sugerencias»."
           ],
           "notes": [
-            "Un administrador revisa cada propuesta y puede aprobarla entera o solo en parte."
+            "Un administrador revisa cada propuesta y puede aprobarla entera o solo en parte.",
+            "Si envías una foto hecha por ti, marca «La foto la he hecho yo y quiero que salga mi nombre». Cuando la aprobemos, tu nombre saldrá debajo de la foto; tu correo no se muestra nunca."
           ],
           "linkTo": "/proponer-alta-catalogo",
           "linkLabel": "Proponer un modelo"
