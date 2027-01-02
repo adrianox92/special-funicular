@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Pencil, ShieldCheck } from 'lucide-react';
+import { Check, Merge, Pencil, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../lib/axios';
 import { CatalogPhoto } from './admin/PhotoThumb';
 import ListPager from './admin/ListPager';
+import MergeDuplicateDialog from './MergeDuplicateDialog';
 import { Alert, AlertDescription } from './ui/alert';
 import {
   AlertDialog,
@@ -63,9 +64,10 @@ function CatalogItem({ item, onEdit, children }) {
 /**
  * Avisos de fichas que parecen estar mal. No cambia nada por su cuenta.
  * @param {(item: object, issueId: string) => void} onEdit abre la ficha en el formulario
+ * @param {() => void} [onMerged] se han unido dos fichas repetidas
  * @param {number} refreshKey cambia cuando se ha guardado una ficha desde ese formulario
  */
-export default function AdminCatalogQuality({ onEdit, refreshKey = 0 }) {
+export default function AdminCatalogQuality({ onEdit, onMerged, refreshKey = 0 }) {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState('');
   const [kind, setKind] = useState('photo');
@@ -74,6 +76,7 @@ export default function AdminCatalogQuality({ onEdit, refreshKey = 0 }) {
   const [preview, setPreview] = useState(null);
   const [previewing, setPreviewing] = useState(false);
   const [dismissing, setDismissing] = useState('');
+  const [merging, setMerging] = useState(null);
 
   const loadStatus = useCallback(async () => {
     try {
@@ -269,17 +272,30 @@ export default function AdminCatalogQuality({ onEdit, refreshKey = 0 }) {
                     {issue.other ? (
                       <CatalogItem item={issue.other} onEdit={() => onEdit(issue.other, issue.id)} />
                     ) : null}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={dismissing === issue.id}
-                      aria-label={`Está bien: quitar el aviso de ${issue.item.reference}`}
-                      onClick={() => dismiss(issue)}
-                    >
-                      <Check className="size-3.5" aria-hidden />
-                      Está bien
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      {kind === 'duplicate' && issue.other ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          aria-label={`Unificar ${issue.item.reference} y ${issue.other.reference}`}
+                          onClick={() => setMerging(issue)}
+                        >
+                          <Merge className="size-3.5" aria-hidden />
+                          Unificar
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={dismissing === issue.id}
+                        aria-label={`Está bien: quitar el aviso de ${issue.item.reference}`}
+                        onClick={() => dismiss(issue)}
+                      >
+                        <Check className="size-3.5" aria-hidden />
+                        Está bien
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -288,6 +304,13 @@ export default function AdminCatalogQuality({ onEdit, refreshKey = 0 }) {
           ) : null}
         </CardContent>
       </Card>
+      {merging ? (
+        <MergeDuplicateDialog
+          issue={merging}
+          onClose={() => setMerging(null)}
+          onMerged={() => { setMerging(null); loadList(); loadStatus(); onMerged?.(); }}
+        />
+      ) : null}
     </div>
   );
 }

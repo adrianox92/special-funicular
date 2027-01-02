@@ -1000,7 +1000,7 @@
             "Consulta i codici a barre non trovati per sapere cosa manca.",
             "Nella scheda della copertura tecnica, il blocco del colore da foto completa il colore delle schede che hanno una foto ma non il colore. Puoi provarlo su 12 foto senza salvare nulla prima di applicarlo. Poi le schede nuove vengono controllate ogni giorno.",
             "Nella scheda delle novità trovi le auto vendute dai negozi che non hanno ancora una scheda nel catalogo. Puoi creare la scheda, scartarle o collegarle a una scheda esistente con un altro riferimento. L'elenco si aggiorna da solo ogni giorno.",
-            "Nella scheda di revisione trovi gli avvisi su foto che non corrispondono, schede doppie e dati impossibili. Sono solo avvisi: una scheda non cambia finché non la modifichi. La prima revisione delle foto la avvii tu; poi le schede nuove o modificate vengono controllate da sole."
+            "Nella scheda di revisione trovi gli avvisi su foto che non corrispondono, schede doppie e dati impossibili. Sono solo avvisi: nulla cambia finché non modifichi la scheda o unisci due schede doppie. In quel caso scegli quale resta e quali dati si conservano; le auto degli utenti, le offerte e le valutazioni passano a lei. La prima revisione delle foto la avvii tu; poi le schede nuove o modificate vengono controllate da sole."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Vai al catalogo (admin)"

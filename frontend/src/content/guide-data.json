@@ -1017,7 +1017,7 @@
             "Consulta los códigos de barras que nadie encontró para saber qué falta.",
             "En la pestaña de cobertura técnica, el bloque de color por foto rellena el color de las fichas que tienen foto y no lo tienen puesto. Puedes hacer una prueba con 12 fotos sin guardar nada antes de aplicarlo. Después, las fichas nuevas se revisan solas cada día.",
             "En la pestaña de novedades salen los coches que venden las tiendas y no tienen ficha. Puedes crear la ficha, descartarlos o unirlos a una ficha que ya existe con otra referencia. La lista se actualiza sola cada día.",
-            "En la pestaña de revisión salen los avisos de fotos que no corresponden, fichas repetidas y datos imposibles. Son solo avisos: la ficha no cambia hasta que la edites. La primera revisión de fotos la lanzas tú; después, las fichas nuevas o cambiadas se revisan solas."
+            "En la pestaña de revisión salen los avisos de fotos que no corresponden, fichas repetidas y datos imposibles. Son solo avisos: nada cambia hasta que edites la ficha o unifiques dos repetidas. Entonces eliges cuál se queda y qué datos se guardan; los coches de los usuarios, las ofertas y las valoraciones pasan a ella. La primera revisión de fotos la lanzas tú; después, las fichas nuevas o cambiadas se revisan solas."
           ],
           "linkTo": "/admin/slot-catalog",
           "linkLabel": "Ir al catálogo (admin)"

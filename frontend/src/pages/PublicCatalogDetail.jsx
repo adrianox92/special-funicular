@@ -105,6 +105,14 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
 
   const loadItem = useCallback(async () => {
     const { data } = await api.get(`/public/catalog/items/${encodeURIComponent(id)}`);
+    if (data.id && String(data.id) !== String(id).toLowerCase()) {
+      // Era una repetida y se unió a otra ficha.
+      navigate(
+        localizePath(locale, `/catalogo/${data.id}/${catalogSlugify(data.model_name || data.reference)}`),
+        { replace: true },
+      );
+      return;
+    }
     setItem(rewritePublicCatalogMediaUrls(data));
     setSuggestForm({
       manufacturer_id: data.manufacturer_id ?? '',
@@ -124,7 +132,7 @@ export default function PublicCatalogDetail({ catalogItemId, catalogSlug } = {})
       real_race_photos_url: data.real_race_photos_url != null ? String(data.real_race_photos_url) : '',
       ...techSpecFormFromRow(data),
     });
-  }, [id]);
+  }, [id, locale, navigate]);
 
   const itemRef = useRef(item);
   itemRef.current = item;

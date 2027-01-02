@@ -14,6 +14,7 @@ const { CATALOG_TECH_SPEC_SELECT } = require('../lib/catalogTechSpecs');
 const { attachAliasesToCatalogItems } = require('../lib/catalogAliases');
 const { searchIndex } = require('../lib/catalogSearch');
 const { fetchRowsInOrder, getCatalogSearchIndex } = require('../lib/catalogSearchStore');
+const { mergedInto } = require('../lib/catalogMerge');
 const { rewritePublicCatalogResponse } = require('../lib/publicCatalogImageUrls');
 const { fetchCatalogCompleteHighlights } = require('../lib/catalogHighlights');
 const { fetchCatalogStats } = require('../lib/catalogStats');
@@ -449,7 +450,7 @@ router.get('/items', async (req, res) => {
  */
 router.get('/items/:id', async (req, res) => {
   try {
-    const { id } = req.params;
+    let { id } = req.params;
     if (!isUuid(id)) {
       return res.status(404).json({ error: 'Ítem no encontrado' });
     }
@@ -459,11 +460,20 @@ router.get('/items/:id', async (req, res) => {
       if (detailHit.missing) return res.status(404).json({ error: 'Ítem no encontrado' });
       return res.json(detailHit.body);
     }
-    const { data, error } = await supabase
+    const readItem = () => supabase
       .from('slot_catalog_items_with_ratings')
       .select(`${PUBLIC_DETAIL_SELECT}, created_at`)
       .eq('id', id)
       .maybeSingle();
+    let { data, error } = await readItem();
+    if (!data && !error && getServiceClient()) {
+      // Era una repetida: su enlace enseña la ficha a la que se unió.
+      const keptId = await mergedInto(getServiceClient(), id);
+      if (keptId) {
+        id = keptId;
+        ({ data, error } = await readItem());
+      }
+    }
     if (error) return res.status(500).json({ error: error.message });
     if (!data) {
       detailCache.set(detailKey, { missing: true });

@@ -1339,7 +1339,7 @@ function AdminSlotCatalog() {
 
         <TabsContent value="quality" className="mt-4">
           {tab === 'quality' ? (
-            <AdminCatalogQuality onEdit={openEditFromIssue} refreshKey={maintenanceRefresh} />
+            <AdminCatalogQuality onEdit={openEditFromIssue} onMerged={fetchItems} refreshKey={maintenanceRefresh} />
           ) : null}
         </TabsContent>
 
