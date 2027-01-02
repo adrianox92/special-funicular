@@ -43,4 +43,33 @@ describe('AdminCatalogQuality', () => {
     userEvent.click(screen.getByRole('button', { name: 'Revisar' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admin/catalog-quality/photos/run'));
   });
+
+  test('unificar dos repetidas manda la ficha que se queda y los datos elegidos', async () => {
+    const other = { ...item, id: 'b', reference: 'R-1', model_name: 'Porsche 997 GT3' };
+    api.get.mockImplementation((url, { params } = {}) => Promise.resolve({
+      data: url.endsWith('/merge') ? {
+        items: [{ ...item, vehicles: 0 }, { ...other, vehicles: 3 }],
+        suggested: 'b',
+        fields: [
+          { field: 'model_name', label: 'Modelo', values: ['Porsche 997', 'Porsche 997 GT3'] },
+          { field: 'spec_color', label: 'Color', values: ['Rojo', null] },
+        ],
+      } : !url.endsWith('/issues') ? status : {
+        issues: params.kind === 'duplicate' ? [{ id: 'i2', detail: 'Repetida.', item, other }] : [],
+        total: params.kind === 'duplicate' ? 1 : 0,
+      },
+    }));
+    const onMerged = jest.fn();
+    render(<AdminCatalogQuality onEdit={jest.fn()} onMerged={onMerged} />);
+    userEvent.click(await screen.findByRole('tab', { name: /Repetidas/ }));
+    userEvent.click(await screen.findByRole('button', { name: 'Unificar R1 y R-1' }));
+    expect(await screen.findByRole('radio', { name: 'Se queda R-1' })).toBeChecked();
+    expect(screen.getByText(/Se completa con la otra ficha: color \(Rojo\)/)).toBeInTheDocument();
+    userEvent.click(screen.getByRole('radio', { name: 'Modelo: Porsche 997' }));
+    userEvent.click(screen.getByRole('button', { name: 'Unificar' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith(
+      '/admin/catalog-quality/issues/i2/merge', { keep: 'b', take: ['model_name'] },
+    ));
+    await waitFor(() => expect(onMerged).toHaveBeenCalled());
+  });
 });

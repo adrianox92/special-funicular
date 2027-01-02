@@ -209,7 +209,8 @@ async function renderItem(req, res, parsed, spaHtml) {
   }
 
   const slug = catalogSlugify(item.model_name || item.reference);
-  if (parsed.slug !== slug) {
+  // El id cambia si la ficha era una repetida y se unió a otra.
+  if (parsed.slug !== slug || parsed.id !== item.id) {
     const location = catalogItemPath(locale, item.id, slug);
     res.status(301);
     res.setHeader('Location', location);

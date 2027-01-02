@@ -13,6 +13,8 @@ const {
   startPhotoCheck,
   stopPhotoCheck,
 } = require('../lib/catalogQuality');
+const { mergeDuplicate, mergeOptions } = require('../lib/catalogMerge');
+const { clearPublicCatalogCache } = require('./publicCatalog');
 
 const router = express.Router();
 
@@ -41,10 +43,17 @@ router.post('/catalog-quality/photos/stop', adminRoute(async (admin, req, res) =
 
 const onIssue = (action) => adminRoute(async (admin, req, res) => {
   if (!isUuid(req.params.id)) return res.status(400).json({ error: 'id no es un UUID.' });
-  await action(admin, req.params.id);
-  return res.json({ ok: true });
+  return res.json((await action(admin, req.params.id, req)) ?? { ok: true });
 });
 router.post('/catalog-quality/issues/:id/dismiss', onIssue(dismissIssue));
 router.delete('/catalog-quality/issues/:id', onIssue(clearIssue));
+router.get('/catalog-quality/issues/:id/merge', onIssue(mergeOptions));
+router.post('/catalog-quality/issues/:id/merge', onIssue(async (admin, id, req) => {
+  const result = await mergeDuplicate(admin, id, {
+    keep: req.body?.keep, take: req.body?.take, userId: req.user?.id,
+  });
+  clearPublicCatalogCache();
+  return result;
+}));
 
 module.exports = router;
